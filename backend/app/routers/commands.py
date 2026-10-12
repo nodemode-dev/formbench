@@ -21,6 +21,8 @@ def _cross_site(request: Request, ident: Identity) -> bool:
     origin = request.headers.get("origin")
     if origin is None:
         return False
+    if origin.split("://", 1)[-1].rstrip("/") == request.headers.get("host", ""):
+        return False
     allowed = {config.PUBLIC_URL, f"http://127.0.0.1:{config.FRONTEND_PORT}", f"http://localhost:{config.FRONTEND_PORT}",
                f"http://127.0.0.1:{config.PORT}", f"http://localhost:{config.PORT}"}
     return origin.rstrip("/") not in allowed
