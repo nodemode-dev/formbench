@@ -80,8 +80,8 @@ class Ctx:
             raise CommandError(f"this needs the {role} role", 403)
         return self.account
 
-    def emit(self, kind: str, audience: int | None = None, **payload: Any) -> None:
-        self.events.append((kind, audience, payload))
+    def emit(self, event: str, /, audience: int | None = None, **payload: Any) -> None:
+        self.events.append((event, audience, payload))
 
 
 REGISTRY: dict[str, Spec] = {}
