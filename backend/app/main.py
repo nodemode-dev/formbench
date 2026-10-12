@@ -57,8 +57,23 @@ class PublicCors(BaseHTTPMiddleware):
         return response
 
 
+class StripBase:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        base = config.BASE_PATH
+        if base and scope["type"] in ("http", "websocket"):
+            path = scope.get("path", "")
+            if path == base or path.startswith(base + "/"):
+                rest = path[len(base):] or "/"
+                scope = dict(scope, path=rest, raw_path=rest.encode("utf-8"))
+        await self.inner(scope, receive, send)
+
+
 app = FastAPI(title=config.APP_NAME, version=config.describe()["version"], lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(PublicCors)
+app.add_middleware(StripBase)
 for module in ROUTER_MODULES:
     app.include_router(module.router)
 for extra in lifecycle.ROUTES:

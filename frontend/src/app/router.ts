@@ -1,5 +1,6 @@
 import { allViews, type RouteContext, type View } from './registry';
 import { h, setAttr, setText } from '../ui/dom';
+import { stripBase, withBase } from './base';
 
 interface Compiled {
   view: View;
@@ -85,7 +86,7 @@ function showNotFound(path: string): void {
 }
 
 function activate(restoreScroll: boolean): void {
-  const path = location.pathname;
+  const path = stripBase(location.pathname);
   const found = match(path);
   if (active) {
     scrolls.set(active.id + '|' + (history.state?.key ?? ''), stage.scrollTop);
@@ -129,8 +130,9 @@ export function navigate(url: string, replace = false): void {
     return;
   }
   const state = { key: Math.random().toString(36).slice(2) };
-  if (replace) history.replaceState(state, '', target.pathname + target.search + target.hash);
-  else history.pushState(state, '', target.pathname + target.search + target.hash);
+  const full = withBase(stripBase(target.pathname)) + target.search + target.hash;
+  if (replace) history.replaceState(state, '', full);
+  else history.pushState(state, '', full);
   activate(false);
 }
 
@@ -164,13 +166,14 @@ export function startRouter(stageEl: HTMLElement): void {
     const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
     if (!a || a.target === '_blank' || a.hasAttribute('download') || a.dataset.native !== undefined) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/embed/')) return;
+    const inner = stripBase(url.pathname);
+    if (url.origin !== location.origin || inner.startsWith('/api/') || inner.startsWith('/embed/')) return;
     e.preventDefault();
     if (url.pathname === location.pathname && url.search === location.search) {
       if (url.hash) location.hash = url.hash;
       return;
     }
-    navigate(url.pathname + url.search + url.hash);
+    navigate(inner + url.search + url.hash);
   });
   window.addEventListener('popstate', () => activate(true));
   activate(true);

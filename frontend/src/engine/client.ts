@@ -124,7 +124,7 @@ class EventStream {
 
   private connect(): void {
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = new WebSocket(`${proto}//${location.host}/api/events`);
+    const socket = new WebSocket(`${proto}//${location.host}${import.meta.env.BASE_URL.replace(/\/+$/, '')}/api/events`);
     this.socket = socket;
     socket.onopen = () => {
       this.retry = 0;
