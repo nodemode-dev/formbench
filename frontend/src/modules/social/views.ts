@@ -110,7 +110,9 @@ registerView({
     let next: number | null = null;
     let seq = 0;
     const list = h('div', { class: 'so-poll-list reserve', style: '--reserve: 16rem', 'aria-live': 'polite' });
-    const empty = h('p', { class: 'empty', hidden: true });
+    const emptyText = h('p', { class: 'fr-warm-line' });
+    const empty = h('div', { class: 'empty fr-warm', hidden: true }, emptyText,
+      h('div', { class: 'fr-warm-cta' }, h('a', { class: 'btn btn-primary', href: '/polls/new', text: 'Start a poll' })));
     const more = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Load more', hidden: true });
     const start = h('a', { class: 'btn btn-primary btn-small so-start', href: '/polls/new' }, icon('plus', 's'), 'Start a poll');
     const tabs = segmented<'open' | 'closed'>([{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }], 'open', (v) => { status = v; void load(); }, 'Poll status');
@@ -131,7 +133,7 @@ registerView({
     const paint = () => {
       keyed(list, items, { key: (p) => String(p.id), create: pollCard, update: patchCard });
       show(empty, !items.length);
-      setText(empty, status === 'open' ? 'No open polls match. Start one, or look at closed polls.' : 'No closed polls match.');
+      setText(emptyText, status === 'open' ? 'No open polls match. Start one, or look at closed polls.' : 'No closed polls match.');
       show(more, next !== null);
     };
     const params = () => ({ status, ...(scope ? { scope } : {}), ...(product ? { product } : {}) });
@@ -517,7 +519,9 @@ function feedList(params: () => Record<string, unknown>, live: () => boolean): {
   let seq = 0;
   let timer = 0;
   const list = h('ol', { class: 'so-feed' });
-  const empty = h('p', { class: 'empty', hidden: true, text: 'Nothing here yet.' });
+  const empty = h('div', { class: 'empty fr-warm', hidden: true },
+    h('p', { class: 'fr-warm-line', text: 'It is quiet in here. Test an app or report something and this fills up fast.' }),
+    h('div', { class: 'fr-warm-cta' }, h('a', { class: 'btn btn-primary', href: '/test', text: 'Start testing' }), h('a', { class: 'btn btn-ghost', href: '/reports', text: 'Report something' })));
   const more = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Load more', hidden: true });
   const pill = h('button', { class: 'so-new-pill', type: 'button', hidden: true });
   const paint = () => {

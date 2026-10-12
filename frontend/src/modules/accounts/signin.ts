@@ -24,6 +24,7 @@ const FALLBACK: PublicConfig = { name: 'FormRanker', version: '', env: '', publi
 
 interface Panel {
   el: HTMLElement;
+  setMode: (mode: 'join' | 'in') => void;
   setNext: (next: string) => void;
   setError: (code: string | null) => void;
   setReason: (text: string) => void;
@@ -104,18 +105,81 @@ function buildPanel(cfg: PublicConfig, done: (m: Me) => void): Panel {
     });
   });
 
-  const paneIn = h('div', { class: 'ac-pane' },
-    githubBlock('Links your reports and test results to your GitHub identity, so maintainers can follow up with you.'),
-    cfg.sign_in.github ? h('div', { class: 'ac-or' }, h('span', { text: 'or' })) : null,
-    h('div', { class: 'ac-group' }, passkeyBtn, h('p', { class: 'ac-note', text: 'Passkeys work without GitHub. Your device unlocks them with a fingerprint, face or PIN.' })));
-  const paneUp = h('div', { class: 'ac-pane', hidden: true },
-    githubBlock('Signing in with GitHub creates your account; your handle comes from your GitHub username.'),
-    cfg.sign_in.github ? h('div', { class: 'ac-or' }, h('span', { text: 'or create one with a passkey' })) : null,
-    h('div', { class: 'form' }, handleField, field('Display name', nameInput, 'Optional. Shown beside your handle.'), createBtn));
-  const seg = segmented<'in' | 'up'>([{ value: 'in', label: 'Sign in' }, { value: 'up', label: 'Create an account' }], 'in', (v) => {
-    show(paneIn, v === 'in');
-    show(paneUp, v === 'up');
-  }, 'Sign in or create an account');
+  passkeyBtn.classList.remove('btn-primary');
+  createBtn.classList.remove('btn-primary');
+  const emailInput = textInput({ maxLength: 120, placeholder: 'you@example.com', type: 'email', name: 'email' });
+  emailInput.autocomplete = 'email';
+  const joinPass = textInput({ type: 'password', maxLength: 200, name: 'new-password' });
+  joinPass.autocomplete = 'new-password';
+  const loginInput = textInput({ maxLength: 120, placeholder: 'handle or email', name: 'login' });
+  loginInput.autocomplete = 'username';
+  loginInput.spellcheck = false;
+  const loginPass = textInput({ type: 'password', maxLength: 200, name: 'current-password' });
+  loginPass.autocomplete = 'current-password';
+  const joinBtn = h('button', { class: 'btn btn-primary ac-wide', type: 'submit', text: 'Join free' });
+  const loginBtn = h('button', { class: 'btn btn-primary ac-wide', type: 'submit', text: 'Sign in' });
+  const joinForm = h('form', { class: 'form ac-pass', novalidate: true },
+    handleField,
+    field('Display name', nameInput, 'Optional. Shown beside your handle.'),
+    field('Email', emailInput, 'Optional. Lets you sign in with your email too.'),
+    field('Password', joinPass, 'At least 8 characters.'),
+    joinBtn);
+  const loginForm = h('form', { class: 'form ac-pass', novalidate: true, hidden: true },
+    field('Handle or email', loginInput),
+    field('Password', loginPass),
+    loginBtn);
+  joinForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const handle = handleInput.value.trim().replace(/^@/, '').toLowerCase();
+    const problem = handleProblem(handle);
+    if (problem) {
+      setText(hint, problem);
+      setAttr(hint, 'data-invalid', '');
+      handleInput.focus();
+      return;
+    }
+    if (joinPass.value.length < 8) return fail(new Error('Use a password of at least 8 characters.'));
+    const body: Record<string, string> = { handle, password: joinPass.value };
+    if (nameInput.value.trim()) body.display_name = nameInput.value.trim();
+    if (emailInput.value.trim()) body.email = emailInput.value.trim();
+    void busy(joinBtn, async () => {
+      try {
+        await postJSON('/api/auth/password/signup', body);
+        await finish();
+      } catch (err) {
+        fail(err);
+      }
+    });
+  });
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!loginInput.value.trim() || !loginPass.value) return fail(new Error('Enter your handle or email, and your password.'));
+    void busy(loginBtn, async () => {
+      try {
+        await postJSON('/api/auth/password/login', { login: loginInput.value.trim(), password: loginPass.value });
+        await finish();
+      } catch (err) {
+        fail(err);
+      }
+    });
+  });
+  const other = h('details', { class: 'ac-other' },
+    h('summary', { text: 'Other ways to sign in (optional)' }),
+    githubBlock('Links your reports and test results to your GitHub identity. Not needed.'),
+    h('div', { class: 'ac-group' }, passkeyBtn, createBtn,
+      h('p', { class: 'ac-note', text: 'Passkeys are optional. Creating one uses the handle typed in the Join form. Your device unlocks it with a fingerprint, face or PIN.' })));
+  let mode: 'join' | 'in' = 'join';
+  const seg = segmented<'join' | 'in'>([{ value: 'join', label: 'Join free' }, { value: 'in', label: 'Sign in' }], mode, (v) => setMode(v), 'Join or sign in');
+  function setMode(v: 'join' | 'in'): void {
+    mode = v;
+    seg.set(v);
+    show(joinForm, v === 'join');
+    show(loginForm, v === 'in');
+    show(passkeyBtn, v === 'in');
+    show(createBtn, v === 'join');
+    setText(reason, v === 'join' ? "Join FormRanker. It's free, and you can start testing in a minute." : 'Welcome back. Sign in with your handle or email and password.');
+  }
+  setMode('join');
 
   let dev: HTMLElement | null = null;
   if (cfg.sign_in.dev) {
@@ -135,9 +199,10 @@ function buildPanel(cfg: PublicConfig, done: (m: Me) => void): Panel {
       h('div', { class: 'ac-dev-row' }, devHandle, devRole, devBtn));
   }
 
-  const el = h('div', { class: 'ac-signin' }, reason, alert, seg.el, paneIn, paneUp, dev);
+  const el = h('div', { class: 'ac-signin' }, seg.el, reason, alert, joinForm, loginForm, other, dev);
   return {
     el,
+    setMode,
     setNext: (value) => {
       next = value;
       for (const a of githubLinks) setAttr(a, 'href', `/api/auth/github/start?next=${encodeURIComponent(next)}`);
@@ -147,7 +212,7 @@ function buildPanel(cfg: PublicConfig, done: (m: Me) => void): Panel {
       show(alert, !!code);
     },
     setReason: (text) => setText(reason, text),
-    focus: () => ((githubLinks[0] ?? passkeyBtn) as HTMLElement).focus(),
+    focus: () => (mode === 'join' ? handleInput : loginInput).focus(),
   };
 }
 
@@ -167,7 +232,7 @@ async function openSignIn(message: string): Promise<void> {
   });
   panel.setNext(location.pathname + location.search);
   if (message && !/^sign in to do this$/i.test(message)) panel.setReason(message);
-  dialog = openDialog({ title: 'Sign in to FormRanker', body: panel.el, onClose: () => { dialog = null; } });
+  dialog = openDialog({ title: 'Join or sign in', body: panel.el, onClose: () => { dialog = null; } });
   panel.focus();
 }
 
@@ -192,11 +257,12 @@ registerView({
     const signedIn = h('div', { class: 'card ac-signin-card', hidden: true }, h('p', null, 'You are signed in as ', who, '.'), h('div', { class: 'actions' }, cont, h('a', { class: 'btn btn-ghost', href: '/settings', text: 'Settings' })));
     const stage = h('div', { class: 'reserve ac-signin-stage', style: '--reserve: 26rem' }, slot, signedIn);
     root.appendChild(h('div', { class: 'page ac-signin-page' },
-      h('div', { class: 'page-head' }, h('h2', { class: 'page-title', text: 'Sign in' }), h('p', { class: 'lede', text: 'Test the Form apps, report what you find and help rank them.' })), stage));
+      h('div', { class: 'page-head' }, h('h2', { class: 'page-title', id: 'ac-heading', text: ctx.query.get('mode') === 'in' ? 'Sign in' : 'Join FormRanker' }), h('p', { class: 'lede', text: 'Test the Form apps, report what you find and help rank them.' })), stage));
     const refresh = () => {
       if (!panel) return;
       const m = me();
-      setText(who, m ? `${m.display_name || m.handle} (@${m.handle})` : '');
+      setText(document.getElementById('ac-heading'), new URLSearchParams(location.search).get('mode') === 'in' ? 'Sign in' : 'Join FormRanker');
+      setText(who,m ? `${m.display_name || m.handle} (@${m.handle})` : '');
       setAttr(cont, 'href', next);
       panel.setNext(next);
       panel.setError(error);
@@ -210,12 +276,14 @@ registerView({
         navigate(next, true);
       });
       slot.appendChild(panel.el);
+      panel.setMode(ctx.query.get('mode') === 'in' ? 'in' : 'join');
       refresh();
     });
     onMe(refresh);
     this.enter = (c) => {
       next = safeNext(c.query.get('next'));
       error = c.query.get('error');
+      panel?.setMode(c.query.get('mode') === 'in' ? 'in' : 'join');
       refresh();
     };
   },
