@@ -1,0 +1,354 @@
+import { registerView, render } from '../../app/registry';
+import { navigate } from '../../app/router';
+import { cmd } from '../../engine/client';
+import { productSync, products } from '../../engine/catalog';
+import type { CategoryDTO, Observed, ResultDTO, RowVerificationDTO, SessionDetailDTO, SessionDTO, SessionRowDTO, VerificationStatusDTO } from '../../engine/types';
+import { gradePill, observedLabel } from '../../ui/badges';
+import { h, setText, show, toggle } from '../../ui/dom';
+import { icon } from '../../ui/icons';
+import { confirmDialog, openDialog, toast } from '../../ui/overlay';
+import { OUTCOMES, fillMeter, impliedGrade, mark, num, plural } from './shared';
+
+interface RowView {
+  data: SessionRowDTO;
+  el: HTMLElement;
+  buttons: Map<Observed, HTMLButtonElement>;
+  noteBtn: HTMLButtonElement;
+  noteBox: HTMLElement;
+  note: HTMLTextAreaElement;
+  badge: HTMLElement;
+  seq: number;
+  lastSavedNote: string;
+}
+
+let api: { load: (id: number) => Promise<void>; on: () => void; off: () => void } | null = null;
+
+registerView({
+  id: 'test-session',
+  path: '/test/:session',
+  nav: 'test',
+  title: () => 'Test session',
+  mount(root) {
+    let detail: SessionDetailDTO | null = null;
+    let sessionId = 0;
+    let rows: RowView[] = [];
+    let active = -1;
+    let verification: Record<string, RowVerificationDTO> = {};
+    let off: (() => void) | null = null;
+    let loadSeq = 0;
+
+    const product = h('span', { class: 'ts-bar-app' });
+    const release = h('span', { class: 'ts-bar-release' });
+    const big = h('span', { class: 'ts-big', text: '0' });
+    const total = h('span', { class: 'ts-big-total', text: '/ 0' });
+    const prog = fillMeter();
+    const hint = h('span', { class: 'ts-bar-hint', text: 'Keys: j and k move, 1 to 5 record' });
+    const finishBtn = h('button', { class: 'btn btn-primary', type: 'button', text: 'Finish' }) as HTMLButtonElement;
+    const abandonBtn = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Abandon' }) as HTMLButtonElement;
+    const bar = h(
+      'div',
+      { class: 'ts-bar' },
+      h('div', { class: 'ts-bar-id' }, product, release),
+      h('div', { class: 'ts-bar-progress', 'aria-live': 'polite' }, big, total, h('span', { class: 'ts-bar-label', text: 'capabilities checked' })),
+      prog.el,
+      h('div', { class: 'ts-bar-actions' }, hint, abandonBtn, finishBtn),
+    );
+    const banner = h('p', { class: 'empty ts-banner', hidden: true });
+    const body = h('div', { class: 'ts-groups reserve', style: `--reserve: ${'24rem'}` });
+    root.appendChild(h('div', { class: 'page ts-page' }, bar, banner, body));
+
+    const isOpen = () => detail?.session.status === 'open';
+
+    const doneCount = () => rows.filter((r) => r.data.result && r.data.result.observed !== 'skip').length;
+    const patchProgress = () => {
+      if (!detail) return;
+      const done = doneCount();
+      setText(big, num(done));
+      setText(total, `/ ${num(detail.session.rows_total)}`);
+      prog.set(detail.session.rows_total ? (done / detail.session.rows_total) * 100 : 0);
+    };
+
+    const patchRow = (v: RowView) => {
+      const res = v.data.result;
+      for (const [o, b] of v.buttons) {
+        const on = String(res?.observed === o);
+        if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on);
+        b.disabled = !isOpen();
+      }
+      v.el.dataset.observed = res?.observed ?? '';
+      v.noteBtn.disabled = !res || !isOpen();
+      toggle(v.noteBtn, 'has-note', Boolean(res?.note));
+      const ver = verification[v.data.id];
+      const verified = Boolean(res && ver && ver.observed === res.observed);
+      show(v.badge, verified);
+    };
+
+    const setActive = (i: number, scroll = true) => {
+      if (!rows.length) return;
+      const next = Math.max(0, Math.min(rows.length - 1, i));
+      if (active >= 0 && rows[active]) toggle(rows[active].el, 'ts-active', false);
+      active = next;
+      toggle(rows[active].el, 'ts-active', true);
+      if (scroll) rows[active].el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+
+    const record = async (v: RowView, observed: Observed, noteOverride?: string) => {
+      if (!detail || !isOpen()) return;
+      const before = v.data.result;
+      const note = noteOverride ?? before?.note ?? '';
+      const optimistic: ResultDTO = before
+        ? { ...before, observed, note }
+        : ({ id: 0, session: sessionId, row: v.data.id, product: detail.session.product, release: detail.session.release, account: detail.session.account, observed, note, attachments: [], created_at: '', updated_at: '' } as ResultDTO);
+      v.data.result = optimistic;
+      const mine = ++v.seq;
+      patchRow(v);
+      patchProgress();
+      try {
+        const out = await cmd<{ result: ResultDTO; verification: RowVerificationDTO | null; session: SessionDTO }>('sessions.record', { session: sessionId, row: v.data.id, observed, note: note || undefined });
+        if (mine !== v.seq || !detail) return;
+        v.data.result = out.result;
+        v.lastSavedNote = out.result.note;
+        if (out.verification) verification[v.data.id] = out.verification;
+        else delete verification[v.data.id];
+        detail.session = out.session;
+        patchRow(v);
+        patchProgress();
+      } catch (e) {
+        if (mine !== v.seq) return;
+        v.data.result = before;
+        patchRow(v);
+        patchProgress();
+        toast((e as Error).message || 'That result could not be saved.', 'fault');
+      }
+    };
+
+    const buildRow = (data: SessionRowDTO): RowView => {
+      const buttons = new Map<Observed, HTMLButtonElement>();
+      const seg = h('div', { class: 'seg ts-outcomes', role: 'group', 'aria-label': `Outcome for ${data.feature}` });
+      const view = {} as RowView;
+      for (const o of OUTCOMES) {
+        const b = h('button', { type: 'button', 'aria-pressed': 'false', 'data-value': o.value, title: `${o.label} (${o.key})`, text: o.label }) as HTMLButtonElement;
+        b.addEventListener('click', () => {
+          setActive(rows.indexOf(view), false);
+          void record(view, o.value);
+        });
+        buttons.set(o.value, b);
+        seg.appendChild(b);
+      }
+      const noteBtn = h('button', { class: 'btn btn-ghost btn-small ts-note-btn', type: 'button', 'aria-expanded': 'false', disabled: true }, icon('edit', 's'), 'Note') as HTMLButtonElement;
+      const note = h('textarea', { class: 'input textarea ts-note', rows: '2', maxlength: '2000', placeholder: 'What happened? Steps, error messages, anything a maintainer can check.' }) as HTMLTextAreaElement;
+      const noteBox = h('div', { class: 'ts-note-box', hidden: true }, note);
+      const badge = h('span', { class: 'pill ts-verified', 'data-status': 'verified', hidden: true }, icon('verified', 's'), 'Verified');
+      noteBtn.addEventListener('click', () => {
+        const open = noteBox.hidden;
+        noteBox.hidden = !open;
+        noteBtn.setAttribute('aria-expanded', String(open));
+        if (open) note.focus();
+      });
+      note.addEventListener('blur', () => {
+        const res = view.data.result;
+        if (!res || note.value === view.lastSavedNote) return;
+        view.lastSavedNote = note.value;
+        void record(view, res.observed, note.value);
+      });
+      const el = h(
+        'div',
+        { class: 'ts-row', 'data-observed': '' },
+        h('div', { class: 'ts-row-main' }, h('span', { class: 'ts-feature', text: data.feature }), data.baseline_note ? h('span', { class: 'ts-baseline', text: data.baseline_note }) : null),
+        h('div', { class: 'ts-row-tools' }, gradePill(data.official), seg, noteBtn, badge),
+        noteBox,
+      );
+      el.addEventListener('focusin', () => setActive(rows.indexOf(view), false));
+      Object.assign(view, { data, el, buttons, noteBtn, noteBox, note, badge, seq: 0, lastSavedNote: data.result?.note ?? '' });
+      note.value = data.result?.note ?? '';
+      if (data.result?.note) {
+        noteBox.hidden = false;
+        noteBtn.setAttribute('aria-expanded', 'true');
+      }
+      return view;
+    };
+
+    const build = (d: SessionDetailDTO) => {
+      body.replaceChildren();
+      rows = [];
+      active = -1;
+      const cats = new Map<number, SessionRowDTO[]>();
+      for (const r of d.rows) cats.set(r.cat, [...(cats.get(r.cat) ?? []), r]);
+      const names: CategoryDTO[] = d.categories;
+      for (const [cat, list] of cats) {
+        const group = h('div', { class: 'ts-rows' });
+        for (const r of list) {
+          const v = buildRow(r);
+          rows.push(v);
+          group.appendChild(v.el);
+        }
+        const done = list.length;
+        body.appendChild(h('section', { class: 'ts-group' }, h('h2', { class: 'ts-group-title' }, names[cat]?.name ?? 'Capabilities', h('small', { text: plural(done, 'row') })), group));
+      }
+      body.classList.remove('reserve');
+      rows.forEach(patchRow);
+      patchProgress();
+      if (rows.length) setActive(0, false);
+    };
+
+    const counts = () => {
+      const c: Record<string, number> = { works: 0, partial: 0, broken: 0, missing: 0, skip: 0 };
+      for (const r of rows) if (r.data.result) c[r.data.result.observed] += 1;
+      return c;
+    };
+
+    const openFinish = () => {
+      if (!detail || !isOpen()) return;
+      const d = detail;
+      const c = counts();
+      const untouched = rows.length - Object.values(c).reduce((a, b) => a + b, 0);
+      const figs = h('div', { class: 'figs ts-finish-figs' });
+      for (const o of OUTCOMES) figs.appendChild(h('div', { class: 'fig' }, h('span', { class: 'fig-value ts-num', text: String(c[o.value]) }), h('span', { class: 'fig-note', text: o.label })));
+      figs.appendChild(h('div', { class: 'fig' }, h('span', { class: 'fig-value ts-num', text: String(untouched) }), h('span', { class: 'fig-note', text: 'Not marked' })));
+      const summary = h('textarea', { class: 'input textarea', rows: '3', maxlength: '2000', placeholder: 'Optional: how did the run go?' }) as HTMLTextAreaElement;
+      const mism = h('div', { class: 'ts-mism' });
+      const stage1 = h('div', { class: 'form' }, h('p', { class: 'dialog-text', text: untouched ? `${plural(untouched, 'capability', 'capabilities')} will be left unmarked. You can finish now and start another session later.` : 'Everything is marked. Nice work.' }), figs, summary);
+      const stage2 = h('div', { class: 'form', hidden: true }, mism);
+      const go = h('button', { class: 'btn btn-primary', type: 'button', text: 'Finish session' }) as HTMLButtonElement;
+      const cancel = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Keep testing' });
+      const done = h('button', { class: 'btn btn-primary', type: 'button', text: 'Done', hidden: true }) as HTMLButtonElement;
+      const foot = h('div', { class: 'actions' }, cancel, go, done);
+      const dlg = openDialog({ title: 'Finish this session', body: h('div', { class: 'ts-finish' }, stage1, stage2, foot), wide: true });
+      cancel.addEventListener('click', () => dlg.close());
+      done.addEventListener('click', () => {
+        dlg.close();
+        navigate('/test');
+      });
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        try {
+          const out = await cmd<{ session: SessionDTO; verified_rows: string[]; mismatches: { row: string; feature: string; observed: Observed; official: string }[] }>('sessions.finish', { session: sessionId, summary: summary.value.trim() || undefined });
+          d.session = out.session;
+          rows.forEach(patchRow);
+          showBanner();
+          mism.replaceChildren(
+            h('p', { class: 'dialog-text', text: `Session finished. ${plural(out.verified_rows.length, 'result')} verified by a second tester so far.` }),
+            out.mismatches.length
+              ? h('h3', { class: 'ts-mism-title', text: `${plural(out.mismatches.length, 'difference')} from the official grade` })
+              : h('p', { class: 'empty', text: 'Everything you saw matches the official grades.' }),
+            ...out.mismatches.map((m) => {
+              const grade = impliedGrade(m.observed);
+              const ev = h('textarea', { class: 'input textarea', rows: '2', placeholder: 'Evidence a maintainer can check' }) as HTMLTextAreaElement;
+              ev.value = rows.find((r) => r.data.id === m.row)?.data.result?.note ?? '';
+              const propose = h('button', { class: 'btn btn-small', type: 'button', text: 'Propose this grade' }) as HTMLButtonElement;
+              propose.addEventListener('click', async () => {
+                if (!grade) return;
+                if (!ev.value.trim()) {
+                  toast('Add a line of evidence first.', 'fault');
+                  ev.focus();
+                  return;
+                }
+                propose.disabled = true;
+                try {
+                  await cmd('proposals.create', { row: m.row, grade, evidence: ev.value.trim(), release: d.session.release });
+                  setText(propose, 'Proposed');
+                  toast('Thanks, a maintainer will review your proposal.', 'ok');
+                } catch (e) {
+                  propose.disabled = false;
+                  toast((e as Error).message, 'fault');
+                }
+              });
+              return h(
+                'div',
+                { class: 'ts-mism-row' },
+                h('div', { class: 'ts-mism-head' }, h('strong', { text: m.feature }), h('span', { class: 'ts-mism-vs' }, 'Official ', gradePill(m.official), ' You saw ', h('span', { class: 'pill', 'data-observed': m.observed, text: observedLabel(m.observed) }))),
+                ev,
+                h('div', { class: 'actions' }, grade ? propose : null, render('reportButton', { product: d.session.product, row: m.row, kind: 'bug', label: 'Report a bug' })),
+              );
+            }),
+          );
+          show(stage1, false);
+          show(stage2, true);
+          show(go, false);
+          show(cancel, false);
+          show(done, true);
+        } catch (e) {
+          go.disabled = false;
+          toast((e as Error).message, 'fault');
+        }
+      });
+    };
+
+    const showBanner = () => {
+      if (!detail) return;
+      const s = detail.session.status;
+      show(banner, s !== 'open');
+      setText(banner, s === 'finished' ? 'This session is finished. Results are locked; start a new session to test again.' : s === 'abandoned' ? 'This session was abandoned.' : '');
+      finishBtn.disabled = s !== 'open';
+      abandonBtn.disabled = s !== 'open';
+      show(hint, s === 'open');
+    };
+
+    finishBtn.addEventListener('click', openFinish);
+    abandonBtn.addEventListener('click', async () => {
+      if (!detail || !isOpen()) return;
+      if (!(await confirmDialog('Abandon this session?', 'Your recorded results stay, but the session closes.', 'Abandon', true))) return;
+      try {
+        detail.session = await cmd<SessionDTO>('sessions.abandon', { session: sessionId });
+        showBanner();
+        rows.forEach(patchRow);
+      } catch (e) {
+        toast((e as Error).message, 'fault');
+      }
+    });
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (document.querySelector('.dialog-wrap')) return;
+      if (e.key === 'j') setActive(active + 1);
+      else if (e.key === 'k') setActive(active - 1);
+      else if (/^[1-5]$/.test(e.key) && active >= 0 && isOpen()) void record(rows[active], OUTCOMES[Number(e.key) - 1].value);
+      else return;
+      e.preventDefault();
+    };
+
+    const load = async (id: number) => {
+      const mine = ++loadSeq;
+      try {
+        const [d, ver] = await Promise.all([cmd<SessionDetailDTO>('sessions.get', { session: id }), products()]);
+        if (mine !== loadSeq) return;
+        void ver;
+        detail = d;
+        sessionId = id;
+        const p = productSync(d.session.product);
+        product.replaceChildren(p ? mark(p, false) : d.session.product);
+        setText(release, `Release ${d.session.release}`);
+        const status = await cmd<VerificationStatusDTO>('verification.status', { product: d.session.product, release: d.session.release }).catch(() => null);
+        verification = status?.rows ?? {};
+        build(d);
+        showBanner();
+      } catch (e) {
+        body.classList.remove('reserve');
+        body.replaceChildren(h('p', { class: 'empty', text: (e as Error).message || 'This session could not be loaded.' }));
+      }
+    };
+
+    api = {
+      load,
+      on: () => {
+        off?.();
+        document.addEventListener('keydown', onKey);
+        off = () => document.removeEventListener('keydown', onKey);
+      },
+      off: () => {
+        off?.();
+        off = null;
+      },
+    };
+  },
+  enter(ctx) {
+    const id = Number(ctx.params.session);
+    if (Number.isFinite(id)) void api?.load(id);
+    api?.on();
+  },
+  leave() {
+    api?.off();
+  },
+});
