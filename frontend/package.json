@@ -1,0 +1,25 @@
+{
+  "name": "formranker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "FormRanker · parity, testing, feedback and rankings for the Form app family",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "markdown-it": "15.0.2"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.2.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

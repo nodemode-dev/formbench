@@ -1,0 +1,288 @@
+# Contracts
+
+The seams every FormRanker module builds against. Backend modules register commands, hooks, routes and target kinds; frontend modules register views, components and panel contributions. Nothing in the core changes when a feature is added. Read this page before touching any module.
+
+## Laws (binding, from dev-rules)
+
+- **SEDO.** New files are fine. Edits to an existing file are single-region, hand-made replacements against text read in the same turn. No rewrites of working files, no `sed -i`, no patch or diff application, no scripts that write source files, no codemods.
+- **Zero DOM flash, flicker or re-render.** Build a view's DOM once at mount; afterwards patch the one node that changed (`setText`, `setAttr`, `toggle`, `show`, `keyed`). Never assign `innerHTML` to a container that is already on screen. Reserve space before async content arrives (`min-height`, fixed sizes, `tabular-nums`). No loading indicator for the first 300 ms; one that appears stays 250 ms (`delayedIndicator`, `busy`). Lists patch keyed items in place. Scroll, focus, selection and typed input survive every update.
+- **Stacking.** Every `z-index` is `var(--z-*)` from `design/tokens.css`. Anything that escapes its container renders into `#fr-overlay-root` (use `openDialog`, `openPopover`, `toast`).
+- **Icons.** Inline `currentColor` SVG only, through `icon()` / `iconHTML()` in `frontend/src/ui/icons.ts`. No icon packages, no brand logos.
+- **No emoji anywhere** (code, UI copy, markdown, commit messages). **No U+2014 em dash in markdown**; use the interpunct `·` or restructure.
+- **Near-zero comments.** No commented-out code. Rationale goes in `HASHOUT_LOG.md` (the orchestrator folds module notes in).
+- **No self-authored tests.** No test files, harnesses or runners in the repo. Verification is done by running the app; scratch scripts live outside the repo.
+- **Tokens only.** Colours, spacing, radii and type come from `design/tokens.css` (vendored unchanged from formai_dev) and `frontend/src/styles/fr-tokens.css`.
+- **Versions** are `v*.*.*` with dots. Dependencies are pinned and license-cleared; do not add one without the orchestrator.
+
+## Backend
+
+### Commands
+
+`backend/app/engine/commands.py` owns the registry. Every action is a function decorated with `@command` in a module named `backend/app/engine/cmd_<domain>.py`; `app.engine.discovery` imports every `cmd_*` module at boot, so a new module needs no registration anywhere else.
+
+```python
+from app.engine.commands import Ctx, CommandError, command
+
+@command("reports.submit", "File a bug, feature request, idea or site feedback",
+         {"kind": {"type": "string", "required": True, "enum": ["bug", "feature", "feedback", "idea"]},
+          "title": {"type": "string", "required": True, "maxLength": 200}},
+         role="tester", scope="report", tool="submit_report", rate="10/hour",
+         when="Use when the person found a problem or wants something added.")
+def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
+```
+
+- `params`: JSON-schema-ish dict per parameter (`type` string, integer, number, boolean, array, object; `required`; `enum`; `maxLength`; `description`; `items`). Unknown parameters are refused.
+- `mutates` defaults to True. `role` defaults to `visitor` for reads and `tester` for writes. Roles rank `banned < visitor < tester < verified < maintainer < admin`.
+- `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
+- `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
+- `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.
+- The handler receives `ctx: Ctx` first: `ctx.db` (a SQLAlchemy session, committed by dispatch on success and rolled back on error), `ctx.account` (or None), `ctx.via` (`window`, `api`, `mcp`, `cli`), `ctx.scopes`, `ctx.ip`, `ctx.operator` (True for the local CLI, which acts as admin). `ctx.require(role)` returns the account or raises 401/403. `ctx.at_least(role)` tests. `ctx.emit(type, audience=None, **payload)` queues a live event that is published only after the transaction commits.
+- Errors: raise `CommandError(message, status)` with 404 not found, 409 conflict, 422 invalid, 403 forbidden. Messages are plain sentences shown to people.
+- Return plain JSON-able dicts and lists. Times are ISO strings via `app.core.db.iso()`. Account references always use `app.engine.dto.account_ref()`.
+- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formranker cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`).
+
+### Shared helpers
+
+| Module | Use |
+| --- | --- |
+| `app.core.db` | `Base`, `now()`, `iso()`, `new_session()`, `session()` |
+| `app.core.config` | every `FR_*` setting |
+| `app.core.security` | `random_token`, `hash_token`, `new_api_token`, `sign`/`unsign` (HMAC, TTL) |
+| `app.core.events` | `publish` (use `ctx.emit` inside commands) |
+| `app.core.lifecycle` | `on_startup(order)`, `on_shutdown`, `context` (async context managers run for the app's life), `route` (extra Starlette routes, used by `/mcp`) |
+| `app.core.spa` | `register_meta(fn)` returns Open Graph meta for a path |
+| `app.engine.identity` | `resolve(request)`, `start_session(db, account, response, request, method)`, `end_session` |
+| `app.engine.targets` | `parse`, `resolve`, `require` for refs such as `report:12`, `row:formvis.r001`, `product:formvis`, `comment:5`, `poll:3`, `session:7`, `account:handle`, `ticket:4` |
+| `app.engine.activity` | `record(ctx, kind, target=, product=, data=)`, `notify(ctx, account_id, kind, target=, data=)`, `notify_followers(ctx, target, kind, data=)`, `award(ctx, account_id, reason, target=)` with reasons in `POINTS` |
+| `app.engine.settings` | `get(db, key)`, `put`, `snapshot`; keys in `DEFAULTS` |
+| `app.engine.hooks` | `@on(name)` and `fire(name, ctx, **kw)` for cross-module reactions |
+| `app.engine.dto` | `account_ref`, `account_by_id`, `accounts_by_ids`, `attachment`, `clamp` |
+
+### Hooks
+
+Fired synchronously inside the transaction that caused them. Handlers live in `cmd_*` modules (or modules they import) so discovery loads them.
+
+| Hook | Keyword arguments | Fired by |
+| --- | --- | --- |
+| `report.created` | `report` | reports |
+| `report.verified` | `report` | reports (consensus or maintainer) |
+| `report.status` | `report`, `before`, `after` | reports, tickets |
+| `row.updated` | `row`, `before`, `after`, `reason` | parity |
+| `release.published` | `product`, `version` | tickets (webhook, refresh, manual) |
+| `session.finished` | `session` | testing |
+| `result.recorded` | `result` | testing |
+| `proposal.resolved` | `proposal` | parity |
+
+### Live events
+
+Published on `WS /api/events` after commit. Payloads carry ids and counts, never private data; `audience=account_id` limits an event to that account's sockets.
+
+| Type | Payload |
+| --- | --- |
+| `activity` | `id, kind, product, target, at` |
+| `notification` (audience) | `id, kind, target` |
+| `reputation` (audience) | `reputation, role` |
+| `vote` | `target, tally` (TallyDTO without `mine`) |
+| `comment` | `target, id, action` (added, edited, deleted, hidden) |
+| `report` | `id, action, product, status` |
+| `poll` | `id, action, ballots` |
+| `row` | `id, product, action` (updated, verified) |
+| `comparison` | `product, action` (updated, reverify) |
+| `session` | `id, product, action, rows_done` |
+| `ticket` | `report, state, url` |
+| `product` | `id, action` |
+| `settings.changed` | `key` |
+
+### Data model
+
+All tables live in `backend/app/models/` (one file per domain, already written): `account.py` (accounts, sessions, api_tokens, passkeys, auth_challenges), `parity.py` (products, comparisons, rows, sources, row_revisions, grade_proposals), `report.py` (reports, report_rows, reproductions, status_changes, comments, flags), `social.py` (votes, polls, poll_options, poll_ballots, follows, activities, notifications, reputation_events), `testing.py` (test_sessions, results, row_verifications), `ticket.py` (tickets, webhook_deliveries, releases), `core.py` (settings, attachments). A module may add a column to its own domain file only, additively. Do not create Alembic migrations; the orchestrator generates one baseline at the end.
+
+## Command catalogue
+
+DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results must match them field for field.
+
+### Parity · `cmd_parity.py` (owner: parity-engine)
+
+| Command | Role, scope | Params | Returns |
+| --- | --- | --- | --- |
+| `products.list` | visitor | `group?` | `ProductDTO[]` sorted by group then `sort` |
+| `products.get` | visitor | `product` | `ProductDTO` |
+| `products.update` | admin, admin | `product`, `name?`, `repository?`, `hue?`, `status?`, `group?`, `release_version?`, `release_url?`, `release_date?` | `ProductDTO` |
+| `comparisons.get` | visitor | `product` | `ComparisonDTO` |
+| `overview.get` | visitor | none | `OverviewDTO` |
+| `rows.get` | visitor | `row` | `RowDetailDTO` |
+| `rows.history` | visitor | `row`, `limit?` | `RowRevisionDTO[]` |
+| `rows.update` | maintainer, maintain | `row`, `reason` (required), `lane?` (default `m`), `grade?`, `evidence?`, `feature?`, `baseline_note?`, `sources?`, `confidence?`, `scored?` | `RowDTO` |
+| `rows.create` | maintainer, maintain | `product`, `cat`, `feature`, `grade`, `reason`, `evidence?`, `baseline_note?` | `RowDTO` |
+| `proposals.create` | tester, test | `row`, `grade`, `evidence`, `lane?`, `release?` | `ProposalDTO` |
+| `proposals.list` | visitor | `product?`, `status?`, `limit?` | `ProposalDTO[]` |
+| `proposals.resolve` | maintainer, maintain | `proposal`, `decision` (accept, reject), `note?` | `ProposalDTO` |
+| `search.query` | visitor | `q`, `limit?` | `SearchDTO` |
+| `parity.import_legacy` | admin, admin | `file?`, `write_json?` | import summary |
+| `parity.verify_import` | visitor | none | per-product expected versus actual scores and a mismatch count |
+| `parity.import` | admin, admin | `product?` | upsert from `data/parity/*.json` |
+| `parity.export` | admin, admin | `product?` | written paths |
+
+Official score per lane: Full 1, Partial 0.5, None 0, over scored rows (the v3.1 method). `ProductDTO.official` is the Form lane's score. Archive pages are served verbatim at `GET /api/archive/v3.1/{product}`.
+
+### Accounts · `cmd_account.py`, `routers/auth.py` (owner: accounts)
+
+| Command | Role, scope | Params | Returns |
+| --- | --- | --- | --- |
+| `account.me` | visitor | none | `Me` or null |
+| `account.update` | tester, report | `display_name?`, `bio?`, `links?` | `Me` |
+| `account.get` | visitor | `handle` | `Profile` |
+| `accounts.list` | admin, admin | `q?`, `role?`, `limit?` | `AccountRef[]` |
+| `roles.set` | admin, admin | `handle`, `role` | `AccountRef` |
+| `tokens.list` | tester, read | none | `TokenDTO[]` |
+| `tokens.create` | tester (window or CLI only) | `name`, `scopes`, `expires_days?` | `{ token, info: TokenDTO }`, the token shown once |
+| `tokens.revoke` | tester | `id` | `{ ok }` |
+| `passkeys.list` / `passkeys.rename` / `passkeys.remove` | tester | `id`, `name` | `PasskeyDTO[]` / `PasskeyDTO` / `{ ok }` |
+
+HTTP: `GET /api/auth/github/start?next=`, `GET /api/auth/github/callback`, `POST /api/auth/passkey/{register,login,signup}/{options,verify}`, `POST /api/auth/dev` (only with `FR_DEV_LOGIN=1` outside production), `POST /api/auth/logout`. First sign-in assigns `admin` or `maintainer` when the GitHub login or handle is in `FR_ADMINS` or `FR_MAINTAINERS`.
+
+### Reports, comments, flags, attachments · `cmd_report.py`, `routers/attachments.py` (owner: reports)
+
+| Command | Role, scope | Params | Returns |
+| --- | --- | --- | --- |
+| `reports.list` | visitor | `kind?`, `product?`, `site?`, `status?` (a status or `active`), `sort?` (top, new, reproduced, updated), `q?`, `author?`, `row?`, `cursor?`, `limit?` | `Page<ReportDTO>` with `total` |
+| `reports.get` | visitor | `report` | `ReportDetailDTO` |
+| `reports.submit` | tester, report, `10/hour` | `kind`, `title`, `product?`, `site?`, `body?`, `release?`, `environment?`, `steps?`, `expected?`, `actual?`, `severity?`, `rows?`, `attachments?`, `session?` | `{ report: ReportDTO, similar: ReportRef[] }` |
+| `reports.similar` | visitor | `title`, `product?`, `kind?` | `ReportRef[]` |
+| `reports.update` | author in edit window, or maintainer | `report`, editable fields | `ReportDTO` |
+| `reports.reproduce` | tester, test | `report`, `release?`, `environment?`, `note?`, `session?` | `{ report, reproduction }` |
+| `reports.unreproduce` | tester, test | `report` | `ReportDTO` |
+| `reports.set_status` | maintainer, maintain | `report`, `status`, `note?`, `fixed_in?` | `ReportDTO` |
+| `reports.mark_duplicate` | maintainer, maintain | `report`, `of` | `ReportDTO` |
+| `reports.verify` | maintainer, maintain | `report` | `ReportDTO` |
+| `reports.counts` | visitor | `product?` | `{ products: {id: {open_bugs, verified_bugs, features, total}}, rows: {row_id: open_count} }` (rows only with `product`) |
+| `comments.list` | visitor | `target` | `CommentDTO[]` oldest first |
+| `comments.add` | tester, report, `30/hour` | `target`, `body`, `parent?` | `CommentDTO` |
+| `comments.edit` / `comments.delete` | author or maintainer | `comment`, `body` | `CommentDTO` / `{ ok }` |
+| `flags.create` | tester, report | `target`, `reason` | `{ ok }` |
+| `flags.list` | maintainer, maintain | `status?` | `FlagDTO[]` |
+| `flags.resolve` | maintainer, maintain | `flag`, `action` (dismiss, hide, delete), `note?` | `FlagDTO` |
+| `attachments.get` | visitor | `ids` | `AttachmentDTO[]` |
+
+`POST /api/attachments` (multipart `file`, signed in, size cap `FR_MAX_UPLOAD_MB`, types png, jpeg, webp, gif, mp4, webm, txt, log, json) returns `AttachmentDTO`; `GET /api/attachments/{id}/{name}` serves it (images inline, everything else as a download, `nosniff`).
+
+A bug is **verified** when `verify.min_independent` distinct accounts (the author plus reproducers) report it on the same release, or a maintainer verifies it, or a reproduction from an agent session by a verified tester counts when `verify.agent_counts` is on. Verification sets status `verified` (from open or triaged), fires `report.verified`, awards `report_verified` to the author and `reproduction_counted` to reproducers, records activity and notifies the author and followers. Status lifecycle: open, triaged, verified, in_progress, fixed (with `fixed_in`, awaiting verification), verified_fixed, roadmap (with a reason), wont_fix (with a reason), duplicate, closed.
+
+### Social · `cmd_social.py` (owner: social)
+
+| Command | Role, scope | Params | Returns |
+| --- | --- | --- | --- |
+| `votes.cast` | tester, report, `120/hour` | `target`, `dimension` (up, stance, matters, rating), `value?` (1 or 0 for up and matters; 1 to 5 for rating; 0 clears), `stance?` (agree, disagree, or null to clear), `grade?` (with disagree) | `TallyDTO` |
+| `votes.tally` | visitor | `targets` (array, max 400) | `{ target: TallyDTO }` |
+| `polls.list` | visitor | `status?` (open, closed, all), `scope?`, `product?`, `cursor?`, `limit?` | `Page<PollDTO>` |
+| `polls.get` | visitor | `poll` | `PollDTO` |
+| `polls.create` | role from `polls.min_role`, report | `question`, `options` (2 to 10), `kind`, `description?`, `product?`, `site?`, `closes_at?`, `results_visibility?`, `max_choices?`, `official?` (maintainer) | `PollDTO` |
+| `polls.vote` | tester, report | `poll`, `choices` (option ids, ordered for ranked) | `PollDTO` |
+| `polls.close` | author or maintainer | `poll` | `PollDTO` |
+| `follows.set` | tester, report | `target`, `on` | `{ target, on, followers }` |
+| `follows.state` | visitor | `targets` | `{ target: FollowStateDTO }` |
+| `follows.list` | tester, read | none | `{ target, title, url, kind }[]` |
+| `feed.list` | visitor | `scope?` (all, following, product), `product?`, `kinds?`, `cursor?`, `limit?` | `Page<ActivityDTO>` |
+| `notifications.list` | tester, read | `unread_only?`, `cursor?`, `limit?` | `Page<NotificationDTO>` plus `unread` |
+| `notifications.read` | tester, read | `ids?`, `all?` | `{ unread }` |
+| `leaderboards.people` | visitor | `kind` (testers, reporters) | `LeaderPersonDTO[]` |
+
+Valid dimensions: `up` on report, comment and poll targets; `stance` and `matters` on rows; `rating` on products. Nobody votes on their own report or comment (409). A comment upvote awards `comment_upvoted` once per voter. Ranked polls count Borda points (first choice gets n points for n options).
+
+### Testing and rankings · `cmd_testing.py` (owner: testing)
+
+| Command | Role, scope | Params | Returns |
+| --- | --- | --- | --- |
+| `sessions.start` | tester, test, `20/hour` | `product`, `release?` (defaults to the product's release), `environment?`, `mode?` (manual, agent), `agent?` (`{client, model}`), `rows?`, `categories?` | `SessionDetailDTO` |
+| `sessions.get` | visitor | `session` | `SessionDetailDTO` |
+| `sessions.list` | visitor | `product?`, `account?` (handle), `mine?`, `status?`, `cursor?`, `limit?` | `Page<SessionDTO>` |
+| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `attachments?` | `{ result, verification, session }` |
+| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, verified_rows, mismatches: {row, feature, observed, official}[] }` |
+| `sessions.abandon` | owner, test | `session` | `SessionDTO` |
+| `results.for_row` | visitor | `row`, `release?` | `RowResultsDTO` |
+| `verification.status` | visitor | `product`, `release?` | `VerificationStatusDTO` |
+| `verification.set` | maintainer, maintain | `row`, `observed`, `release?` | `RowVerificationDTO` |
+| `rankings.get` | visitor | `by?` (official, community, satisfaction, momentum, bugs) | `{ by, items: RankingDTO[] }` |
+| `leaderboards.rows` | visitor | `kind` (gaps, broken), `product?`, `limit?` | `LeaderRowDTO[]` |
+
+A row result is **verified** for a release when `verify.min_independent` distinct accounts observed the same outcome, or a maintainer set it, or an agent session by a verified tester with a transcript observed it (when `verify.agent_counts`). Community-verified parity: works 1, partial 0.5, broken and missing 0, over scored rows that have a verified outcome for the product's current release; `coverage_pct` is verified rows over scored rows. It is always shown beside the official score and never changes it. On `release.published` the testing module flags the comparison for re-verification and notifies followers of the product.
+
+### Tickets and releases · `cmd_ticket.py`, `routers/github_hooks.py` (owner: tickets)
+
+| Command | Role, scope | Params | Returns |
+| --- | --- | --- | --- |
+| `tickets.open` | maintainer, maintain | `report`, `repo?` (`owner/name`, defaults to the product repository) | `TicketDTO` |
+| `tickets.get` | visitor | `report` | `TicketDTO` or null |
+| `tickets.list` | maintainer, maintain | `state?`, `product?`, `cursor?`, `limit?` | `Page<TicketDTO>` |
+| `tickets.sync` | maintainer, maintain | `ticket` | `TicketDTO` |
+| `tickets.preview` | maintainer, maintain | `report` | `{ repo, title, body, labels }` |
+| `releases.list` | visitor | `product` | `ReleaseDTO[]` newest first |
+| `releases.refresh` | maintainer, maintain | `product?` | `{ checked, added: ReleaseDTO[] }` |
+| `releases.add` | maintainer, maintain | `product`, `version`, `url?`, `notes?`, `published_at?` | `ReleaseDTO` |
+
+GitHub App credentials (`FR_GITHUB_APP_ID`, `FR_GITHUB_APP_PRIVATE_KEY_FILE`) or a token (`FR_GITHUB_TOKEN`) open issues; without either, tickets stay `pending` with the issue text ready to copy. `POST /api/hooks/github` verifies `X-Hub-Signature-256` with `FR_GITHUB_WEBHOOK_SECRET`, deduplicates by delivery id, maps `issues` closed to report `fixed` (awaiting verification) and reopened back to `in_progress`, and turns `release` published into `release.published`.
+
+### System · `cmd_system.py` (owner: orchestrator)
+
+`system.info`, `settings.get`, `settings.set`.
+
+## Frontend
+
+### Modules
+
+Every feature lives in `frontend/src/modules/<domain>/index.ts`, loaded eagerly by `import.meta.glob` in `main.ts`. A module registers what it contributes and imports nothing from another module. CSS for a module lives beside it and is imported by its `index.ts`.
+
+### Registry (`frontend/src/app/registry.ts`)
+
+- `registerView({ id, path, nav?, title(ctx), mount(root, ctx), enter?(ctx), leave?() })`. `mount` runs once, the first time the route is visited, into a dedicated `<section>` that stays in the DOM; `enter` runs on every activation with fresh params and query. Paths use `:param`; static segments win over params.
+- Components shared across modules are provided by their owner with `provide(name, factory)` and used by others with `render(name, ...args)` (an empty hidden placeholder when absent). Names and signatures are the `Components` interface: `comments`, `upvote`, `stance`, `rating`, `follow`, `flag`, `attachmentPicker`, `attachmentList`, `ticket`, `bell`, `account`, `reportButton`.
+- Panels contributed into other pages: `contribute(point, { id, label, order, icon?, minRole?, render })` for `admin.panels`, `mod.panels`, `settings.panels`, `profile.tabs` (gets `Profile`), `row.panels` (gets `RowDTO`, `ProductDTO`), `product.panels` (gets `ProductDTO`), `report.panels` (gets `ReportDTO`), `account.menu`.
+
+### Engine client
+
+- `cmd<T>(id, params)` posts to `/api/commands/{id}` with the client header; failures throw `EngineError(message, command, status)`. A 401 dispatches `fr:auth-required`, which the accounts module answers with the sign-in dialog.
+- `events.on(type, fn)` subscribes to live events; `events.reconnect()` after sign-in or sign-out (done by `setMe`).
+- `session.ts`: `me()`, `setMe()`, `onMe(fn)`, `atLeast(role)`, `requireSignIn(reason)`, `ready`. It mirrors `data-signed-in` and `data-role` onto `<html>` and caches them for `prepaint.js`, so role-gated chrome is right on first paint.
+- `catalog.ts`: `products()` (cached `products.list`), `product(id)`, `productSync(id)`.
+
+### UI kit (`frontend/src/ui/`)
+
+`dom.ts` (`h`, `append`, `setText`, `setAttr`, `toggle`, `show`, `keyed`, `delayedIndicator`, `busy`), `icons.ts`, `format.ts` (`relTime`, `shortDate`, `dateTime`, `num`, `pct`, `pts`, `plural`, `joinAnd`, `timeEl`), `markdown.ts` (`markdown`, `markdownHTML`, `plainText`; raw HTML disabled), `overlay.ts` (`openDialog`, `confirmDialog`, `openPopover`, `toast`), `badges.ts` (`gradePill`, `observedPill`, `statusPill`, `roleBadge`, `productChip`, `avatar`, `accountLink`, `STATUS_LABEL`), `fields.ts` (`field`, `textInput`, `textArea`, `select`, `productSelect`, `segmented`, `checkbox`, `detectOS`).
+
+Shared classes in `styles/fr-ui.css`: `page`, `page-head`, `page-title`, `lede`, `eyebrow`, `section`, `section-head`, `section-title`, `card`, `card-hue`, `grid-tiles`, `empty`, `reserve` (with `--reserve`), `btn`, `btn-primary`, `btn-small`, `btn-ghost`, `btn-danger`, `link-btn`, `actions`, `pill` (`data-grade`, `data-observed`, `data-status`), `chip` (with `data-product` for the app's hue), `avatar`, `who`, `role-badge`, `field`, `input`, `textarea`, `select`, `check-row`, `form`, `form-row`, `seg`, `tabs`, `tab`, `table`, `table-wrap`, `meter` (`m-full`, `m-part`, `m-none`), `figs`, `fig`, `fig-value`, `fig-note`, `list`, `list-row`, `list-main`, `list-title`, `list-meta`, `counter`, `md`, `menu`, `menu-item`, `menu-sep`.
+
+### Routes
+
+| Path | View | Owner |
+| --- | --- | --- |
+| `/` | Overview | parity-views |
+| `/compare`, `/compare/:product` (query `row`, `tab`) | Comparison | parity-views |
+| `/about` | How scoring works | parity-views |
+| `/rankings` | Rankings and leaderboards | testing |
+| `/test`, `/test/:session` | Test runner | testing |
+| `/reports`, `/reports/new`, `/reports/:id` | Reports | reports |
+| `/polls`, `/polls/new`, `/polls/:id` | Polls | social |
+| `/pulse` | Activity feed | social |
+| `/u/:handle` | Profile | accounts |
+| `/signin` | Sign in | accounts |
+| `/settings`, `/admin`, `/mod` | Tabbed shells fed by contributions | orchestrator |
+
+### Shell slots
+
+The account button mounts into `#fr-slot-account-in` and the notification bell into `#fr-slot-bell` (both 36 by 36, shown only when `<html data-signed-in>`), so signing in never shifts the bar.
+
+## Ownership
+
+| Module | Backend | Frontend |
+| --- | --- | --- |
+| orchestrator | `app/core/*`, `app/engine/{commands,discovery,identity,targets,activity,settings,hooks,dto}.py`, `app/models/*`, `app/routers/{commands,events,system}.py`, `app/main.py`, `app/cli.py`, `cmd_system.py` | `src/app/*`, `src/engine/*`, `src/ui/*`, `src/styles/*`, `src/main.ts`, `index.html`, `public/*`, `modules/system` |
+| parity-engine | `app/parity/*`, `cmd_parity.py`, `routers/archive.py`, `data/registry.json`, `data/parity/*`, `data/schema/*` | none |
+| parity-views | none | `modules/parity/*` |
+| accounts | `app/auth/*`, `cmd_account.py`, `routers/auth.py` | `modules/accounts/*` |
+| reports | `app/reports/*`, `cmd_report.py`, `routers/attachments.py` | `modules/reports/*` |
+| social | `app/social/*`, `cmd_social.py` | `modules/social/*` |
+| testing | `app/testing/*`, `cmd_testing.py` | `modules/testing/*` |
+| tickets | `app/tickets/*`, `cmd_ticket.py`, `routers/github_hooks.py` | `modules/tickets/*` |
+| mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py` | none |
+| public | `app/public/*`, `routers/public_api.py`, `routers/embed.py`, `deploy/*` | `src/embed/*`, `vite.embed.config.ts` |
+| skills | `.claude/skills/*`, `.agents/skills/*`, `.cursor/*`, `.codex/*`, `.mcp.json`, `AGENTS.md` | none |

@@ -1,0 +1,5 @@
+@import "../../../design/tokens.css";
+@import "./fr-tokens.css";
+@import "./base.css";
+@import "./fr-shell.css";
+@import "./fr-ui.css";

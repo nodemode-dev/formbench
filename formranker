@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+
+version() {
+  sed -n 's/^VERSION = "\(.*\)"$/\1/p' backend/app/version.py 2>/dev/null
+}
+
+usage() {
+  printf 'formranker %s · parity, testing and feedback for the Form app family\n' "$(version)"
+  cat << 'EOF'
+
+usage: ./formranker [command] [options]
+
+  (none) | boot       boot the engine (127.0.0.1:8280) and the window (127.0.0.1:5280) together
+  install             install the engine and the window (same as ./formranker_oc_install)
+  backend             boot the engine only
+  frontend            boot the window only
+  build               production build of the window into frontend/dist
+  serve               serve the built window from the engine on 127.0.0.1:8280
+  cli <command> ...   run any engine command from the terminal (./formranker cli list)
+  import              import the v3.1 parity tracker and write data/parity/*.json
+  mcp                 FormRanker as an MCP server over stdio, for Claude Code, Codex and Cursor
+  agents [sync]       regenerate the agent tool reference and the .agents/skills mirror
+  migrate             bring the database schema up to date
+  doctor              check the toolchain, installs and ports
+  clean [--all]       remove build output (--all also removes venv and node_modules)
+  help                this text
+EOF
+}
+
+need_backend() {
+  [ -x backend/venv/bin/python ] || { printf '[formranker] run ./formranker install first\n' >&2; exit 1; }
+}
+
+cmd="${1:-boot}"
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  boot|dev)
+    pids=()
+    ( cd backend && ./boot_backend ) &
+    pids+=($!)
+    ( cd frontend && ./boot_frontend ) &
+    pids+=($!)
+    trap 'kill "${pids[@]}" 2>/dev/null' EXIT
+    wait ;;
+  install) exec ./formranker_oc_install "$@" ;;
+  backend) cd backend && exec ./boot_backend "$@" ;;
+  frontend) cd frontend && exec ./boot_frontend "$@" ;;
+  build) cd frontend && exec npm run build "$@" ;;
+  serve)
+    need_backend
+    [ -f frontend/dist/index.html ] || { printf '[formranker] run ./formranker build first\n' >&2; exit 1; }
+    cd backend && exec venv/bin/uvicorn app.main:app --host "${FR_HOST:-127.0.0.1}" --port "${FR_PORT:-8280}" ;;
+  cli)
+    need_backend
+    cd backend && exec venv/bin/python -m app.cli "$@" ;;
+  import)
+    need_backend
+    cd backend && exec venv/bin/python -m app.cli parity.import_legacy write_json=true "$@" ;;
+  mcp)
+    need_backend
+    cd backend && exec venv/bin/python -m app.mcp_stdio "$@" ;;
+  agents)
+    need_backend
+    exec backend/venv/bin/python setup/agents.py "$@" ;;
+  migrate)
+    need_backend
+    cd backend && exec venv/bin/alembic upgrade head ;;
+  doctor)
+    printf 'node    %s\n' "$(node --version 2>/dev/null || echo missing)"
+    printf 'npm     %s\n' "$(npm --version 2>/dev/null || echo missing)"
+    printf 'python  %s\n' "$(python3 --version 2>/dev/null || echo missing)"
+    [ -x backend/venv/bin/python ] && printf 'engine  installed\n' || printf 'engine  not installed (./formranker install)\n'
+    [ -d frontend/node_modules ] && printf 'window  installed\n' || printf 'window  not installed (./formranker install)\n'
+    for port in 8280 5280; do
+      if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then printf 'port    %s in use\n' "$port"; else printf 'port    %s free\n' "$port"; fi
+    done ;;
+  clean)
+    rm -rf frontend/dist
+    if [ "${1:-}" = "--all" ]; then rm -rf backend/venv frontend/node_modules; fi ;;
+  help|-h|--help) usage ;;
+  *) printf '[formranker] unknown command: %s\n\n' "$cmd"; usage; exit 2 ;;
+esac

@@ -1,0 +1,37 @@
+:root {
+  --fr-full: #6fd29b;
+  --fr-part: #e7b553;
+  --fr-none: #f08a7c;
+  --fr-rival: #7fa6ea;
+  --fr-gold: #f7e07a;
+  --fr-full-wash: color-mix(in srgb, var(--fr-full) 16%, transparent);
+  --fr-part-wash: color-mix(in srgb, var(--fr-part) 16%, transparent);
+  --fr-none-wash: color-mix(in srgb, var(--fr-none) 16%, transparent);
+  --fr-rival-wash: color-mix(in srgb, var(--fr-rival) 16%, transparent);
+  --fr-bar: var(--fr-gold);
+  --fr-bar-part: color-mix(in srgb, var(--fr-gold) 45%, var(--pane));
+  --fr-track: color-mix(in srgb, var(--ink) 7%, transparent);
+
+  --side-w: 232px;
+  --top-h: 56px;
+  --drawer-w: min(560px, 100vw);
+  --matrix-feature-w: minmax(14rem, 2.4fr);
+  --matrix-lane-w: minmax(5.5rem, 1fr);
+  --row-gap: var(--sp-2);
+  --indent-1: calc(var(--sp-3) * 2);
+}
+
+:root[data-theme="light"] {
+  --fr-full: #1f7a4d;
+  --fr-part: #93630a;
+  --fr-none: #b3261e;
+  --fr-rival: #2f5d9e;
+  --fr-gold: #a17c00;
+  --fr-bar-part: color-mix(in srgb, var(--fr-gold) 35%, var(--pane));
+}
+
+[data-product="formpdf"] { --hue: color-mix(in oklab, #ff5f8f calc(100% - var(--hue-depth)), #000); }
+[data-product="formref"] { --hue: color-mix(in oklab, #9ad1ff calc(100% - var(--hue-depth)), #000); }
+[data-product="formsculptor"] { --hue: color-mix(in oklab, #d9b38c calc(100% - var(--hue-depth)), #000); }
+[data-product="format"] { --hue: color-mix(in oklab, #f97316 calc(100% - var(--hue-depth)), #000); }
+[data-product="formranker"] { --hue: color-mix(in oklab, #f7e07a calc(100% - var(--hue-depth)), #000); }

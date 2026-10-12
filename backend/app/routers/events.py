@@ -1,0 +1,37 @@
+import json
+
+import anyio
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
+from app.core import config, events
+from app.core.db import new_session
+from app.engine import identity
+
+router = APIRouter(tags=["events"])
+
+
+def _account_of(cookie: str | None) -> int | None:
+    if not cookie:
+        return None
+    db = new_session()
+    try:
+        found = identity.from_cookie(db, cookie)
+        db.commit()
+        return found
+    finally:
+        db.close()
+
+
+@router.websocket("/api/events")
+async def stream(ws: WebSocket) -> None:
+    await ws.accept()
+    account_id = await anyio.to_thread.run_sync(lambda: _account_of(ws.cookies.get(config.SESSION_COOKIE)))
+    sub = events.subscribe(account_id)
+    try:
+        await ws.send_text(json.dumps({"seq": 0, "type": "hello", "version": config.describe()["version"], "signed_in": account_id is not None}))
+        while True:
+            await ws.send_text(await sub.queue.get())
+    except WebSocketDisconnect:
+        pass
+    finally:
+        events.unsubscribe(sub)
