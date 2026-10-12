@@ -1,0 +1,578 @@
+.so-count {
+  min-inline-size: 2.5ch;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+}
+
+.so-up,
+.so-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  block-size: 28px;
+  padding-inline: var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--control);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+
+.so-up:hover,
+.so-chip:hover {
+  background: var(--control-hover);
+  color: var(--ink);
+}
+
+.so-up[aria-pressed="true"],
+.so-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--fr-gold) 18%, var(--control));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-gold) 45%, transparent);
+}
+
+.so-matters[aria-pressed="true"] {
+  background: var(--fr-none-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-none) 45%, transparent);
+}
+
+.so-matters[aria-pressed="true"] .ic {
+  color: var(--fr-none);
+}
+
+.so-stance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.so-pop {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.so-pop-title {
+  font-size: var(--fs-s);
+  font-weight: var(--weight-strong);
+}
+
+.so-pop-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.so-grade {
+  border: 0;
+  cursor: pointer;
+}
+
+.so-rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.so-stars {
+  display: inline-flex;
+}
+
+.so-star {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-faint);
+}
+
+.so-star:hover {
+  background: var(--control);
+}
+
+.so-star .so-star-on,
+.so-star[data-on] .so-star-off {
+  display: none;
+}
+
+.so-star[data-on] .so-star-on {
+  display: block;
+  color: var(--fr-gold);
+}
+
+.so-rating-sum {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.so-follow-label {
+  display: inline-grid;
+}
+
+.so-follow-label > span {
+  grid-area: 1 / 1;
+}
+
+.so-follow .so-follow-on,
+.so-follow[aria-pressed="true"] .so-follow-off {
+  visibility: hidden;
+}
+
+.so-follow[aria-pressed="true"] .so-follow-on {
+  visibility: visible;
+}
+
+.so-follow[aria-pressed="true"] .ic {
+  color: var(--fr-gold);
+}
+
+.so-bell-dot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 8px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--fault);
+  box-shadow: 0 0 0 2px var(--ground);
+  visibility: hidden;
+}
+
+.so-bell[data-unread] .so-bell-dot {
+  visibility: visible;
+}
+
+.so-bell-panel {
+  display: grid;
+  min-block-size: 8rem;
+}
+
+.so-bell-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--float);
+  border-block-end: 1px solid var(--edge);
+}
+
+.so-bell-head h2 {
+  font-size: var(--fs-s);
+  font-weight: var(--weight-strong);
+}
+
+.so-note {
+  display: grid;
+  grid-template-columns: var(--icon-s) minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-block-end: 1px solid var(--edge);
+  font-size: var(--fs-s);
+  color: var(--ink-soft);
+}
+
+.so-note[data-unread] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--fr-gold) 6%, transparent);
+}
+
+.so-note-icon {
+  padding-block-start: 2px;
+  color: var(--ink-faint);
+}
+
+.so-note[data-unread] .so-note-icon {
+  color: var(--fr-gold);
+}
+
+.so-note-main {
+  display: grid;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.so-note-main:hover .so-note-text {
+  text-decoration: underline;
+}
+
+.so-note-time {
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+}
+
+.so-bell-empty {
+  padding: var(--sp-5) var(--sp-4);
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+.so-bell-foot {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-2);
+}
+
+.so-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-block-size: var(--control-h);
+}
+
+.so-toolbar .select {
+  inline-size: auto;
+  min-inline-size: 10rem;
+  min-block-size: var(--control-h-compact);
+}
+
+.so-spacer {
+  flex: 1;
+}
+
+.so-poll-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--sp-3);
+  align-content: start;
+}
+
+.so-poll-list[aria-busy="true"],
+.so-feed[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+.so-poll-head {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.so-poll-q {
+  color: var(--ink);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.so-poll-q:hover {
+  text-decoration: underline;
+}
+
+.so-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.so-official {
+  background: color-mix(in srgb, var(--fr-gold) 16%, transparent);
+  color: var(--fr-gold);
+}
+
+.so-results {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.so-bars {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.so-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-s);
+}
+
+.so-bar-label {
+  overflow-wrap: anywhere;
+}
+
+.so-bar[data-mine] .so-bar-label::after {
+  content: " · your pick";
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+}
+
+.so-bar-value {
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.so-bar-track {
+  grid-column: 1 / -1;
+  block-size: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--fr-track);
+}
+
+.so-bar-fill {
+  display: block;
+  block-size: 100%;
+  inline-size: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fr-bar-part);
+  transition: inline-size var(--dur) var(--ease-out);
+}
+
+.so-bar[data-top] .so-bar-fill {
+  background: var(--fr-bar);
+}
+
+.so-hidden-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink-faint);
+  font-size: var(--fs-s);
+}
+
+.so-more-row {
+  justify-content: center;
+}
+
+.so-back {
+  justify-self: start;
+}
+
+.so-desc {
+  max-inline-size: var(--prose-max);
+}
+
+.so-poll-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.so-choices {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.so-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: var(--control-h);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-s);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: var(--fs-s);
+  cursor: pointer;
+}
+
+.so-choice:has(input:checked) {
+  box-shadow: inset 0 0 0 1px var(--edge-strong);
+}
+
+.so-choice:has(input:disabled) {
+  opacity: 0.55;
+}
+
+.so-ballot {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.so-ranked-wrap {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.so-ranked,
+.so-opt-list {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.so-rank-item,
+.so-opt {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-s);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  font-size: var(--fs-s);
+}
+
+.so-rank-n {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.so-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.icon-btn.so-mini {
+  inline-size: 30px;
+  block-size: 30px;
+}
+
+.icon-btn.so-mini:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.so-new {
+  max-inline-size: 44rem;
+}
+
+.so-feed-wrap {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+}
+
+.so-pill-dock {
+  position: sticky;
+  inset-block-start: var(--sp-3);
+  z-index: var(--z-sticky);
+  display: flex;
+  justify-content: center;
+  block-size: 0;
+}
+
+.so-new-pill {
+  block-size: 32px;
+  padding-inline: var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-tile);
+}
+
+.so-feed {
+  display: grid;
+  border-radius: var(--radius-m);
+  background: var(--pane);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+.so-feed:empty {
+  display: none;
+}
+
+.so-act {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-block-end: 1px solid var(--edge);
+}
+
+.so-act:last-child {
+  border-block-end: 0;
+}
+
+.so-act-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--control);
+  color: var(--ink-soft);
+}
+
+.so-act-main {
+  display: grid;
+  gap: var(--sp-1);
+  min-inline-size: 0;
+}
+
+.so-act-text {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-s);
+}
+
+.so-act-who {
+  display: inline-flex;
+  flex: none;
+}
+
+.so-act-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+}
+
+.so-act-target {
+  overflow: hidden;
+  max-inline-size: 100%;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.so-panel {
+  gap: var(--sp-3);
+}
+
+.so-product-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.so-field {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.so-following {
+  max-block-size: 18rem;
+  overflow-y: auto;
+}
+
+.so-following-empty {
+  padding: var(--sp-2) var(--sp-3);
+}
+
+@media (max-width: 640px) {
+  .so-toolbar .select {
+    flex: 1 1 9rem;
+  }
+
+  .so-spacer {
+    display: none;
+  }
+}
