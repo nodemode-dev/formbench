@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DB
 
-from app.auth import dtos, github, handles, passkeys, roles
+from app.auth import dtos, github, handles, passkeys, passwords, roles
 from app.core import config, ratelimit, security
 from app.core.db import new_session
 from app.engine import identity
@@ -273,6 +273,69 @@ def signup_verify(request: Request, payload: Any = Body(default=None)) -> Respon
     except IntegrityError:
         db.rollback()
         return _fail("That handle or passkey was registered a moment ago. Start again.", 409)
+    finally:
+        db.close()
+
+
+@router.post("/password/signup")
+def password_signup(request: Request, payload: Any = Body(default=None)) -> Response:
+    if (refused := _guard(request, "signup", "10/min")) is not None:
+        return refused
+    body = _body(payload)
+    handle = handles.normalize(body.get("handle"))
+    if (problem := handles.problem(handle)) is not None:
+        return _fail(problem, 422)
+    if handle in handles.RESERVED:
+        return _fail(f"@{handle} is reserved. Choose another handle.", 409)
+    password = body.get("password")
+    if (problem := passwords.problem(password)) is not None:
+        return _fail(problem, 422)
+    email = str(body.get("email") or "").strip().lower()
+    if (problem := passwords.email_problem(email)) is not None:
+        return _fail(problem, 422)
+    raw_name = body.get("display_name")
+    display_name = " ".join(raw_name.split())[:80] if isinstance(raw_name, str) else ""
+    db = new_session()
+    try:
+        if handles.taken(db, handle):
+            return _fail(f"@{handle} is taken. Choose another handle.", 409)
+        if email and db.scalars(select(Account).where(Account.email == email)).first() is not None:
+            return _fail("That email already has an account. Sign in instead.", 409)
+        account = Account(handle=handle, display_name=display_name, role="tester", email=email or None,
+                          password_hash=passwords.hash_password(str(password)))
+        db.add(account)
+        db.flush()
+        response = JSONResponse(dtos.me(db, account))
+        _sign_in(db, request, response, account, "password")
+        db.commit()
+        return response
+    except IntegrityError:
+        db.rollback()
+        return _fail("That handle was taken a moment ago. Choose another handle.", 409)
+    finally:
+        db.close()
+
+
+@router.post("/password/login")
+def password_login(request: Request, payload: Any = Body(default=None)) -> Response:
+    if (refused := _guard(request, "login", "20/min")) is not None:
+        return refused
+    body = _body(payload)
+    login = str(body.get("login") or "").strip().lower().lstrip("@")
+    password = body.get("password")
+    if not login or not isinstance(password, str):
+        return _fail("Enter your handle or email and your password.", 422)
+    db = new_session()
+    try:
+        account = db.scalars(select(Account).where((Account.handle == login) | (Account.email == login))).first()
+        if not passwords.check(password, account.password_hash if account else None) or account is None:
+            return _fail("That handle or password is not right.", 401)
+        if account.role == "banned":
+            return _fail("This account is suspended.", 403)
+        response = JSONResponse(dtos.me(db, account))
+        _sign_in(db, request, response, account, "password")
+        db.commit()
+        return response
     finally:
         db.close()
 

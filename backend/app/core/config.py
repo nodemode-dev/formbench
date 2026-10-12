@@ -38,7 +38,8 @@ UPLOAD_DIR = DATA_DIR / "uploads"
 LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v3.1.html"
 
 DATABASE_URL = _env("FR_DATABASE_URL", f"sqlite:///{DATA_DIR / 'formranker.db'}")
-PUBLIC_URL = _env("FR_PUBLIC_URL", f"http://127.0.0.1:{FRONTEND_PORT}").rstrip("/")
+BASE_PATH = "/" + _env("FR_BASE_PATH", "/ranker").strip("/") if _env("FR_BASE_PATH", "/ranker").strip("/") else ""
+PUBLIC_URL = _env("FR_PUBLIC_URL", f"http://127.0.0.1:{FRONTEND_PORT}{BASE_PATH}").rstrip("/")
 STRICT_IMPORTS = _flag("FR_STRICT_IMPORTS", PRODUCTION)
 
 COOKIE_DOMAIN = _env("FR_COOKIE_DOMAIN") or None
@@ -65,7 +66,7 @@ WEBAUTHN_RP_ID = _env("FR_WEBAUTHN_RP_ID", PUBLIC_URL.split("://", 1)[-1].split(
 WEBAUTHN_RP_NAME = _env("FR_WEBAUTHN_RP_NAME", APP_NAME)
 WEBAUTHN_ORIGINS = _list("FR_WEBAUTHN_ORIGINS", PUBLIC_URL)
 
-PUBLIC_CORS = _list("FR_PUBLIC_CORS", "https://formai.dev,https://www.formai.dev")
+PUBLIC_CORS = _list("FR_PUBLIC_CORS", "https://formai.tools,https://www.formai.tools")
 MAX_UPLOAD_MB = int(_env("FR_MAX_UPLOAD_MB", "10"))
 
 
@@ -104,6 +105,7 @@ def describe() -> dict:
         "public_url": PUBLIC_URL,
         "sign_in": {
             "github": bool(GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET),
+            "password": True,
             "passkeys": True,
             "dev": DEV_LOGIN,
         },
