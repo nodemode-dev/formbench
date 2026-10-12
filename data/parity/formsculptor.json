@@ -1,0 +1,3735 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "ZBrush",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Viewport and navigation",
+      "short": "View"
+    },
+    {
+      "name": "Brushes and strokes",
+      "short": "Brushes"
+    },
+    {
+      "name": "Topology and remeshing",
+      "short": "Topology"
+    },
+    {
+      "name": "Masks, groups and scene",
+      "short": "Masks"
+    },
+    {
+      "name": "Booleans, base meshes and layers",
+      "short": "Build"
+    },
+    {
+      "name": "Modeling, retopology and UVs",
+      "short": "Model"
+    },
+    {
+      "name": "Painting and rendering",
+      "short": "Paint"
+    },
+    {
+      "name": "Deformers, simulation and maps",
+      "short": "Deform"
+    },
+    {
+      "name": "Files and bridges",
+      "short": "Files"
+    },
+    {
+      "name": "Automation and history",
+      "short": "Script"
+    },
+    {
+      "name": "Platforms and input",
+      "short": "Platform"
+    }
+  ],
+  "h1": "FormSculptor and Nomad Sculpt, measured against ZBrush",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormSculptor"
+    },
+    {
+      "key": "s",
+      "kind": "rival",
+      "name": "Nomad Sculpt"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "page": "A Maxon help page title only",
+      "single": "One independent source only",
+      "two": "An independent source agrees",
+      "unsourced": "Not confirmed in fetched Maxon sources",
+      "vendor": "Maxon's own page only"
+    },
+    "source_labels": {
+      "CG0": "CG Channel 2026.0",
+      "CG1": "CG Channel 2026.1",
+      "CG2": "CG Channel 2026.2",
+      "N80": "80.lv Nomad",
+      "NCGW": "CGWorld Nomad",
+      "NHOME": "Nomad home",
+      "NMAN": "Nomad manual",
+      "Z1": "Maxon ZBrush",
+      "Z2": "Maxon new",
+      "Z3": "Maxon iPad",
+      "Z4": "Maxon formats",
+      "Z5": "Maxon 2026.2.1",
+      "Z6": "Maxon 2026.2.0",
+      "ZBOOL": "Maxon Boolean",
+      "ZDEC": "Maxon Decimation",
+      "ZDEF": "Maxon deformers",
+      "ZDM": "Maxon DynaMesh",
+      "ZFBX": "Maxon FBX",
+      "ZMASK": "Maxon masking",
+      "ZNAV": "Maxon help",
+      "ZPG": "Maxon polygroups",
+      "ZREADY": "Maxon print",
+      "ZSP": "Maxon Sculptris Pro",
+      "ZSUB": "Maxon subdivision",
+      "ZUV": "Maxon UV Master",
+      "ZZM": "Maxon ZModeler",
+      "ZZR": "Maxon ZRemesher",
+      "ZZS": "Maxon ZScript"
+    }
+  },
+  "legacy_id": "sculptor",
+  "product": "formsculptor",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "Navigation and 2D and 3D navigation pages in the help.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Orbit, pan and zoom",
+      "grades": {
+        "m": {
+          "evidence": "Left drag orbits, right or middle drag pans, the wheel and Ctrl drag zoom, rendered on demand (viewport/viewport.ts, viewport/camera.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Finger, Alt-drag and pinch navigation [Camera].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Only an Axis Rotation page title was found.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Turntable and trackball rotation",
+      "grades": {
+        "m": {
+          "evidence": "Turntable orbit by default and a Trackball option that turns the view about its own axes, rolling and passing over the poles; snapping a view rights it (OrbitCamera.setTrackball).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Turntable by default, trackball with roll [Camera].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r002",
+      "position": 2,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Universal Camera and Classic Camera pages.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Perspective, orthographic and field of view",
+      "grades": {
+        "m": {
+          "evidence": "Perspective with a field of view slider from 15 to 100 degrees in the View section, and an orthographic toggle on 5 (OrbitCamera).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Field of view slider and orthographic mode [Camera].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "No fetched Maxon source describes them.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Pivot and focus gestures",
+      "grades": {
+        "m": {
+          "evidence": "F frames the active object; a double-click (with Orbit, or Alt with any brush) pivots the orbit on the picked point without moving the eye; no first-person mode (OrbitCamera.pivotAt, the pick command).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Pivot dot, double-tap to focus, first-person mode [Camera].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r004",
+      "position": 4,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "No fetched Maxon source describes them.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Snap to axis views",
+      "grades": {
+        "m": {
+          "evidence": "Front, right and top on 1, 3 and 7, the opposite sides with Ctrl (OrbitCamera.snap, app.ts SceneView.key).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Front, back, left, right, top and bottom, reset view, a snap cube [Camera, Settings].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r005",
+      "position": 5,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "3DConnexion devices page.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "3D mouse support",
+      "grades": {
+        "m": {
+          "evidence": "3Dconnexion devices over WebHID pan, zoom and turn the view (Chrome and Edge), verified with a stand-in device sending real input reports but not yet on hardware, and not available in the Linux desktop shell (frontend/src/ui/spacemouse.ts).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Grids, Spotlight, Image Plane and See-through Mode pages.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Reference images",
+      "grades": {
+        "m": {
+          "evidence": "A reference image over the view with an opacity slider, or on an image plane placed in the scene (front, side or top, behind the model and sized to it) that stays put as the view turns (frontend gl-renderer.ts, app.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A Background menu exists; its page was not fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "More than 200 brushes; Clay Polish page.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Standard and clay brushes",
+      "grades": {
+        "m": {
+          "evidence": "Draw builds along the area normal and Clay builds up to an offset plane, from the Brush panel or sculpt_stroke (fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Clay and Brush tools [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "Z1",
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Transpose and Move Infinite Depth pages.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Move and drag",
+      "grades": {
+        "m": {
+          "evidence": "Grab captures the vertices under the pointer and moves them on the view plane with falloff and symmetry (Stroke grab).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Move, Drag and Nudge [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Smooth page.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Smooth and relax",
+      "grades": {
+        "m": {
+          "evidence": "smooth moves vertices toward their neighbours, relax only along the surface, so it evens stretched triangles without shrinking the form (six passes kept a sphere cap at radius 1.0000 where smooth reached 0.9224) (fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Smooth, with Relax as a sub-mode [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Pinch and inflate",
+      "grades": {
+        "m": {
+          "evidence": "Pinch pulls toward the stroke along the surface; Inflate pushes along each vertex normal; both invert.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Pinch and Inflate tools [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r011",
+      "position": 11,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Crease Brush page under Hard Surface.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Crease",
+      "grades": {
+        "m": {
+          "evidence": "Crease carves and pinches in one stroke; invert raises a ridge.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Crease tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Only a Snake Curve page, a different feature.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Snake hook",
+      "grades": {
+        "m": {
+          "evidence": "snake_hook pulls the area under the brush along the stroke and, once it leaves the surface, on a camera-facing plane; works with mirror and radial symmetry and with dyntopo to keep detail along the pull (fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in Nomad's tool list; Move, Drag and Nudge are the closest [Tools].",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r013",
+      "position": 13,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Planar, Trim, Polish, Clip Brushes and Trim Curve pages.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Flatten, planar and trim",
+      "grades": {
+        "m": {
+          "evidence": "flatten to each dab's plane, planar to the plane of the stroke's first dab, trim only what stands above each dab's plane (inverted, fills below); no clip or polish brush (fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Flatten, Planar, Trim and Split [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Alpha palette (Create, Modify, Make 3D, Transfer), Alpha from 3D Mesh, Curve Alpha.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Alphas and stamps",
+      "grades": {
+        "m": {
+          "evidence": "Every brush takes an alpha: seven generated ones (square, noise, cracks, rings, star, stripes, dots) and any PNG loaded with alpha_load, turned by an angle, upright on screen or rolled along the stroke; a single point stamps once and the window has a Drag stamp tool that sizes and turns one dab by the drag (fsc-sculpt alpha.rs, stroke.rs; fsc-commands sculpt_cmds.rs; frontend app.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Grayscale alphas with tiling, and the Stamp tool [Stroke, Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Strokes: Adjust Last, Stroke Interpolate, Curve mode, Frame Mesh.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Stroke types",
+      "grades": {
+        "m": {
+          "evidence": "Dots (spaced dabs, the alpha upright), roll (turned along the path), spray (seeded scatter with random turn and strength), a drag stamp sized and turned by the drag, drag dot, curve strokes and a lazy rope (fsc-sculpt stroke.rs; frontend app.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Dot, Roll, and Lock with radius or intensity [Stroke].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Lazy Mouse 2.0 page.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Lazy mouse and stabilizer",
+      "grades": {
+        "m": {
+          "evidence": "A lazy rope in the Brush panel and in sculpt_stroke: the brush trails the pointer on a rope of up to three radii and moves only when it is taut; no separate step setting (fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Lazy rope stabilizer and stroke smoothing [Stroke].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Pressure and falloff curves",
+      "grades": {
+        "m": {
+          "evidence": "Four falloff presets and a drawn falloff (falloff_curve; a five-point editor in the window, any 2 to 64 weights over MCP), and pen pressure through a power curve into strength, radius or both (fsc-sculpt brush.rs, stroke.rs; frontend app.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Separate radius and intensity curves, Catmull-Rom and B-spline falloff [Stroke].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r018",
+      "position": 18,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Symmetry and Dynamic Symmetry pages.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Mirror symmetry",
+      "grades": {
+        "m": {
+          "evidence": "Mirror across x, y and z through the origin, combinable, for every brush (fsc-sculpt symmetry.rs); Mirror X in the panel.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "X, Y and Z mirror, local and world [Symmetry].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Radial symmetry",
+      "grades": {
+        "m": {
+          "evidence": "Radial repeats around y, 1 to 150, combined with the mirrors.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Radial repeats up to 150 [Symmetry].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r020",
+      "position": 20,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Brush Noise and Surface Noise with NoiseMaker; alpha rotate, scale and offset added in 2026.0.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Brush and surface noise",
+      "grades": {
+        "m": {
+          "evidence": "A noise brush, and surface_noise with a noise editor: value, ridged, turbulence, cells or a tiled alpha, octaves, gain and a stretch per axis, in a sculpt layer whose strength fades or inverts it (fsc-sculpt noise.rs, fsc-commands layer_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A Randomize option for intensity, translation, rotation and scale; no noise generator found [Stroke].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "CG0"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Vector Displacement Meshes and Alpha 3D Brushes pages.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Vector displacement brushes",
+      "grades": {
+        "m": {
+          "evidence": "vdm_stamp stamps a vector displacement map that can overhang (horn, hook and mushroom built in) at a picked point, turned and scaled, and vdm_capture makes new maps from a sculpted plane; the VDM stamp tool in the window (fsc-sculpt vdm.rs, fsc-commands vdm_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Curve mode and curve brushes pages.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Stroke curve editing",
+      "grades": {
+        "m": {
+          "evidence": "The Curve stroke tool draws a curve on the surface as handles anchored to the object, redrawn as the view turns; handles are dragged and re-picked, and Apply curve runs the last brush with all its settings along a spline through them, as often as needed (frontend app.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A stroke re-edited as a curve, new in 2.9.24 (one trade source) [CGWorld].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Sculptris Pro, a global editing mode.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Dynamic topology and its detail control",
+      "grades": {
+        "m": {
+          "evidence": "Dyntopo on any sculpting brush splits edges longer than the detail size and collapses edges under 0.4 of it (link, valence and flip checks), with curved midpoints and relaxation; brush, constant and screen detail (fsc-topo dyntopo.rs, Detail mode in the panel, dyntopo_size over MCP).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Dynamic Topology with screen, radius or constant detail [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "ZSP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Subdivision Levels.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Multiresolution subdivision levels",
+      "grades": {
+        "m": {
+          "evidence": "A level stack per object: divide (four times per level), step down and up with higher detail kept in a tangent frame, delete higher and lower, rebuild lower levels for a subdivided mesh, each undoable; no lock on level 0 (fsc-core multires.rs, fsc-topo reconstruct.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Multiresolution, four times per level, reverse, delete, lock level 0 [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "ZSUB"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "HD Geometry and Dynamic Subdivision pages.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "HD geometry and dynamic subdivision",
+      "grades": {
+        "m": {
+          "evidence": "Dynamic subdivision: a smooth preview draws any object Loop-subdivided 1 to 3 levels for display while commands and strokes work on the sculpted mesh, in the window and in get_view (fsc-topo subdivide.rs smooth_preview). No HD geometry: levels too heavy to keep loaded cannot be sculpted region by region.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Linear and sharp-border subdivision",
+      "grades": {
+        "m": {
+          "evidence": "subdivide with smooth false splits flat (linear), with sharp_border keeps open borders in place (a plane keeps its corners); the mesh stays triangles (fsc-topo subdivide.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Linear subdivision, sharp border, keep triangles [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r027",
+      "position": 27,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "DynaMesh.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Voxel remesh",
+      "grades": {
+        "m": {
+          "evidence": "remesh_voxel: a narrow-band distance field with pseudo-normal signs and surface nets, resolution 8 to 320, watertight on every primitive tried and on a grab-stretched cube (fsc-topo voxel.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Voxel Remesher with keep-sharp and build-multires options [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "ZDM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZRemesher, up to ZRemesher 4.0.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Quad remesh",
+      "grades": {
+        "m": {
+          "evidence": "quad_remesh: an even quad-dominant mesh within about 6 percent of a target count, relaxed on the original surface, written as quads in OBJ; edge flow follows grid axes rather than curvature (not field-aligned) (fsc-topo quad.rs).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Instant Meshes based Quad Remesh, and the paid Quad Remesher add-on [Topology, Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "ZZR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZRemesher Using Curves page.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Guided quad remesh",
+      "grades": {
+        "m": {
+          "evidence": "quad_remesh takes guides (curves as point lists, along a limb or a jaw) and turns the quad grid so its edge loops run along their mean direction while flat sides stay square; one direction for the whole object, not a field that bends with each curve or follows curvature (fsc-topo quad.rs guide_frame, quad_remesh_aligned).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Decimation Master keeps sculpted detail while reducing polygons.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Decimation",
+      "grades": {
+        "m": {
+          "evidence": "decimate by ratio or target count with quadric edge collapse, flip and link checks and border preservation (fsc-topo decimate.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Decimation with exact counts and border preservation [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "ZDEC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mesh Fusion page; hole tools not confirmed.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Hole fill and manifold repair",
+      "grades": {
+        "m": {
+          "evidence": "fill_holes closes every boundary loop; repair_mesh splits vertices where surfaces only touch, fills holes and drops degenerate triangles, leaving a closed manifold mesh (fsc-topo holes.rs, manifold.rs; Repair in the panel).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Holes and Force Manifold [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mesh Fusion page.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Mesh fusion and blending",
+      "grades": {
+        "m": {
+          "evidence": "boolean with blend fuses two meshes with a filleted seam (a smooth minimum of their distance fields), watertight and remeshed rather than topology-keeping; Boolean blend in the window (fsc-topo voxel.rs voxel_boolean_blend).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Voxel Merge in the scene [Scene].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Masking shields areas from sculpting and painting.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Painted mask",
+      "grades": {
+        "m": {
+          "evidence": "The Mask brush paints a per-vertex mask shown darkened in the viewport; masked vertices resist every brush.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Mask tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "ZMASK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Shape-based mask",
+      "grades": {
+        "m": {
+          "evidence": "mask_shape: box, ellipse and lasso through the whole object, adding, subtracting, replacing or intersecting; Box mask and Lasso mask tools in the window with Ctrl to subtract, and get_view picture coordinates for agents (fsc-commands mask_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Sel Mask tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r035",
+      "position": 35,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Auto Masking page; cavity specifics not confirmed.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Cavity or auto mask",
+      "grades": {
+        "m": {
+          "evidence": "mask_cavity masks creases (cavity) or ridges (peaks) from per-edge curvature measured against the form's median, so a smooth form masks nothing; combinable with the current mask; buttons in the Edit section (fsc-commands mask_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Curvature appears only as a post effect [Post-process].",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Topology Masking under Gizmo 3D.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Mask by topology",
+      "grades": {
+        "m": {
+          "evidence": "mask_topology masks outward from a point by distance along the surface, so a neighbouring finger close in space stays unmasked (checked on two cylinders 0.42 apart); the Topo mask tool clicks it in the window (fsc-commands mask_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mask by PolyPaint page.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Mask by paint",
+      "grades": {
+        "m": {
+          "evidence": "mask_by_color masks the vertices painted near a colour, soft-edged by a tolerance; Mask colour in the window uses the paint colour (fsc-commands mask_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A layer channel can become a mask [Layers].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Only a Masking Additions page title.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Mask blur, sharpen and invert",
+      "grades": {
+        "m": {
+          "evidence": "mask_invert, mask_blur, mask_sharpen and mask_clear, each one undo step, from the Edit panel or MCP.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not confirmed in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r039",
+      "position": 39,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mesh from Mask and Mesh Extract pages.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Mask to mesh and extract",
+      "grades": {
+        "m": {
+          "evidence": "extract_mask makes a new closed shell from the masked faces with a set thickness, outward or inward (fsc-topo region.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Layer extract and the Trim and Split tools [Layers, Tools].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Polygroups.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Polygroups or face groups",
+      "grades": {
+        "m": {
+          "evidence": "Face groups per triangle, from the mask, by angle or by parts, shown in colour in the viewport (Face groups) and in get_view, used to mask and to hide, carried through subdivision and levels and saved in projects; dynamic topology and remeshing drop them (fsc-commands group_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "FaceGroup tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "ZPG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "QuickPolygroup Brush and PolyGroupIt pages.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Automatic polygrouping",
+      "grades": {
+        "m": {
+          "evidence": "group_auto by angle, loose parts, painted colour (slivers folded away) or UV islands, group_from_mask, and group_paint with the Group brush to trace groups by hand (fsc-commands group_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mesh Visibility page.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Hide and isolate",
+      "grades": {
+        "m": {
+          "evidence": "Objects and folders hidden, shown and isolated (set_visibility), and faces hidden, shown or isolated by group or mask, inverted or all shown (hide_faces, Hide group tool); hidden faces are not drawn, rendered or hit and their vertices hold still (fsc-commands group_cmds.rs, arrange_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Hide tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "SubTools, SubTool Folders and Stager pages.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Multi-object scene",
+      "grades": {
+        "m": {
+          "evidence": "Objects with ids, select, delete, duplicate, rename, merge, split, transform, hide and isolate, filed in one-level folders (set_folder, saved in projects) that can be shown, hidden or isolated together; no nested hierarchy or live instances (fsc-commands object_cmds.rs, arrange_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Hierarchy, groups and instances [Scene].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Align and Distribute page.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Align and distribute",
+      "grades": {
+        "m": {
+          "evidence": "arrange_objects lines objects up by their bounds' min, centre or max on an axis, or distributes them with equal gaps, moving every subdivision level with them; Align and Distribute in the Object section (fsc-commands arrange_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Live Boolean: Boolean Process, Live Boolean Mode, Performance.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Booleans",
+      "grades": {
+        "m": {
+          "evidence": "boolean: exact union, difference and intersection by default, cut along the true intersection with sharp edges, flat faces, detail and paint kept (boolmesh, after Manifold's algorithm), robust on coplanar faces; a Live boolean in the window draws the result in place and follows edits; open input falls back to the voxel boolean, which also fillets the seam with blend (fsc-topo exact.rs, voxel.rs). The cut's rim is shaded smooth (one normal per vertex).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Boolean on watertight meshes and Voxel Merge [Scene].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "ZBOOL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Primitives and Parametric Meshes pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Primitives",
+      "grades": {
+        "m": {
+          "evidence": "Icosphere, uv sphere, welded cube, cylinder, cone, torus and plane with size and detail, editable with edit_primitive or the window fields until anything else changes them, plus tube, lathe and skeleton builders (fsc-core primitives.rs, fsc-commands scene_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Box, sphere, cylinder, torus, cone, icosahedron, plane, tube, lathe, head and more [Scene].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZSpheres, ZSketch and Unified Skin pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Skeleton base mesh (ZSpheres)",
+      "grades": {
+        "m": {
+          "evidence": "skeleton_mesh smooth-merges spheres and tapered limbs into one watertight, even mesh (biped, quadruped, hand and snake presets), and stays editable until sculpted: the Add joint tool grows a sphere from a click on the mesh, linked to the nearest joint, and edit_build's add and drag grow and move joints, the mesh remade each time (fsc-commands build_cmds.rs). Joints are dragged through edit_build, not by a handle in the window.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in Nomad's tool or primitive lists [Tools, Scene].",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Curve brushes pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Tube and lathe from curves",
+      "grades": {
+        "m": {
+          "evidence": "curve_tube sweeps a tapered tube along points or a curve drawn in the viewport, and lathe spins a profile (four presets in the window); edit_build remakes either from a new curve or profile, moved points or a new radius until it is sculpted (fsc-topo build.rs, fsc-commands build_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Tube and Lathe tools [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Insert Mesh, InsertMultiMesh and Curve Strokes pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Insert mesh brushes",
+      "grades": {
+        "m": {
+          "evidence": "insert_mesh places one primitive or copy of another object on the clicked surface; insert_along and the Insert brush string copies along a stroke, evenly spaced, standing on the surface and turned to follow it, merged or separate (fsc-commands place_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Insert tool for primitives or copies of objects [Tools].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Array Mesh and NanoMesh pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Arrays and repeaters",
+      "grades": {
+        "m": {
+          "evidence": "array_object repeats an object in a line, radially, mirrored across an axis or along a curve (turned to follow it), as separate objects, merged, or as linked copies that follow every change to the original until edited themselves (fsc-commands place_cmds.rs, sync_instances).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Array, curve, radial and mirror repeaters, and instances [Scene].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ShadowBox, Quick Mesh and Mannequins pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Quick-mesh helpers",
+      "grades": {
+        "m": {
+          "evidence": "shadow_box builds a closed solid from front, side and top outlines drawn with the Silhouette tool, as ShadowBox does; skeleton_mesh presets (figure, animal, hand, snake) stand in for mannequins and editable primitives for Quick Mesh (fsc-commands build_cmds.rs, fsc-topo build.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A head primitive [Scene].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "FiberMesh and Groom brushes pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "mvm": true,
+        "nst": "full"
+      },
+      "feature": "Hair and fibers",
+      "grades": {
+        "m": {
+          "evidence": "grow_fibers grows hair, fur or grass from the masked area as tapered fibers, drooping, clumped and painted, and keeps each fiber's guide curve so groom_fibers combs, cuts, curls and lengthens them along a stroke (Grow fibers, Comb fibers and Cut fibers in the window). Fibers are geometry, not a hair shader (fsc-commands sim_cmds.rs, rig_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Text 3D and Vector Shapes plugin page.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "3D text and vector shapes",
+      "grades": {
+        "m": {
+          "evidence": "text_mesh makes solid rounded lettering from a built-in stroke font (capitals, digits, punctuation, several lines) and extrude_shape extrudes closed outlines with holes and rounded edges, both watertight; Build text and Extrude outline in the window (fsc-topo text.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "3D Layers page.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Sculpt layers",
+      "grades": {
+        "m": {
+          "evidence": "Additive layers per object: add, select the layer strokes record into, strength from -1 to 2, delete and apply, each undoable; a stroke on a layer undoes both the shape and the layer (fsc-core layers.rs, Layers panel section).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Additive sculpt layers [Layers].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Morph Targets and Maya Blend Shapes pages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Morph targets and blendshapes",
+      "grades": {
+        "m": {
+          "evidence": "Sculpt layers act as blend shapes with strength from -1 to 2 and export as glTF morph targets with their weights; no morph brush to paint a stored shape back in (fsc-core layers.rs, fsc-io gltf.rs). Built at 0.5.0 and 0.6.0; corrected at 0.10.0.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Layers act as morph targets and export as glTF morph targets [Layers, Files].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Paint layers with blend modes",
+      "grades": {
+        "m": {
+          "evidence": "A stack of paint layers over a base, each with a blend (normal, multiply, screen, overlay, add), an opacity and a visibility; the paint brush, fill, clear and smudge paint the active layer or the base, invert erases, layers reorder, merge down keeping the look or flatten, and save in projects; one undo step per change (fsc-core paint_layers.rs; fsc-commands paint_layer_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Colour, roughness, metalness and opacity layers with blend modes [Layers].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r057",
+      "position": 57,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZModeler, a brush of polygonal modeling functions, also on iPad from 2026.0.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Polygon modeling set",
+      "grades": {
+        "m": {
+          "evidence": "Extrude and inset of masked faces, edge loop insertion, bridge between borders, face deletion, manual quads, and a chamfer or round bevel of a chosen edge run (fsc-topo region.rs, loops.rs; fsc-commands sim_cmds.rs, cut_cmds.rs); no edge slide or the full ZModeler action menu.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No polygon editing tool in Nomad's tool list [Tools].",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r058",
+      "position": 58,
+      "scored": true,
+      "sources": [
+        "ZZM",
+        "CG0"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZModeler edge, polygon and curve actions, Panel Loops, Curve Bridge; auto-crease on inserted loops in 2026.0.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Edge loops, extrude and bridge",
+      "grades": {
+        "m": {
+          "evidence": "insert_edge_loop splits the ring of quads through a clicked edge all the way round (the Edge loop tool), bridge joins two open borders with rows of quads, delete_faces opens the mesh, and extrude and inset work on the masked region (fsc-topo loops.rs, region.rs). Loops need a quad mesh (quad_remesh or retopology).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in Nomad's tool list [Tools].",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r059",
+      "position": 59,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "CG0"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "BevelPro and Bevel Brushes; ZModeler bevel modes in 2026.2.1.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Bevel",
+      "grades": {
+        "m": {
+          "evidence": "Both kinds: bevel_edge chamfers or fillets the straight run of sharp edges through a clicked point with an exact cut (the Bevel edge tool, Ctrl for round), and bevel_edges rounds every convex or concave edge at once by a radius, watertight (fsc-commands cut_cmds.rs, fsc-topo voxel.rs). Corner patches where two beveled runs meet are not blended.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r060",
+      "position": 60,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "Z5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Clip and Knife brushes, Slice and Panel Loops pages.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Hard-surface cutting",
+      "grades": {
+        "m": {
+          "evidence": "cut_shape cuts a drawn outline straight through an object or keeps what it covers (Lasso cut, Lasso trim), clip_plane cuts flat along a plane or slices into two capped objects (the Clip tool), and exact booleans subtract any cutter with sharp edges kept (fsc-commands cut_cmds.rs, fsc-topo exact.rs); no panel lines along face-group borders.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Trim and Split [Tools].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r061",
+      "position": 61,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Retopo Brush with tris and quads and 220 or more patches, new in 2026.1.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "single",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Retopology",
+      "grades": {
+        "m": {
+          "evidence": "Automatic (quad_remesh, then multires_divide and project_detail) and manual: retopo_face lays quads a face at a time snapped onto the sculpt and joined to their neighbours (the Retopo quad tool in the window), with insert_edge_loop, delete_faces and bridge to refine the new topology (fsc-commands sim_cmds.rs, fsc-topo loops.rs). Quads are placed one at a time, not painted in strips or patches.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Quad remesh only; no manual retopology tool [Topology, Tools].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r062",
+      "position": 62,
+      "scored": true,
+      "sources": [
+        "CG1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "UV Master unwraps in a single click.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Automatic UVs",
+      "grades": {
+        "m": {
+          "evidence": "uv_unwrap in one call: charts by facing direction, each laid flat by least-squares conformal maps and packed; it reports angle distortion, a mean of about 1.01 on a sphere and torus against 1.2 for the box projection it replaced (fsc-paint uv.rs). Charts are not curvature-aware and seams cannot be placed by hand.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "UV unwrap with UVAtlas and BFF [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r063",
+      "position": 63,
+      "scored": true,
+      "sources": [
+        "ZUV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A new UV editor was announced as coming soon; shipping not confirmed.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "single",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Manual UV editor",
+      "grades": {
+        "m": {
+          "evidence": "A UV section shows the layout; islands are chosen with a click, dragged, turned, scaled and packed (uv_transform, uv_pack), single UV points are dragged with Shift (or their neighbourhood with falloff, uv_move_point), and seams follow face groups painted or made automatically (fsc-paint uv.rs, fsc-commands cut_cmds.rs). No edge or face selection modes, stitch or pin-and-relax.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r064",
+      "position": 64,
+      "scored": true,
+      "sources": [
+        "CG0"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Multi Map Exporter, Normal Maps and Displacement Maps pages.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Map baking",
+      "grades": {
+        "m": {
+          "evidence": "bake_maps from the highest subdivision level or another object onto UVs: colour, roughness-metal, tangent-space normal and 32-bit EXR displacement, 512 to 4096 pixels, embedded in GLB or saved as files; no ambient occlusion, cavity or vector displacement maps (fsc-paint bake.rs). Built at 0.7.1; this row was missed in that regrade and corrected at 0.10.0.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Bake normal, roughness, metalness, colour, emissive and opacity, 512 to 4096 [Topology].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r065",
+      "position": 65,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Polypaint; an intensity slider added in 2026.2.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Vertex paint",
+      "grades": {
+        "m": {
+          "evidence": "The paint brush and paint_fill colour vertices, held by the mask and undoable; paint follows levels, dyntopo, remesh, booleans and saving, and exports to PLY, OBJ and GLB (fsc-core mesh.rs, fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Vertex paint with PBR channels [Painting].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r066",
+      "position": 66,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "CG2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Texture Maps, Spotlight, Projection Master and Morph UV pages.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Texture-map painting",
+      "grades": {
+        "m": {
+          "evidence": "Texture maps come from baking vertex paint, not from painting on the texture directly (fsc-paint bake.rs).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Textures come from imports or bakes, not painted directly [Painting].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r067",
+      "position": 67,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Only a Redshift Polypaint Materials page title.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "PBR paint channels",
+      "grades": {
+        "m": {
+          "evidence": "Colour, roughness, metalness, opacity and emissive per vertex, painted together or by channel, also in paint layers; drawn in the viewport (see-through as a screen-door, glow in the paint colour), carried into GLB and baked maps (colour alpha, a glow map) and saved in projects (fsc-core mesh.rs, paint_layers.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Colour, roughness, metalness and opacity [Painting].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r068",
+      "position": 68,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Spotlight page.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Projection and triplanar paint",
+      "grades": {
+        "m": {
+          "evidence": "paint_project paints an image from a view like a projector (only onto what the view sees, fading at grazing angles) or tiled triplanar, into the active paint layer, masked; Project image and Tile image in the window (fsc-commands sculpt_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Triplanar Paint All [Painting].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r069",
+      "position": 69,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Smudge",
+      "grades": {
+        "m": {
+          "evidence": "A smudge brush carries the paint colour from dab to dab along the stroke and blends it into what it passes, held by the mask, one undo step (fsc-sculpt stroke.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Smudge tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r070",
+      "position": 70,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Substance Bridge, new in 2026.2.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Substance Painter handoff",
+      "grades": {
+        "m": {
+          "evidence": "A round trip: send_to_substance writes a Painter package (the mesh to texture as OBJ with UVs, the high level to bake from, baked maps under Painter's names, a README), and substance_sync reads Painter's exported BaseColor, Roughness and Metallic back onto the paint and the colour map (To Substance, From Substance in the window). Painter is opened by hand; there is no live link.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r071",
+      "position": 71,
+      "scored": true,
+      "sources": [
+        "CG2",
+        "Z2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "MatCap page.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "MatCaps",
+      "grades": {
+        "m": {
+          "evidence": "Five procedural matcaps and a lit PBR mode, plus any image loaded as a matcap, and a different shading per object (Shade active only); the per-object choice lives in the window and is not saved in projects, and get_view renders the procedural ones only (frontend gl-renderer.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Matcap mode, global or per object [Shading].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r072",
+      "position": 72,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Lights, LightCap and Redshift materials pages.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "PBR lighting",
+      "grades": {
+        "m": {
+          "evidence": "Lit (PBR) shading with GGX specular from the painted roughness and metalness, image-based light from an environment, a key light with direction, height, strength and colour (in the view or the world) casting soft shadows, and up to three added lights; exposure and tone mapping (viewport/gl-renderer.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Lit PBR mode with up to four lights [Shading].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r073",
+      "position": 73,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Environment page and HDR import.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "HDRI environment",
+      "grades": {
+        "m": {
+          "evidence": "Four built-in environments (studio, sunset, overcast, night) or a loaded Radiance .hdr or image light the lit shading with diffuse and roughness-blurred reflections, turned and exposed, and can show behind the model with a blur (viewport/environment.ts, gl-renderer.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "HDR and EXR environments with exposure and rotation [Shading].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r074",
+      "position": 74,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "BPR, NPR, Redshift (CPU included) and a KeyShot bridge.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Production renderer",
+      "grades": {
+        "m": {
+          "evidence": "A CPU path tracer (get_view render path; Path render in the window): sky and sun light with soft shadows, added directional lights, depth of field from a thin lens, depth, normal and ambient occlusion passes, bounced light, glossy metal and smooth paint, painted glow as light and see-through paint, 1 to 1,024 samples (fsc-paint render.rs path_trace_with); no area or point lights and no NPR.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Viewport PBR only; no ray tracer in the shading pages [Shading].",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r075",
+      "position": 75,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "Z1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "BPR Filters and Filter Modulators pages.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Post-processing",
+      "grades": {
+        "m": {
+          "evidence": "Screen-space ambient occlusion, bloom, depth of field focused at the orbit target, vignette and film grain through a multisampled offscreen pass, with Reinhard, ACES filmic or no tone mapping (viewport/post.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "SSR, SSGI, SSAO, depth of field, bloom, the OIDN denoiser and tone mapping [Post-process].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r076",
+      "position": 76,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not confirmed in fetched Maxon sources.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "Subsurface, refraction and shadow catcher",
+      "grades": {
+        "m": {
+          "evidence": "Subsurface scattering with thickness from the key light's depth map, transmission refracting the environment at an index of refraction (set_material, saved per object), and a ground shadow catcher, all in lit shading; refraction does not show other objects behind (viewport/gl-renderer.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Material options [Materials].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r077",
+      "position": 77,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Gizmo 3D with Topology Masking and deformers.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Transform gizmo",
+      "grades": {
+        "m": {
+          "evidence": "An on-canvas gizmo: arrows move, rings turn and squares scale along each axis, a centre square scales evenly, previewed live on the GPU and committed as one transform_object around the bounds centre with masked vertices held (ui/gizmo.ts, fsc-topo deform.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Gizmo tool [Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r078",
+      "position": 78,
+      "scored": true,
+      "sources": [
+        "ZDEF"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A deformer system for global or local deformation; names not confirmed.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Deformers",
+      "grades": {
+        "m": {
+          "evidence": "Bend, twist and taper along an axis, and lattice deformation (2 to 6 control points per axis, Bernstein free-form deformation) from the Lattice tool or lattice_deform, all held by the mask (fsc-topo deform.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Lattice, new in 2.9.24 (one trade source); no bend or twist deformer found [CGWorld, Scene].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r079",
+      "position": 79,
+      "scored": true,
+      "sources": [
+        "ZDEF"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Transpose, Rigging and Proxy Pose pages.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "mvm": true,
+        "nst": "full"
+      },
+      "feature": "Posing and rigging",
+      "grades": {
+        "m": {
+          "evidence": "A skeleton_mesh figure is posed by its own skeleton: pose_joint turns a joint and every bone beyond it, the mesh following with automatic weights blended across the joint, after sculpting too, and poses stack (the Pose joint tool); any other mesh poses Transpose-style with the mask (pose). No painted weights, no rig for meshes not built from a skeleton, no saved poses (fsc-commands rig_cmds.rs, sim_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r080",
+      "position": 80,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Cloth Simulation and Cloth Brushes pages.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Cloth simulation",
+      "grades": {
+        "m": {
+          "evidence": "cloth_drape drops an object as cloth under gravity onto the other objects and a floor (position-based dynamics: edge lengths kept, collision through each object's BVH, friction), masked vertices pinned (Drape cloth in the window); no cloth brushes, wind or self-collision (fsc-commands sim_cmds.rs).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r081",
+      "position": 81,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZRemesher Transferring Detail page; a dedicated project function not confirmed.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "partial"
+      },
+      "feature": "Detail transfer between meshes",
+      "grades": {
+        "m": {
+          "evidence": "project_detail moves an object onto another surface along its normals, held by the mask; with divide it carries a sculpt onto new topology (fsc-topo region.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Reproject to Vertex and the Project tool [Topology, Tools].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r082",
+      "position": 82,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Normal, displacement and vector displacement maps; 32-bit EXR displacement.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Normal and displacement map export",
+      "grades": {
+        "m": {
+          "evidence": "bake_maps writes a tangent-space normal map and a 32-bit EXR displacement map from the highest level or another object, plus colour and roughness-metal maps, as files and inside GLB with tangents (fsc-paint bake.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Normal bakes; displacement not confirmed [Topology].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r083",
+      "position": 83,
+      "scored": true,
+      "sources": [
+        "ZNAV",
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Import and export.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "OBJ",
+      "grades": {
+        "m": {
+          "evidence": "Import (objects split on o and g, polygons triangulated) and export from the panel and import_mesh and export_mesh; geometry only, as formsculptor has no UVs or groups yet (fsc-io formats.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Import and export [Files].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r084",
+      "position": 84,
+      "scored": true,
+      "sources": [
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "FBX ExportImport plugin.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "FBX",
+      "grades": {
+        "m": {
+          "evidence": "Binary FBX 7.4 export (meshes, normals, vertex colours, sculpt layers as blend shapes) and 7.x import (placement, colours, compressed arrays, welded vertices), checked both ways against assimp; no FBX SDK (fsc-io fbx.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Import is experimental; export listed [Files].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r085",
+      "position": 85,
+      "scored": true,
+      "sources": [
+        "ZFBX",
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not on Maxon's supported-formats page.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "glTF and GLB",
+      "grades": {
+        "m": {
+          "evidence": "GLB and glTF import through the node tree, embedded or with the .bin beside it; GLB and .gltf plus .bin export with sculpt layers as morph targets, paint as vertex colours and a material, and baked maps as textures (fsc-io gltf.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Import and export with PBR and layers [Files].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r086",
+      "position": 86,
+      "scored": true,
+      "sources": [
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Through the 3D Print Hub.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "STL",
+      "grades": {
+        "m": {
+          "evidence": "Import of binary and ASCII STL with vertex welding, and binary export (fsc-io formats.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Import and export [Files].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r087",
+      "position": 87,
+      "scored": true,
+      "sources": [
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not on Maxon's supported-formats page.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "unsourced",
+      "dist": false,
+      "extra": {
+        "nst": "unsourced"
+      },
+      "feature": "PLY",
+      "grades": {
+        "m": {
+          "evidence": "Import of ASCII and binary little-endian PLY with vertex colours, and export with colours (fsc-io formats.rs). Built at 0.6.0; this row was missed in that regrade and corrected at 0.9.0.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Import and export [Files].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r088",
+      "position": 88,
+      "scored": true,
+      "sources": [
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Import and export.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "USD",
+      "grades": {
+        "m": {
+          "evidence": "USD as text (.usda) both ways: a Mesh prim per object with displayColor, displayOpacity and st on export, Mesh prims with colours on import, checked against Pixar's usd-core; binary USD (usdc, usdz) and prim transforms are not read (fsc-io usd.rs).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Export listed; import not listed [Files].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r089",
+      "position": 89,
+      "scored": true,
+      "sources": [
+        "Z4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "GoZ; Maya 2027 and 3ds Max 2027 support in 2026.2.1.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Bridges to other apps",
+      "grades": {
+        "m": {
+          "evidence": "Send to NodeMode (the scene as GLB with a rendered preview), and a two-way file bridge: bridge_send writes an object for any app that opens OBJ or GLB, and its saves come back into the same object (synced every 3 seconds in the window); the other app is opened by hand, not launched as GoZ does (fsc-commands file_cmds.rs, backend/app/routers/nodemode.py).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Blender and ZBrush links, new in 2.9.24 [80.lv, CGWorld].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r090",
+      "position": 90,
+      "scored": true,
+      "sources": [
+        "Z4",
+        "Z5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZTL and ZPR.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Native project format",
+      "grades": {
+        "m": {
+          "evidence": ".fsc: a zip of a manifest and buffers holding objects, masks, level stacks and layers, reopened byte-identical; autosave every minute with recovery; the desktop file association (fsc-io project.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": ".nom projects [Files].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r091",
+      "position": 91,
+      "scored": true,
+      "sources": [
+        "Z3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "3D Print Hub and Ready for Print analysis; the Hub on iPad from 2026.0.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "3D print tools",
+      "grades": {
+        "m": {
+          "evidence": "print_check reports watertightness, non-manifold edges, inside-out volume, size, volume and area in millimetres and sampled wall thickness against a minimum; repair_mesh fixes topology; STL and 3MF export (fsc-commands file_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Decimation, Force Manifold, Holes and Measure; no print workflow [Topology, Tools].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r092",
+      "position": 92,
+      "scored": true,
+      "sources": [
+        "Z4",
+        "ZREADY",
+        "CG0"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZScript automates repetitive tasks; Python added in 2026.0 (one source).",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Scripting",
+      "grades": {
+        "m": {
+          "evidence": "Python scripting: ./formsculptor script runs a file with fsc.call(command, **args) over every registry command, on the running engine (the window follows) or its own; the same 84 commands are MCP tools for Claude Code, Codex and Cursor (setup/run_script.py, backend scripting.py).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No scripting found in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r093",
+      "position": 93,
+      "scored": true,
+      "sources": [
+        "ZZS",
+        "CG0"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Zplugin palette and plugin list.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Plugin system",
+      "grades": {
+        "m": {
+          "evidence": "Python plugins in plugins/ or ~/.formsculptor/plugins with run(fsc, args), listed and run from the window or the service; they declare fields the window draws (PARAMS) and can be surface tools that get the clicked point (CLICK), and drive every registry command (backend scripting.py, routers/plugins.py).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r094",
+      "position": 94,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Hotkeys shared between iPad and desktop in 2026.2.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Custom hotkeys",
+      "grades": {
+        "m": {
+          "evidence": "Every window shortcut goes through one map whose defaults are the keys the command registry declares plus the window views and file actions; a Keys section binds any tool, view, file action or command that needs no arguments, and the changes persist in the browser with a reset (frontend ui/hotkeys.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No hotkey page found in the manual.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r095",
+      "position": 95,
+      "scored": true,
+      "sources": [
+        "Z2",
+        "CG2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Undo History and Project UndoHistory pages.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Undo history",
+      "grades": {
+        "m": {
+          "evidence": "Undo and redo of every edit, 200 steps, by key, button or MCP, and a History list in the panel (get_history and history_go_to over MCP) that jumps to any step and back; no memory limit setting (fsc-commands history.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "History panel with a memory limit and two-finger undo [History].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r096",
+      "position": 96,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "TimeLine and Undo History Movies pages.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "page",
+      "dist": false,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Timeline and turntable recording",
+      "grades": {
+        "m": {
+          "evidence": "record_turntable, record_animation (eased keyframes of the camera's turn, height and zoom and of sculpt layer strengths, Add key and Record animation in the window) and record_history (a movie of every undo step), each a looping animated PNG (fsc-commands view_cmds.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in the manual pages fetched.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r097",
+      "position": 97,
+      "scored": true,
+      "sources": [
+        "ZNAV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Windows and macOS 14 or newer.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "mvm": true,
+        "nst": "full"
+      },
+      "feature": "Windows and macOS",
+      "grades": {
+        "m": {
+          "evidence": "The Linux AppImage, deb and rpm rebuilt at 0.30.0 and the AppImage launched here under Xvfb on its own bundled engine (selfcheck: 114 commands; the window connected and ran bevel_edge and clip_plane), with a native save dialog; the CI matrix builds macOS and Windows bundles, but none was run here.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Windows x64 and macOS universal [Home].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r098",
+      "position": 98,
+      "scored": false,
+      "sources": [
+        "Z1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Native from 2026.2.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Windows on Arm",
+      "grades": {
+        "m": {
+          "evidence": "No Arm build target yet.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Not stated on the home page.",
+          "grade": "none"
+        }
+      },
+      "id": "formsculptor.r099",
+      "position": 99,
+      "scored": false,
+      "sources": [
+        "CG2",
+        "Z1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ZBrush for iPad.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "iPad",
+      "grades": {
+        "m": {
+          "evidence": "The window now runs on its own browser engine (WebAssembly) with no service, which an iPad browser could load; not checked on one.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "iPhone and iPad [Home, App Store].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r100",
+      "position": 100,
+      "scored": false,
+      "sources": [
+        "Z3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "iPadOS only.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "nst": "none"
+      },
+      "feature": "iPhone and Android",
+      "grades": {
+        "m": {
+          "evidence": "Not planned.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "iPhone and Android [Home].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r101",
+      "position": 101,
+      "scored": false,
+      "sources": [
+        "Z1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Apple Pencil double-tap or squeeze, finger gestures.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Stylus and touch",
+      "grades": {
+        "m": {
+          "evidence": "Pen pressure through a curve into strength or size, pen tilt turning the brush alpha, and touch: one finger sculpts or orbits, two fingers pan and pinch-zoom without leaving a dab (viewport/viewport.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Stylus pressure and touch gestures [Settings, Camera].",
+          "grade": "full"
+        }
+      },
+      "id": "formsculptor.r102",
+      "position": 102,
+      "scored": false,
+      "sources": [
+        "Z3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Interface Layout and Custom Colors; the iPad toolbar and modifier wheel.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "nst": "full"
+      },
+      "feature": "Interface customization",
+      "grades": {
+        "m": {
+          "evidence": "Dark and light profiles and the saved NodeMode accent; every panel section folds, the panel sits on either side in three sizes, any panel button pins to the tool rail as a custom toolbar, and keys remap over the registry (frontend/src/ui/layout.ts, ui/hotkeys.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Display toggles [Settings].",
+          "grade": "partial"
+        }
+      },
+      "id": "formsculptor.r103",
+      "position": 103,
+      "scored": false,
+      "sources": [
+        "ZNAV",
+        "CG0"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "ZBrush",
+      "note": "verified baseline"
+    },
+    "h1": "FormSculptor and Nomad Sculpt, measured against ZBrush",
+    "rows": [
+      {
+        "full": 90,
+        "key": "m",
+        "n": 97,
+        "name": "FormSculptor",
+        "none": 0,
+        "partial": 7,
+        "pts": 93.5
+      },
+      {
+        "full": 56,
+        "key": "s",
+        "n": 97,
+        "name": "Nomad Sculpt",
+        "none": 26,
+        "partial": 15,
+        "pts": 63.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "FormSculptor is graded at every release, so its column is honest about how far it has to go. FormSculptor was traced in its own tree at 0.31.0, which adds posing by the skeleton with automatic weights and fiber grooming, and rebuilt desktop bundles; 0.30.0 added a guided quad remesh, a chamfer or round bevel on chosen edges, planar clips and slices, ZSphere-style joint editing, single UV point moves, the Substance round trip, and lights, depth of field and passes in the path render. ZBrush and Nomad Sculpt are closed, so their sides come from Maxon's own pages and help navigation, the Nomad Sculpt manual, store listings and named-editor trade press, all fetched on October 11, 2026 under a no-memory rule. Maxon's help pages returned their navigation but not their body text, so many ZBrush rows rest on a page title alone and are marked so. Prices, downloads and user counts play no part in any grade.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v0.31.0 at f9ea5ed, 12 October 2026, Apache-2.0, a Rust engine workspace, a vanilla TypeScript client and a FastAPI service in a Tauri 2 shell",
+          "heading": "FormSculptor"
+        },
+        {
+          "body": "2.9.24, August 2026, closed source, one-time purchase per platform, Windows, macOS, iPhone, iPad and Android",
+          "heading": "Nomad Sculpt"
+        },
+        {
+          "body": "2026.2.1 of 17 June 2026 by Maxon, proprietary rental, Windows and macOS, with ZBrush for iPad 2026.2, the reference",
+          "heading": "ZBrush"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "0.31.0 adds a rig from the skeleton and fiber grooming, 93.5 of 97, and rebuilds the Linux desktop bundles now the 95 percent line is passed. 0.30.0 closed the partials it could close in one pass: guided quads, a bevel on chosen edges, planar clips, joint editing, UV point moves, the Substance round trip and a fuller renderer, reaching 92.5 of 97. 0.29.0 took on the former non-goals: cloth draping, posing, grown fibers and a path-traced render, with manual retopology, edge loops and bridges and a Substance Painter package. 0.28.0 made booleans exact, with a Live boolean preview in the window. 0.27.0 built the engine to WebAssembly, so the window sculpts, paints, remeshes and saves with no service behind it, and reads and writes USD as text. 0.26.0 added opacity and emissive paint channels through the viewport, GLB and bakes, and UV editing: seams along face groups, a layout view, and islands moved, turned, scaled and packed. 0.25.0 added ZBrush-style dynamic subdivision as a smooth preview and a conformal unwrap. 0.24.0 added binary FBX import and export checked against assimp, subsurface scattering with real thickness and refractive transmission, and a 3D mouse. 0.23.0 closed rows toward the owner's bar of 95 percent before compiled apps: a volumetric bevel for convex and concave edges, editable tubes and lathes, a two-way file bridge, and plugin fields and tools. 0.22.0 opened the phase that follows parity: the Linux AppImage, deb and rpm rebuilt and launched on their own bundled engine, and 41 tests (21 engine, 10 service, 10 window checks) that hold the behaviour the grades rest on. 0.21.0 passed the 80 percent mark with an insert brush that strings copies along a stroke, face groups by paint and UV and a group brush, a keyframed timeline of camera moves and layer morphs, an undo history movie, and glTF read and written with its .bin beside it. 0.20.0 added vector displacement stamps that overhang (built in or captured from a sculpted plane), solid 3D text and extruded vector outlines, booleans with a filleted seam that fuse parts, and lasso cuts and trims straight through an object; it also fixes cube and plane primitives that had been wound inward. 0.19.0 added shadow-box solids from front, side and top outlines, mirror and curve arrays, linked copies, and a panel that folds, moves and pins any button to the tool rail; 0.18.0 images projected from the view or tiled triplanar into paint, reference image planes, Python scripting and plugins; 0.17.0 a movable key light casting soft shadows with up to three added lights, a ground shadow catcher, a noise editor (value, ridged, turbulence, cells and tiled alpha noise) and primitives that stay editable until changed; 0.16.0 an on-canvas transform gizmo, lattice deformation, two-finger pan and pinch zoom, and pen tilt turning the brush alpha; 0.15.0 image-based lighting from four built-in environments or a loaded .hdr, with rotation, exposure, tone mapping and an optional background, and post effects (ambient occlusion, bloom, depth of field, vignette, grain); 0.14.0 paint layers over a base, each with a blend mode, opacity and visibility, painted by brush, fill and smudge, reordered, merged down or flattened and saved in projects; 0.13.0 curve strokes drawn on the surface with handles to drag before any brush runs along them, spray strokes, drag dot, a drawn falloff curve and a pen pressure curve for strength or size; 0.12.0 alphas on every brush (seven built in, any PNG loaded) upright, turned or rolled along the stroke, a drag stamp, a smudge brush for paint, image matcaps with shading per object, and custom hotkeys over the registry keys; 0.11.0 face groups (automatic by angle or parts, from the mask) shown in colour and used to mask and to hide faces, hidden faces that strokes and picks pass through, arrays, insert mesh, one-level folders, trackball rotation, a see-through reference image, sharp-border subdivision and turntable recording; 0.10.0 five brushes, masks by shape, topology, cavity and colour, hide and isolate, align and distribute, view controls and an undo history list; 0.9.0 the desktop build, Send to NodeMode and get_view; earlier, the skeleton tool, quad remesh, UVs and bakes, vertex paint, file formats, booleans, layers, multiresolution, dynamic topology and an MCP server whose 116 tools work with or without the window. Still missing: edge loops, bevels on chosen edges and HD geometry.",
+          "heading": "FormSculptor: brushes, topology and agents"
+        },
+        {
+          "body": "Its manual documents a full brush set, dynamic topology, multiresolution, voxel and quad remeshing, layers, PBR paint and a post-process stack, on phones as well as desktops. What it lacks is ZBrush's modeling and production side: no polygon modeling, no ZSpheres, no renderer beyond the viewport, no scripting found.",
+          "heading": "Nomad Sculpt: most of ZBrush's sculpting, none of its modeling"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "The previous edition graded FormSculptor 0.30.0 at 92.5 of 97. The changes below are FormSculptor's own, from 0.30.0 to 0.31.0; ZBrush and Nomad Sculpt were not re-read, and rows that moved are marked in the matrix.",
+      "title": "What changed in FormSculptor since v0.30.0"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface through to the mesh or the file. Partial means present but narrower than ZBrush's, or not reachable. None means nothing was found: for Nomad Sculpt, that its manual pages fetched do not show it. File names are where each FormSculptor trace ended. The six platform rows are shown but not scored, and what ZBrush does not have (agent control, a web build, an open licence) is listed further down instead.",
+      "title": "Parity with ZBrush, line by line"
+    },
+    {
+      "columns": [
+        "Area",
+        "FormSculptor",
+        "Nomad Sculpt",
+        "ZBrush"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Where the mesh lives",
+          "Planned: structure-of-arrays buffers in Rust, shared with the viewport through WASM memory.",
+          "Not published.",
+          "Not published; SubTools hold subdivision levels and HD geometry."
+        ],
+        [
+          "Who can drive it",
+          "The interface, keys and outside agents through the same registry (MCP from Phase 3).",
+          "The interface.",
+          "The interface, ZScript and plugins."
+        ],
+        [
+          "Where it runs",
+          "A browser on its own (the engine built to WebAssembly), a browser with the engine service on 127.0.0.1, or the desktop shell.",
+          "Desktops, tablets and phones.",
+          "Desktops and iPad."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Claims from the vendors, the stores, the press and FormSculptor's own plan, checked against each other and against the code. FormSculptor is held to the same test as the others.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "From 0.2.0 to 0.26.0 the WASM engine was a plan: the build machine could not fetch the wasm32 target. At 0.27.0 the engine builds to a 2.4 MB WebAssembly module (fsc-wasm) by compiling the standard library from source, and the window runs on it whenever no engine service answers, with no request to the service at all; the service remains for agents, plugins, autosave and the bridge. The module has no threads, so heavy operations run single-threaded in the page.",
+          "heading": "FormSculptor: the WASM engine landed at 0.27.0",
+          "meta": "native/crates/fsc-wasm; frontend/src/engine/wasm.ts"
+        },
+        {
+          "body": "Maxon's support article for 2026.2.1 of June 17 has an address naming 2025.0.1. The content is 2026.2.1; the date rests on that one article.",
+          "heading": "ZBrush 2026.2.1's release notes live at a 2025.0.1 address",
+          "meta": "Z5"
+        },
+        {
+          "body": "CG Channel gave 99.99 dollars a year at 2026.0 and 89.99 at 2026.1 and 2026.2. Maxon's own pages fetched list no prices.",
+          "heading": "ZBrush for iPad's annual price disagrees between reports",
+          "meta": "CG0, CG1, CG2"
+        },
+        {
+          "body": "CGWorld reports it on August 6, 2026 and 80.lv on August 28; the App Store and Google Play snapshots fetched still showed 2.8 and December 2025.",
+          "heading": "Nomad Sculpt 2.9.24's date differs by three weeks",
+          "meta": "NCGW, N80"
+        },
+        {
+          "body": "Maxon's supported-formats page lists OBJ, FBX, STL, USD and GoZ but not glTF or PLY, so those rows are not confirmed for ZBrush rather than graded full.",
+          "heading": "ZBrush and glTF",
+          "meta": "Z4"
+        },
+        {
+          "body": "CG Channel reports Python scripting from 2026.0; Maxon's ZScripting page fetched does not mention it.",
+          "heading": "Python in ZBrush rests on one source",
+          "meta": "CG0, ZZS"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "zbrush",
+      "items": [
+        {
+          "body": "ZModeler's edge, polygon and curve actions, bevels and panel loops. Nomad has no polygon editing tool; FormSculptor's arrives in Phase 8.",
+          "heading": "Polygon modeling",
+          "meta": "Sources: ZZM, CG0"
+        },
+        {
+          "body": "ZSpheres, ZSketch and Unified Skin build a base mesh from a skeleton. Neither build has one yet.",
+          "heading": "Skeleton base meshes",
+          "meta": "Sources: ZNAV"
+        },
+        {
+          "body": "BPR, NPR and Redshift, with a KeyShot bridge. Both builds stop at viewport PBR.",
+          "heading": "A production renderer",
+          "meta": "Sources: ZNAV, Z1"
+        },
+        {
+          "body": "FiberMesh and groom brushes, cloth simulation, rigging and Proxy Pose. Out of FormSculptor's first plan; not found in Nomad's manual.",
+          "heading": "Hair, cloth and posing",
+          "meta": "Sources: ZNAV"
+        },
+        {
+          "body": "ZScript, Python from 2026.0 and a plugin palette. FormSculptor's agent registry is a different answer to the same need.",
+          "heading": "Scripting and plugins",
+          "meta": "Sources: ZZS, CG0"
+        },
+        {
+          "body": "VDM brushes and Alpha 3D. Not in either build.",
+          "heading": "Vector displacement brushes",
+          "meta": "Sources: ZNAV"
+        }
+      ],
+      "shape": "cards",
+      "title": "What ZBrush still has that neither build does"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Scored for FormSculptor v0.31.0 against ZBrush 2026.2.1 and Nomad Sculpt 2.9.24. High means a gap that stops FormSculptor standing in for either; medium, a capability someone would look for within a week; low, polish or production extras. Every open item names the DEV_PLAN phase or the place in the tree where it starts.",
+      "title": "Where FormSculptor can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "Commands declared once with ids, MCP names, schemas, annotations and keys, and a catalogue export.",
+          "heading": "The command registry",
+          "meta": "Closed · native/crates/fsc-commands"
+        },
+        {
+          "body": "Health, version and capabilities on 127.0.0.1:8196 with cross-origin isolation headers.",
+          "heading": "The engine service",
+          "meta": "Closed · backend/app"
+        },
+        {
+          "body": "A zero-flash shell on Vite and a Tauri 2 shell in FormVis's shape with a content security policy.",
+          "heading": "The shell and the desktop shell",
+          "meta": "Closed · frontend/src; src-tauri"
+        },
+        {
+          "body": "Primitives, normals, a triangle BVH, the PyO3 engine module and a WebGL2 viewport with orbit, pan, zoom and snap views.",
+          "heading": "Mesh core and viewport (0.2.0)",
+          "meta": "Closed · native/crates/fsc-core; native/crates/fsc-py; frontend/src/viewport"
+        },
+        {
+          "body": "Nine brushes with symmetry, masks, undo and live strokes in the viewport.",
+          "heading": "Brushes, masks and undo (0.3.0)",
+          "meta": "Closed · native/crates/fsc-sculpt; native/crates/fsc-commands"
+        },
+        {
+          "body": "13 tools over MCP from the engine's registry, consent in the window, agents sync and install.",
+          "heading": "The MCP server and the modeling skill (0.3.0)",
+          "meta": "Closed · backend/app/routers/mcp.py; .claude/skills/formsculptor-modeling"
+        },
+        {
+          "body": "Dynamic topology, Loop subdivision, watertight voxel remesh, quadric decimation, hole filling and a mesh check.",
+          "heading": "Topology (0.4.0)",
+          "meta": "Closed · native/crates/fsc-topo"
+        },
+        {
+          "body": "Quad remesh to a target count, detail projection between objects, and extract, extrude and inset from the mask.",
+          "heading": "Retopology and mask modeling (0.8.0)",
+          "meta": "Closed · native/crates/fsc-topo quad.rs, region.rs"
+        },
+        {
+          "body": "A skeleton of spheres and limbs merged into one watertight mesh, tubes along curves and lathe solids, with presets and a Tube brush.",
+          "heading": "Base meshes (0.8.1)",
+          "meta": "Closed · native/crates/fsc-topo build.rs; frontend/src/ui/presets.ts"
+        },
+        {
+          "body": "Linux bundles with the engine inside and a native save dialog, Send to NodeMode standalone or embedded, and get_view, a headless render returned to agents as an image.",
+          "heading": "Desktop build, NodeMode and a view for agents (0.9.0)",
+          "meta": "Closed · src-tauri; backend/app/routers/nodemode.py; native/crates/fsc-paint render.rs"
+        },
+        {
+          "body": "Relax, planar, trim, snake hook and noise brushes, a lazy rope, surface noise; masks by shape, topology, cavity and colour; hide and isolate, align and distribute; field of view, pivot and the history list.",
+          "heading": "Brushes, masks, scene and view (0.10.0)",
+          "meta": "Closed · native/crates/fsc-sculpt; native/crates/fsc-commands mask_cmds.rs, arrange_cmds.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "Images projected or tiled into paint, reference image planes, Python scripting and plugins.",
+          "heading": "Projection paint, reference planes, scripting, plugins (0.18.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/sculpt_cmds.rs; backend/app/services/scripting.py; frontend/src/viewport/gl-renderer.ts"
+        },
+        {
+          "body": "Solids from drawn outlines, mirror and curve arrays with linked copies, folding sections, a movable, resizable panel and a pinned tool rail.",
+          "heading": "Shadow box, linked arrays, custom panel and rail (0.19.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/build_cmds.rs, place_cmds.rs; frontend/src/ui/layout.ts"
+        },
+        {
+          "body": "Overhanging vector displacement stamps and capture, 3D text, extruded outlines, filleted booleans and lasso cuts; cube and plane primitives now face outward.",
+          "heading": "VDM stamps, text and shapes, fused booleans, cuts (0.20.0)",
+          "meta": "Closed · native/crates/fsc-sculpt/src/vdm.rs; native/crates/fsc-topo/src/text.rs, voxel.rs; native/crates/fsc-commands/src/topo_cmds.rs"
+        },
+        {
+          "body": "Copies strung along a stroke, groups by paint and UV with a group brush, keyframed animation and an undo history movie, and glTF with its .bin beside it.",
+          "heading": "Insert brush, grouping, timeline, split glTF (0.21.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/place_cmds.rs, group_cmds.rs, view_cmds.rs; native/crates/fsc-io/src/gltf.rs"
+        },
+        {
+          "body": "Engine, service and window test suites with a test command and CI jobs; Linux bundles rebuilt and launched on their own engine.",
+          "heading": "Tests and the Linux desktop build (0.22.0)",
+          "meta": "Closed · native/crates/fsc-commands/tests; backend/tests; frontend/e2e; src-tauri/"
+        },
+        {
+          "body": "A volumetric bevel, tubes and lathes editable until sculpted, a two-way file bridge, and plugins with fields and surface tools.",
+          "heading": "Bevel, editable builds, file bridge, plugin tools (0.23.0)",
+          "meta": "Closed · native/crates/fsc-topo/src/voxel.rs; native/crates/fsc-commands/src/build_cmds.rs, file_cmds.rs; backend/app/services/scripting.py"
+        },
+        {
+          "body": "Binary FBX both ways, object materials with subsurface and refraction in lit shading, and 3Dconnexion devices over WebHID.",
+          "heading": "FBX, subsurface and transmission, 3D mouse (0.24.0)",
+          "meta": "Closed · native/crates/fsc-io/src/fbx.rs; frontend/src/viewport/gl-renderer.ts; frontend/src/ui/spacemouse.ts"
+        },
+        {
+          "body": "A display-only smooth preview of up to three subdivision levels, and UV charts laid flat by least-squares conformal maps with their distortion reported.",
+          "heading": "Dynamic subdivision and a conformal unwrap (0.25.0)",
+          "meta": "Closed · native/crates/fsc-topo/src/subdivide.rs; native/crates/fsc-paint/src/uv.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "Two more paint channels through the viewport, GLB and bakes, and UV islands seen, moved, turned, scaled and packed with seams along face groups.",
+          "heading": "Opacity and emissive paint, UV editing (0.26.0)",
+          "meta": "Closed · native/crates/fsc-core/src/mesh.rs; native/crates/fsc-paint/src/uv.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "The whole engine as WebAssembly, run by the window when no service answers, and USD as text both ways.",
+          "heading": "The WASM engine in the window, USD (0.27.0)",
+          "meta": "Closed · native/crates/fsc-wasm; frontend/src/engine/wasm.ts; native/crates/fsc-io/src/usd.rs"
+        },
+        {
+          "body": "Booleans cut along the true intersection by default, and the window previews the result in place as either object changes.",
+          "heading": "Exact booleans and Live boolean (0.28.0)",
+          "meta": "Closed · native/crates/fsc-topo/src/exact.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "The former non-goals at a first level, manual retopology and edge loops with bridges, and a Substance Painter package.",
+          "heading": "Cloth, posing, fibers, path render, retopology, loops (0.29.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/sim_cmds.rs; native/crates/fsc-topo/src/loops.rs; native/crates/fsc-paint/src/render.rs"
+        },
+        {
+          "body": "Eight rows moved; 92.5 of 97, the 95 percent line the owner set for compiled desktop apps.",
+          "heading": "Guided quads, edge bevel, clip, joints, UV points, Substance sync, render lights and passes (0.30.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/cut_cmds.rs; native/crates/fsc-topo/src/quad.rs; native/crates/fsc-paint/src/render.rs"
+        },
+        {
+          "body": "Two rows moved; 93.5 of 97. Linux bundles rebuilt and launched.",
+          "heading": "Rig from the skeleton, fiber grooming, desktop rebuilt (0.31.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/rig_cmds.rs; src-tauri"
+        },
+        {
+          "body": "A movable key light with shadows and added lights, a ground shadow catcher, a noise editor and primitives that stay editable until changed.",
+          "heading": "Lights, shadows, noise editor, editable primitives (0.17.0)",
+          "meta": "Closed · frontend/src/viewport/gl-renderer.ts; native/crates/fsc-sculpt/src/noise.rs; native/crates/fsc-commands/src/scene_cmds.rs"
+        },
+        {
+          "body": "An on-canvas transform gizmo, lattice deformation, two-finger touch navigation and pen tilt.",
+          "heading": "Gizmo, lattice, touch and tilt (0.16.0)",
+          "meta": "Closed · frontend/src/ui/gizmo.ts; native/crates/fsc-topo/src/deform.rs; frontend/src/viewport/viewport.ts"
+        },
+        {
+          "body": "Image-based lighting from built-in or loaded HDR environments with a background, and ambient occlusion, bloom, depth of field, vignette and grain.",
+          "heading": "HDRI lighting and post effects (0.15.0)",
+          "meta": "Closed · frontend/src/viewport/environment.ts; frontend/src/viewport/post.ts; frontend/src/viewport/gl-renderer.ts"
+        },
+        {
+          "body": "Paint layers with five blend modes, opacity and visibility over a base, reordered, merged down or flattened, saved in projects.",
+          "heading": "Paint layers (0.14.0)",
+          "meta": "Closed · native/crates/fsc-core/src/paint_layers.rs; native/crates/fsc-commands/src/paint_layer_cmds.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "Curve strokes with editable handles on the surface, spray and drag dot, a drawn falloff curve and a pen pressure curve for strength or size.",
+          "heading": "Curve and spray strokes, falloff and pressure curves (0.13.0)",
+          "meta": "Closed · native/crates/fsc-sculpt brush.rs, stroke.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "Alphas on every brush with roll strokes and a drag stamp, a smudge brush, image matcaps per object and custom hotkeys over the registry keys.",
+          "heading": "Alphas, stamps, smudge, matcaps, hotkeys (0.12.0)",
+          "meta": "Closed · native/crates/fsc-sculpt alpha.rs, stroke.rs; frontend/src/ui/hotkeys.ts; frontend/src/viewport/gl-renderer.ts"
+        },
+        {
+          "body": "Face groups shown in colour and used to mask and hide faces, arrays, insert mesh, folders, trackball, a reference image, sharp-border subdivision and turntable recording.",
+          "heading": "Face groups, hiding, arrays, insert, folders (0.11.0)",
+          "meta": "Closed · native/crates/fsc-commands group_cmds.rs, place_cmds.rs; frontend/src/viewport/gl-renderer.ts"
+        },
+        {
+          "body": "Automatic UVs, colour, roughness-metal, normal and EXR displacement bakes from the highest level, GLB with textures and tangents.",
+          "heading": "UVs and baked maps (0.7.1)",
+          "meta": "Closed · native/crates/fsc-paint"
+        },
+        {
+          "body": "Colour, roughness and metalness per vertex with a brush, fill and undo, carried through every topology tool and export; five matcaps and a lit PBR mode.",
+          "heading": "Vertex paint and shading (0.7.0)",
+          "meta": "Closed · native/crates/fsc-core mesh.rs; native/crates/fsc-sculpt; frontend/src/viewport/gl-renderer.ts"
+        },
+        {
+          "body": "The .fsc project with autosave, OBJ, STL, PLY, glTF/GLB and 3MF import and export, the print check and mesh repair.",
+          "heading": "Files and printing (0.6.0)",
+          "meta": "Closed · native/crates/fsc-io; native/crates/fsc-commands file_cmds.rs; backend/app/services/autosave.py"
+        },
+        {
+          "body": "Watertight voxel booleans, duplicate, merge, split and transform, bend, twist and taper held by the mask, sculpt layers with strength and exact undo.",
+          "heading": "Booleans, objects, deformers and layers (0.5.0)",
+          "meta": "Closed · native/crates/fsc-topo voxel.rs, manifold.rs, deform.rs; native/crates/fsc-core layers.rs"
+        },
+        {
+          "body": "A level stack with detail kept across levels and rebuilt lower levels; dyntopo edge collapse with brush, constant and screen detail; BVH refit of only the touched nodes.",
+          "heading": "Multiresolution and full dyntopo (0.4.1)",
+          "meta": "Closed · native/crates/fsc-core multires.rs; native/crates/fsc-topo"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSculptor can improve · Landed by v0.31.0"
+    },
+    {
+      "id": "improve-imp-ps",
+      "items": [
+        {
+          "body": "The WebGPU path behind the renderer's surface, and per-object shading and image matcaps saved in projects and rendered by get_view.",
+          "heading": "WebGPU renderer and saved materials",
+          "meta": "Medium · frontend/src/viewport"
+        },
+        {
+          "body": "A clip brush that cuts the surface flat along a drawn line.",
+          "heading": "A clip brush",
+          "meta": "Medium · native/crates/fsc-sculpt; frontend/src/app.ts"
+        },
+        {
+          "body": "Painting face groups by stroke, and making groups from UV islands or painted colours.",
+          "heading": "A group-painting brush and grouping by UVs or paint",
+          "meta": "Medium · native/crates/fsc-commands group_cmds.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "A nested hierarchy, an insert-mesh brush, and mesh-exact booleans with live preview.",
+          "heading": "Nested folders and exact booleans",
+          "meta": "Medium · Phase 5 remainder"
+        },
+        {
+          "body": "FBX import, glTF with outside buffers, and PBR materials once paint exists.",
+          "heading": "FBX and materials in glTF",
+          "meta": "Medium · Phase 6 remainder · native/crates/fsc-io"
+        },
+        {
+          "body": "A field-aligned quad remesh with guide curves, manual retopology, bevel, edge loops, bridge, face groups.",
+          "heading": "Field-aligned remesh and edge tools",
+          "meta": "Medium · Phase 8 remainder"
+        },
+        {
+          "body": "Placing, dragging and posing skeleton spheres in the viewport, and tube, lathe and stroke curves that stay editable.",
+          "heading": "Interactive skeletons and editable curves",
+          "meta": "Low · frontend/src/app.ts; native/crates/fsc-topo build.rs"
+        },
+        {
+          "body": "Cloth brushes and self-collision, painted weights, a curvature-following quad field, HD geometry, painting straight into texture maps, binary USD.",
+          "heading": "Cloth and the last partials",
+          "meta": "Low · fsc-commands sim_cmds.rs; fsc-topo quad.rs"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSculptor can improve · Missing against ZBrush"
+    },
+    {
+      "id": "improve-imp-s",
+      "items": [
+        {
+          "body": "Where Nomad is still ahead: a field-aligned quad remesh.",
+          "heading": "Everything Nomad sculpts with",
+          "meta": "High · Phases 2 to 5"
+        },
+        {
+          "body": "Nomad runs on iPhone and Android; FormSculptor's web build may reach them later, unplanned.",
+          "heading": "Phones",
+          "meta": "Low"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSculptor can improve · Missing against Nomad Sculpt"
+    },
+    {
+      "id": "improve-imp-ch",
+      "items": [
+        {
+          "body": "The 0.1.0 icon is a simple drawn bust.",
+          "heading": "A designed app icon",
+          "meta": "Low · assets/formsculptor_icon.png"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSculptor can improve · Should change"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "Taking a model back from NodeMode after it changes there, as GoZ does between ZBrush and other apps; Send to NodeMode goes one way today.",
+          "heading": "A round trip with NodeMode",
+          "meta": "Medium · backend/app/routers/nodemode.py; frontend/src/host.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSculptor can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Code tracing. FormSculptor v0.31.0 (f9ea5ed) was read from its own tree and its test suites run (51 engine tests through the command registry, the browser engine's 14 checks in Node, 18 service tests, a 10-check window smoke run, all passing; its FBX files were also read and written by assimp 5): the engine workspace in native/ (eight crates, 116 registered commands), the PyO3 module, the FastAPI service with its stroke socket and MCP server, the viewport and the Tauri shell. Its topology commands were run on every primitive and checked for watertightness, its level stack for exact round trips, undo and redo, its booleans for watertightness and inclusion-exclusion volumes, its project file for a byte-identical reopen, its paint through levels, dyntopo, remesh, booleans and export, its baked GLB in the Khronos validator and in three.js its EXR in OpenEXR, and its quad remesh, extract, extrude and inset for watertightness, and every format for a triangle-exact round trip, with the GLB checked by the Khronos validator; it was driven in Chromium on SwiftShader WebGL2 (dyntopo with screen detail, draw, clay, mask and grab strokes, divide, level steps, rebuild lower, remesh, decimate, duplicate, union, bend, a layer at 50 percent, STL import, print check, save, export and open, paint strokes in matcap and PBR shading, unwrap, bake and map download, quad remesh, project, extract and extrude, undo) at 4x CPU with layout shift 0, and through its MCP server with and without a window. Rows are graded from that code, not from the plan.\n\nZBrush. Every ZBrush fact was fetched on October 11, 2026: Maxon's product, what's new, iPad and supported-formats pages, its release notes, and its help site, whose pages returned their navigation tree and meta description but not body text. A feature confirmed only by a help page's title is marked as such; a capability no fetched Maxon source confirmed is marked not confirmed rather than absent. CG Channel (Jim Thacker) is the independent source for versions and new features.\n\nNomad Sculpt. Graded from its official manual (tools, topology, files, stroke, symmetry, layers, painting, shading, scene, camera, history, settings, materials, post-process), its home page and its store listings, with 80.lv and CGWorld for 2.9.24. Store snapshots looked stale (2.8, December 2025) and the 2.9.24 date differs between the two trade sources.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category. Rows are ZBrush's capabilities, so anything ZBrush lacks cannot raise a score and appears in its own table. Wikis, forums, Reddit, blogs and AI summaries were excluded.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled October 12, 2026 from FormSculptor v0.31.0 (f9ea5ed), against ZBrush 2026.2.1 of June 17, 2026 and Nomad Sculpt 2.9.24 of August 2026.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "September 10, 2025",
+      "kind": "press",
+      "note": "Python in ZBrush, NoiseMaker changes, ZModeler on iPad, the announced UV editor, prices.",
+      "publisher": "Jim Thacker, CG Channel",
+      "tag": "CG0",
+      "title": "Maxon releases ZBrush 2026.0 and ZBrush for iPad 2026.0",
+      "url": "https://www.cgchannel.com/2025/09/maxon-releases-zbrush-2026-0-and-zbrush-for-ipad-2026-0/"
+    },
+    {
+      "date_read": "December 4, 2025",
+      "kind": "press",
+      "note": "The Retopo Brush.",
+      "publisher": "Jim Thacker, CG Channel",
+      "tag": "CG1",
+      "title": "Maxon releases ZBrush 2026.1 and ZBrush for iPad 2026.1",
+      "url": "https://www.cgchannel.com/2025/12/maxon-releases-zbrush-2026-1-and-zbrush-for-ipad-2026-1/"
+    },
+    {
+      "date_read": "April 15, 2026",
+      "kind": "press",
+      "note": "Substance Bridge, Windows on Arm, Polypaint intensity, shared hotkeys, requirements, prices.",
+      "publisher": "Jim Thacker, CG Channel",
+      "tag": "CG2",
+      "title": "Maxon releases ZBrush 2026.2",
+      "url": "https://www.cgchannel.com/?p=175400"
+    },
+    {
+      "date_read": "August 28, 2026",
+      "kind": "press",
+      "note": "Nomad 2.9.24 links.",
+      "publisher": "Amber Rutherford, 80.lv",
+      "tag": "N80",
+      "title": "Nomad Sculpt adds direct app linking to Blender and ZBrush",
+      "url": "https://80.lv/articles/nomad-sculpt-adds-direct-app-linking-to-blender-zbrush"
+    },
+    {
+      "date_read": "August 6, 2026",
+      "kind": "press",
+      "note": "Links, stroke curve editing and Lattice; the only source for the last two.",
+      "publisher": "CGWorld",
+      "tag": "NCGW",
+      "title": "Nomad Sculpt 2.9.24",
+      "url": "https://cgworld.jp/flashnews/01-202608-Nomad-LiveLink.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Platforms and the desktop licence.",
+      "publisher": "Hexanomad",
+      "tag": "NHOME",
+      "title": "Nomad Sculpt",
+      "url": "https://nomadsculpt.com/"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Tools, topology, files, stroke, symmetry, layers, painting, shading, scene, camera, history, settings, materials and post-process pages; the bracketed names in Nomad cells are these pages.",
+      "publisher": "Stephane Ginier, Hexanomad",
+      "tag": "NMAN",
+      "title": "Nomad Sculpt manual",
+      "url": "https://nomadsculpt.com/manual"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Product page: 200 or more brushes, platforms, Redshift CPU, the iPad subscription.",
+      "publisher": "Maxon",
+      "tag": "Z1",
+      "title": "ZBrush",
+      "url": "https://www.maxon.net/en/zbrush"
+    },
+    {
+      "date_read": "Names 2026.2.1; read October 11, 2026",
+      "kind": "vendor",
+      "note": "Substance Bridge and shared hotkeys.",
+      "publisher": "Maxon",
+      "tag": "Z2",
+      "title": "What's new in ZBrush",
+      "url": "https://www.maxon.net/en/zbrush/new"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Free and full tiers, Pencil actions, project formats, 92 million polygons on an M4 iPad.",
+      "publisher": "Maxon",
+      "tag": "Z3",
+      "title": "ZBrush for iPad",
+      "url": "https://www.maxon.net/en/zbrush-for-ipad"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "OBJ, FBX, STL, USD, GoZ, HDR and EXR maps; no glTF or PLY listed.",
+      "publisher": "Maxon",
+      "tag": "Z4",
+      "title": "ZBrush supported formats",
+      "url": "https://www.maxon.net/en/zbrush/features/supported-formats"
+    },
+    {
+      "date_read": "June 17, 2026",
+      "kind": "vendor",
+      "note": "The article's address names 2025.0.1; its content is 2026.2.1. Only part of the list rendered.",
+      "publisher": "Maxon",
+      "tag": "Z5",
+      "title": "ZBrush 2026.2.1 release notes",
+      "url": "https://support.maxon.net/hc/en-us/articles/15780513877788-ZBrush-2025-0-1-Release-Notes"
+    },
+    {
+      "date_read": "April 15, 2026",
+      "kind": "vendor",
+      "note": "Partial content.",
+      "publisher": "Maxon",
+      "tag": "Z6",
+      "title": "ZBrush 2026.2.0 release notes",
+      "url": "https://support.maxon.net/hc/en-us/articles/27943557463324-ZBrush-2026-2-0-Release-Notes-April-15-2026"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Meta description of the Boolean sub-palette.",
+      "publisher": "Maxon",
+      "tag": "ZBOOL",
+      "title": "Boolean preferences",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/reference-guide/preferences/boolean/boolean.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZDEC",
+      "title": "Decimation Master",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/zbrush-plugins/decimation-master/decimation-master.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZDEF",
+      "title": "Gizmo 3D deformers",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/gizmo-3d/deformers/deformers.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZDM",
+      "title": "DynaMesh",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/creating-meshes/dynamesh/dynamesh.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZFBX",
+      "title": "FBX ExportImport",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/zbrush-plugins/fbx-exportimport/fbx-exportimport.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZMASK",
+      "title": "Masking",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/masking/masking.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "The help site's navigation tree, used as evidence that a feature has its own page; body text did not render.",
+      "publisher": "Maxon",
+      "tag": "ZNAV",
+      "title": "ZBrush help navigation",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/reference-guide/preferences/boolean/boolean.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZPG",
+      "title": "Polygroups",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/polygroups/polygroups.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZREADY",
+      "title": "Ready for Print",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/ready-for-print/ready-for-print.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Described as a global editing mode.",
+      "publisher": "Maxon",
+      "tag": "ZSP",
+      "title": "Sculptris Pro",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/creating-meshes/sculptris-pro/sculptris-pro.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZSUB",
+      "title": "Subdivision Levels",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/subdivision-levels/subdivision-levels.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZUV",
+      "title": "UV Master",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/zbrush-plugins/uv-master/uv-master.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZZM",
+      "title": "ZModeler",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/modeling-basics/creating-meshes/zmodeler/zmodeler.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Maxon",
+      "tag": "ZZR",
+      "title": "ZRemesher",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/3d-modeling/topology/zremesher/zremesher.html"
+    },
+    {
+      "date_read": "Read October 11, 2026",
+      "kind": "vendor",
+      "note": "Does not mention Python.",
+      "publisher": "Maxon",
+      "tag": "ZZS",
+      "title": "ZScripting",
+      "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/customizing-zbrush/zscripting/zscripting.html"
+    }
+  ],
+  "tested_version": "0.31.0",
+  "title": "FormSculptor against ZBrush"
+}

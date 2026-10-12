@@ -1,0 +1,3321 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "CapCut",
+    "note": "baseline"
+  },
+  "categories": [
+    {
+      "name": "Timeline and clips",
+      "short": "Timeline"
+    },
+    {
+      "name": "Look and compositing",
+      "short": "Look"
+    },
+    {
+      "name": "Text and captions",
+      "short": "Text"
+    },
+    {
+      "name": "Audio and assets",
+      "short": "Audio"
+    },
+    {
+      "name": "AI and enhancement",
+      "short": "AI"
+    },
+    {
+      "name": "Output, automation and platforms",
+      "short": "Output"
+    }
+  ],
+  "h1": "FormCut and Concat, measured against CapCut",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormCut"
+    },
+    {
+      "key": "c",
+      "kind": "rival",
+      "name": "Concat"
+    },
+    {
+      "key": "u",
+      "kind": "rival",
+      "name": "UltraMock"
+    }
+  ],
+  "legacy": {
+    "baseline_availability": {
+      "none": "Not a baseline feature",
+      "pro": "Pro or cloud",
+      "yes": "Yes"
+    }
+  },
+  "legacy_id": "cut",
+  "product": "formcut",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Multi-track timeline",
+      "grades": {
+        "c": {
+          "evidence": "Tracks with visibility and mute flags; add and remove track commands (commands/tracks.rs); a trimmed edge can carry the playhead with it so the monitor shows the frame the cut lands on (PR #194, 25 September).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Tracks with lock, hide, mute and magnetic flags (engine/types.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "A timeline of shots stacked as layers on one ruler, text tracks in front of or behind them and one audio lane; up to 60 scenes and 180 seconds (changelog 28 Jul, 7 Sep, 22 Sep; AI page).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r001",
+      "position": 1,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Split, trim, ripple, merge",
+      "grades": {
+        "c": {
+          "evidence": "SplitClips, TrimClip, MergeClips, RemoveClips and ripple variants; since 2 October a razor tool on B that cuts where it is clicked and shows where it will cut, Ctrl+B splitting at the playhead (commits e1c21873, 6ec06b3f).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "clip.split, group split, rejoin, ripple-delete, trim, freeze-insert (automation.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Split at the playhead, trim by dragging an edge, move shots as a group, close a gap in one undo; ripple and merge not described (changelog 28 Jul).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r002",
+      "position": 2,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Magnetic main track",
+      "grades": {
+        "c": {
+          "evidence": "Optional magnetic timeline mode.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A magnetic flag on the main track.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Snapping to seconds, half seconds and the playhead, Close gap, and a Simple timeline that keeps shots side by side (changelog 28 Jul, 6 Aug).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r003",
+      "position": 3,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Speed and speed curves",
+      "grades": {
+        "c": {
+          "evidence": "1/16x to 16x with SetClipSpeedCurve (MIN_SPEED, MAX_SPEED in model.rs); the pitch switch now lives under Audio and the Speed panel keeps only Rate (commit 120e8be).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "0.05x to 100x on the field and on curve points (engine/timing.ts); pitch may follow speed.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Speed per shot from 0.5x to 2x; no curves described (changelog 28 Jul).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r004",
+      "position": 4,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Smooth slow motion (frame interpolation)",
+      "grades": {
+        "c": {
+          "evidence": "No frame interpolation in the crates; ARCHITECTURE section 10 says it does not fit the enhance job because it changes the frame count.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "smoothSlow on the clip; the renderer makes in-between frames rather than repeating them (renderer.py _tween).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r005",
+      "position": 5,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Freeze frame",
+      "grades": {
+        "c": {
+          "evidence": "FreezeFrame command; keys are re-anchored across the freeze; freeze, reverse, mirror and rotate sit behind one mark on the tray (commit 9ea1252).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "clip.freeze-insert.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r006",
+      "position": 6,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Reverse a clip",
+      "grades": {
+        "c": {
+          "evidence": "Moved from none. Reverse writes the clip's span backwards into the project cache as a job with progress, then ReplaceClipMedia re-points the clip at the reversed copy, keeping its length, looks and name; the bin keeps the original for undo (commands/mod.rs ReplaceClipMedia; studio.rs reverse_jobs; commit 9ea1252).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "reversed on the clip, with a prepared reversed source (media.py reversed_path).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Reverse plays a shot’s animation backwards; reversing the footage itself is not described (changelog 28 Jul).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r007",
+      "position": 7,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Keyframes with easing",
+      "grades": {
+        "c": {
+          "evidence": "Scale, x, y, rotation, opacity and volume, plus every effect parameter (ParamKey) including the new wheel and curve knobs; KeyEase bezier with a curve editor; since 26 September the keyframe diamonds are drawn on the ruler (commit f236c95).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "x, y, scale, rotation, opacity, volume keys and any effect's amount or parameter as fx.<index>.<name>, each with a lane and graph row; eleven interpolations whose named presets are draggable bezier handles, plus expressions; since 1.87.0 the selected clip's keys are drawn as diamonds on the ruler (keyframes.ts, timeline-pane.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Keyframes on the camera, blur, focus and lid angle with in and out curves per keyframe, a graph editor and presets, copy and paste, and a record mode (changelog 31 May, 28 Jul, 27 Aug).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r008",
+      "position": 8,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "In, out and combo clip animations",
+      "grades": {
+        "c": {
+          "evidence": "Achieved by keyframes or by the animated effect packages; no one-click in, out or combo slot on a clip.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "In, Out and Combo slots that rescale when a clip is trimmed (ClipAnimations, timing.py animation_at).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Enter and exit animations for text and logos; no combo slot (changelog 23 Jun, 2 Jul, 7 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r009",
+      "position": 9,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Transitions",
+      "grades": {
+        "c": {
+          "evidence": "20 packages drawn on the GPU in light, the fades and wipes in the frame plan so the monitor draws them as the export does; since 4 October a transition is selected on its own with an inspector of its own, and a dissolve into a clip with no handle holds its first frame. Its own audit records keyed effects playing early over that hold (commits 66320e67, f97c745f; audit/AUDIT-2026-10-04.md finding 7).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "23 kinds, all moving both clips: wipes, slides, pushes, zoom, iris, blinds, barn door, clock, diamond, pixel dissolve and more; since 1.87.0 crossfades and dips are drawn by the frame path and mixed in light rather than by the layered ffmpeg graph (ClipTransition, render_api.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Hard cuts by default, an adjustable fade at any seam, and a fade in and out for the whole video (changelog 28 Jul).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r010",
+      "position": 10,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Adjustment layers",
+      "grades": {
+        "c": {
+          "evidence": "A Layer clip kind: a treatment over everything beneath it for as long as it runs, with a strength control and ramps; a layer that is shaders alone goes into the frame plan (resolve.rs Treatment).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A filter clip with no footage of its own, added from the Effects tab; its effects and colour apply to everything beneath it for its duration (renderer.py, kind filter).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r011",
+      "position": 11,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Compound or nested clips",
+      "grades": {
+        "c": {
+          "evidence": "Several timelines per project, but one cannot be placed inside another.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A timeline clip kind plays another timeline of the project as one clip, in picture and sound; a cycle is refused; it may show one track as an angle (renderer.py compound frame, render_document.py nested_project).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r012",
+      "position": 12,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Multicam",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A timeline whose tracks are the angles, placed as a compound clip with an angle and a sound angle; a chip or digits 1 to 9 cut at the playhead; since 1.77.0 the angles sync by sound coarse over two minutes either way, then fine within eight seconds (multicam_sync.py COARSE_LAG, timeline.sync-angles).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r013",
+      "position": 13,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Markers",
+      "grades": {
+        "c": {
+          "evidence": "No marker field on the timeline; the one 'marker' in the Slint tree is a clip-head glyph.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Markers on the ruler with a colour and a note, M at the playhead, snapped to; marker.add, update and remove over automation, capped at 512 (timeline-pane.ts, automation.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "A numbered marker on the ruler for each auto-motion focus area, draggable; general markers not described (changelog 29 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r014",
+      "position": 14,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Canvas background",
+      "grades": {
+        "c": {
+          "evidence": "Video settings hold a frame, a rate and now a colour space; the ground is black.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A colour, a gradient, an image or a blurred copy of the clip (renderer.py paint_background).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Colours, gradients, a background image library with uploads, and lit 3D scenes (changelog 18 Jun, 13 Aug, 22 Sep; AI page).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r015",
+      "position": 15,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Multiple timelines in one project",
+      "grades": {
+        "c": {
+          "evidence": "Add, rename, move and select timelines; since 26 September any frame size and any rate may be typed on the launch sheet and the project sheet, kept as exact fractions so 23.976 is 24000/1001 (commit a959c8a).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Reorderable, renameable tabs with their own width, height and frame rate.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "A project holds one timeline of up to 60 scenes (AI page).",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r016",
+      "position": 16,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none",
+        "mvm": true
+      },
+      "feature": "Camera motion generated from focus areas",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Focus moves since 2.6.3: numbered areas drawn on a clip become a camera move written as its scale and position keyframes in one undoable edit, each area framed from the renderer’s own placement with no empty edge; fast, medium or slow, loop, shuffle, presets. Since 2.6.8 the areas on a device clip drive its 3D camera, each stop centred on the device point under it. Interface, RPC and MCP (focus_motion.py, focus-moves.ts, formcut_focus_motion).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Auto-motion: draw focus areas on a shot and it writes a camera move as ordinary, editable keyframes; free on every plan (changelog 29 Aug, 29 Sep; site).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r017",
+      "position": 17,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Filters and effects",
+      "grades": {
+        "c": {
+          "evidence": "123 packages at HEAD: 21 effects, 57 filters, 20 transitions, 25 audio. On 26 September the 56 old picture effects that were not on format 2 were retired and Green Screen, Blue Screen and Box Blur mapped to their twins; a project linking a retired one keeps the link, marked not installed, and opens with a notice. Every picture package is now format 2, drawn on the GPU in linear light, concat.sketch aside (commit 3babe9f).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "74 grades and 76 video effects plus 180 looks; since 1.98.0 all 76 effects have a device pass, deflicker, colour-match and paint-wash reading the frame back once for a statistic while the layer stays on the device. Nothing retired. A package may carry a WGSL kernel or a caption look (catalogue.py, gpu_effects.py SUPPORTED, effect_packages.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "An effects stack built for presentation: bloom, grain, sharpen, liquid glass, fish eye, ghost, mirror, a glass border, reflection, and since 5 October a flare that makes a device’s brightest light glow. No filter catalogue (site; changelog 12, 14, 28 Aug, 2 Oct, 5 Oct).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r018",
+      "position": 18,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Basic colour correction",
+      "grades": {
+        "c": {
+          "evidence": "A 13-parameter Adjust package: temperature, tint, saturation, exposure, brightness, contrast, highlights, shadows, whites, blacks, sharpen, fade, vignette; since 26 September drawn in light, with exposure in stops, contrast about middle grey and white balance as a Bradford adaptation along the Planckian locus (commit 981fbd4; ARCHITECTURE section 3).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A 13-control basic panel in the Color tab, plus the grades.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Post processing per scene: exposure, brightness, shadows, midtones, highlights, saturation (changelog 22 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r019",
+      "position": 19,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Colour wheels, curves and HSL",
+      "grades": {
+        "c": {
+          "evidence": "Moved from none. Lift, gamma and gain wheels (each a puck and a master, keyable) and luma, red, green and blue curves of up to eight points with overshoot-free slopes, in the Adjust tab and as effect packages, with widgets of their own (concat.color-wheels, concat.curves; ui/inspector/grading.slint; commit dd0f8ec). No offset wheel, no hue against hue, hue against saturation or luminance against saturation, no colour match.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Lift, gamma, gain and offset wheels, primaries, luma and RGB curves, hue vs hue, hue vs saturation, luminance vs saturation; the pipeline is managed to a BT.709 working space, wide-gamut and SD-tagged sources converted at decode and every export tagged (color_grade.py, video_source.py conversion_for).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r020",
+      "position": 20,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none",
+        "mvc": true
+      },
+      "feature": "Video scopes",
+      "grades": {
+        "c": {
+          "evidence": "Removed on 6 October with their compute pipeline, readback, pane and strings. The commit says waveform, parade, vectorscope and histogram are a colourist’s tools nobody asked for, and that Concat is for people leaving CapCut, which has none (commit 616d8fa0). A product decision, not a regression; it costs this row.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Waveform, RGB parade, vectorscope with skin-tone line, histogram, drawn from the preview frame (color-section.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r021",
+      "position": 21,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "LUT import",
+      "grades": {
+        "c": {
+          "evidence": ".cube import as a format 2 look reading its table in the display encoding or, for a table made for ACEScct, in log, kept in floats and uploaded as half floats; tables over 65 a side refused; looks imported earlier are rewritten onto format 2 at load (concat_effects::looks).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Imported LUTs become library looks with an intensity mix, sampled trilinearly on the device; the layered export bakes the grade into a 33-point cube.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r022",
+      "position": 22,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "HDR timeline and linear-light compositing",
+      "grades": {
+        "c": {
+          "evidence": "New row. Each timeline has a colour, SDR, HLG or PQ, and turns HLG on its first HDR clip in that command's undo step; the compositor blends in linear light on extended Rec. 709 in half floats; an HDR clip is decoded at sixteen bits and converted as it uploads; on an HDR timeline its light stays above white and the monitor rolls the frame off for an SDR screen with BT.2390 (model.rs color_space; gpu.rs DEEP_SHADER, COPY_SHADER; commits 9a36ef3, d854df3, 40b97eb, 120da88).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Every blend in linear light on both paths. Since 1.99.0 an SDR project’s canvas stays at sixteen bits between blends and rounds to bytes once (FORMCUT_SDR_FINE); a PQ or HLG project works at sixteen bits in its transfer’s own light from decode to export, SDR material lifted into it with its primaries converted. Integers rather than Concat’s half floats (renderer.py, gpu.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r023",
+      "position": 23,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Masks",
+      "grades": {
+        "c": {
+          "evidence": "Three mask effects (circle, linear, rectangle) applied as packages; no shape library, no drawn path.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Fourteen shapes and a pen with tracking; and since 2.4.0 roto in the Track workspace: X-Spline and Bezier shapes drawn by exact area coverage, per-point edges, point activation, layers that add or subtract, keyframed shapes linked to a track, a magnetic tool, click-to-spline through SAM 2.1, motion blur on a matte (planar_shapes.py, renderer.py planar_alpha).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r024",
+      "position": 24,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Chroma key",
+      "grades": {
+        "c": {
+          "evidence": "Moved from partial. One Chroma Key package on format 2 with a colour knob for the screen colour, drawn as a swatch that opens the picker, plus similarity, softness and spill; a Luma Key beside it (concat.chroma-key/effect.toml; ARCHITECTURE section 3 ColourKnobData).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Any picked colour with similarity and blend (ClipKey).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r025",
+      "position": 25,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Background removal without a green screen",
+      "grades": {
+        "c": {
+          "evidence": "Person and object models, a SlimSAM brush for corrections, feather; CoreML or DirectML through ONNX Runtime; every model row in models/manifest.toml now carries its checksum (concat-vision; commit 3251b3b and the manifest).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "U2Net object, a person model, IS-Net, RVM video matting, SAM 2 by point or box, and SAM 2.1 video tracking (model_manager.py, segmentation.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r026",
+      "position": 26,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Blend modes",
+      "grades": {
+        "c": {
+          "evidence": "Moved from partial. Blend modes on every clip; Lighten and Darken now weigh the layer in by its alpha, with a pooled copy of the ground for the fragment stage to sample (gpu.rs fs_lighten, fs_darken; reference.rs; commit 0a1f2fe). The audit's finding 10 is answered.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Ten modes, blended in linear light on the device and on the CPU reference since 1.83.0, every mode exact between the two; on a checkout built with cargo the frame’s blends run inside one command buffer (gpu.py, gpu_frame.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r027",
+      "position": 27,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Crop, flip and transform",
+      "grades": {
+        "c": {
+          "evidence": "Crop, flips, scale, offset, rotation and stretch; the crop and flips are now drawn by the frame plan rather than the decoder's filters wherever no FFmpeg chain runs after them (resolve.rs planned_geometry; commits 6832523, 8aaaef4).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Crop with canvas grips, flips, scale, position, rotation.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Crop for images and videos, device rotation and portrait or landscape orientation, camera framing; flips not described (changelog 19 Aug, 2 Sep, 22 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r028",
+      "position": 28,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Stabilisation",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A camera path measured per source and corrected per frame (stabilise.py); since 2.5.2 a Stabilize module and a ReOrient module on a planar track in the Track workspace.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r029",
+      "position": 29,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Motion tracking",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Click-to-track for a clip’s position, scale and rotation (track.py); and since 2.3.4 a planar tracker in the Track workspace: Mocha’s five motion types, tracked against the reference frame with no chaining, AdjustTrack, the surface and grid, a corner pin, exported as a Nuke CornerPin2D, After Effects data, CSV or JSON (planar.py, planar_api.py, planar-workspace.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r030",
+      "position": 30,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Planar tracking and roto modules",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The Track workspace’s modules: Lens (lines, solve, redistort), Insert, Remove, Stabilize, ReOrient, PowerMesh over a bending surface, a 3D camera solve exported as JSON or a Nuke Camera2 node, face detection to start a track. Measured on synthetic shots with known corners and on the owner’s phone footage, not against Mocha; MegaPlates, one of the Mocha Pro modules in the developer’s own list, has no code.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r031",
+      "position": 31,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Screen replacement",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A screen tracked by its edges on its brightest channel, frames with a hand over the rim bridged from clean ones, a supersampled pin, a clean plate, keyed occluders and vector layers in front, spill suppressed across the screen (planar_green.py, planar_api.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "It maps a screenshot or recording onto a 3D device’s display, which is composition, not replacing a screen inside filmed footage.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r032",
+      "position": 32,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Auto reframe",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "frame.auto in the inspector; subject.py chooses what to keep when a wide shot becomes tall.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r033",
+      "position": 33,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Picture repair (deflicker, denoise, colour match)",
+      "grades": {
+        "c": {
+          "evidence": "concat.denoise is an audio package; hqdn3d and nlmeans appear only in the allowed-filter list; no picture repair effect or panel.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "deflicker, denoise-picture and colour-match in the Repair group (catalogue.py VIDEO_EFFECTS).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r034",
+      "position": 34,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none",
+        "mvm": true
+      },
+      "feature": "Photoreal 3D device mockups",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Since 2.6.4 to 2.8.0: eleven models, the ten of 3d-mock-models v0.10.0 under CC0 (phones, tablets, a flip and two folds, two laptops, a 2-in-1) and a browser window built in FormCut’s own code, drawn by FormCut’s WGSL pass on any GPU or none: image lighting from three photographed CC0 studios, clearcoat, anisotropy, 4x MSAA, a contact shadow, depth of field, a reflective floor. Screens show media or another timeline; pose, camera, light and movement are keyframable; device templates, fifteen browser presets, a seven-step tour, transparent export (device_render.py, device_layer.py, device_templates.py). Narrower than UltraMock’s: no watches or desktop displays, no lit 3D sets, generic unbranded designs.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Real-time 3D phones, tablets, laptops, watches and displays in their finishes, studio lighting rigs, contact shadows, lit 3D scenes, depth of field with rack focus, and screen effects; finish and bezel shading fixes on 5 and 6 October (site; changelog 21 Aug to 6 Oct). Its whole purpose; corroborated by its Product Hunt launch record.",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r035",
+      "position": 35,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvc": true,
+        "mvm": true
+      },
+      "feature": "Titles with styles and imported fonts",
+      "grades": {
+        "c": {
+          "evidence": "Weight, italic, stroke, shadow, plate, line height, tracking, max width; any system font or one of your own; since 28 September a title sets every script the machine can draw, with fallback faces, right-to-left and Unicode line breaking, and wraps at the frame’s edge; several titles styled together. Emoji draw as boxes on a Mac, by its own audit (commits 35b80d12, 09f4a988, 0881be4d). Since 6 October thirty more families bundled under OFL or Apache, so a title no longer depends on what the machine has installed; a searchable font picker that turns red and names a font this machine lacks; text presets as data folders with a language field (commits 97b349bc, aee2d614).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Weight, italic, outline, shadow, plate, line height, letter spacing, wrap width, opacity; a font registry; double-click typing on the canvas. Since 2.8.1 a text glow with its own colour, size and strength; since 2.7.1 a blurred shadow is drawn as a shape rather than ringing each glyph (renderer.py; inspector-pane.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Text shots and text layered in front of or behind the device, Google Fonts with search, weight and letter spacing; stroke, shadow and plate not described (changelog 28 Jul, 7 Sep, 27 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r036",
+      "position": 36,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Animated titles and text effects",
+      "grades": {
+        "c": {
+          "evidence": "Eight text packages: word reveal, marquee, scroll ticker, neon flicker, chrome shine, shine sweep and more (category Text).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Sixteen animated titles placed at the playhead (text_templates.py) and a gallery of ten styles.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Enter and exit animations, Word Cycle, Words In and Knock (changelog 23 Jun, 22 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r037",
+      "position": 37,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Auto captions",
+      "grades": {
+        "c": {
+          "evidence": "whisper.cpp in-process, Metal on macOS; tiny, base and small in English-only and multilingual forms, each pinned by checksum in the manifest; phrase or sentence mode; placement and size (concat-speech; panes/captions.rs).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Whisper in the engine's own ONNX Runtime on Core ML, DirectML, CUDA or the CPU, tiny to medium and large-v3-turbo, word times from DTW over the alignment heads; the browser worker (tiny to small) is the fallback (transcribe.py); placement, size, words per caption; typed captions.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r038",
+      "position": 38,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Animated caption styles (word highlight, karaoke)",
+      "grades": {
+        "c": {
+          "evidence": "Captions become title clips built from sentences wrapped to a line; no word-level timing is kept or styled (panes/captions.rs wrap_caption).",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Fourteen caption looks built in, six of them animated with two new word modes (reveal, rise); a colour on any word; Share this look saves a package the community registry takes, checked by setup/registry_entry.py. 2.0.3 also fixed a text-cache key that had held karaoke’s lit word through playback and export since R8 (presets.py CAPTION_STYLES, .docs/registry).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r039",
+      "position": 39,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Subtitle file import and export (SRT, VTT)",
+      "grades": {
+        "c": {
+          "evidence": "No SRT or VTT reader or writer found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "SRT and WebVTT written from caption clips and read back onto the timeline, from the captions panel and over automation as captions.export and captions.import (subtitles.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r040",
+      "position": 40,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Text-to-speech",
+      "grades": {
+        "c": {
+          "evidence": "Kokoro, Pocket TTS and Chatterbox in-process through sherpa-onnx and ONNX Runtime; since 26 September the voices run on CoreML on every Mac and fall back to the CPU on their own (concat-speech; commit 2a18815).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Kokoro in the engine's own process on a checkout; in the frozen app all three voices in an opt-in speech runtime, the reason (eSpeak's GPL terms) on the licence row; plus ElevenLabs with a key (local_speech.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r041",
+      "position": 41,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Voice cloning",
+      "grades": {
+        "c": {
+          "evidence": "Chatterbox reads in the voice heard in a recording from the bin, from a chosen point.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Pocket TTS and Chatterbox clone from a clip in Media after the speaker's permission is confirmed.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r042",
+      "position": 42,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Transcript editing",
+      "grades": {
+        "c": {
+          "evidence": "Captions are edited one text clip at a time in the inspector.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A transcript panel edits the caption track as text with word times refit on commit; a cut chip on each row removes the sentence together with the footage under it on every track, one undo step (timeline.cut-range).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r043",
+      "position": 43,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Filler word removal",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "filler.find and filler.cut in the inspector; cuts come from the captions (subject.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r044",
+      "position": 44,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Voice cleanup, denoise, loudness",
+      "grades": {
+        "c": {
+          "evidence": "Noise Reduction, Enhance Voice and Loudness packages, one-switch cleanup.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "48 audio chains including denoise, voice-clean, de-ess, noise gate, hum remover, level rider, limiter (catalogue.py AUDIO_CHAINS).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r045",
+      "position": 45,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Audio effects",
+      "grades": {
+        "c": {
+          "evidence": "25 audio packages: chipmunk, robot, telephone, hall, cathedral, radio and more.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "48 chains across four groups.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r046",
+      "position": 46,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvc": true
+      },
+      "feature": "Volume keyframes and fades",
+      "grades": {
+        "c": {
+          "evidence": "Volume is a key property; fade in and out per clip; since 2 October a volume line on every sound, dragged to set the clip’s level (commit 39586d34). Since 6 October a Meters pane beside the timeline: left and right on a decibel scale, peak hold, and a clip light that stays red until clicked (commit f1f2f3ea).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "volumeKeys with the same easings as transform keys; fades per clip.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "An audio lane with a waveform; volume control is not described (changelog 28 Jul, 22 Sep).",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r047",
+      "position": 47,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvc": true
+      },
+      "feature": "Voiceover recording",
+      "grades": {
+        "c": {
+          "evidence": "Since 6 October: Record Voiceover beside Text to Speech. A take starts at the playhead with the picture rolling and the timeline’s own sound muted so the speakers do not bleed in, a level meter beside the button; one cpal thread on the default microphone streams mono 16-bit into a WAV in the project, and the take lands on the lowest free lane with the device’s latency taken off. The default input only, no picker; desktop only, phones in a later slice (concat-host/src/record.rs; commit 1370adb8).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "MediaRecorder onto the timeline with a device picker and a peak-holding meter (recorder.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r048",
+      "position": 48,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Beat detection and beat snap",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "media.beats returns beat times the interface snaps to (rhythm.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r049",
+      "position": 49,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Auto ducking",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "media.ducking lowers music under speech (rhythm.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r050",
+      "position": 50,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Detach and reattach audio",
+      "grades": {
+        "c": {
+          "evidence": "DetachAudio and ReattachAudio commands.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "clip.detach and clip.reattach.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r051",
+      "position": 51,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Stickers",
+      "grades": {
+        "c": {
+          "evidence": "Since 3 October a Stickers page in the library offering shapes. No image or animated stickers; its own audit finds shapes not editable after placement and deleted by 0.2.5 on save (commit 21855a74; audit/AUDIT-2026-10-04.md finding 5).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "86 stickers drawn by FormCut's own code (library.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r052",
+      "position": 52,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Music and sound effects library",
+      "grades": {
+        "c": {
+          "evidence": "No bundled sound.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "52 sound effects and 18 tracks synthesised by code; since 1.88.0 twenty real CC0 recordings curated from Openverse in the Sounds panel itself, previewed and fetched on Add; any other Openverse recording by search with its licence and attribution (library.py, stock.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Audio is imported; no bundled music or sound described.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r053",
+      "position": 53,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Stock footage",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Pexels with a key; Openverse without one, sounds, music and images with the licence, creator and an attribution line on the record (stock.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "A library of background images, not stock footage (changelog 18 Jun, 22 Sep).",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r054",
+      "position": 54,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvm": true
+      },
+      "feature": "Templates",
+      "grades": {
+        "c": {
+          "evidence": "Templates are folders a person saves, with their bundled assets copied in; no built-in library (concat-host/src/templates.rs).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Twelve built-in templates filled with your footage in one step, beside saved, exported and imported ones (template_library.py). Since 2.6.9 and 2.7.7 device templates (hero turn, push in, fold reveal, lid opening, on its stand) and fifteen browser-window presets, each a card rendered mid-move (device_templates.py, browser-view.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Starter templates with hover previews, and templates of your own on Pro (site FAQ; changelog 24 May, 22 Aug).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r055",
+      "position": 55,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Upscale and enhance",
+      "grades": {
+        "c": {
+          "evidence": "One Real-ESRGAN model (enhance-upscale, pinned) through ONNX Runtime on every platform, as an enhanced copy the clip is re-pointed at (concat-vision/enhance.rs; ReplaceClipMedia).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Real-ESRGAN x4 in tiles, Lanczos and bicubic, and Topaz cloud with your own credits (ai_upscale.py, upscale.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r056",
+      "position": 56,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Scene detection",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Histogram-difference detection with a sensitivity control, splitting at the cuts (scenes.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r057",
+      "position": 57,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "pro"
+      },
+      "feature": "Generative image, video and audio",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Image: Krea 2 Turbo or FLUX.2 [klein] 4B downloaded on request, LoRAs by folder, Hugging Face or Civitai, prompt wraps, continuous sessions, a generative library shown as a gallery; SD Turbo still pinned. Video: fal.ai with a key or your own runner (krea2.py, model_manager.py, local_diffusion.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "None described; its AI page says auto-motion is not generative AI.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r058",
+      "position": 58,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Screen and camera recording",
+      "grades": {
+        "c": {
+          "evidence": "Not found; the voiceover recorder of 6 October takes the microphone only.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Three recorders under Studio's Recording tab: microphone with a device picker and meter, camera with its own picker and a live preview, screen with the system sound and the microphone mixed into one track; video takes remuxed on the way in so they seek (recorder.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "A Chrome extension captures the current browser tab; recording the screen or a camera is not described (site; AI page).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r059",
+      "position": 59,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvm": true
+      },
+      "feature": "H.264, HEVC and AV1 export",
+      "grades": {
+        "c": {
+          "evidence": "All three in the engine, ten-bit, CBR and VBR; since 28 September NVENC, Quick Sync and AMF on Windows and Linux beside VideoToolbox, a phone’s own encoders on Android; an export whose GPU device dies goes on, on a fresh device or the software adapter; the rate is the timeline’s own. Its audit notes the new encoders were never exercised on a chip in CI (commits 6a8f5208, d04a34cd, a2ba0948).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "All three plus VP9; hardware encoders confirmed by a test encode. LGPL ffmpeg means no libx264: OpenH264 is downloaded on first need or the export falls back to WebM, and the export sheet says which on opening (addons.py, openh264.py, titlebar.ts). Since 2.6.7 a transparent background: each frame rendered over black and over white and the alpha recovered in light, out as ProRes 4444, VP9 with alpha in WebM, or PNG frames; HDR timelines refused (alpha_export.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Video encoded in the browser through WebCodecs; the codecs are not listed; moving transparency as VP9-alpha WebM or PNG sequences (changelog 7 Apr; AI page).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r060",
+      "position": 60,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "HDR export (HLG, PQ)",
+      "grades": {
+        "c": {
+          "evidence": "Moved from none. An HDR timeline is resolved into its signal on Rec. 2020, HLG or PQ, as sixteen-bit integers and written by Encoder::create_hdr as HEVC or AV1 in ten bits with BT.2020 tags and, for PQ, the mastering display and the MaxCLL and MaxFALL measured as it is written; or tone-mapped to SDR; an HDR file's proxy keeps its signal (gpu.rs deliver_hdr; encode.rs create_hdr; commits 2da3b9e, 6d78996). An old package's FFmpeg chain is left out of an HDR export.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "HLG and PQ in ten bits, tagged BT.2020, MaxCLL and MaxFALL measured on the device. Since 1.97.0 the light is written into every HDR MP4 and MOV as clli and mdcv boxes whatever the encoder, and in the stream by x265 and SVT-AV1. 1.99.1 found that FFmpeg 7.1 and later had been inserting a converting scaler into every HDR export, shifting the picture by about 26 ten-bit luma codes; the frames are now tagged as what they are (render_api.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r061",
+      "position": 61,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "4K 60 and 10-bit",
+      "grades": {
+        "c": {
+          "evidence": "Up to 4K 60, 10-bit colour; any typed size and rate on the project sheet.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "10-bit where the encoder supports it; presets stored as exact fractions.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Up to a 3840 px edge at 60 fps on Pro, 1280 by 720 at 30 on Free; ten-bit not described (AI page).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r062",
+      "position": 62,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "GIF export",
+      "grades": {
+        "c": {
+          "evidence": "No GIF path in the export crates.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A looping GIF from the same lossless intermediate every codec gets, through a two-pass palette with the quality tier setting palette size and dither (gif_export.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r063",
+      "position": 63,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "HDR footage and phone stills",
+      "grades": {
+        "c": {
+          "evidence": "HEIC, HEIF and AVIF in the import list; BT.2020 HLG and PQ footage is decoded deep and converted on the GPU as it uploads, conformed to an SDR timeline by BT.2390 or kept above white on an HDR one; a clip with an FFmpeg chain or a cutout keeps the eight-bit tone map in the decoder (media.rs; DecodeOptions::deep; commit d854df3).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "HEIC, HEIF, AVIF and TIFF stills through pi-heif and Pillow; PQ and HLG tone-mapped to SDR with zscale and Hable in the decode pipe (media.py, video_source.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Phone HEVC screen recordings are read and their rotation honoured (changelog 2 and 26 Sep); HDR and HEIC handling not described.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r064",
+      "position": 64,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Choose an audio stream of a recording",
+      "grades": {
+        "c": {
+          "evidence": "AudioTrack per probed stream; a clip names the one it plays by index (model.rs).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "audioStream on the clip, chosen in the inspector from the media’s probed streams (audio_render.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r065",
+      "position": 65,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvm": true
+      },
+      "feature": "Social size presets",
+      "grades": {
+        "c": {
+          "evidence": "Six frame shapes on the project sheet, 9:16 and 1:1 among them, and any typed size and rate; the export sheet itself lists four landscape sizes and three rates with no platform presets (studio.rs OUTPUTS; ui/dialogs/export.slint).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Size and frame-rate presets with a live size estimate. Since 2.6.6 store screenshot sizes for a phone, a tablet and a laptop (1290 x 2796, 2064 x 2752, 2880 x 1800) among the new-project formats (start-screen.ts).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Ratios from 21:9 to 9:16, custom sizes, and App Store presets for iPhone, iPad, Mac and video (changelog 23 May, 28 Jul).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r066",
+      "position": 66,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Direct publish to TikTok and Instagram",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "TikTok post or draft by PKCE, Instagram Reels by Meta's resumable upload (tiktok.py, instagram.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r067",
+      "position": 67,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Cloud storage",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Google Drive and Dropbox sign-in, browse, import and upload; signed webhooks for Make, Zapier or n8n; since 1.88.0 a project may name a folder its own Drive, Dropbox or iCloud client carries, the .fc package follows every save there and other machines list it under Synced projects. FormCut uploads nothing itself (cloud.py, project_packages.py sync_folder_of).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Pro cloud projects keep their images in sync across devices; uploaded video and audio stay on the device they came from (AI page).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r068",
+      "position": 68,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Project as one file",
+      "grades": {
+        "c": {
+          "evidence": "A project is a folder with concat.json and the media it references; no single-file archive found.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "A .fc package with every file inside; and since 2.2.4 a .fmc project file beside linked media: each import a link to the file where it is, kept with its path, size, time and a fingerprint, missing media found again by name or by size and fingerprint, Collect files (project_files.py, linking.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r069",
+      "position": 69,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Proxy editing",
+      "grades": {
+        "c": {
+          "evidence": "Quarter-size proxies are made for anything over HD and adopted for playback, an HDR file's proxy keeps its signal in ten bits, and the cache is now swept of proxies no media needs; there is still no interface for them (concat-host/src/proxy.rs sweep; commit 6d78996).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Proxies built in the background and used only while editing; exports read originals, proven by framemd5 (proxies.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Optimized playback lowers the viewport’s quality while playing, without proxy files (changelog 22 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r070",
+      "position": 70,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Delivery checks (QC, loudness, frame integrity)",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A QC pass over a rendered file (duration, repeats exact and perceptual, freezes, black and flash frames, first and last frame sharpness against their shot, loudness, range, true peak, clicks), a cadence check that predicts and fixes repeated frames before render, an export at another rate sampled at that rate (qc.py, cadence.py; since 2.5.7 and 2.5.8).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r071",
+      "position": 71,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Hardware decode",
+      "grades": {
+        "c": {
+          "evidence": "VideoToolbox, D3D11VA, MediaCodec and VAAPI in the engine's own decoder; since 26 September each stream goes to whichever of the CPU and the chip decodes it faster, H.264 to the CPU on a Mac where it is two to three times quicker (hardware.rs HwPolicy; commit 62273e4). Frames still cross to memory once before upload; zero-copy is a named gap.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "FFmpeg’s libraries in the engine through PyAV, chip or CPU per stream by a timed decode, run since 1.97.0 on the conversion the engine will use. Since 2.0.3 the decoder’s 4:2:0 planes go to the device and are converted in the layer’s fused chain, within a code of the CPU map and about one count from swscale at chroma edges (video_source.py, yuv.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r072",
+      "position": 72,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Scripting API",
+      "grades": {
+        "c": {
+          "evidence": "JSON-RPC over TCP or a Unix socket, gRPC, a CLI; a token on loopback compared in constant time; since 26 September writes stay under the server's roots, sizes are bounded and the transport caps line length, connections and the time to present a token (concat-api restrict_writes_to; json.rs MAX_LINE; commit 2d47b71).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "JSON-RPC 2.0 over HTTP, websocket, stdin, TCP and gRPC; every edit the interface can make, with optimistic concurrency (automation.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "No API besides MCP control; its AI page says MCP is not a headless render service.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r073",
+      "position": 73,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Custom effect packages (your own shader)",
+      "grades": {
+        "c": {
+          "evidence": "A folder with a TOML manifest and a WGSL shader; format 2 adds typed knobs (wheel, curve, colour), multi-pass pictures with shrink, a colour space per shader (linear, display, log) and GPU probes; a hostile package is tried on the GPU at install against a timeout, its bindings typed, its chain kept off files, and a pipeline the driver refuses is caught in an error scope (shader.rs; Catalogue::install_with; commit 165da4e).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A manifest with a stack of FormCut's own effects, a WGSL kernel with declared parameters compiled and run on a test frame before it is enabled, or a caption look; a community registry installs any of them through the same checks (effect_packages.py, package_registry.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r074",
+      "position": 74,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Agent terminal in the app",
+      "grades": {
+        "c": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A real shell on a pty at /api/terminal/ws with the MCP server in its environment and one-click connection for Claude Code and Codex, loopback only (terminal.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r075",
+      "position": 75,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none",
+        "mvm": true
+      },
+      "feature": "MCP server for AI agents",
+      "grades": {
+        "c": {
+          "evidence": "The README still lists an MCP API. docs/transports/mcp.md, unchanged, says the server is planned and prototyped, not in this tree, and that the one prototype was closed unmerged.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "31 tools in the app as formcut-engine --mcp: editing, a delivery render with rate, codec, ten bit, a loudness target with a true-peak ceiling and now a transparent background, a QC pass, a frame-integrity check, speech-safe cuts, a cutdown planner, focus moves, the device catalogue and device clips; jobs survive an engine restart (agent_mcp.py, qc.py, cutdown.py).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Beta, Pro only: a client can read the editor’s state, upload an image, compose, change controls, manage the timeline, capture previews and export, all through the person’s open browser tab and under separate usage limits (AI page; site).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r076",
+      "position": 76,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Windows",
+      "grades": {
+        "c": {
+          "evidence": "x86_64 and ARM; a setup, an .msi and since 1 October a Microsoft Store .msix bundle; the program and installers Authenticode-signed when a certificate is set; models and caches in %LOCALAPPDATA%; keyboard menus, Exit on the File menu; Chatterbox on the GPU through DirectML (commits 54c6a5d9, a3873285, dc12b648, 27dad0b3).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Built on every release and since 1 October tested on a real machine: the maintainer built 2.3.3 as an .exe and ran it, and the README and the site say so. The owner reports 2.6.2 running on Windows too. An unsigned x86-64 .zip; no Store package or ARM build (README.md Tested so far; formcut_studio download page).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Runs in a browser on WebGL; no desktop application (site FAQ).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r077",
+      "position": 77,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "macOS",
+      "grades": {
+        "c": {
+          "evidence": "Intel and Apple silicon; deb, rpm, AppImage and Arch; a Nix flake; Skia is the one Slint renderer since Slint 1.18 (commit cfe9a99).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Apple silicon tested; Intel by building it yourself; Linux tested.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Runs in a browser on WebGL, with a full Safari pass on 26 September; no desktop application (site FAQ; changelog 26 Sep).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r078",
+      "position": 78,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Linux",
+      "grades": {
+        "c": {
+          "evidence": "deb, rpm, AppImage and Arch packages; files dropped on the window import on native Wayland since 2 October (commit 127b2d08).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "An AppImage per release, tested on real machines by the README’s account (README.md Tested so far).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Browser-only; its pages name Chrome and Safari, not Linux.",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r079",
+      "position": 79,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Open source",
+      "grades": {
+        "c": {
+          "evidence": "AGPL-3.0, with a contributor licence agreement and stated licence exceptions (LICENSE, CLA.md, LICENSE-EXCEPTIONS.md).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Apache-2.0 (LICENSE, NOTICE).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Proprietary and closed source, by its own pages’ notice.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r080",
+      "position": 80,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Phone app",
+      "grades": {
+        "c": {
+          "evidence": "A native Android activity with a phone shell of its own, portrait-locked since 2 October, sheets closed by a swipe, exports through the phone’s hardware encoders with the sheet offering only what the device can encode. iOS builds ad-hoc, to be tested (commits bc3dd99e, 9362c41a, 8d3bf198).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A one-screen shell that pairs with the desktop over the network and shows its interface: open, scrub, cut, trim, switch angles, start exports. Since 1.83.0 the wiki’s Phones page records the decision that the desktop is the editor, and why (.docs/wiki/Phones.md).",
+          "grade": "partial"
+        },
+        "u": {
+          "evidence": "The editor runs in a phone’s browser with a layout of its own; no native app (changelog 14 Jun, 19 Aug).",
+          "grade": "partial"
+        }
+      },
+      "id": "formcut.r081",
+      "position": 81,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Interface languages",
+      "grades": {
+        "c": {
+          "evidence": "Fourteen locale files, each carrying all 1,013 keys; but eight of them hold 128 to 197 values identical to the English (German 195, French 197), measured here by comparing values, and its own audit says the same. The window has no right-to-left layout; titles do since 28 September (audit/AUDIT-2026-10-04.md finding 4).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Sixteen languages: twelve built in and four dropped-in locale files, three of them (Arabic, Hebrew, Persian) right to left; seven codes are wired for RTL (i18n/index.ts RTL_LOCALES, public/locales).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Not described on its site, AI page or changelog.",
+          "grade": "none"
+        }
+      },
+      "id": "formcut.r082",
+      "position": 82,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes"
+      },
+      "feature": "Beginner mode",
+      "grades": {
+        "c": {
+          "evidence": "One workspace; the launch screen is now a grid of projects with a rail of verbs that takes three shapes by width (commit 146caee), but the editor has one mode.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "An Easy mode with its own tool tray and clip panel (interface-mode.ts); every clip and card is reachable from the keyboard, arrows moving along and across tracks.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "A Simple timeline beside the Advanced one, switched in place (changelog 29 Aug).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r083",
+      "position": 83,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "yes",
+        "mvm": true
+      },
+      "feature": "Crash recovery and safe saves",
+      "grades": {
+        "c": {
+          "evidence": "Moved from partial. Atomic saves with fsync and an autosave timer on the controller; a half-written or corrupt project is now refused rather than opened empty and overwritten, and a decode job that panics is survived (studio.rs autosave; commit fa69d49). The audit's finding 1 is answered; there is no journal of unsaved work beyond the autosave.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A recovery journal and revision-checked atomic writes, every state file durable since 2.2.3. 2.2.2 to 2.2.5 had a recovery that deleted FormCut’s own copies of media an unsaved project still used; 2.2.6 removed it, and recovery never deletes a file (recovery.py, store.py). Since 2.7.1 an interrupted export resumes from the frames it finished, and one engine holds a data folder so a second cannot clean up the first’s frames.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Cloud projects autosave and recover after a network interruption; work on Free is kept in the browser; edits backed up when an iPhone switches apps (changelog 5, 11, 26 Sep).",
+          "grade": "full"
+        }
+      },
+      "id": "formcut.r084",
+      "position": 84,
+      "scored": true,
+      "sources": []
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "CapCut",
+      "note": "baseline"
+    },
+    "h1": "FormCut and Concat, measured against CapCut",
+    "rows": [
+      {
+        "full": 70,
+        "key": "m",
+        "n": 71,
+        "name": "FormCut",
+        "none": 0,
+        "partial": 1,
+        "pts": 70.5
+      },
+      {
+        "full": 38,
+        "key": "c",
+        "n": 71,
+        "name": "Concat",
+        "none": 24,
+        "partial": 9,
+        "pts": 42.5
+      },
+      {
+        "full": 6,
+        "key": "u",
+        "n": 71,
+        "name": "UltraMock",
+        "none": 44,
+        "partial": 21,
+        "pts": 16.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "Concat and FormCut were traced through their uploaded source trees: the data model, the command, the interface that exposes it, and the render or export path that applies it. Both moved since revision 11.2. FormCut went from 2.6.2 to 2.8.1 in nineteen releases that built the two capabilities CapCut lacks it was missing, 3D device mockups and camera moves from focus areas, and set its release to ship the frame executor. Concat took 40 commits at 0.2.6, adding voiceover and meters and removing its scopes. UltraMock, closed source, is sourced rather than traced: every UltraMock cell comes from its own site, AI page and changelog, re-read on 7 October 2026, with its Product Hunt launch record as the independent check. The second chart counts the capabilities CapCut does not have. Stars, commits and contributor counts play no part.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v2.8.1 (ebedf43, 7 October 2026), Apache-2.0, TypeScript interface over a Python engine with a Rust frame executor and a 3D device pass, in a Tauri 2 shell",
+          "heading": "FormCut"
+        },
+        {
+          "body": "v0.2.6 at f1f2f3e, 6 October 2026, AGPL-3.0, Rust engine with a Slint window and one wgpu compositor in linear light",
+          "heading": "Concat"
+        },
+        {
+          "body": "as of 6 October 2026, proprietary, a WebGL studio in the browser, sourced from its own pages",
+          "heading": "UltraMock"
+        },
+        {
+          "body": "desktop, proprietary, the reference",
+          "heading": "CapCut"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "2.6.3 to 2.8.1 built the two capabilities revision 11.2 found missing. Focus moves turn numbered areas into a camera move written as ordinary keyframes, framed to the pixel, in 2D and, on a device clip, in 3D. The device layer puts media or a timeline on eleven models, ten CC0 models from 3d-mock-models and a browser window of FormCut’s own, drawn by its own WGSL pass with photographed CC0 studio light, clearcoat, MSAA, depth of field and a reflective floor, with device templates, fifteen browser presets, store screenshot sizes, transparent export and a tour, all keyframable and on MCP, now 31 tools. The release workflow and the three build scripts now build the Rust executor and refuse a build without it, which closes revision 8’s high item in configuration; no release run is recorded, and no reading has been taken since 2.0.4. The device pass runs beside the executor, not in it: about 3 s a preview frame on a software adapter, untimed on a GPU. The notes record their own slips, commits that claimed device tests passed on partial runs among them, and the README still says ten models where there are eleven. The phones remain a remote control.",
+          "heading": "FormCut: the more capable editor by a wide margin, and 13 of 13 beyond CapCut; its release is set to carry the fast path, unproven by a run"
+        },
+        {
+          "body": "Since revision 11.2 Concat spent 40 commits on the everyday: a voiceover recorder that rolls the picture and mutes the speakers while it takes, VU meters with peak hold and a clip light, thirty bundled font families with a searchable picker that names a missing font, text presets as data, a click that previews a library file on the monitor without touching the timeline, and a run of playback work, prefetch, the clock and the next cut opened early, now counted per playback. Windows CI runs the tests rather than only compiling them. It also removed its scopes, the GPU waveform, parade, vectorscope and histogram, because nobody asked for them and CapCut has none; a product decision that costs it a row on the second chart. The engine did not change and its advantages stand: one process, a monitor sampling a texture, encoding in the engine, and the compositor it ships being the one it describes. Its README still offers an MCP API and a 170-plus catalogue. On the editor side it is one item shorter: no hue curves, masks beyond three shapes, tracking of any kind, stabilisation, scene detection, beat sync, ducking, sound, stock, publishing, SRT, GIF, markers, compound clips or multicam.",
+          "heading": "Concat: the leaner engine, shipped as built; a week on sound and type, and one pane given up on purpose"
+        },
+        {
+          "body": "Unchanged in kind: a closed-source browser studio that puts screenshots and recordings on photoreal 3D phones, tablets, laptops, watches and displays, lights them, focuses them and moves a camera through them, and exports images and video. Since revision 11.2 its changelog adds Flare, a glow on a device’s brightest light, and two finish and shading fixes. It is no longer alone on the second chart: FormCut now does focus-area camera moves and 3D device mockups too, with fewer and generic devices, no watches, displays or lit 3D sets, inside a full editor that is open source and runs offline; UltraMock keeps the deeper catalogue and the focus of a single-purpose tool. As a CapCut replacement it is not a contender and does not claim to be: no captions, voices, audio tools, keying, masks or tracking. Free carries a watermark and three exports a day; Pro is $20 a month or $120 a year. Every claim here is its own, from its pages; the launch record corroborates the category and the blur, not each feature.",
+          "heading": "UltraMock: a 3D product-visual studio, not a video editor; its lane is now shared"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "Both traced builds moved. FormCut went from 2.6.2 to 2.8.1 in nineteen releases and 61 commits; Concat stayed at 0.2.6 by version and took 40 commits on 5 and 6 October. UltraMock was re-read on 7 October; its changelog has three entries since 2 October. The studio site is not in this upload, so its section is revision 11.2’s reading.",
+      "title": "What changed since revision 11.2"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface through to rendering or export. Partial means present but narrower than CapCut's version, not reachable from the interface, or known to render differently in preview and export. None means no implementation was found in the code; for UltraMock, that its own pages do not describe it. The first table is CapCut’s own feature set, the baseline every score above counts. The capabilities CapCut does not have are charted under the first chart at the top, scored the same way, and listed in their own section below this one.",
+      "title": "Parity with CapCut, line by line"
+    },
+    {
+      "id": "ultramock",
+      "shape": "text",
+      "text": "UltraMock’s code is closed, so it could not be read the way Concat and FormCut were. Its cells follow the verified-sourcing rules instead: its own pages are the primary source, each cell names the page and date it came from, the independent record is its Product Hunt launch, and claims only UltraMock makes are flagged as single-source. Aggregator and AI-written listings that came up in the search were excluded; one of them described UltraMock as an interview assistant. Its pages ask automated tools not to reproduce them, so nothing here is copied; every description is written fresh.",
+      "title": "UltraMock, sourced rather than traced"
+    },
+    {
+      "id": "ultramock-ufacts",
+      "items": [
+        {
+          "body": "A browser-based studio for product visuals: a screenshot or recording is placed flat or on a 3D device, given a camera, lighting, depth and effects, animated on a timeline and exported as an image or a video. Its own AI page says it is not a general 3D suite, a site builder or a publishing service.",
+          "heading": "What it is",
+          "meta": "ultramock.io; ultramock.io/ai-info (updated 21 September 2026); re-read 7 October"
+        },
+        {
+          "body": "Its Product Hunt launch on 7 April 2026 (157 upvotes, tenth of the day) describes the same product: 3D device mockups in the browser with depth-of-field blur, its maker’s note naming tilt-shift, radial, lens and directional modes and video export entering beta at launch.",
+          "heading": "Corroborated independently",
+          "meta": "hunted.space, Product Hunt launch overview for Ultramock"
+        },
+        {
+          "body": "The operator (ULTRAFORM LTD, England and Wales, company 17075381) comes from its AI page alone; a search did not surface the registry entry. Every feature cell is UltraMock’s own account, read from its pages, because its code is closed and could not be traced as the other two builds were.",
+          "heading": "Single-source claims",
+          "meta": "ultramock.io/ai-info; a Companies House search that returned other companies"
+        },
+        {
+          "body": "Today: Free with a watermark, three exports a rolling day and 720p30 video; Pro at $20 a month or $120 a year. At launch the maker’s Product Hunt note offered Pro once, for life. The two describe different times, not a contradiction.",
+          "heading": "Price, then and now",
+          "meta": "ultramock.io FAQ and pricing; ultramock.io/ai-info; hunted.space"
+        },
+        {
+          "body": "Free work stays in the browser’s session; Pro adds up to 50 cloud projects, but uploaded video and audio stay on the device they came from and do not follow the project. No shared spaces or real-time collaboration.",
+          "heading": "Where its work lives",
+          "meta": "ultramock.io/ai-info"
+        },
+        {
+          "body": "FormCut 2.6.3 to 2.8.0 added the two capabilities revision 11.2 credited to UltraMock alone. Its plan took the interface’s structure and flow from 22 screenshots of Promocut, which the plan says resembles UltraMock, and set the rule that nothing of UltraMock’s is used; the models are CC0 from 3d-mock-models plus a browser window of FormCut’s own, the studio light CC0 from Poly Haven. The notes also record the owner asking why FormCut’s devices looked computer-generated beside Promocut and UltraMock, and correcting the browser presets so the window moves rather than the camera, as theirs do. Six of FormCut’s fifteen browser preset names match six of the eight camera presets UltraMock’s changelog lists on 31 May. Two code comments name UltraMock; nothing else in FormCut’s tree does.",
+          "heading": "FormCut built into its lane",
+          "meta": "FormCut BUILD_NOTES v2.7.5, v2.7.6, v2.7.7; beyond_capcut_13/DEV_PLAN_beyond_capcut_13.md; device_templates.py, browser-view.ts; ultramock.io/changelog, 31 May"
+        },
+        {
+          "body": "Its own comparison pages set it against Rotato, Shots.so and After Effects, not CapCut. Its CapCut score here says how far it would stand in for a video editor, which it does not claim to be; the beyond-CapCut rows are where its work shows.",
+          "heading": "What it is measured against",
+          "meta": "ultramock.io footer, Compare links"
+        }
+      ],
+      "shape": "cards",
+      "title": "UltraMock, sourced rather than traced"
+    },
+    {
+      "id": "merit",
+      "shape": "text",
+      "text": "What the implementation says about how each build plays, exports and runs. Neither application was executed here; these rows are read from the code, from each project's own audit or wiki, and from the commit record.",
+      "title": "Engine and platform"
+    },
+    {
+      "columns": [
+        "Area",
+        "Concat",
+        "FormCut"
+      ],
+      "id": "merit-meritrows",
+      "rows": [
+        [
+          "Preview pipeline",
+          "Decoded frames are uploaded once, converted into linear light on the way in, drawn by one wgpu compositor in half floats through each package's passes, and the monitor samples the texture; the GPU layer pool keeps what it uploaded so a scrub back finds its frames on the device (gpu.rs; POOL_BUDGET 512 MB). Measured by the developer on an M5: a 1080p three-layer compose 2.3 ms, a 4K HLG clip decoded deep to the monitor at 122 fps. Since 5 October playback keeps its prefetch queue, carries its clock between the device’s buffers, opens the next cut early, and logs per playback how many frames repeated or never came (commits 6aaaf8fe, 91d72ff7, e5931a6e, 82f7f813).",
+          "On a checkout built with cargo, and since 2.6.3 in the release by configuration, a frame’s passes (each layer’s decoded planes converted and unpacked inside its fused chain, the other effects, the warp, the blends in light, the pack) run as one wgpu command buffer in formcut_native’s GpuFrame, read back once and streamed raw into the webview’s canvas. A device clip’s layer comes from a separate Python wgpu pass (device_render.py), read back as an array before compositing: about 3 s for a preview frame of a device showing a 4K video on the software adapter, by the notes, and untimed on a GPU. The owner’s 2.0.4 HDR reading at 1920 wide: 174.2 fps, 2.49 ms of kernels a frame (gpu_frame.py, yuv.py, native/src/gpu_frame.rs)."
+        ],
+        [
+          "Export pipeline",
+          "One serial loop, one decoder per clip, hardware decode per stream, the same compositor as the monitor, then the encoder; an HDR timeline resolves to sixteen-bit Rec. 2020 and Encoder::create_hdr writes ten-bit HEVC or AV1 with metadata. Measured by the developer: 134 fps for a 720p export, 84 fps for the HDR one. The audit's 'CPU chain never pixel-compared with its shaders' no longer applies, because the CPU chain is no longer a delivery path.",
+          "The frame path renders three frames ahead of the encoder; a deep frame leaves the device as ten-bit 4:2:0 planes with the light measured in the same pass and written into the MP4 or MOV as clli and mdcv boxes, and by x265 or SVT-AV1 into the stream; frames tagged as what they are so FFmpeg inserts no scaler; plain cuts and untouched layers may take ffmpeg graphs, held to the frame path per export. The owner’s 2.0.4 reading: 126.5 fps overall, 136.0 sustained, a frame waiting 6.51 ms on the renderer."
+        ],
+        [
+          "Preview equals export?",
+          "Yes, by construction: the same compositor draws both, the crop, flips, fades and wipes are in the frame plan, and the export tests pin them. Two exceptions: a clip carrying the one shaderless package (concat.sketch) or a cutout keeps its crop and flips in the decoder's chain, and an adjustment layer live over a packaged transition falls back to a dissolve for those frames.",
+          "By check rather than by construction: the device path and the CPU reference are compared on every bench reading (the HDR one at mean 0.21 counts, none over 1/255), eleven goldens re-recorded for the blend in light compare preview and export in CI, and a fast-path export is compared with the frame path and redone on a disagreement."
+        ],
+        [
+          "Models and downloads",
+          "All 25 rows in models/manifest.toml carry a sha256 and the app verifies a finished download against it; the audit's finding 6 (twenty empty digests, an empty digest accepted) is answered in the manifest itself.",
+          "Downloads are pinned by SHA-256 and recorded beside the file; the first launch fetches only the default cutout model."
+        ],
+        [
+          "Remote API safety",
+          "Since 26 September writes are confined to the server's roots (the home folder by default), requested sizes are bounded, the JSON transport caps line length at 4 MB, connections and the time to present a token; the window and its Remote page share one export slot and one register of open project folders (concat-api restrict_writes_to; json.rs; commit 2d47b71). The audit's findings 4 and 5 are answered.",
+          "The engine binds loopback, mutating calls carry a local header, remote access needs a token the person sets, and phones pair with a one-time six-digit code."
+        ],
+        [
+          "Project isolation",
+          "A result that arrives after its project closed is dropped in one place (ARCHITECTURE section 5; commit fa69d49). The audit's finding 3 is answered.",
+          "Every edit carries a revision; a tracking result is refused if the target timeline changed during the run (tracking.ts)."
+        ],
+        [
+          "Custom packages",
+          "A user package is run once on the GPU over a 512-pixel picture against a three-second timeout at install and left out if it fails; multi-pass is wired; the audit's 'trial never runs, multi-pass unwired' is answered (Catalogue::install_with, WgpuCompositor::trial_at).",
+          "A WGSL kernel is compiled and run on a test frame before it is enabled and listed with the reason if not; the registry installs through the same gate. Since 1.96.0 every kernel the engine can hand the Rust executor is checked through naga’s parser, validator and Metal back end, and a kernel is compiled at registration and refused there with the compiler’s message (effect_packages.py, native/src/gpu_frame.rs)."
+        ],
+        [
+          "When the GPU path fails",
+          "The compositor runs on a software adapter (WARP, lavapipe) where there is no GPU; since 2 October an export whose device dies goes on, on a fresh device or the software adapter, leaving no partial file, and the log says why the device died; a picture package on format 1 or an FFmpeg chain is refused at load. Its own audit notes a timed-out package trial marks the monitor’s compositor dead.",
+          "The executor refuses OpenGL before it opens; a device validation error comes back from the run instead of aborting the process; a refused fused kernel runs as its separate passes; a staged-layer failure blows a fuse and the next frame renders on the CPU reference, with the reason reported. FORMCUT_FRAME and FORMCUT_COMPOSITE force either side (gpu_frame.py, gpu.py stack_fault)."
+        ],
+        [
+          "What each build’s own records say",
+          "Its 4 October audit: main red at cargo fmt since 28 September, with clippy, tests and perf not run on CI for 71 commits; none of the seven steps the 28 September audit recommended taken; 14 of 18 earlier findings open; four new highs, four of them fixed after the audit the same day, and fmt run. Accessibility scored 2 of 10. Since then Windows CI runs the test suite rather than only compiling, and a release tests the tag it builds (commit 9440a67f); a formatting slip turned CI red once more on 5 October and was fixed the same day.",
+          "No outside audit. The notes name each defect found and fixed with its cause, and since 2.7.5 their own process slips: commits that said device tests passed on runs that matched no test and were cut short (corrected at 2.7.6), a commit made before its test result was read (2.7.5), a release note inserted by script against the owner’s rules (2.8.0). The full suite runs to its end per release, its one standing failure a generated file regenerated each time."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Statements in a README, an architecture document or an earlier revision of this page that the source contradicts. Both projects have them, and so does this page.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "Revision 6 said Concat had not moved across the revisions and that it had no frame-rate figure anywhere. Both were true of the 24 September tree and neither is true of the 26 September one: 49 commits, ten rows moved, and measured scenarios in the commit record. The fault was reading a snapshot as a trend.",
+          "heading": "This page: 'Nothing in Concat has changed' (revision 6, withdrawn)",
+          "meta": "git log 24 to 26 September; this page"
+        },
+        {
+          "body": "True before 26 September. Since the old effect format was retired, git tracks 98 picture packages (21 effects, 57 filters, 20 transitions, the text animations among them) and 25 audio ones: 123 in all. The README was edited a dozen times since and the count was not.",
+          "heading": "Concat README: '170+ effects, filters, transitions and text animations'",
+          "meta": "Concat README.md line 72; git ls-files src/crates/concat-effects/packages; commit 3babe9f"
+        },
+        {
+          "body": "The README still offers a JSON-RPC, gRPC and MCP API. No crate, feature or binary serves MCP, and Concat’s own 4 October audit now says so in as many words.",
+          "heading": "Concat: MCP API",
+          "meta": "Concat README.md lines 62, 79; audit/AUDIT-2026-10-04.md finding 17"
+        },
+        {
+          "body": "The audits now live in audit/, dated, the latest of 4 October describing the tree as it is. The 23 September files at the top of this archive are untracked leftovers in the working copy, not in the repository.",
+          "heading": "Concat: the shipped audit describes a build that no longer exists (resolved)",
+          "meta": "git ls-files audit/; git status"
+        },
+        {
+          "body": "Revision 6 faulted ARCHITECTURE section 7 for showing the window as a client of its API. The section now says the window is not a client of its own API and names what the two share, and commit 2d47b71 makes it so.",
+          "heading": "Concat: window over the API (resolved)",
+          "meta": "ARCHITECTURE.md section 7"
+        },
+        {
+          "body": "Revision 11.2 found 59 retired package folders, old audits and ROADMAP.MD in the archive’s working copy, none of them in git. Concat_3’s working copy is clean: git status lists nothing untracked. This page still counts what git tracks: 123 packages, 98 of them picture.",
+          "heading": "Concat archive: untracked leftovers (resolved)",
+          "meta": "git status; git ls-files src/crates/concat-effects/packages"
+        },
+        {
+          "body": "Both lines still stand in the README with code behind them, and the developer’s scenarios put 4K decode at 114 to 186 fps. Whether it scrubs smoothly on a machine other than the developer’s is not something the tree can say.",
+          "heading": "Concat: '4K scrubs smoothly' and 'GPU-rendered, live in the preview'",
+          "meta": "Concat README, Highlights"
+        },
+        {
+          "body": "Revision 8 found the README counting a 61-entry parameter table against an advertised 76 effects. 1.97.0 rewrote the count and 1.98.0 made it true: all 76 have a device pass, and the README says which three read the frame back once for a statistic.",
+          "heading": "FormCut README: 'every one of the sixty-one' (resolved in 1.97.0)",
+          "meta": "README.md; gpu_effects.py SUPPORTED"
+        },
+        {
+          "body": "Revision 8 found the label printed whatever the encoder. Since 1.97.0 the light is written into the MP4 or MOV for every encoder and the bench says where it went.",
+          "heading": "FormCut bench: 'with the light written' (resolved in 1.97.0)",
+          "meta": "bench.py, the export line; render_api.py clli, mdcv"
+        },
+        {
+          "body": "Since 2.6.3 release.yml builds formcut_native with --features gpu and stops if GpuFrame is missing, and build_macos_app, build_linux_app and build_windows_app.bat do the same; Windows builds the extension at all for the first time. The notes say it was not compiled there and that the release run proves it or stops; no run is recorded in the upload. The claim as revision 8 made it no longer holds; the download’s own speed is still unmeasured.",
+          "heading": "FormCut: the measured frame path is not the downloaded one (resolved in configuration at 2.6.3)",
+          "meta": ".github/workflows/release.yml lines 133, 136 to 137; setup/build_macos_app, build_linux_app, build_windows_app.bat; BUILD_NOTES v2.6.3"
+        },
+        {
+          "body": "Revision 11.2 found the site stating the 2.0.4 reading without the README’s qualifier. The notes for 2.6.3 count naming the checkout among the items answered and report Studio 0.6.3 at 2.7.0; the site was not in this upload, so whether the line changed is not known here. With the executor now in the release configuration, a reading of the release would settle it either way.",
+          "heading": "FormCut site: '174 fps on the device path' (not re-read)",
+          "meta": "BUILD_NOTES v2.6.3, v2.7.0; formcut_studio not in this upload"
+        },
+        {
+          "body": "The README now says the coverage is as the developer’s 33-row parity list counts it, measured on synthetic shots and real footage, and that MegaPlates, Mocha’s stitched clean plates, is not built. That is the qualifier revision 11.2 asked for. The site’s home and features pages were not in this upload.",
+          "heading": "FormCut README: 'covering Mocha Pro’s feature set' (resolved at 2.6.3)",
+          "meta": "README.md, Planar tracking and roto"
+        },
+        {
+          "body": "There are eleven: the ten of 3d-mock-models v0.10.0 and the browser window added in 2.7.6, which the README’s list and USE_POLICY.md’s count leave out. The browser window’s generator is in the tree (setup/build_browser_device.py); the other ten were built by a program outside it, so 'modelled from scratch in code' could be checked here only as far as the files go: each of the eleven matches its manifest hash, and the manifest and licence say CC0.",
+          "heading": "FormCut README and use policy: 'ten original device models ... modelled from scratch in code'",
+          "meta": "README.md, Device mockups; USE_POLICY.md line 35; backend/app/device_library/manifest.json, LICENSE"
+        },
+        {
+          "body": "Revision 9 said every Concat locale carried all its keys, which was true, and left it there. Compared by value, eight locales hold 128 to 197 strings identical to the English, which Concat’s own 4 October audit also found. Keys present is not the same as translated; the Languages row now says both.",
+          "heading": "This page: Concat’s locales (corrected)",
+          "meta": "src/crates/concat/locales, values compared against en.json"
+        },
+        {
+          "body": "The phone-app description, the code-size line and the one-renderer headline were each corrected in an earlier release (1.60.0, 1.60.0, 1.67.0) and the corrections hold at 2.8.1.",
+          "heading": "FormCut: earlier withdrawals stand",
+          "meta": "README.md Download; README.md Stack line; README.md one-renderer bullet"
+        },
+        {
+          "body": "Revision 11.2 said FormCut’s last reading, of 2.0.4, was fifty-five releases old. Counted from the notes’ headings it was fifty-eight (2.0.5 to 2.6.2); at 2.8.1 it is seventy-seven.",
+          "heading": "This page: 'fifty-five releases ago' (revision 11.2, corrected)",
+          "meta": "BUILD_NOTES.md release headings"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "capcut",
+      "shape": "text",
+      "text": "The gaps that decide whether either build can replace CapCut for the people who open it most.",
+      "title": "What CapCut still has that neither open-source build does"
+    },
+    {
+      "id": "capcut-capfacts",
+      "items": [
+        {
+          "body": "FormCut ships fourteen caption looks, six of them animated, a colour on any word, and Share this look into a registry with a contribution guide and an entry checker. CapCut ships hundreds, animated, behind a marketplace. The mechanism and the channel are matched; every entry so far is FormCut’s own.",
+          "heading": "Caption template library at scale"
+        },
+        {
+          "body": "CapCut’s effects, stickers, music and community templates number in the tens of thousands and update weekly. FormCut’s 86 stickers, 90 sounds (twenty of them real CC0 recordings), 12 templates, 16 animated titles and 14 caption looks are a start, with Openverse and Pexels behind them; Concat’s library has a page of shapes.",
+          "heading": "A library that feels endless"
+        },
+        {
+          "body": "CapCut began on phones. Concat has a real Android app over the same engine with a portrait phone shell, swipe-closed sheets and the phone’s own encoders; FormCut’s phone app is a remote control for the desktop, by a decision its wiki records with the reason.",
+          "heading": "A native phone editor"
+        },
+        {
+          "body": "CapCut syncs projects and lets teams share a space. FormCut now syncs a project, opt-in, through the person’s own Drive, Dropbox or iCloud client and uploads nothing itself; neither build has shared spaces or collaboration.",
+          "heading": "Cloud sync and collaboration"
+        },
+        {
+          "body": "Avatars, lip sync, retouch, body reshape. Neither build has them, and neither plans them; FormCut's cutout, tracking and local generator are the nearest tools, Concat's cutout and enhance the nearest on its side.",
+          "heading": "AI beyond captions and cutout"
+        },
+        {
+          "body": "Markers, compound clips, multicam, SRT and VTT, GIF, stickers beyond shapes, and sound are what a CapCut user reaches for in the first hour. FormCut has all of them. Concat added the one missing from this list that is a recorder, voiceover, on 6 October, and has none of the rest.",
+          "heading": "Everyday tools Concat has yet to reach"
+        }
+      ],
+      "shape": "cards",
+      "title": "What CapCut still has that neither open-source build does"
+    },
+    {
+      "id": "site",
+      "shape": "text",
+      "text": "formcut_studio was not in this upload, so the cards below are revision 11.2’s reading of 0.6.1; the build notes report 0.6.3 at FormCut 2.7.0, unchecked here. Concat's README points to a site at concatenate.pages.dev that is not in the uploaded tree, so it could not be traced. CapCut's site is the reference for what a download page has to do.",
+      "title": "The website, as last traced"
+    },
+    {
+      "id": "site-sitefacts",
+      "items": [
+        {
+          "body": "A static multi-page site (home, features, download, releases, docs, open source, legal, 404) built with Vite on FormCut's own token file, served by a small FastAPI app that reads the GitHub repository's state: prelaunch while private, public once open, live once a release exists. No redeploy for any of it.",
+          "heading": "What it is",
+          "meta": "formcut_studio README; backend/"
+        },
+        {
+          "body": "/get/{platform} answers 302 with the newest matching release asset for macos, windows, linux, android, ios, checksums and the manifest. A pre-paint script marks the visitor's operating system on the html element so the right card is chosen before first paint.",
+          "heading": "Downloads that cannot go stale",
+          "meta": "backend routes; frontend/chrome/head.html"
+        },
+        {
+          "body": "frontend/src/site/facts.json feeds every page and generates llms.txt, AGENT.txt and the sitemap, and a missing key fails the build. At 0.6.1 it carried FormCut 2.6.2, sixteen languages and 28 MCP tools. The notes report 0.6.3 brought it to 2.7.0 and 31 tools, with device mockups and 3D focus moves on the features page; unchecked here.",
+          "heading": "One facts file",
+          "meta": "frontend/src/site/facts.json"
+        },
+        {
+          "body": "No cookies, no analytics, no third-party requests; a content security policy with no inline scripts, HSTS, no referrer, framing denied, hashed assets immutable for a year.",
+          "heading": "Privacy and hardening",
+          "meta": "backend response headers; README Strict by default"
+        },
+        {
+          "body": "The Windows card now says the build was tested on a real machine, how and when: the maintainer built 2.3.3 as an .exe and ran it on 1 October. The legal page keeps its Responsible use section, and Krea 2 is described as optional, neither shipped nor distributed.",
+          "heading": "Honest where it counts",
+          "meta": "frontend/download/index.html; frontend/features/index.html f-renderer"
+        },
+        {
+          "body": "Two places. The HDR reading is stated without the qualifier the README carries: a checkout with the Rust frame executor built, which the release builds leave out. And the home and features pages say the Track workspace covers Mocha Pro’s feature set, where MegaPlates has no code.",
+          "heading": "Where the site overstated, at 0.6.1",
+          "meta": "frontend/src/site/facts.json bench_hdr; frontend/index.html; frontend/features/index.html"
+        }
+      ],
+      "shape": "cards",
+      "title": "The website, as last traced"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Re-scored for FormCut 2.8.1 against Concat at f1f2f3e. Items closed since 1.50.4 are listed first and no longer count; this revision closes revision 8’s high item in configuration, the README half of the Mocha wording, and the two capabilities CapCut lacks that FormCut was missing. No high item remains. High means a gap that stops FormCut standing in for CapCut or Concat, or that misleads the person installing it. Low means polish.",
+      "title": "Where FormCut can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "Whisper's word timestamps are kept on the caption clip and a wordStyle colours, pops or boxes the spoken word, in preview and export.",
+          "heading": "Word-level caption styling",
+          "meta": "Closed · types.ts words, wordStyle; renderer.py paint_words"
+        },
+        {
+          "body": "SRT and WebVTT out of the captions panel and back in, and the same two verbs over the automation surface.",
+          "heading": "Subtitle file import and export",
+          "meta": "Closed · backend/app/subtitles.py; automation.py"
+        },
+        {
+          "body": "A filter clip over everything beneath it; a timeline placed on another as one clip with cycles refused; ruler markers with colour and note, on the automation surface too.",
+          "heading": "Adjustment layers, compound clips, markers",
+          "meta": "Closed · renderer.py kind filter; render_document.py nested_project; timeline-pane.ts"
+        },
+        {
+          "body": "Three recorders under Studio; a transcript panel that refits word times and cuts footage; a two-pass palette GIF from the lossless intermediate.",
+          "heading": "Screen and camera capture; transcript editing; GIF export",
+          "meta": "Closed · recorder.ts; media-pane.ts; gif_export.py"
+        },
+        {
+          "body": "The Download paragraph calls the companions remote controls; the stale code counts were dropped; the README and the site name the two ffmpeg paths and the GIF route beside the one-renderer promise.",
+          "heading": "Say what the phone apps are; keep the README's numbers true; headline the fast paths",
+          "meta": "Closed"
+        },
+        {
+          "body": "Whisper in the engine's ONNX Runtime on Core ML, DirectML, CUDA or the CPU, tiny to large-v3-turbo, word times from the alignment heads, the browser worker as fallback.",
+          "heading": "Native, in-process transcription",
+          "meta": "Closed · backend/app/transcribe.py"
+        },
+        {
+          "body": "A WGSL kernel with declared parameters, compiled and run on a test frame before it is enabled; a JSON index hosted anywhere installs packages through the same gates.",
+          "heading": "User-written effect kernels and a community registry",
+          "meta": "Closed · effect_packages.py; package_registry.py"
+        },
+        {
+          "body": "Eight looks with engine-drawn thumbnails, a colour on any word, a cut chip per transcript row, and a captions package kind through the same loader and registry the effects use.",
+          "heading": "Caption looks, per-word emphasis, text-based cutting, looks as packages",
+          "meta": "Closed · presets.py CAPTION_STYLES; effect_packages.py kind captions"
+        },
+        {
+          "body": "A compound clip carries an angle and a sound angle; digits and chips cut at the playhead; loudness envelopes cross-correlated within eight seconds either way.",
+          "heading": "Multicam, synced by sound",
+          "meta": "Closed · multicam_sync.py; project.ts clip.angle"
+        },
+        {
+          "body": "fx.. keys on any effect's amount or parameter through the same graph, easing and handles as the transform keys.",
+          "heading": "Keyframe graph for effect parameters",
+          "meta": "Closed · keyframes.ts; effect-parameters.ts"
+        },
+        {
+          "body": "Layers resident from upload to the one readback after the blend; the LUT, mask, key, cutout and package kernels as passes; bytes across the bus as bytes; raw RGBA to the canvas; a layer with a CPU-only effect stays resident after its chain; 34 of 61 effects with a device pass. The owner's M5 reading: 87 fps at 1920, 9.5x, 0/255.",
+          "heading": "A GPU frame path, measured on a real machine",
+          "meta": "Closed · gpu.py DeviceLayer; gpu_effects.py SUPPORTED; bench.py"
+        },
+        {
+          "body": "A BT.709 working space with sources converted at decode and every export tagged; HLG and PQ in ten bits on the way out. What the scope leaves out, an HDR working space, is re-opened below now that Concat has one.",
+          "heading": "Colour-managed pipeline (closed as scoped); HDR output",
+          "meta": "Closed · video_source.py conversion_for; render_api.py"
+        },
+        {
+          "body": "Slots over an ONNX diffusers runner and a command runner; SD Turbo pinned and downloaded on request with its non-commercial licence on the entry.",
+          "heading": "Local generative models, with one that runs out of the box",
+          "meta": "Closed · local_diffusion.py; local_models.py; model_manager.py"
+        },
+        {
+          "body": "Openverse without a key, each record carrying its licence and attribution; every clip and card focusable with arrows along and across tracks.",
+          "heading": "A library of real recordings; accessibility, the keyboard half",
+          "meta": "Closed · stock.py openverse; timeline-pane.ts"
+        },
+        {
+          "body": "OpenH264 or WebM named on opening; quarter, half, full beside the monitor; Kokoro in-process on a checkout with the frozen app's second environment explained by eSpeak's terms; the checks workflow exports and benches on windows-latest.",
+          "heading": "The export sheet says what H.264 will do; preview width on the monitor; one speech runtime as far as the licence allows; a Windows CI runner",
+          "meta": "Closed · titlebar.ts; render-preview.ts; local_speech.py; checks.yml"
+        },
+        {
+          "body": "The one high item revision 7 raised against Concat. A PQ or HLG project works at sixteen bits in its transfer’s light from decode to export, SDR material lifted into it with its primaries converted, the light measured. The owner’s 1.96.4 reading ran it at 1920 wide and 163.52 fps. The part it leaves, the light through a hardware encoder, is re-opened below at its own size.",
+          "heading": "An HDR working space, not an HDR output transform",
+          "meta": "Closed · gpu.py UNPACK16, PACK16; renderer.py; render_api.py; BUILD_NOTES v1.85.0 to v1.87.0"
+        },
+        {
+          "body": "Every blend in light on both paths, every mode exact between device and CPU. What it leaves, an SDR stack rounded to the byte grid after each blend where Concat carries half floats, is below as low.",
+          "heading": "Linear-light compositing (closed as scoped)",
+          "meta": "Closed · gpu.py BLEND_CODE; BUILD_NOTES v1.83.0"
+        },
+        {
+          "body": "Each fast-path export is compared with the frame path at a frame and redone through it on a disagreement, each path judged by its own gate. The guarantee Concat has by construction, FormCut now has by check.",
+          "heading": "Hold the export fast paths to the frame path per export",
+          "meta": "Closed · render_api.py; BUILD_NOTES v1.83.0, v1.84.0"
+        },
+        {
+          "body": "FFmpeg’s libraries through PyAV, chip or CPU per stream by measurement, the pipe as the fallback. The colour conversion still runs on the CPU; that is below as low.",
+          "heading": "Decode in the engine (closed as scoped)",
+          "meta": "Closed · video_source.py NativeSource"
+        },
+        {
+          "body": "All 61 parameterised effects, 65 of 76 in all, with an unresolved edge residual on cartoon and neon-edges on the record. The eleven left are below as low.",
+          "heading": "The remaining effects as device passes (closed as scoped)",
+          "meta": "Closed · gpu_effects.py SUPPORTED"
+        },
+        {
+          "body": "Diamonds for the selected clip’s keys on the ruler (1.87.0). The bench records a table of scenarios per adapter and fails a run slower than a fraction of its record; CI records it on Windows and macOS (1.87.0).",
+          "heading": "Keyframe diamonds on the ruler; a perf table with budgets",
+          "meta": "Closed · timeline-pane.ts; bench.py --record, --budget; checks.yml"
+        },
+        {
+          "body": "A coarse pass over two minutes either way, then the fine one; a camera started 23.4 s late was found at 23.39.",
+          "heading": "Multicam angles started far apart",
+          "meta": "Closed · multicam_sync.py COARSE_LAG"
+        },
+        {
+          "body": "Six looks in the registry as deterministic zips with their hashes, each installed through the loader. All fourteen are FormCut’s own; a community set is below as low.",
+          "heading": "A caption look gallery that grows (closed as scoped)",
+          "meta": "Closed · .docs/registry/effects-registry.json"
+        },
+        {
+          "body": "The reason, recorded: the engine is Python over FFmpeg, ONNX Runtime, wgpu and OpenCV, and hosting it on a phone or rewriting it twice would let the phones and the desktop disagree about a frame. The desktop is the editor; the phones reach it.",
+          "heading": "A native phone editor, or an honest reason there will not be one",
+          "meta": "Closed · .docs/wiki/Phones.md"
+        },
+        {
+          "body": "Twenty real recordings under CC0 curated from Openverse in the Sounds panel, beside the synthesised set.",
+          "heading": "A bigger, better-sounding library",
+          "meta": "Closed · library.py"
+        },
+        {
+          "body": "Opt-in, project by project, through the person’s own Drive, Dropbox or iCloud client; the import route only accepts a path inside a sync folder a project names; FormCut uploads nothing. No shared spaces; not re-opened, because local-first is the design.",
+          "heading": "Cloud project sync (closed as scoped)",
+          "meta": "Closed · project_packages.py sync_folder_of"
+        },
+        {
+          "body": "The pipe was not the cost: FFmpeg 7.1 and later inserted a converting scaler when only the output was tagged. With the frames tagged, the export went from 87.5 to 136.0 sustained on the owner’s M5 and now waits on the renderer. Encoding stays out of process; that is below as low, structural rather than measured.",
+          "heading": "Encode in the engine, not through a pipe (closed by finding the real cost)",
+          "meta": "Closed · render_api.py setparams; BUILD_NOTES v1.99.1, v2.0.5"
+        },
+        {
+          "body": "clli and mdcv boxes written into every HDR MP4 and MOV, the only place a hardware encoder’s export can carry them.",
+          "heading": "The measured light in the file through a hardware encoder",
+          "meta": "Closed · render_api.py"
+        },
+        {
+          "body": "The planes go up as words and the first pass converts them; the decoder race times the conversion the engine will run. The export gained 36 percent on the owner’s M5.",
+          "heading": "Convert decoded colour on the device; race the decoders on the conversion used",
+          "meta": "Closed · yuv.py; video_source.py _decode_rate"
+        },
+        {
+          "body": "Sixteen bits between blends, rounded once, on both compositors.",
+          "heading": "Keep an SDR stack off the byte grid between blends",
+          "meta": "Closed · renderer.py FORMCUT_SDR_FINE"
+        },
+        {
+          "body": "All 76 on the device; three read the frame back once for a statistic with the layer staying resident.",
+          "heading": "The last eleven effects",
+          "meta": "Closed · gpu_effects.py SUPPORTED"
+        },
+        {
+          "body": "The bench says where the light went; the README counts 76 and names its reading a checkout with the executor built; the residual was cv2 being strict on both sides of a diagonal, now matched.",
+          "heading": "The bench’s light label; the README brought up to the engine; the Canny residual",
+          "meta": "Closed · bench.py; README.md; gpu_effects.py Canny"
+        },
+        {
+          "body": "Krea 2 Turbo under the Krea 2 Community License, optional, never shipped, with its content filter installed every time. This page does not judge that licence’s commercial terms; the developer’s notes ask for counsel to read the statement, which is below.",
+          "heading": "A local image model beyond SD Turbo’s non-commercial licence (closed as the owner chose)",
+          "meta": "Closed · krea2.py; model_manager.py; USE_POLICY.md"
+        },
+        {
+          "body": "The maintainer built 2.3.3 as an .exe and ran it on 1 October, and the owner reports 2.6.2 running on Windows. The README’s tested line and the site’s download card say so. A reading on a Windows GPU is a separate item, below.",
+          "heading": "Run the Windows build on a Windows machine",
+          "meta": "Closed · README.md Tested so far; formcut_studio download page; BUILD_NOTES v2.3.4"
+        },
+        {
+          "body": "Revision 8’s high item. Since 2.6.3 the release workflow and the three build scripts build formcut_native with --features gpu and refuse a build without GpuFrame, and Windows builds the extension at all. Closed as asked; a release run and a reading of the downloaded app are below as low.",
+          "heading": "Ship the frame path that was measured (closed in configuration)",
+          "meta": "Closed · .github/workflows/release.yml lines 133, 136 to 137; setup/build_macos_app, build_linux_app, build_windows_app.bat"
+        },
+        {
+          "body": "The README now says the parity is the developer’s 33-row list, measured on synthetic shots and real footage, and that MegaPlates is not built. The site was not in this upload.",
+          "heading": "Say what the Mocha comparison leaves out (the README)",
+          "meta": "Closed · README.md, Planar tracking and roto"
+        },
+        {
+          "body": "Focus moves in 2D (2.6.3) and on device clips in 3D (2.6.8): numbered areas framed through the renderer’s own placement, written as keyframes in one undo, from the interface, RPC and MCP.",
+          "heading": "Camera motion generated from focus areas",
+          "meta": "Closed · focus_motion.py; focus-moves.ts; agent_mcp.py formcut_focus_motion"
+        },
+        {
+          "body": "Eleven models through FormCut’s own WGSL pass with photographed CC0 light, depth of field and a reflective floor; device clips, templates, browser presets, store sizes, transparent export and a tour. The thirteenth of the thirteen capabilities CapCut lacks.",
+          "heading": "Photoreal 3D device mockups",
+          "meta": "Closed · device_render.py; device_layer.py; device_templates.py; alpha_export.py"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormCut can improve · Closed since 1.50.4"
+    },
+    {
+      "id": "improve-imp-capcut",
+      "items": [
+        {
+          "body": "Everything a contributor needs exists: Share this look, a guide, an entry checker, a test that installs every listed package against its hash. All seven entries are still FormCut’s own.",
+          "heading": "A caption registry others fill",
+          "meta": "Low · .docs/registry"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormCut can improve · Missing against CapCut"
+    },
+    {
+      "id": "improve-imp-concat",
+      "items": [
+        {
+          "body": "Both run on Windows now. Concat ships an .msi, a setup and a Microsoft Store .msix for x86_64 and ARM, signed when a certificate is set; FormCut ships an unsigned x86-64 .zip that SmartScreen warns about.",
+          "heading": "Package Windows the way Concat does",
+          "meta": "Low · setup/build_windows_app.bat; .github/workflows/release.yml"
+        },
+        {
+          "body": "No longer the bound, but still a copy through a pipe and a second process per export. PyAV already links FFmpeg for decode; Concat encodes in the engine.",
+          "heading": "Encode in the engine",
+          "meta": "Low · render_api.py"
+        },
+        {
+          "body": "The developer’s own next step: let VideoToolbox decode to P010 and convert that on the device, reading each chroma pair once per 2 x 2 block. The device is now nearly the bound, 4.76 ms of a 5.74 ms frame.",
+          "heading": "Decoder surfaces straight to the device",
+          "meta": "Low · BUILD_NOTES v2.0.5; yuv.py"
+        },
+        {
+          "body": "The last reading is of 2.0.4; 2.8.1 has added mattes, planar warps, the delivery path and a 3D device pass since. Windows runs, so a DirectML reading is possible; a Linux reading with Vulkan is missing; and the device pass has no GPU timing at all.",
+          "heading": "Readings on more machines, a new one on this one, and one of the device pass",
+          "meta": "Low · bench.py; TEST_PLAN 24"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormCut can improve · Missing against Concat"
+    },
+    {
+      "id": "improve-imp-change",
+      "items": [
+        {
+          "body": "The configuration is right; the notes say it was not compiled there and that the release run proves it or stops, and no run is recorded. One release that passes the GpuFrame check and one formcut-engine --bench on the downloaded app would turn the last engine caveat into a number, and let the README and the site name the release instead of a checkout.",
+          "heading": "Prove the executor in a release, and read the app people install",
+          "meta": "Low · .github/workflows/release.yml; bench.py; formcut_studio facts.json bench_hdr"
+        },
+        {
+          "body": "The README and USE_POLICY.md say ten device models modelled from scratch in code; the catalogue has eleven with the browser window, and the generator of the other ten is not in the tree. Naming 3d-mock-models v0.10.0 as their source, as the plan and the manifest do, makes the line checkable.",
+          "heading": "Say eleven, and say where the ten came from",
+          "meta": "Low · README.md, Device mockups; USE_POLICY.md line 35"
+        },
+        {
+          "body": "Six of the fifteen share their names with six of the eight camera presets UltraMock’s changelog lists on 31 May, and the notes record the behaviour matched to Promocut’s and UltraMock’s on the owner’s correction. Names of moves are descriptive phrases, but the plan’s rule is that nothing of UltraMock’s is used, and UltraMock asks AI tools not to adapt its materials into competing products; this is the one place the record and the rule part ways.",
+          "heading": "Give the browser presets names of FormCut’s own",
+          "meta": "Low · device_templates.py BROWSER; browser-view.ts; locales"
+        },
+        {
+          "body": "The developer’s own item, listed through 2.1.2 and not since: the recorded acceptance and the warning after a filter is removed state a person’s choice; they do not settle what the licence asks of whoever distributes or deploys the model. The device-model terms added in 2.6.4 belong in the same reading.",
+          "heading": "Have counsel read the Krea 2 statement and USE_POLICY.md",
+          "meta": "Low · krea2.py REMOVED_WARNING; USE_POLICY.md"
+        },
+        {
+          "body": "Names and roles are on every control and card; a screen-reader walk of the timeline, the inspector, the transcript panel, Studio and now the Device section and its tour has not been recorded, and the developer's notes assign it to the owner.",
+          "heading": "Accessibility, the screen-reader half",
+          "meta": "Low · TEST_PLAN 32"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormCut can improve · Should change"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "The 3D pass is a Python wgpu pass of its own, and its picture comes back to the CPU as an array before compositing. The notes put a preview frame at about 3 s on a software adapter and milliseconds on a GPU, never timed. Timing it on the owner’s M5, and then drawing it into the executor’s command buffer, would say whether device clips play in real time.",
+          "heading": "Device clips through the frame executor",
+          "meta": "Low · device_render.py read_texture; device_layer.py; native/src/gpu_frame.rs"
+        },
+        {
+          "body": "UltraMock offers watches, desktop displays and lit 3D sets; FormCut’s eleven are phones, tablets, folds, laptops, a 2-in-1 and a browser window, on photographed light and a floor. A watch, a monitor and a set or two would match the range of the tool this lane is measured against.",
+          "heading": "A wider device catalogue",
+          "meta": "Low · backend/app/device_library; setup/build_browser_device.py"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormCut can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Code tracing. Both builds were extracted and read. Concat at f1f2f3e (0.2.6 by version, 6 October), its 40 commits since revision 11.2’s tree read by subject and the ones that move a row read in full, its working copy checked clean, its README’s claims checked again. FormCut at 2.8.1 (commit ebedf43), its nineteen releases since 2.6.2 read in the planning sidecar with the beyond-CapCut plan and its reference index, each claim checked against the file it names: the release workflow’s and build scripts’ maturin lines and GpuFrame check, the device library’s eleven models against their manifest hashes and licences, the device, focus-move and alpha-export modules and their routes, the MCP tool list, the README’s and the use policy’s wording, every mention of UltraMock in the tree. The studio site was not in this upload.\n\nWhat was and was not run. Neither application was built or executed here, and no release run of FormCut is recorded in the upload. No new engine reading exists: FormCut’s last is the owner’s of 2.0.4 as the notes and README record it, Concat’s are its developer’s commit-message figures of 26 September. FormCut’s notes give a device preview frame at about 3 s on a software adapter and record a 4K device export on the owner’s GPU without a timing. The owner’s report that FormCut runs on Windows is carried from revision 11.\n\nUltraMock. Closed source, so not traced. Its cells were written from its own home page, AI page and changelog, fetched on 4 October 2026 and re-read on 7 October, each cell naming the page and date it came from, under the verified-sourcing rules: no wikis, aggregators, AI-written listings or social posts; independent corroboration from its Product Hunt launch record; single-source claims flagged. The page was not run in a browser here. A cell of none means its pages do not describe the capability, not that its code was searched.\n\nCapCut. The CapCut column is the desktop application's feature set as generally known in 2026 and was not re-verified against a vendor page for this revision. Rows where CapCut gates a feature behind Pro or runs it in the cloud are hatched.\n\nScoring. The first chart and each card’s first score count only rows where CapCut has the capability: full is one point, partial is half. The second chart and each card’s second score count the thirteen rows CapCut lacks the same way. Both are shares of a feature list, not quality scores, and ignore how fast or how well a feature runs. The engine section and the “where Concat leads” table are where quality is discussed.",
+      "title": "Method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled October 7, 2026. Concat_3.zip (Concat v0.2.6 at f1f2f3e) and formcut_v2_8_1.zip (FormCut v2.8.1, ebedf43), with formcut_planning_docs_sidecar_v2_8_1.zip, read at source level; the website section carried from revision 11.2 (formcut_studio 0.6.1); UltraMock from ultramock.io, ultramock.io/ai-info and ultramock.io/changelog, re-read the same day, with hunted.space’s Product Hunt record. Revision 12, on revision 11.2’s structure. The CapCut baseline is the desktop application as of 2026.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "The product’s home page: workflow, features, plans, FAQ. Primary, self-reported.",
+      "publisher": "",
+      "tag": "U1",
+      "title": "ultramock.io",
+      "url": "https://www.ultramock.io/"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Its factual reference page, updated 21 September 2026: capabilities, plan limits, MCP scope, operator. Primary, self-reported. Re-read 7 October.",
+      "publisher": "",
+      "tag": "U2",
+      "title": "ultramock.io/ai-info",
+      "url": "https://www.ultramock.io/ai-info"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Dated releases from 30 March to 6 October 2026; the source of most feature cells, and of the camera presets of 31 May. Primary, self-reported.",
+      "publisher": "",
+      "tag": "U3",
+      "title": "ultramock.io/changelog",
+      "url": "https://www.ultramock.io/changelog"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Product Hunt launch data and the maker’s launch note, 7 April 2026. Independent of UltraMock for the launch facts.",
+      "publisher": "",
+      "tag": "U4",
+      "title": "hunted.space, Ultramock",
+      "url": "https://www.hunted.space/product/ultramock"
+    }
+  ],
+  "tested_version": "2.8.1",
+  "title": "Concat 0.2.6 (6 Oct), formcut 2.8.1 and UltraMock against CapCut: a comparison, revision 12"
+}

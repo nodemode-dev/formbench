@@ -1,0 +1,3740 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Notion",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Pages and structure",
+      "short": "Pages"
+    },
+    {
+      "name": "Editor and blocks",
+      "short": "Editor"
+    },
+    {
+      "name": "Databases",
+      "short": "Data"
+    },
+    {
+      "name": "Search and knowledge",
+      "short": "Search"
+    },
+    {
+      "name": "Collaboration and sharing",
+      "short": "Share"
+    },
+    {
+      "name": "AI and agents",
+      "short": "AI"
+    },
+    {
+      "name": "Import, export and integrations",
+      "short": "Files"
+    },
+    {
+      "name": "Platforms and access",
+      "short": "Access"
+    }
+  ],
+  "h1": "Form.md and salt.md, measured against Notion",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "Form.md"
+    },
+    {
+      "key": "s",
+      "kind": "rival",
+      "name": "salt.md"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "single": "One independent source only",
+      "two": "An independent source agrees",
+      "vendor": "Notion's own claim only"
+    },
+    "source_labels": {
+      "AAML": "Android Authority",
+      "BCA": "Notion blog",
+      "BDL": "Notion engineering",
+      "BDM": "Notion engineering",
+      "BMCP": "Notion engineering",
+      "BOFF": "Notion engineering",
+      "BRS": "Notion engineering",
+      "BSH": "Notion engineering",
+      "CWCH": "Computerworld",
+      "DAPI": "Notion developers",
+      "DBLK": "Notion developers",
+      "DEC": "The Decoder",
+      "DLIM": "Notion developers",
+      "DMCC": "Notion developers",
+      "DMCP": "Notion developers",
+      "DWH": "Notion developers",
+      "FMD": "form.md",
+      "GSDK": "Notion GitHub",
+      "HAI": "Notion help",
+      "HAUD": "Notion help",
+      "HAUT": "Notion help",
+      "HBL": "Notion help",
+      "HBTN": "Notion help",
+      "HBV": "Notion help",
+      "HCAL": "Notion help",
+      "HCB": "Notion help",
+      "HCH": "Notion help",
+      "HCLB": "Notion help",
+      "HCM": "Notion help",
+      "HCOL": "Notion help",
+      "HCRD": "Notion help",
+      "HDR": "Notion help",
+      "HEMB": "Notion help",
+      "HEQ": "Notion help",
+      "HES": "Notion help",
+      "HEXP": "Notion help",
+      "HFRM": "Notion help",
+      "HFS": "Notion help",
+      "HFX": "Notion help",
+      "HGV": "Notion help",
+      "HIMP": "Notion help",
+      "HKS": "Notion help",
+      "HLV": "Notion help",
+      "HMAP": "Notion help",
+      "HMCP": "Notion help",
+      "HMED": "Notion help",
+      "HMOB": "Notion help",
+      "HMTG": "Notion help",
+      "HNOT": "Notion help",
+      "HOFF": "Notion help",
+      "HPA": "Notion help",
+      "HPLN": "Notion help",
+      "HPRP": "Notion help",
+      "HPUB": "Notion help",
+      "HREL": "Notion help",
+      "HREM": "Notion help",
+      "HRES": "Notion help",
+      "HSB": "Notion help",
+      "HSCI": "Notion help",
+      "HSEC": "Notion help",
+      "HSHR": "Notion help",
+      "HSRC": "Notion help",
+      "HSSO": "Notion help",
+      "HST": "Notion help",
+      "HSUG": "Notion help",
+      "HSY": "Notion help",
+      "HTL": "Notion help",
+      "HTM": "Notion help",
+      "HTS": "Notion help",
+      "HTV": "Notion help",
+      "HTWO": "Notion help",
+      "HVW": "Notion help",
+      "HWE": "Notion help",
+      "HWS": "Notion help",
+      "ITE": "IT Europa",
+      "NMAC": "9to5Mac",
+      "NP": "Notion pricing",
+      "NR": "Notion releases",
+      "PCAL": "Notion product",
+      "PDT": "Notion download",
+      "PGR": "Notion integrations",
+      "PMOB": "Notion download",
+      "PSEC": "Notion security",
+      "RAG": "Notion release",
+      "RAPI": "Notion release",
+      "RCA": "Notion release",
+      "RDB": "Notion release",
+      "RFM": "Notion release",
+      "RFV": "Notion release",
+      "RMC": "Notion release",
+      "RMD": "Notion release",
+      "RMN": "Notion release",
+      "RMS": "Notion release",
+      "ROF": "Notion release",
+      "RSE": "Notion release",
+      "RSK": "Notion release",
+      "RTB": "Notion release",
+      "SMD": "salt.md",
+      "TCAG": "TechCrunch",
+      "TCAN": "TechCrunch",
+      "TCAU": "TechCrunch",
+      "TCCL": "TechCrunch",
+      "TCEM": "TechCrunch",
+      "TCHB": "TechCrunch",
+      "TCML": "TechCrunch",
+      "TCMN": "TechCrunch",
+      "TCOF": "TechCrunch",
+      "TCST": "TechCrunch",
+      "TRAD": "TechRadar",
+      "TREP": "TechRepublic"
+    }
+  },
+  "legacy_id": "md",
+  "product": "formmd",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "Pages nest inside other pages with no depth limit, and in the sidebar you drag a page to reorder it or drop it onto another page (which highlights blue) to nest it.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Nested pages and a draggable sidebar tree",
+      "grades": {
+        "m": {
+          "evidence": "Pages nest to any depth with fractional order keys; the tree takes pointer drags before, after or inside a row with auto-scroll, and every move is checked for cycles on the server and patched into other browsers from the event stream (ui/tree.ts, internal/page/write.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Pages nest through parent_id with no depth limit, and the sidebar tree accepts drops before, after or inside another page, with cycle checks in the client and again inside a server transaction; order is stored as float positions with a renumber endpoint for when gaps get too small. (server/pages.go, web/src/components/Sidebar.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "HSB"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Starring a page adds it to a Favorites section of the sidebar; Home has a Recents section, and opening search lists recently visited pages with when you visited them.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Favorites and recently visited pages",
+      "grades": {
+        "m": {
+          "evidence": "Favorites keep their own drag order, and recently opened pages are recorded per person on the server, listed in the library and used to pick the landing page (internal/page/extras.go, ui/library-view.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Favourites are stored per account on the server and pinned at the top of the sidebar, but the recent list is only the last eight opened pages kept in browser localStorage, so it differs between devices and is not synced. (server/favorites.go, web/src/App.tsx, web/src/components/IndexView.tsx, web/src/components/SearchModal.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "HSB",
+        "HSRC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Deleted pages sit in Trash, where they can be searched, viewed and restored, and are permanently deleted after 30 days by default (then held 30 more days before becoming inaccessible to everyone); Enterprise owners can change the period.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Trash with restore and timed deletion",
+      "grades": {
+        "m": {
+          "evidence": "Trashing stamps the subtree as one batch so a restore brings back exactly that batch; deleting for good is separate, and a background purge runs after 30 days by default, set by an admin, with 0 turning it off (internal/page/write.go, ui/trash-view.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Trashing stamps the whole subtree with one timestamp so a restore brings back exactly that batch, permanent deletion is a separate call, and a background job purges trash older than 30 days by default (admin setting or SALT_TRASH_DAYS, 0 turns it off); the trash can preview a page and names who trashed it. (server/pages.go, server/ops.go, server/trash.go, web/src/components/TrashSection.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "HSB",
+        "HDR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Icons can be an emoji, an icon from Notion's icon tab, or an uploaded image or image URL (280 by 280 px suggested); covers can come from Notion's gallery, an upload, an image link or an Unsplash search.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Page icons and covers",
+      "grades": {
+        "m": {
+          "evidence": "Icons come from a set of 99 drawn glyphs with ten tints or an uploaded picture, and covers from twelve gradients or an upload; emoji are refused by the server on purpose, and there is no stock photo source or image link (internal/icon/icon.go, ui/pickers.ts).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "The icon picker offers emoji, a bundled Lucide set, the full Material Design Icons set (about 7.4k, lazy loaded) with icon colours, and image upload; covers are 22 preset gradients or an uploaded image, but external image URLs are refused and a cover cannot be repositioned. (web/src/components/IconPicker.tsx, server/covers.go, server/pages.go, web/src/components/Editor.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "HST"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pages and blocks can be duplicated (block menu or /duplicate), moved to another teamspace with Move to, and top-level pages can be moved to another workspace on the same account, which copies the content and may cause issues.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Duplicate and move pages",
+      "grades": {
+        "m": {
+          "evidence": "Duplicate copies a page and its readable subpages with their bodies (the document state is copied inside the same transaction), and a page moves with its subtree to another workspace (internal/page/write.go, internal/doc/service.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Duplicate deep-copies a page with its subtree (skipping sub-pages the user cannot read), and a page moves with its whole subtree to another workspace from the sidebar menu, REST or MCP, which refuses when the subtree holds other people's private pages. (server/lifecycle.go, server/workspace_move.go, web/src/components/Sidebar.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "HWE",
+        "HKS",
+        "HTS",
+        "HWS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "One login can belong to several workspaces picked from a switcher (Ctrl+Shift+number on desktop), though each is a separate silo with its own plan; inside a workspace, teamspaces can be open, closed or private, with private teamspaces on Business and Enterprise and the Teamspaces sidebar section on Plus and above.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Several workspaces, and spaces inside one",
+      "grades": {
+        "m": {
+          "evidence": "Many workspaces per account with a switcher and a personal space, and inside a shared workspace any number of teamspaces: open (any member joins), closed (visible, joined by invitation, its pages visible to admins) or private (hidden from non-members, admins included), each with owners and members and its own sidebar section; leaving one removes its pages from the tree at once (internal/page/teams.go, ui/teamspace-dialog.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "An account can belong to many workspaces and switch between them in the sidebar, each with its own members, roles, rules and agent policy, plus an automatic personal space; there is no second level inside a workspace, so salt.md workspaces act as the teamspaces of a single organisation per instance. (server/workspaces.go, server/roles.go, web/src/components/Sidebar.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "HWS",
+        "HTS",
+        "HSB",
+        "NP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The Private section holds pages only their owner can see; moving a page there removes other people's access to that page, though not to its subpages.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Private pages",
+      "grades": {
+        "m": {
+          "evidence": "A page can be private to its owner, and private ancestry is checked on every read, so private pages stay hidden from workspace admins and from the owner's emergency access too (internal/page/page.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Every account gets a personal workspace that nobody can join and that even the owner's emergency access cannot open, and pages in shared workspaces can be set private, hiding the subtree from members and viewers; workspace admins can still read private pages in their own workspace. (server/roles.go, server/workspaces.go, server/pages.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "HSB",
+        "HSHR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "New accounts get starter templates, the Marketplace offers thousands of free and paid user-made templates, database templates prefill properties and content, and template buttons copy chunks of blocks.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Page templates",
+      "grades": {
+        "m": {
+          "evidence": "The sidebar's Templates entry opens a gallery of nine starters written for Form.md (meeting notes, project brief, weekly review, team wiki, task tracker, reading list, content calendar, customer contacts, places to visit), documents and databases with their views and sample rows, beside the workspace's own templates; any page can be saved as a template from its menu, a database keeps row templates with a default for its New button, and a Template button block inserts a chosen chunk of blocks each time it is pressed; there is no marketplace (internal/templates/, internal/collection/templates.go, ui/templates-dialog.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Any page and its subtree can be saved as a snapshot template, browsed in a gallery with a Markdown preview and instantiated from the UI or MCP, and three bundled workspace blueprints (software team, sales pipeline, content calendar) can be installed; there are no per-database row templates and no public template catalogue. (server/lifecycle.go, server/mcp_templates.go, server/library.go, server/blueprints/library.json, web/src/components/TemplateGallery.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "HTM",
+        "RFM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The Mac and Windows desktop apps have had tabs since release 2.19 (December 2022), with Cmd or Ctrl plus click opening a link in a new tab.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Tabs",
+      "grades": {
+        "m": {
+          "evidence": "Pages open in tabs (Ctrl or Cmd click, middle click), the tab set is kept and restored by back and forward, and Alt+W closes one (engine/router.ts, ui/topbar.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Open pages appear in a tab strip (middle-click closes) whose set and active tab are kept in localStorage and restored by browser back and forward; tabs are per browser rather than per account. (web/src/components/TabBar.tsx, web/src/App.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "RTB"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pages are built from blocks, and typing / opens a menu of block types plus actions such as duplicate, delete, turn into and colour.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Block editor with a slash menu",
+      "grades": {
+        "m": {
+          "evidence": "A ProseMirror editor with stable block ids; typing / opens a filtered menu of 31 block, layout and media entries plus the inline database, which also turns the current line into another type (extensions/blocks/triggers.ts, extensions/blocks/catalog.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The editor is BlockNote 0.51 bound to a Yjs document, and its slash menu merges BlockNote's default items with six salt.md entries (columns, callout, bookmark or embed, embedded collection, table of contents, Mermaid diagram) that carry English and German aliases. (web/src/components/Editor.tsx, web/src/pageLink.tsx, web/src/blocks.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "HWE",
+        "HKS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Inline **, *, backticks and ~ apply formatting, and at line start #, ##, ###, -, 1., [], >, a double quote and --- create headings, lists, to-dos, toggles, quotes and dividers; $$ around text makes an inline equation, but the shortcut list shows no triple-backtick code shortcut.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Markdown shortcuts while typing",
+      "grades": {
+        "m": {
+          "evidence": "Input rules turn #, ##, up to ######, -, *, +, 1., [ ] and [x], >, ``` with a language and --- into blocks, and **, *, _, `code` and ~~ into marks as you type (extensions/blocks/rules.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "BlockNote's input rules from the default block specs turn hash headings 1 to 6, list markers, empty or ticked bracket checkboxes, quote markers, code fences and triple hyphens into blocks, and inline bold, italic, strike and code marks apply while typing. (web/src/pageLink.tsx, web/src/components/Editor.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "HWE",
+        "HKS",
+        "HEQ"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Hovering a block shows a six-dot handle to drag it or open its menu, and Turn into changes it to another block type, a page or a synced block.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Drag handle and turn into",
+      "grades": {
+        "m": {
+          "evidence": "Hovering a block shows an add button and a grip; the grip drags the block (lists move by item) and opens a menu with turn into, colour, move, duplicate, copy link and delete, and Alt+Up or Down moves the block (extensions/blocks/handle.ts, extensions/blocks/commands.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "BlockNote's side menu gives every block a drag handle and an add button, the selection toolbar carries a block-type switcher to turn a block into another type, and Alt or Mod-Shift with the arrow keys moves blocks. (web/src/components/Editor.tsx, web/src/pageLink.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "HWE",
+        "HSY"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Headings now have four levels (H4 added in Notion 3.4, March 2026, and H1 to H3 can be toggle headings), alongside bulleted, numbered and to-do lists, toggle lists, quote, callout and divider blocks.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Headings, lists, to-dos, toggles, quote, callout, divider",
+      "grades": {
+        "m": {
+          "evidence": "Headings 1 to 6, toggle headings 1 to 3, bulleted, numbered and to-do lists (Ctrl+Enter ticks), toggles whose open state is kept per person, quotes, callouts with an icon and tint, and dividers (engine/doc/schema.ts, extensions/blocks/nodeviews.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The schema includes BlockNote's headings 1 to 6 with toggleable headings, bullet, numbered, check and toggle list items, quote and divider, plus a custom callout block that cycles through seven symbols with matching background colours. (web/src/pageLink.tsx, web/src/blocks.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "HWE",
+        "HCOL",
+        "RDB",
+        "DBLK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Code blocks highlight syntax for a chosen language, can wrap lines, take captions and copy to the clipboard; the API reference lists 72 code language values.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Code blocks with highlighting",
+      "grades": {
+        "m": {
+          "evidence": "Code blocks pick from 29 languages and highlight with a lazily loaded highlighter, with a copy button; there are no captions and no wrap switch (extensions/blocks/nodeviews.ts, extensions/blocks/hl.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Code blocks exist (slash menu, fence shortcut, language kept in the Markdown export), but BlockNote's code block is registered with default options, i.e. no highlighter and no language list, so code renders as plain monospace with no syntax colouring and no language picker. (web/src/pageLink.tsx, web/src/components/Editor.tsx, server/export.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "HCB",
+        "DBLK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Block equations (/math) and inline equations ($$ text $$ or Ctrl/Cmd+Shift+E) render with KaTeX, which covers a large subset of LaTeX; align is not supported (use aligned) and the mhchem ce and pu chemistry macros work.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Math equations",
+      "grades": {
+        "m": {
+          "evidence": "Block and inline equations written in TeX: $$ on an empty line or the / menu makes a block, $$x$$ in text or Ctrl+Shift+E an inline one, an editor panel previews as you type, and KaTeX with mhchem renders to MathML that is stored, sanitised on both sides and painted by the server in the first frame; Markdown reads and writes $ and $$ while leaving prices alone (extensions/blocks/math.ts, extensions/blocks/math-render.ts, internal/doc/math.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No equation block or inline math exists: there is no KaTeX or similar dependency, no math entry in the block schema and no LaTeX handling in the Markdown importer. (web/package.json, web/src/pageLink.tsx, server/mdimport.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "HEQ"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Simple tables show plain text in rows and columns without database features such as filters, sorts or typed properties, and rows and columns can take background colours (added December 2021).",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Simple tables",
+      "grades": {
+        "m": {
+          "evidence": "Tables with a header row, Tab between cells, Tab in the last cell to add a row, dragged column widths, and block-menu controls to add and remove rows and columns; rows cannot be dragged to a new place, and cells cannot be merged or coloured (engine/doc/schema.ts, extensions/blocks/plugins.ts, extensions/blocks/handle.ts, extensions/blocks/commands.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "BlockNote's table block is available with Tab navigation, row and column handles to add, move and delete, and drag-to-resize columns; cells cannot be merged or coloured and there is no header-row toggle. (web/src/pageLink.tsx, web/src/components/Editor.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "HTV",
+        "RMD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Dragging a block beside another makes columns, with no stated column limit; columns work on tablets but collapse into one column on phones.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Columns",
+      "grades": {
+        "m": {
+          "evidence": "Dragging a block to the left or right edge of another shows a marker and makes a column row, dropping beside a row adds a column with no fixed limit, the grip between columns resizes the pair in steps of five percent with the widths painted by the server, emptied columns close and one-column rows unwrap, and the block menu adds, removes or evens columns; rows stack on phones (extensions/blocks/columns.ts, internal/doc/html.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A custom columns block lays its child blocks out side by side with a 2 or 3 toggle; it replaced BlockNote's paid multi-column package, so there are never more than three columns, widths cannot be resized, and dropping a block on another block's edge does not create a column. (web/src/blocks.tsx, web/src/pageLink.tsx, web/package.json)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "HCOL",
+        "HMOB",
+        "RMD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Synced blocks keep the same content in several places, across pages or even workspaces, and copies can be unsynced singly or all at once (with more than 10 copies, Unsync all or deleting the original removes every copy); viewers need access to the original, and the API cannot update synced content.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Synced blocks",
+      "grades": {
+        "m": {
+          "evidence": "A synced block keeps its content in its own root of the original page's CRDT document; Copy and sync puts it on the clipboard, a pasted copy opens the original's document and edits live in both directions with undo scoped to the block, readers without access to the original see a notice, and Unsync turns one copy into blocks while Unsync all releases every copy; there is no slash menu inside a synced block yet (extensions/blocks/synced.ts, internal/doc/synced.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "There is no synced block; the nearest thing is the embedded-collection block, which shows one database by reference in several documents, but ordinary content blocks cannot be shared between pages. (web/src/blocks.tsx, web/src/pageLink.tsx)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "HSY",
+        "DBLK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Image, video, audio, file and PDF blocks take uploads or links (images also from Unsplash); each upload is capped at 5 MB on Free and 5 GB on paid plans.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Image, video, audio, file and PDF blocks",
+      "grades": {
+        "m": {
+          "evidence": "Image, video, audio and file blocks from upload, drop or paste with progress, sizes reserved before load, a lightbox and inline PDFs; any media link is imported by the server as a file with its size, and images in pasted web pages or pasted as data are imported in place, all through a fetcher that refuses private addresses; there are no stock photos (extensions/blocks/links.ts, internal/files/fetch.go, internal/netguard/netguard.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Image, video, audio and file blocks take uploads (drag, paste or picker) or external URLs, uploaded PDFs open in an in-app viewer and have their text extracted into search, and the per-file cap defaults to 50 MiB, adjustable by an admin from 1 to 2048 MiB. (server/pages.go, server/admin.go, server/pdftext.go, web/src/components/FilePreview.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "HMED",
+        "NP",
+        "DBLK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Notion embeds content from over 1,900 domains through the Iframely service, and a pasted URL can become a bookmark block (title, description, URL) or an inline link mention; embeds that need a login fail in the desktop and mobile apps.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Embeds and link cards",
+      "grades": {
+        "m": {
+          "evidence": "Pasting a lone link offers link, card or embed; cards are filled by the server with title, description, site, preview image and icon (both imported as files); eighteen providers (YouTube, Vimeo, Loom, Figma, Miro, Google Docs and Maps, Spotify, CodePen and more) embed through their players, any other https page embeds in a sandboxed frame when its headers allow framing and becomes a card when they do not, and embeds resize by their lower edge (internal/unfurl/unfurl.go, internal/doc/embed.go, extensions/blocks/links.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The bookmark block embeds only YouTube (through the no-cookie domain) and Vimeo players; every other URL becomes a card showing the address and host, with no fetched title, description or preview image and no other embed providers. (web/src/blocks.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "HEMB"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Setting a code block's language to Mermaid shows a live diagram preview or a split code-and-diagram view (since December 2021), and diagram tools such as Excalidraw and Miro can be embedded.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Mermaid diagrams",
+      "grades": {
+        "m": {
+          "evidence": "Mermaid code blocks draw below the source with Code, Preview and Split views; Mermaid 11 runs only in a sandboxed renderer page with an opaque origin and returns an SVG that is shown as an image and stored on the block, so readers and the first frame need no renderer, and errors show under the last good drawing (extensions/blocks/diagram.ts, sandbox/main.ts, internal/static/static.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A diagram block holds Mermaid source, renders it with Mermaid 11 in the browser and stores the resulting SVG on the block so the server-built print view and HTML export include it; a diagram written by an agent prints as source until someone opens the page once. (web/src/blocks.tsx, web/src/mermaidLoader.ts, server/export_html.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "RMD",
+        "DBLK",
+        "HEMB"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "@-mentions insert people (who get notified), pages (creating backlinks) and dates; @remind sets a reminder with a lead time that alerts through Inbox, desktop and mobile push, and email if Notion is closed, but recurring reminders are not supported.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Mentions of pages, people and dates",
+      "grades": {
+        "m": {
+          "evidence": "@ inserts pages, people and dates, and [[ links a page or creates it inside the current one; a person mentioned in a page or a comment is notified in the inbox, and a date mention can carry a reminder (in an hour, tomorrow, next Monday or a typed time) that notifies its owner once through the inbox, push and mail; there is no lead-time choice (extensions/blocks/triggers.ts, internal/inbox/inbox.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Typing @ or double brackets inserts an inline page-link chip (with an option to create the target page), which feeds backlinks and the graph; there are no person or date mentions and no reminders. (web/src/components/Editor.tsx, web/src/pageLink.tsx, server/links.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "HCM",
+        "HREM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Selected text can be coloured or highlighted from the formatting menu, whole blocks take a colour with commands like /red, and callout backgrounds can be changed.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Text and background colour",
+      "grades": {
+        "m": {
+          "evidence": "The selection toolbar sets text colour and highlight in ten tints, plus bold, italic, underline, strikethrough, inline code and links (extensions/blocks/formatbar.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "BlockNote's text colour and background colour styles are reachable from the block menu and the selection toolbar, with nine named colours plus default. (web/src/pageLink.tsx, web/src/components/Editor.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "HST",
+        "HKS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The /toc command inserts a table of contents block and /bread a breadcrumb block; both are listed block types in the API.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Table of contents and breadcrumb blocks",
+      "grades": {
+        "m": {
+          "evidence": "A table of contents block lists every heading live and scrolls to it, and a breadcrumb block shows the page's path with live titles, both painted by the server in the first frame (extensions/blocks/nodeviews.ts, internal/doc/html.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A table-of-contents block lists every heading (including headings inside toggles and columns) and scrolls to them, but breadcrumbs exist only in the page header, not as an insertable block. (web/src/blocks.tsx, web/src/components/Editor.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "HKS",
+        "DBLK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Button blocks (all plans) run actions on click: insert blocks, add or edit database pages, notify up to 20 people, open a page or URL, confirm, define variables, and on paid plans send Gmail mail or a webhook (Slack messages on Plus and above).",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Buttons",
+      "grades": {
+        "m": {
+          "evidence": "A button block runs a list of actions on click: insert blocks above or below it, add a database row, edit the triggering row or rows matching a filter, notify members, send mail through the instance's SMTP, post a signed webhook, open a page or address, and ask for confirmation first, with built-in variables for the page, the person and the date; a Button property puts the same actions in every row. Buttons act with the presser's own access; there is no Slack action, no user-defined variables (only the page, person and date fill-ins), and the Button property offers the row actions (edit, add, notify, mail, webhook) without open, confirm or insert (extensions/blocks/button.ts, extensions/blocks/buttonrun.ts, internal/automation/runner.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No button block and no button property type exist in the editor schema or the collection property types. (web/src/pageLink.tsx, server/mcp_schema.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "HBTN"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Every database row is a page, and the help centre lists 22 property types: Text, Number, Select, Status, Multi-select, Date, Formula, Relation, Rollup, Person, File, Checkbox, URL, Email, Phone, Created time, Created by, Last edited time, Last edited by, Button, ID and Place.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Databases with typed properties",
+      "grades": {
+        "m": {
+          "evidence": "Every row is a page with its own body, and 21 property types sit beside the title: text, number, select, multi-select, status with groups, date with end and time, person, files, checkbox, URL, email, phone, relation, rollup, formula, created and edited time and person, unique ID and place, each normalised on the server plus a Button property that runs actions on its row (internal/collection/schema.go, internal/collection/values.go, extensions/database/props.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Any page can become a collection whose rows are child pages with values in a JSON props column; the UI offers 14 property types (text, number, select, multi-select, date, checkbox, checklist, URL, person, relation, backrelation, rollup, formula and a computed last-activity type), with no email, phone, files, created-by or unique-ID types. (server/collections.go, server/mcp_schema.go, web/src/types.ts, web/src/components/SchemaEditor.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "HPRP",
+        "BDM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Formulas 2.0 (September 2023) offers about 88 functions covering text, numbers, dates, logic (if, ifs), lists (map, filter, sort) and variables (let, lets), returning text, number, boolean, date, person, page or list values; Notion AI can write formulas on Business and Enterprise.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Formulas",
+      "grades": {
+        "m": {
+          "evidence": "A typed formula language with a Pratt parser and about 90 functions: text, maths, dates with Moment-style formatting, if, ifs, let, lets, and list functions taking current and index (map, filter, find, some, every, sort); values are text, number, boolean, date, list, person or page, and a cell that refers back to itself shows an error instead of looping (internal/collection/formula/, internal/collection/eval.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Formulas are numeric arithmetic only: plus, minus, times, divide, parentheses, number literals and property references (other formulas included, with cycle detection), evaluated on every read; there are no functions, text, dates or conditionals. (server/derived.go, web/src/components/SchemaEditor.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "HFX",
+        "HFS",
+        "RFM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Relations link pages across databases (one-way by default, optionally two-way, self-relations allowed, limited to one page or unlimited), and rollups count, summarise (sum, average, median, min, max, range) or show date ranges from related pages, but cannot roll up another rollup.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Relations and rollups",
+      "grades": {
+        "m": {
+          "evidence": "Relations are one-way or two-way (the paired property is kept in step inside the same write), may point at their own database, and may be limited to one page; rollups show originals or uniques, count, percent, sum, average, median, min, max, range, earliest, latest and date range, and follow related edits live (internal/collection/service.go, internal/collection/schemaops.go, internal/collection/eval.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Relations link rows to another collection, a backrelation property computes the reverse side at read time, and rollups aggregate sum, count, average, min, max or percent with an optional single- or multi-value condition; the reverse side has to be added by hand rather than appearing automatically. (server/derived.go, web/src/types.ts, web/src/components/PropertyValue.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "HREL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Table view is the spreadsheet-like database layout, with frozen columns available since September 2023. Independent: Computerworld describes the chart view sitting in a drop-down beside Notion's existing table and board views.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Table view",
+      "grades": {
+        "m": {
+          "evidence": "The table keeps the full body height and positions only the visible rows plus ten either side, so 20,000 rows scroll at a 54 ms step p95 under 4x CPU throttling; columns resize, reorder, hide and freeze, rows drag to reorder, and footer calculations are answered by the server for the whole filtered set (extensions/database/views/table.ts, internal/collection/query.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The table view edits cells inline, stores dragged column widths and hidden columns per view, and can show sub-items as a tree through a self-relation; rows load in 200-row steps with filters and sort applied in SQLite. (web/src/components/CollectionView.tsx, server/collections.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "HTV",
+        "RFM",
+        "CWCH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Board view groups pages into kanban columns, by a status property by default or by select, person, multi-select or relation, with optional sub-groups. Independent: Computerworld mentions the existing board view and TechRepublic's review describes Kanban boards for project workflows.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Board view",
+      "grades": {
+        "m": {
+          "evidence": "The board groups by status, select, multi-select, person, relation or checkbox, with sub-groups as lanes; cards drag within and across columns, which writes the order and the value, and the order held after a reload in another browser in the exit test (extensions/database/views/board.ts, internal/collection/service.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Boards group by a select, multi-select or relation property, cards drag between columns through the same audited property patch, and cards can be added per column; other open boards update live over server-sent events. (web/src/components/CollectionView.tsx, web/src/boardDrag.ts, server/pages.go, server/events.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "HBV",
+        "CWCH",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Calendar view places database pages by a Date property, with a week view and drag-to-reschedule; dated databases can also be shown and edited in the free Notion Calendar app.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Calendar view",
+      "grades": {
+        "m": {
+          "evidence": "Month and week calendars place rows by a date property, spanning ranges, with an overflow count per day; dragging a row reschedules it, dragging its end extends it, and the plus on a day creates a dated row (extensions/database/views/calendar.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The calendar is a month grid only, placing each row on its date with month navigation and a locale-aware week start; there is no week view, no multi-day spans, no drag to reschedule and no click on a day to create a row. (web/src/components/CollectionView.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "HCAL",
+        "PCAL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Timeline view plots pages that have a date range on a scale from hours to years, with an optional table beside it; databases have supported subtasks and dependencies since release 2.19 (December 2022). Independent: TechRepublic's review lists Gantt charts as a way to view project work but counts limited native Gantt features as a drawback.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Timeline view",
+      "grades": {
+        "m": {
+          "evidence": "The timeline scales from hours to years with a table of names beside it, bars that drag and resize from either end, double-click to create, dependency lines from a relation, and it opens on today; sub-items nest rows under a parent in tables, which Notion counts here as subtasks (extensions/database/views/timeline.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The timeline draws one bar per row from a start date to an optional end date on a fixed 26-pixel-per-day grid with month headers and a today line; bars cannot be dragged or resized, there is no zoom and no dependency arrows. (web/src/components/CollectionView.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "HTL",
+        "RTB",
+        "NP",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Gallery view shows pages as cards previewing the cover, first content block or a files property, and list view is a minimal one-line-per-page layout with properties at the right.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Gallery and list views",
+      "grades": {
+        "m": {
+          "evidence": "Gallery cards preview the page content, the cover or a files property in three sizes, and the list view shows one line per row with chosen properties; both page through the server's result (extensions/database/views/list.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Gallery cards (cover plus property values) and a compact list are both available as saved view types next to the table. (web/src/components/GalleryView.tsx, web/src/components/ListView.tsx, server/mcp_schema.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "HGV",
+        "HLV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Chart view draws vertical or horizontal bar, line, donut and number charts from a database, exportable as PNG or SVG and combinable in dashboards; Free allows one chart and paid plans unlimited. Independent: Computerworld reported the August 2024 launch of bar, donut and line charts as a database view that can be embedded and combined into dashboards.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Chart view",
+      "grades": {
+        "m": {
+          "evidence": "A chart view draws vertical and horizontal bars, lines, donuts and a single number from a database, grouped by any property (dates by day, week, month or year), measured by count, sum, average, median, minimum or maximum, split into stacked or side-by-side series, with cumulative and smooth lines; the figures are computed on the server through the same filters and access rules as the table, update live, and export as PNG or a standalone SVG; a dashboard view combines several chart cards (internal/collection/chart.go, extensions/database/views/chart.ts, views/dashboard.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No chart view: the only view types are table, board, list, gallery, calendar, timeline and form. (server/mcp_schema.go, web/src/types.ts)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "HCH",
+        "NP",
+        "RDB",
+        "CWCH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Forms (/form or a Form view) collect responses into a database on every plan, shared inside the workspace or on the web (web forms are anonymous); custom forms and removing Notion branding need Plus, and conditional logic needs Business or Enterprise. Independent: TechCrunch (October 2024) reported Notion Forms launching as a way to design forms with a Notion database behind them.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Forms",
+      "grades": {
+        "m": {
+          "evidence": "A form view builds questions from the properties with labels, help, required flags and conditions on earlier answers, checked again on the server; it is filled inside the workspace or through a public link that needs no account, can be anonymous or closed, and is rate limited per address (extensions/database/views/form.ts, internal/collection/forms.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A form view adds rows inside the app, and a public form link lets anyone submit one row without an account (20 submissions a minute per IP) for text, number, select, multi-select, date, checkbox and person fields; only the title is required and there are no file, URL or conditional questions. (server/public_form.go, web/src/components/PublicForm.tsx, web/src/components/CollectionView.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "HFRM",
+        "NP",
+        "TCEM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Views take simple filters or advanced filters that mix AND and OR in groups nested up to three levels deep, multiple ordered sorts, and grouping with optional sub-groups.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Filters, sorts and grouping",
+      "grades": {
+        "m": {
+          "evidence": "Filters nest AND and OR groups (deeper than Notion's three levels), with ordered multi-sort, grouping and sub-grouping, all evaluated on the server over every row, so a filter on a formula column answered 400 correct rows of 20,000 in the exit test (internal/collection/query.go, extensions/database/toolbar.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Filters offer eight operators (is or is any of, is not, contains, greater, less, between, empty, not empty) evaluated server-side in SQLite, but conditions are always ANDed with no OR or nested groups, a view has a single sort key, and grouping exists only as board columns. (server/collections.go, web/src/components/CollectionView.tsx, web/src/types.ts)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "HVW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Database automations trigger on a new page, a property edit or a schedule and can edit properties, add or edit pages, notify people, send Gmail mail, call a webhook or post to Slack; they need a paid plan, with Free limited to Slack notification automations.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Database automations",
+      "grades": {
+        "m": {
+          "evidence": "Each database has automations that fire when a row is added, when chosen properties change (optionally only for rows matching a filter) or on a schedule, and then edit rows, add rows, notify people in the inbox, send mail to members through the instance's SMTP or post a webhook signed with a per-workspace key; rapid edits fire once, an automation's own changes never trigger another, and each run records what happened or why it failed. Changes by people, buttons, API tokens and agents fire them. No Slack action and no Gmail sending (internal/automation/, extensions/database/automations.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "There is no rule engine, trigger or scheduler inside the product; the code only emits webhooks for outside tools or agents to act on. (server/webhooks.go, server/ops.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "HAUT",
+        "NP",
+        "RFM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CSV files import into databases (with a chosen property type per column since July 2025), and databases export as CSV, though only the current or default view.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "CSV import and export",
+      "grades": {
+        "m": {
+          "evidence": "CSV upload shows a preview with a guessed type per column that can be changed or skipped, then imports 20,000 rows in about a second into a new or existing database; any view exports as CSV with its filter and sort (internal/collection/csv.go, extensions/database/csv.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "CSV import happens only for .csv files inside an imported zip (such as Notion's Markdown and CSV export), with column types inferred as select, date, number or text; the pickers do not accept a bare CSV, and there is no CSV export since databases export as Markdown tables. (server/import_csv.go, server/import_zip.go, web/src/App.tsx, server/export.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "HIMP",
+        "HEXP",
+        "RFV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Map view (/map) pins up to 100 pages at a time from a Place property, and feed view (July 2025) scrolls database pages like a blog feed with comments and reactions.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Map and feed views",
+      "grades": {
+        "m": {
+          "evidence": "A feed view lists rows as posts with author, properties and an expandable body, with icon reactions and comments that update live (internal/feed/feed.go, views/feed.ts). The map view pins rows from a place property, fits and zooms, but draws only country outlines from a bundled public-domain map with no street detail, and places are entered as coordinates with no address search, so it falls short of Notion's map (views/map.ts, extensions/database/editors.ts).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "No map or feed view exists among the seven view types. (server/mcp_schema.go, web/src/components/CollectionView.tsx)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "HMAP",
+        "RFV"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Search covers page content across the workspace (not comments or property values like select tags) with filters for title only, creator, teamspace, parent page and date, and sorts by best match, edited or created date; Notion AI can also search connected apps and the web.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Full-text search",
+      "grades": {
+        "m": {
+          "evidence": "SQLite FTS5 over titles, body passages with their heading paths and database property text, accent folding and the sharp s, indexed in the background; a palette (Ctrl+K) with recents, title-only, creator, inside-a-page and edited or created date filters, relevance or date sorts and an action mode, answering broad queries on 10,000 pages in under 50 ms of server time; PDF text is not indexed yet (internal/search/search.go, ui/search.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Search runs SQLite FTS5 over page passages, titles, row properties and extracted PDF text with diacritic folding, prefix matching and light German stemming, checked against read permission per hit across all the user's workspaces; it returns at most 20 hits and has no filters for workspace, author, date or type in the UI, REST or MCP. (server/pages.go, server/searchindex.go, server/chunks.go, web/src/components/SearchModal.tsx)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "HSRC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Each @-mention of a page creates a backlink, shown as a count under the page title, and you only see backlinks from pages you can access.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Backlinks",
+      "grades": {
+        "m": {
+          "evidence": "Page links in bodies are recorded per page when the server materialises the document, and each page lists the readable pages that link to it below the body (internal/doc/service.go, ui/page-view.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A links table is rebuilt from page-link chips on every save, and each page lists the readable pages linking to it below the body or in the structure panel; plain typed URLs do not count as links. (server/links.go, server/pages.go, web/src/components/Editor.tsx, web/src/components/StructurePanel.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "HBL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Page history keeps versions (saved every 10 minutes while editing) for 7 days on Free, 30 on Plus, 90 on Business and unlimited on Enterprise, and any kept version can be restored.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Version history and restore",
+      "grades": {
+        "m": {
+          "evidence": "Versions are kept at most every ten minutes while a page is edited, when editing stops, by hand and just before every restore, each with its time, editors and word count, for the instance's history period (30 days by default, or forever); the history dialog previews a version read-only and marks the blocks that differ, and a restore is one editor transaction merged into the live document, so text another person is typing survives (internal/doc/versions.go, ui/history-dialog.ts, extensions/blocks/editor.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Each content write snapshots a revision (at most one per page every two minutes, newest 50 kept) that can be viewed and restored from the UI or MCP, with the current state saved first; property changes can also be reverted from the activity log. (server/history.go, server/mcp_history.go, web/src/components/PageHistory.tsx, server/audit.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "HDR",
+        "NP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Any number of people can edit a page at once and see each other's edits and comments immediately, with profile photos showing where others are working; the help article does not mention live text cursors. Independent: TechRepublic's review says several people can edit the same page or database at the same time with no limit on collaborators.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "partial"
+      },
+      "feature": "Real-time co-editing",
+      "grades": {
+        "m": {
+          "evidence": "Server-side CRDT rooms on one multiplexed socket: state-vector sync, cursors and selections named and coloured by the server from the account, presence withdrawn while a tab is hidden, and a write check on every frame (internal/doc/conn.go, engine/doc/docs.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "BlockNote binds to a Yjs document synced over a WebSocket at /collab/{id}: the Go server never parses the CRDT, it relays each update, appends it to an ordered log in SQLite and after 200 updates asks one client for a full-state snapshot to compact, while awareness frames carry live cursors and avatars and each editor writes a JSON copy to the page row after 1.5 s idle for search and export. Concurrent text edits merge through Yjs, but any REST or MCP content write resets the shared document and makes open editors reload (unsent keystrokes are lost), and row properties are not CRDT data but merge per key with the last write winning. (server/collab.go, web/src/collab.ts, web/src/components/Editor.tsx, server/pages.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "HCLB",
+        "BDM",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Comments attach to selected text or a block, or start a page-level discussion at the top, with a comments pane filterable by person or status, resolve and reopen, mentions and emoji reactions.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Comments and discussions",
+      "grades": {
+        "m": {
+          "evidence": "Threads on a text selection (anchored by CRDT positions, so they follow the text through other people's edits and show as detached if it is deleted), on a block or on the page, with replies, @ mentions of people and pages, six icon reactions, editing, resolve and reopen, and a pane filtered by open, resolved or mine; people with comment access can comment but not edit; there is no filter by another person (internal/comment/comment.go, ui/comments-pane.ts, extensions/blocks/comments.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Comments sit in a side panel per page with resolve, reopen and delete (author or workspace admin), but the UI only posts page-level comments: a block anchor exists only through the API or MCP block id, nothing anchors to a text range, there are no replies, threads or mentions, and viewers cannot comment. (server/history.go, web/src/components/CommentsPanel.tsx, web/src/api.ts, server/mcp.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "HCM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Suggest edits mode turns typing into suggestions the owner accepts or rejects, for anyone with Can comment access or higher, but only on text, to-do, heading and list blocks (not database properties or inline databases); since August 2026 agents can also propose edits for approval.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "partial"
+      },
+      "feature": "Suggested edits",
+      "grades": {
+        "m": {
+          "evidence": "People with comment access, and editors who choose it, switch to Suggesting: typed text shows as an underlined insertion and deleted text struck through, nothing reaches the page until an editor accepts it, each change is accepted or rejected on its own inline or from the pane, its author can withdraw it, and suggestions appear live for everyone; they are stored as CRDT positions so they survive concurrent edits (internal/comment/suggest.go, extensions/blocks/suggest.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No suggesting mode or tracked changes exist in the editor or the server. (web/src/components/Editor.tsx, server/collab.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "HSUG",
+        "RSE"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pages can be shared with members, groups, teamspaces, email guests (who need a Notion account) or anyone with the link (with optional expiry), at Full access, Can edit, Can edit content, Can create (databases, Business and above), Can comment or Can view; Free allows 10 guests and paid plans unlimited.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Sharing and permission levels",
+      "grades": {
+        "m": {
+          "evidence": "Six levels (Full access, Can edit, Can edit content, Can create, Can comment, Can view) inherited down the tree and reset by private pages, granted to people, groups, a teamspace's members, guests invited by email (who then see only what is shared with them) and share links with an expiry and an optional password; every level is enforced by the server on reads, writes, comments, files, search and the sync socket (internal/page/access.go, internal/page/shares.go, ui/share-dialog.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Access is per workspace with admin, member and viewer roles and email invites, plus per-page private visibility and read-only public links; there are no guests limited to chosen pages, no per-page grants to individuals and no comment-only or edit-only levels. (server/workspaces.go, server/roles.go, server/admin.go, server/pages.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "HSHR",
+        "NP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Anyone can publish pages as a Notion Site with unlimited pages and one notion.site domain; paid plans add themes, SEO fields, custom slugs and Google Analytics, a custom domain add-on costs $8 per domain per month yearly or $10 monthly, and password protection is not available. Independent: TechCrunch (June 2024) reported Notion Sites gaining custom domains, basic SEO, Google Analytics and navigation customisation.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Publish to the web",
+      "grades": {
+        "m": {
+          "evidence": "A page and its subpages publish as a site at /s/ and a slug or on a custom domain, rendered by the server from the editor's own markup with title, description and image fields for search and link previews, light, dark or automatic themes, three fonts, an optional password, an indexing switch that adds a sitemap, and robots.txt; admins can turn publishing off for a workspace; custom domains get TLS from a proxy or by adding them to the built-in ACME domains, and a published database shows its first view as a table (internal/site/, ui/publish-dialog.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A public link renders one page as static server-side HTML (noindex, optional password and expiry, a collection shown as a Markdown table), with no sub-page navigation or site publishing; a custom domain means the instance's own domain via built-in Let's Encrypt or a Cloudflare tunnel. (server/public.go, server/workspaces.go, main.go, server/tunnel.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "HPUB",
+        "NP",
+        "TCST"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The Inbox collects mentions, comment replies, Person property assignments, reminders and invites, with desktop push after 10 seconds, mobile push after 5 minutes unseen, email when Notion is not open, and optional Slack or Teams delivery.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Notifications inbox",
+      "grades": {
+        "m": {
+          "evidence": "An inbox of mentions, replies in threads you take part in, assignments through person properties, share invitations and date reminders, live and newest first with unread and archive filters and a sidebar badge; browser push for anything unseen after about ten seconds, and mail for what is still unread after a set delay while you are away, with all, mentions only or never as the mail choice; no Slack or Teams delivery (internal/inbox/inbox.go, ui/inbox-view.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "There is no notifications inbox; the server emails only invitations, emergency-access notices and a test message, and its server-sent events refresh open views rather than notify anyone. (server/admin.go, server/roles.go, server/events.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "HNOT",
+        "HCM"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Offline mode (release 2.53, 19 August 2025) works only in the desktop and mobile apps: pages are downloaded per device by a toggle, paid plans auto-download Recents and Favorites, databases bring only the first 50 rows of their first view, subpages are not included, and embeds, AI blocks, forms and buttons need a connection. Independent: TechCrunch and 9to5Mac (both 20 August 2025) report offline viewing and editing in the desktop and mobile apps, per-page downloads, automatic Recents and Favorites on Plus and above, and no embeds or forms offline.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true,
+        "nst": "partial"
+      },
+      "feature": "Offline editing",
+      "grades": {
+        "m": {
+          "evidence": "The app starts with no connection in any browser or as an installed web app: a service worker keeps the client and a shell with the current workspace's sidebar, every page opened is kept in IndexedDB as a CRDT, and Available offline keeps a page with all its subpages; kept pages open and stay editable after a cold restart offline and merge when the server returns. Databases show up to 100 rows of a table or list first view, read-only, and pictures only if already loaded; database row pages and pages of other workspaces open blank, and search, comments, AI and uploads need the server (web/public/sw.js, web/src/ui/offline.ts, web/src/engine/doc/docs.ts).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "A service worker caches only the app shell, and an open editor keeps typing into its in-memory Yjs document while disconnected and pushes the full state on reconnect; nothing is stored locally, so closing the tab while offline loses unsynced edits and no page can be opened offline. (web/public/sw.js, web/src/collab.ts)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "HOFF",
+        "ROF",
+        "BOFF",
+        "TCOF",
+        "NMAC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "An Analytics tab shows page owners and editors total and unique views over time and who created, edited or viewed a page; pricing lists basic analytics on Free and Plus, advanced (adding page editors) on Business and workspace analytics on Enterprise.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Page analytics",
+      "grades": {
+        "m": {
+          "evidence": "Each page's Analytics shows total and unique views over 28 or 7 days as a chart, who created it, who edited it (from history) and who viewed it by name; web visitors without an account count as daily hashed visitors, people can opt out of being named, a workspace can keep history anonymous, and admins get workspace totals and the most viewed pages (internal/analytics/analytics.go, ui/analytics-dialog.ts, ui/workspace-analytics.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No page views or analytics are recorded; the activity log tracks changes, not reads. (server/audit.go, server/db.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "HPA",
+        "NP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Inline writing help, AI blocks, translation, autofill and Notion Agent chat are included on Business ($20 per seat yearly) and Enterprise, while Free and Plus get only a limited trial of complimentary responses. Independent: TechRadar (January 2026) says Free and Plus get a Notion AI trial and full Agent access needs the $20 Business plan.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "AI writing inside pages",
+      "grades": {
+        "m": {
+          "evidence": "Ctrl+J, the selection toolbar or the slash menu opens Ask AI on a selection or at the cursor: improve, fix spelling and grammar, shorten, lengthen, simplify, a professional or casual tone, translate into any language, explain, summarize, find action items, continue writing or a free instruction, streamed into a preview and placed as real blocks with Replace or Insert, then refined with follow-ups; AI blocks keep a prompt and regenerate their content; AI autofill fills text, number, select, multi-select, checkbox, URL and date properties across a database and refills a row when it changes (extensions/blocks/ai.ts, internal/ai/writing.go, internal/aifill/aifill.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "There is no built-in AI: the server calls no model provider and the editor has no AI commands, so AI work happens only through outside MCP clients. (server/mcp.go, web/src/components/Editor.tsx, web/package.json)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "HAI",
+        "NP",
+        "TRAD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Notion Agent (Notion 3.0, September 2025) runs multi-step work for over 20 minutes across many pages and databases with an instructions page and memory, and Custom Agents (3.3, February 2026) run on triggers or schedules, using Notion credits ($10 per 1,000) sold to Business and Enterprise since 4 May 2026. Independent: TechCrunch reported the agent launch in September 2025 (up to 20 minutes across hundreds of pages) and in May 2026 said customers had built over 1 million Custom Agents since February.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "An agent that works across the workspace",
+      "grades": {
+        "m": {
+          "evidence": "A workspace agent in a side pane works through the same 24 tools MCP clients get (search, read and edit pages by block, create databases, add and change rows, comment), streams each step, reads the workspace rules, an instructions page the person picks and the open page, keeps facts with a remember tool, and makes each turn one undoable run. Custom agents carry their own instructions and model and run on a schedule (once, every few minutes or hours, daily, weekly), when a database gets a new or changed row, when a page changes, or on demand, as their creator and recorded as agents, with a transcript and undo per run; they reach no outside apps and cannot hand work to sub-agents (internal/agent/, ui/agent-pane.ts, ui/workspace-agents.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "salt.md has no agent of its own; it gives outside agents 33 MCP tools to create and edit pages, build databases, query rows, upload files, comment and restore revisions on the account's permissions, with presence, note trails and per-workspace policy (server/mcp.go, server/mcp_workspace.go).",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "RAG",
+        "RCA",
+        "BCA",
+        "HCRD",
+        "NP",
+        "RSK",
+        "TCAG",
+        "TCHB",
+        "DEC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "AI Meeting Notes (/meet, May 2025) transcribe and summarise without a bot, capturing mic and system audio in the Mac and Windows desktop apps and mic only on web and mobile, in 16 languages, on Business and Enterprise (trial on Free and Plus). Independent: TechCrunch (May 2025) describes the system-audio notetaker launching in the Mac desktop app with a consent step and automatic summaries.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "AI meeting notes",
+      "grades": {
+        "m": {
+          "evidence": "A meeting notes block records the microphone, or the microphone mixed with a shared browser tab or the system audio, in the web app, in ten-minute segments; the instance's transcription model writes the transcript and the default model a summary, decisions and action items from it and the notes typed during the meeting, and no audio is kept. Tab and system audio were not exercised in a headless browser, and languages are whatever the chosen model handles (extensions/blocks/meeting.ts, internal/ai/module.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No meeting recording, transcription or summary feature exists in the server or the web app. (server/server.go, web/src/components/Editor.tsx)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "HMTG",
+        "RMN",
+        "NP",
+        "TCMN"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Notion hosts an MCP server at mcp.notion.com (Streamable HTTP with an SSE fallback) that tools such as Claude, ChatGPT, Cursor, Codex and VS Code connect to by OAuth; the older self-run open-source server is no longer actively maintained.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "MCP server for outside AI tools",
+      "grades": {
+        "m": {
+          "evidence": "An MCP server at /mcp built to the 2026-07-28 revision (stateless, header checks, older clients that initialize still answered) with 24 tools for pages, block-addressed edits that merge with live typing and show as a named cursor, databases, rows, comments, undoable runs and rule proposals; results are framed against prompt injection and writes take idempotency keys. Clients sign in with OAuth 2.1 (dynamic registration or client ID metadata documents, PKCE, consent per workspace, rotating refresh tokens revoked as a family on reuse) or a personal token, and a skill bundle describes the tools; tested with probes written to the spec, not yet from Claude Code itself (internal/mcp/, internal/oauth/).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The /mcp endpoint speaks Streamable HTTP as stateless JSON-RPC over POST (no SSE stream, no batches, tools only) with 33 tools; auth is a Bearer API token, the same token in the URL path for clients without header settings, or a built-in OAuth 2.1 server with discovery, dynamic client registration, mandatory PKCE, one-hour access tokens and per-workspace consent, and tool calls are rate limited to 240 a minute per account. (server/mcp.go, server/oauth_provider.go, server/server.go, server/users.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "HMCP",
+        "DMCP",
+        "DMCC",
+        "BMCP",
+        "ROF"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Enterprise Search (Business and Enterprise, beta) has Notion AI answer from the workspace, the web and connected apps such as Slack, Google Drive, GitHub, Microsoft Teams, SharePoint, Gmail and Linear, with Jira, Box, OneDrive, Salesforce and Asana still in beta. Independent: TechCrunch (May 2025) reported enterprise search across Notion and other apps launching alongside meeting notes.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "AI search across connected apps",
+      "grades": {
+        "m": {
+          "evidence": "Ask AI in the search palette answers questions from the workspace's own pages with numbered, linked sources, drawing only on pages the asker can read; there are no web results and no connectors to Slack, Drive or other apps (internal/answer/answer.go, internal/search/sources.go, ui/search.ts).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "No connectors search Slack, Drive or other outside apps; search covers only salt.md pages, row properties and uploaded PDFs. (server/pages.go, server/searchindex.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "HES",
+        "NP",
+        "RMN",
+        "RFV",
+        "HSRC",
+        "TCMN"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A model picker shows recommended models with speed, intelligence and cost scorecards (August 2026), premium models use credits, and since September 2026 Business and Enterprise owners can limit which models Notion Agent and Custom Agents may use. Independent: TechCrunch (June 2026) reports users selecting Anthropic's Opus 4.7 and 4.8 in Notion AI, and TechRadar (January 2026) lists Claude, Gemini and GPT models.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Choice of AI model",
+      "grades": {
+        "m": {
+          "evidence": "Instance admins connect Anthropic, OpenAI, Gemini or any OpenAI-compatible server (Ollama, vLLM, LM Studio), keep the keys sealed, choose which models people may use, a default and a transcription model, cap requests per person per hour and see usage per model; people pick an allowed model in the Ask AI panel and each custom agent can name its own; workspace admins can switch AI off for their workspace. Verified against a local stand-in, not live keys (internal/ai/service.go, ui/admin-ai.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "There is no built-in AI and so no model setting; outside MCP clients bring their own model, and the connect dialog has set-ups for Claude, ChatGPT, Codex, Cursor and Gemini (server/mcp.go, web/src/components/ConnectAgent.tsx).",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "HAI",
+        "RMS",
+        "RMC",
+        "RAG",
+        "TCAN",
+        "TRAD",
+        "DEC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Markdown files import singly or in a ZIP (5 MB per file on Free, 50 MB on paid; anchors and tool-specific extensions may not survive), pages export as Markdown with databases as CSV, and a Markdown Content API arrived in March 2026.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Markdown import and export",
+      "grades": {
+        "m": {
+          "evidence": "A single Markdown file or a zip of them imports as a page tree (folders become parents, a file and its same-named folder become one page, front matter and a leading heading give the title, relative links and pictures resolve, alerts become callouts); any page exports as Markdown, and a page, a tree or the whole workspace exports as a zip with databases as CSV, attachments beside them and links rewritten to relative paths, which imports back; pages also copy as Markdown and take Markdown writes over the API that merge with live typing (internal/transfer/markdown.go, internal/transfer/export.go, internal/doc/parse.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A single .md file or a zip of Markdown imports as a page tree (folders become parents), any page exports as .md and a workspace as a zip of Markdown files, and page links and Mermaid fences survive the round trip. (server/mdimport.go, server/import_zip.go, server/export.go, server/lifecycle.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r057",
+      "position": 57,
+      "scored": true,
+      "sources": [
+        "HIMP",
+        "HEXP",
+        "RDB"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Importers cover Evernote, Trello, Quip, Dropbox Paper, Hackpad, WorkFlowy, Confluence, Asana, Monday.com and Google Docs (one at a time), plus text, Markdown, Word, CSV, HTML, PDF and ZIP files that can hold Excel, TSV, ODS, EPUB and OPML.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Importers from other tools",
+      "grades": {
+        "m": {
+          "evidence": "Imports run in the background from Notion exports (Markdown and CSV, nested part zips, typed databases with row pages), Evernote, Trello boards, WorkFlowy and OPML, Confluence space exports, Asana CSV, Word, Excel, CSV and TSV, HTML, Markdown, plain text and PDF text, singly or in a zip, with progress and a report; page trees, links between pages and pictures are kept. Not covered: Quip, Dropbox Paper, Monday.com, Google Docs by connection (its Word download imports), ODS and EPUB (internal/transfer/, ui/transfer-dialog.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Imports cover Notion's Markdown and CSV export zip (nested part zips included, CSVs turned into typed collections), any zip of Markdown, salt.md's own workspace archive and JSON from public HTTP APIs through the MCP import_url job (Trello is the documented example); there are no importers for Confluence, Evernote, Google Docs, Word or HTML, and zips are capped at 100 MB and 2000 pages. (server/import_zip.go, server/import_csv.go, server/ingest.go, server/transfer.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r058",
+      "position": 58,
+      "scored": true,
+      "sources": [
+        "HIMP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pages export to HTML (optionally with comments) or PDF, but PDF with subpages needs Business or Enterprise and whole-workspace PDF export is Enterprise only; whole-workspace HTML or Markdown export is for admins on desktop or web.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "HTML and PDF export",
+      "grades": {
+        "m": {
+          "evidence": "A page exports as one self-contained HTML file and a tree or the whole workspace as a zip of linked HTML pages styled like a published site; a page or a tree exports as one PDF with bookmarks, page numbers, real text, tables and pictures, drawn on the server. PDFs use the Go fonts (Latin, Greek and Cyrillic), embed PNG, JPEG and GIF only and are laid out from the page's Markdown rather than its screen layout; comments are not included, and the whole workspace exports as Markdown or HTML but not as one PDF (internal/transfer/export.go, internal/transfer/pdf.go, internal/site/export.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Document pages export as a self-contained HTML file or open in a paginated print view meant for the browser's save-as-PDF, with icons and diagrams drawn server-side; databases fall back to Markdown, and there is no workspace-wide HTML or PDF export and no server-generated PDF file. (server/export.go, server/export_html.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r059",
+      "position": 59,
+      "scored": true,
+      "sources": [
+        "HEXP",
+        "NP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The REST API at api.notion.com (public beta May 2021) takes bearer tokens from internal connections, OAuth or personal access tokens, with cursor pagination, 180 requests per minute per connection (600 on Business and Enterprise) and 1,000 blocks or 500 KB per request. Independent: TechCrunch (September 2021) notes that Notion had launched its API to the public a few months earlier.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Public REST API",
+      "grades": {
+        "m": {
+          "evidence": "The REST API under /api is documented by an OpenAPI 3.1 document generated from the live router, every route listed, with a reference page at /api/docs; it takes personal tokens with read or write scope and optional workspace limits, or OAuth 2.1 tokens issued for the /api resource with consent per workspace; long lists page with opaque cursors, and tokens belong to people (there are no workspace-owned connections) and are limited to 600 requests a minute with RateLimit headers and 429 with Retry-After (internal/apidoc/apidoc.go, internal/httpx/cursor.go, internal/auth/service.go, internal/oauth/oauth.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The REST API under /api is the one the web app itself uses, documented route by route in the wiki (a build check fails when the wiki names a path that is not a real route), and accepts Bearer API tokens with read or write scope and an optional workspace allow-list, or OAuth access tokens; it is unversioned and API tokens do not expire. (server/server.go, server/users.go, web/scripts/check-wiki.mjs, wiki/api.md)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r060",
+      "position": 60,
+      "scored": true,
+      "sources": [
+        "DAPI",
+        "DLIM",
+        "RAPI",
+        "GSDK",
+        "TCAU"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Integration webhooks POST signed (HMAC-SHA256) events such as page.content_updated and comment.created to a verified public HTTPS endpoint, and buttons and database automations can send webhooks on paid plans.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Webhooks",
+      "grades": {
+        "m": {
+          "evidence": "Workspace admins add webhooks with event patterns; every delivery is signed with HMAC-SHA256 over the timestamp and body, sent through the public-address dialer without following redirects, retried with backoff from 30 seconds to 12 hours (eight attempts) and logged with its status, and a hook pauses itself after 100 failures in a row; events cover every audited write (pages, databases, rows, comments, members, shares and more) plus content settling, comment edits and resolutions, with test, secret rotation and manual retry (internal/webhook/, ui/workspace-webhooks.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Admins register instance-wide webhooks (browser session only) for page created, updated and trashed events; each delivery names the page id, title, workspace and path but not its body, is signed with HMAC-SHA256, goes through an SSRF-guarded dialer and is attempted once with the last status recorded. (server/webhooks.go, server/ingest.go, server/server.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r061",
+      "position": 61,
+      "scored": true,
+      "sources": [
+        "DWH",
+        "HAUT",
+        "HBTN"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "SAML 2.0 SSO is on Business (one configuration) and Enterprise (up to 25 configurations) after domain verification, with an option to require SAML-only login. Independent: TechRepublic's review also places SAML single sign-on on the Business plan.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Single sign-on",
+      "grades": {
+        "m": {
+          "evidence": "SAML 2.0 beside Google, Microsoft and any OpenID Connect provider: published service-provider metadata, signed responses checked for audience, validity, replay and the request they answer, accounts linked by NameID or email, and a SAML-only switch that refuses other sign-in except the owner's password; one SAML configuration per instance, tested against a local identity provider and not yet against Okta, Entra or Google Workspace (internal/auth/saml.go, internal/auth/oidc.go, ui/admin.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Sign-in with Google or Microsoft uses an OIDC authorization-code flow with PKCE, configured with a client id and secret per provider; there is no SAML, no generic OIDC issuer, no way to switch off password sign-in and no group or role sync. (server/oauth.go, server/admin.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r062",
+      "position": 62,
+      "scored": true,
+      "sources": [
+        "HSSO",
+        "NP",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "SCIM provisioning of users and groups is Enterprise only, supporting Okta, OneLogin, Rippling and custom SCIM apps. Independent: TechRepublic's review lists user provisioning among Enterprise features.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "SCIM provisioning",
+      "grades": {
+        "m": {
+          "evidence": "SCIM 2.0 Users and Groups per workspace with hashed bearer tokens made by workspace admins: list with eq filters, read, create, replace, patch and delete, where active means workspace membership and groups are workspace groups with their members; every change is audited; tested with Okta- and Entra-shaped requests, not yet from a live provider (internal/scim/, ui/workspace-identity.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No SCIM endpoint or provisioning API exists; accounts come from invites, open or domain-restricted signup, SSO or admin creation. (server/server.go, server/admin.go, server/users.go)",
+          "grade": "none"
+        }
+      },
+      "id": "formmd.r063",
+      "position": 63,
+      "scored": true,
+      "sources": [
+        "HSCI",
+        "NP",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Two-step verification is on every plan using authenticator apps or SMS codes (up to four methods) plus six one-time backup codes; only Enterprise owners can enforce it, and only for guests.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Two-step verification",
+      "grades": {
+        "m": {
+          "evidence": "Authenticator codes with a replay guard and ten recovery codes; admins cannot require it yet (internal/auth/totp.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Accounts can turn on TOTP authenticator codes (QR setup) that password sign-in then requires; there are no recovery codes, passkeys or admin enforcement, and Google or Microsoft sign-in skips it. (server/totp.go, server/users.go, server/admin.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r064",
+      "position": 64,
+      "scored": true,
+      "sources": [
+        "HTWO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The audit log is Enterprise only, keeps up to 365 days of page, workspace, teamspace, Custom Agent and other events, exports to CSV and can stream to a SIEM by webhook. Independent: TechRepublic's review lists an audit log on the Enterprise plan.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Audit log",
+      "grades": {
+        "m": {
+          "evidence": "A workspace Audit log screen lists entries with action groups, a person filter, a date range and paging, exports CSV with spreadsheet formulas defused, keeps entries for the instance's retention period (forever by default, or a set number of days, 365 included), and streams every audit event to a SIEM as JSON or Splunk HEC with an authorization header (internal/audit/query.go, internal/auditapi/auditapi.go, ui/workspace-audit.ts).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "An audit table records each change with actor type (person or agent), keeps before and after values for property edits that can be reverted in one click, filters per page and has optional retention; rejected credentials also go to stdout for fail2ban. (server/audit.go, server/authlog.go, web/src/components/ActivityLogHost.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r065",
+      "position": 65,
+      "scored": true,
+      "sources": [
+        "HAUD",
+        "NP",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Notion runs in web browsers, though offline mode is not available there and web meeting notes capture only the microphone.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Web app",
+      "grades": {
+        "m": {
+          "evidence": "The web client is built into the binary and served with a strict content security policy, dark by default (embed.go, internal/static/static.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The React web app is embedded in the binary and served from the same origin as the API, with light and dark themes and full keyboard navigation. (main.go, server/static.go, web/src/App.tsx)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r066",
+      "position": 66,
+      "scored": false,
+      "sources": [
+        "HOFF",
+        "HMTG",
+        "HEXP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Desktop apps exist for macOS (Apple Silicon and Intel) and Windows (x64 and ARM64); no Linux build is listed.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Desktop apps",
+      "grades": {
+        "m": {
+          "evidence": "No desktop app yet (planned after Phase 14).",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "An Electron 33 shell (a window onto a server you run, no offline copy) is built for macOS as arm64 and x64 DMGs, signed and notarised in CI only when Apple secrets are present, and for Linux as unsigned AppImage and deb; Windows is deliberately not built and the only desktop tag so far is desktop-v0.1.0-beta. (desktop/package.json, desktop/src/main.js, .github/workflows/desktop.yml)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r067",
+      "position": 67,
+      "scored": false,
+      "sources": [
+        "PDT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Notion has iOS and Android apps (phones collapse columns, and import, billing and security settings need desktop or web), tablet layouts that support columns, and a separate Notion Agents app on iOS. Independent: TechRepublic's review covers the iOS and Android apps with push notifications and cross-device sync.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Phone and tablet apps",
+      "grades": {
+        "m": {
+          "evidence": "No native apps; the web app has a phone layout with a drawer sidebar (styles/shell.css).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "There are no native iOS or Android apps; the web app has phone layouts (25 max-width media queries and a sidebar drawer), an installable PWA manifest and pull-to-refresh in standalone mode. (web/public/manifest.webmanifest, web/src/pwa.ts, web/src/components/PullToRefresh.tsx, web/src/styles.css)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r068",
+      "position": 68,
+      "scored": false,
+      "sources": [
+        "PMOB",
+        "HMOB",
+        "HCOL",
+        "RMD",
+        "RSK",
+        "TREP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Enterprise workspaces can keep data at rest in the US, the EU (Frankfurt), Japan (Tokyo) or Korea (Seoul), but Notion Calendar, beta services, account data and AI processing by LLM providers can stay outside the chosen region. Independent: IT Europa (September 2025) reported the new Frankfurt region with AWS, letting Enterprise owners store data at rest in the US or the EU.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false,
+        "nst": "full"
+      },
+      "feature": "Choice of where data lives",
+      "grades": {
+        "m": {
+          "evidence": "Everything is one SQLite file and an uploads folder on the machine you choose; nothing calls out by default, and link previews and media imports fetch only links a writer adds, never private addresses unless the operator allows it (internal/store/store.go, internal/netguard/netguard.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "All data sits in one SQLite file and an uploads folder on the host you choose; the only outbound call by default is a daily HEAD request to GitHub for the newest release, which SALT_UPDATE_CHECK=0 turns off. (server/db.go, server/update.go)",
+          "grade": "full"
+        }
+      },
+      "id": "formmd.r069",
+      "position": 69,
+      "scored": true,
+      "sources": [
+        "HRES",
+        "ITE"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Customer data is encrypted at rest with AES-256 and in transit with TLS 1.2 or newer, but no fetched Notion page offers end-to-end encryption, and staff may access data for troubleshooting.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true,
+        "nst": "partial"
+      },
+      "feature": "Encryption",
+      "grades": {
+        "m": {
+          "evidence": "With an operator-held key (a key file or a systemd credential, never in the data directory), the database, its WAL and journal are encrypted page by page with XTS-AES-256 through a SQLite shim VFS, and uploads, imports, sealed secrets and the ACME certificate cache with chunked AES-256-GCM; the server refuses a missing or wrong key, form-md encrypt converts an existing directory, backups stay encrypted, and TLS comes from built-in ACME, certificate files, a proxy or a supervised Cloudflare tunnel. Database pages carry no authentication tag, and older plain backups are not converted (internal/crypt/, internal/cryptvfs/vfs.go, internal/ops/encrypt.go, internal/app/acme.go).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "TLS comes from certificate files, built-in Let's Encrypt (autocert on ports 80 and 443), a reverse proxy or the managed Cloudflare tunnel, while the default listener is plain HTTP on 8420; nothing is encrypted at rest (the SQLite file and uploads are plain, and the SMTP password and OAuth client secrets are stored as plaintext settings), though passwords use argon2id and session and API tokens are stored hashed. (main.go, server/tunnel.go, server/db.go, server/admin.go, server/users.go)",
+          "grade": "partial"
+        }
+      },
+      "id": "formmd.r070",
+      "position": 70,
+      "scored": true,
+      "sources": [
+        "HSEC",
+        "PSEC"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Notion",
+      "note": "verified baseline"
+    },
+    "h1": "Form.md and salt.md, measured against Notion",
+    "rows": [
+      {
+        "full": 63,
+        "key": "m",
+        "n": 67,
+        "name": "Form.md",
+        "none": 0,
+        "partial": 4,
+        "pts": 65
+      },
+      {
+        "full": 30,
+        "key": "s",
+        "n": 67,
+        "name": "salt.md",
+        "none": 14,
+        "partial": 23,
+        "pts": 41.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "Every build cell on this page was traced in code: the schema, the command, the interface that exposes it, and the server path that stores or serves it. Form.md was read from its own tree after its Phase 11 exit test passed; salt.md was read from its public source at the newest tag. README, wiki and changelog claims were checked against the code, not counted. Notion is closed and hosted, so its side comes from Notion's own documentation and independent reporting, fetched on October 8, 2026 and tiered by provenance; nothing about Notion was taken from memory. Stars, downloads, funding and user counts play no part in any grade.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v0.11.0 at acc5f68, 9 October 2026, Apache-2.0, one Go binary with SQLite and a server-side CRDT, a vanilla TypeScript client on ProseMirror and Yjs",
+          "heading": "Form.md"
+        },
+        {
+          "body": "v1.1.0 at 92254c4, 7 October 2026, AGPL-3.0 with a CLA, one Go binary with SQLite, a React client on BlockNote and Yjs",
+          "heading": "salt.md"
+        },
+        {
+          "body": "3.7 of 15 September 2026, proprietary and hosted, web, desktop and mobile apps, the reference",
+          "heading": "Notion"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Phase 11 added encryption of the data directory at rest with an operator-held key, an app that starts with no connection and keeps whole subtrees editable offline, and the operations list: built-in ACME, backup and restore, doctor, a supervised Cloudflare tunnel, Gmail and Microsoft Graph mail, German throughout, an installer, a container image and CI. What is still partial: emoji icons (refused by design), the map view (country outlines and coordinates rather than streets and addresses), AI search beyond the workspace, and offline, where database row pages do not yet open without a connection.",
+          "heading": "Form.md: encrypted at rest, starting offline, ready to install"
+        },
+        {
+          "body": "It has a version of most of Notion's surface: databases with seven views, search, history, comments, public links, importers and 33 agent tools. Many are narrower than Notion's (arithmetic-only formulas, AND-only filters, page-only comments), its server cannot read the documents it stores, and server-side writes discard typing.",
+          "heading": "salt.md: broad, self-hosted, and thin where it counts"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "The previous edition of this page graded Form.md v0.10.1 at 64.5 of 67. The changes below are Form.md's own, from v0.10.1 to v0.11.0; salt.md and Notion were not re-read, and rows that moved are marked in the matrix.",
+      "title": "What changed in Form.md since v0.10.1"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface through to storage or output. Partial means present but narrower than Notion's, or not reachable. None means nothing was found. File names are where each trace ended. The three platform rows are shown but not scored, and three capabilities Notion does not have (self-hosting, an open licence, a link graph) are listed further down instead.",
+      "title": "Parity with Notion, line by line"
+    },
+    {
+      "columns": [
+        "Area",
+        "form.md",
+        "salt.md",
+        "Notion"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Where a page lives",
+          "A CRDT on the server, materialised to Markdown for export and agents.",
+          "A JSON row written by browsers, plus a relayed CRDT the server cannot read.",
+          "Blocks with ids, types and child lists in sharded Postgres [BDM, BSH, BRS]."
+        ],
+        [
+          "Real time",
+          "State-vector sync on one socket; server merges and compacts.",
+          "Full replay on join, client-made snapshots, resets on server writes.",
+          "Operations applied locally, committed by the server, pushed through a WebSocket service [BDM]."
+        ],
+        [
+          "Offline",
+          "IndexedDB in any browser; the app needs a connection to start.",
+          "In memory only.",
+          "A persistent SQLite cache in the desktop and mobile apps, with offline pages moved to a CRDT [BOFF]."
+        ],
+        [
+          "Agents",
+          "Block-addressed CRDT edits over MCP with OAuth, merged with live typing and undone as runs.",
+          "33 MCP tools moving Markdown, with destructive replaces.",
+          "A hosted MCP server with OAuth that reads and writes Notion-flavoured Markdown [BMCP, DMCC]."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Claims from READMEs, wikis, plans, the vendor and the press, checked against the code and against each other. Form.md is held to the same test as the others.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "The wiki says code blocks have syntax highlighting and a language chosen from the block's own picker. The editor registers BlockNote's default code block without a highlighter or a language list, so code renders as plain monospace and the language survives only as a stored attribute from typed fences, imports or the API.",
+          "heading": "salt.md: code blocks are not highlighted",
+          "meta": "wiki/editor-blocks.md (Code block); web/src/pageLink.tsx, web/src/components/Editor.tsx"
+        },
+        {
+          "body": "The wiki's block-handles and Columns sections say dropping a block on another block's edge creates columns, that the gap between columns can be dragged to resize them, and that separate two- and three-column entries exist. The code has one columns entry with a 2 or 3 toggle, and its own comment says edge-drop and resizing were given up when the paid multi-column package was dropped.",
+          "heading": "salt.md: columns cannot be resized or made by dragging",
+          "meta": "wiki/editor-blocks.md (The block handles; Columns); web/src/blocks.tsx, web/package.json"
+        },
+        {
+          "body": "The README says Markdown files, CSVs and a Notion export import from the same menu. The import pickers accept only .md, .markdown and .zip, the server turns a CSV into a collection only when it sits inside an imported zip, and there is no CSV export.",
+          "heading": "salt.md: cSV import needs a zip",
+          "meta": "README.md (A whole workspace); web/src/App.tsx, web/src/components/Editor.tsx, server/import_zip.go, server/import_csv.go"
+        },
+        {
+          "body": "The README says every workspace decides what agents may do there. The strict and closed settings remove a workspace from agent lists and search, but MCP page tools apply the policy only to credentials bound to a workspace list and REST writes never check it, so an unrestricted token that already holds a page id can still read and write that page over MCP and write it over REST; wiki/agent-access.md admits part of this.",
+          "heading": "salt.md: workspace agent policy has by-id gaps",
+          "meta": "README.md (People and agents in the same place); wiki/agent-access.md; server/mcp.go, server/workspaces.go"
+        },
+        {
+          "body": "The README says the page shows which agent is working on it before you start typing. A badge appears only after the agent calls the working_on tool, the agent name is whatever the client claims (only the account is verified), and later calls just keep an existing check-in fresh.",
+          "heading": "salt.md: agent presence is opt-in and self-declared",
+          "meta": "README.md (People and agents in the same place, Presence); server/presence.go, server/mcp.go, server/db.go"
+        },
+        {
+          "body": "Offline mode arrived only in August 2025 and works in the desktop and mobile apps but not in browsers; pages download per device, databases bring only the first 50 rows of their first view, subpages are skipped, and embeds, forms, buttons and AI blocks need a connection.",
+          "heading": "Notion: offline use is narrower than it sounds",
+          "meta": "Notion's offline help article and 2.53 release, with matching limits reported by TechCrunch and 9to5Mac (which notes it is not automatic)."
+        },
+        {
+          "body": "Notion's AI FAQ says Notion AI is available on Business and Enterprise, with Free and Plus limited to trial responses, and Custom Agents cost extra credits ($10 per 1,000) on Business and Enterprise from May 4, 2026; older reviews still quote a $8 to $10 AI add-on.",
+          "heading": "Notion: notion AI is not part of Free or Plus",
+          "meta": "Notion AI FAQ, credits help, pricing page and Custom Agents post; TechRadar (January 2026) agrees full Agent access needs Business, while TechRepublic's review still lists the old add-on."
+        },
+        {
+          "body": "Free is unlimited for solo users, but multi-member Free workspaces hit a block limit, uploads are capped at 5 MB, page history lasts 7 days, guests stop at 10 and only one chart is allowed.",
+          "heading": "Notion: the Free plan is unlimited only for one person",
+          "meta": "Pricing page FAQ and comparison table, plus the media, restore and chart help articles."
+        },
+        {
+          "body": "Markdown export turns databases into CSV with only the current or default view, renders callouts as HTML, cannot export form views, drops custom emojis from PDFs, and Notion says re-uploading an export does not recreate the workspace; PDF with subpages needs Business.",
+          "heading": "Notion: exports are not a full-fidelity round trip",
+          "meta": "Notion's Export your content help article."
+        },
+        {
+          "body": "Notion encrypts data at rest (AES-256) and in transit (TLS 1.2 or newer) but no fetched page offers end-to-end encryption, staff may access data for troubleshooting, and data residency fixes only storage at rest while AI processing and account data can leave the region.",
+          "heading": "Notion: encryption and residency stop short of private-by-design",
+          "meta": "Notion's Security practices and Data residency help articles; the security overview page does not mention end-to-end encryption."
+        },
+        {
+          "body": "The plan put a Mermaid renderer, fetched link titles and imported remote images in Phase 4. They shipped in v0.6.0, Phase 6, once a sandboxed renderer page and a private-address fetch guard existed; until then the diagram block stored source only and pasted remote images were dropped.",
+          "heading": "Form.md: Mermaid, link titles and remote images came two phases late",
+          "meta": "DEV_PLAN Phase 4 and Phase 6; web/src/sandbox/main.ts; internal/netguard/netguard.go"
+        },
+        {
+          "body": "The reference study marks Form.md as beating salt.md on collections, search, history, MCP and webhooks. Collections (v0.5.0), search (v0.6.0), history and webhooks (v0.7.0) and the MCP edit model (v0.8.0) now hold up, though salt.md still indexes PDF text and offers more MCP tools (33 to 24). The study also missed one salt.md capability, the calendar subscription feed, which Form.md added in v0.9.0.",
+          "heading": "Form.md: the study's Beat column is still partly plans",
+          "meta": "REFERENCE_STUDY.md (Matched, beaten, or deliberately not built); salt.md server/ics.go"
+        },
+        {
+          "body": "The probes behind the v0.2.0 to v0.5.0 claims ran a packaged Chromium whose flags turn off same-origin and CORS rules. Re-run with web security on at the Phase 7 exit, they found a 0.002 layout shift on app load (the sidebar version line and the top bar's page actions) despite the README's CLS 0 claim, and a member made viewer keeping a writable editor until reload, which the Phase 7 access levels had broken. Both were fixed before v0.7.0 was tagged and every earlier suite now passes with web security on.",
+          "heading": "Form.md: earlier browser checks ran with web security off",
+          "meta": "BUILD_NOTES.md (What is stubbed or unverified); web/src/styles/pages.css, web/src/engine/index.ts"
+        },
+        {
+          "body": "Every AI row graded here was exercised against a local server that speaks the OpenAI and Anthropic wire formats and answers from scripted replies, because the build environment has no provider keys. The prompts, streaming, tool calls, limits and refusals are verified; how well real models do the work is not, and the MCP server has not yet been connected to Claude Code itself.",
+          "heading": "Form.md: its AI was tried against a stand-in, not a live model",
+          "meta": "BUILD_NOTES.md (What is stubbed or unverified)"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "notion",
+      "items": [
+        {
+          "body": "Notion's Custom Agents connect to Slack, Notion Calendar, Figma, Linear and MCP tools, and can hand work to sub-agents, billed through Notion credits. Form.md's custom agents run on schedules and triggers but only inside the workspace; salt.md has no agent of its own.",
+          "heading": "Agents that reach other tools",
+          "meta": "Sources: RCA, BCA, RSK, TCHB"
+        },
+        {
+          "body": "Notion's desktop apps capture system audio without a shared tab and its summaries can start Custom Agents. Form.md records the microphone and a shared tab or the system audio in the browser only, and salt.md has no meeting notes.",
+          "heading": "Meeting notes in desktop and mobile apps",
+          "meta": "Sources: HMTG, RSK, TCMN"
+        },
+        {
+          "body": "Enterprise Search answers from the workspace plus Slack, Google Drive, GitHub, Microsoft Teams, SharePoint, Gmail, Linear and others, citing sources, on Business and Enterprise. Form.md answers from its own workspace only, and salt.md has no AI search.",
+          "heading": "AI search across connected apps",
+          "meta": "Sources: HES, NP, RMN, TCMN"
+        },
+        {
+          "body": "Notion ships Mac and Windows desktop apps, iOS and Android apps and a separate Notion Agents iOS app, with offline downloads in the desktop and mobile apps. salt.md has an Electron shell for macOS and Linux; Form.md has none yet.",
+          "heading": "Native apps on every major platform",
+          "meta": "Sources: PDT, PMOB, RSK, HOFF"
+        },
+        {
+          "body": "Notion runs button and database automations and draws charts from databases. Form.md now has all three, without Notion's Slack and Gmail actions; salt.md has none of them. Synced blocks, the fourth item in earlier editions, Form.md also has.",
+          "heading": "Buttons, automations and charts",
+          "meta": "Sources: HBTN, HAUT, HCH, HSY"
+        },
+        {
+          "body": "SOC 2 Type 2 and ISO 27001, with SCIM and a 365-day audit log streamed to SIEM tools on Enterprise. Form.md now has SCIM, a retention-limited audit log and SIEM streams, and salt.md an audit log, but neither build has an attestation, and as self-hosted software the operator would hold any certification.",
+          "heading": "Compliance attestations",
+          "meta": "Sources: HSCI, HAUD, PSEC"
+        }
+      ],
+      "shape": "cards",
+      "title": "What Notion still has that neither build does"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Scored for Form.md v0.11.0 against Notion 3.7 and salt.md v1.1.0. Items closed in this turn are listed first and no longer count. High means a gap that stops Form.md standing in for Notion or salt.md; medium, a capability someone would look for within a week; low, polish. Every open item names where in the tree or the plan it starts.",
+      "title": "Where Form.md can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "XTS-AES-256 for database pages through a SQLite shim VFS, chunked AES-256-GCM for files and secrets, an operator-held key, encrypted backups.",
+          "heading": "Encryption at rest",
+          "meta": "Closed · internal/crypt/; internal/cryptvfs/"
+        },
+        {
+          "body": "A service worker with the client, the signed-in shell, kept pages that edit after a cold start, Available offline for subtrees and the first rows of databases.",
+          "heading": "Starting offline",
+          "meta": "Closed · web/public/sw.js; web/src/ui/offline.ts"
+        },
+        {
+          "body": "ACME, backup and restore, doctor, the tunnel, Gmail and Graph mail, German, installer, container image, CI and an operator wiki.",
+          "heading": "The ship list",
+          "meta": "Closed · internal/ops/; internal/tunnel/; .docs/wiki/"
+        },
+        {
+          "body": "A database snapshot loaded while its schema changed could be cached with the old schema; loads now retry when the cache was invalidated meanwhile.",
+          "heading": "A stale schema after a change",
+          "meta": "Closed · internal/collection/cache.go"
+        }
+      ],
+      "shape": "list",
+      "title": "Where Form.md can improve · Closed in v0.11.0"
+    },
+    {
+      "id": "improve-imp-ps",
+      "items": [
+        {
+          "body": "Answers draw on the workspace only; Notion adds the web and connectors such as Slack and Drive.",
+          "heading": "AI answers from the web and connected apps",
+          "meta": "Medium · internal/answer/"
+        },
+        {
+          "body": "Database row pages open blank with no connection, and only table or list first views bring rows; Notion's downloaded databases bring openable rows.",
+          "heading": "Row pages offline",
+          "meta": "Medium · v0.11.1"
+        },
+        {
+          "body": "Custom agents work inside the workspace; Notion's connect to Slack, calendars and other MCP servers and hand work to sub-agents.",
+          "heading": "Agents that reach outside tools",
+          "meta": "Low · internal/agent/"
+        }
+      ],
+      "shape": "list",
+      "title": "Where Form.md can improve · Missing against Notion"
+    },
+    {
+      "id": "improve-imp-s",
+      "items": [
+        {
+          "body": "salt.md indexes the text of uploaded PDFs; Form.md imports PDFs as pages with their text but does not index attachments.",
+          "heading": "PDF text in search",
+          "meta": "Medium · internal/search/ (the extractor is in internal/transfer/pdftext.go)"
+        },
+        {
+          "body": "salt.md's MCP has 33 tools to Form.md's 24, including uploads, revision restore, URL import jobs and sharing; Form.md's block edits merge with live typing where salt.md's reset the document.",
+          "heading": "MCP",
+          "meta": "Low · internal/mcp/"
+        },
+        {
+          "body": "salt.md has one; it follows Phase 14 here.",
+          "heading": "A desktop shell",
+          "meta": "Low · after Phase 14"
+        },
+        {
+          "body": "salt.md keeps before and after values for property edits and reverts one in a click; Form.md's history covers page bodies only.",
+          "heading": "Reverting a property edit from the log",
+          "meta": "Low · internal/audit/; internal/collection/"
+        }
+      ],
+      "shape": "list",
+      "title": "Where Form.md can improve · Missing against salt.md"
+    },
+    {
+      "id": "improve-imp-ch",
+      "items": [
+        {
+          "body": "Both were tested against a local identity provider and provider-shaped requests; neither has been signed in or provisioned from Okta, Entra or Google Workspace.",
+          "heading": "SAML and SCIM have not met a real identity provider",
+          "meta": "Medium · internal/auth/saml.go; internal/scim/"
+        },
+        {
+          "body": "Every AI feature was verified against a local stand-in with scripted replies; none has run against Anthropic, OpenAI or Gemini keys, and the MCP server has not been connected from Claude Code.",
+          "heading": "AI has not met a live provider",
+          "meta": "Medium · internal/ai/; internal/mcp/"
+        },
+        {
+          "body": "Every reader was checked against sample files written for this project; none has yet run on a large Notion, Evernote or Confluence export.",
+          "heading": "Importers have not met large real exports",
+          "meta": "Medium · internal/transfer/"
+        },
+        {
+          "body": "Inside a synced block there is no slash menu, block handle or selection toolbar yet; Markdown shortcuts, list keys, undo and mark shortcuts work.",
+          "heading": "Synced blocks lack the editor chrome",
+          "meta": "Low · web/src/extensions/blocks/synced.ts"
+        },
+        {
+          "body": "They show as placeholders and are never loaded by the browser, but they are only imported by an editor, not by the server on write.",
+          "heading": "Remote images in Markdown written over the API stay remote until a writer opens the page",
+          "meta": "Low · a server-side import on write (with URL ingest)"
+        },
+        {
+          "body": "A published database renders its first view as a table; boards, galleries and calendars are flattened.",
+          "heading": "Published databases show only a table",
+          "meta": "Low · internal/site/render.go"
+        },
+        {
+          "body": "Notion Enterprise allows up to 25; Form.md has one instance-wide provider.",
+          "heading": "One SAML configuration per instance",
+          "meta": "Low · internal/auth/saml.go"
+        },
+        {
+          "body": "246 of 250 KB compressed; importers and exporters must load on demand, and the Ask AI panel could too if Phase 10 needs room.",
+          "heading": "The up-front script is near its budget",
+          "meta": "Low · web/src/extensions/blocks/ai.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where Form.md can improve · Should change"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "Notion can send inbox notifications to Slack or Teams; Form.md sends push and mail.",
+          "heading": "Slack or Teams delivery for notifications",
+          "meta": "Low · internal/inbox/"
+        },
+        {
+          "body": "Date mentions remind at a chosen time; Notion also offers a reminder some time before the date.",
+          "heading": "A lead time for reminders",
+          "meta": "Low · web/src/extensions/blocks/triggers.ts"
+        },
+        {
+          "body": "Notion shows speed, intelligence and cost beside each model; Form.md lists the allowed models by name.",
+          "heading": "Model scorecards in the picker",
+          "meta": "Low · web/src/ui/admin-ai.ts"
+        },
+        {
+          "body": "Notion's automations and buttons can post to Slack and send through Gmail; Form.md mails through the instance's SMTP and posts webhooks.",
+          "heading": "Slack and Gmail actions",
+          "meta": "Low · internal/automation/exec.go"
+        },
+        {
+          "body": "The map draws country outlines only; Notion shows street maps.",
+          "heading": "Street-level maps",
+          "meta": "Low · web/src/extensions/database/views/map.ts"
+        },
+        {
+          "body": "Quip, Dropbox Paper, Monday.com and Google Docs by connection, ODS and EPUB.",
+          "heading": "More import sources",
+          "meta": "Low · internal/transfer/"
+        },
+        {
+          "body": "Notion can include comments in HTML exports; Form.md exports bodies only.",
+          "heading": "Comments in exports",
+          "meta": "Low · internal/transfer/export.go"
+        }
+      ],
+      "shape": "list",
+      "title": "Where Form.md can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Code tracing. Form.md v0.11.0 was read from its own tree after the Phase 11 exit test. Encryption has its own probe (28 of 28: no page or file text anywhere in the data directory while running, after shutdown or in a backup; ranged reads across chunk boundaries; missing and wrong keys refused; restore with and without the key; a plain directory converted), and an independent audit graded it full. Offline has a browser probe that passes 20 of 20 unthrottled and at CPU 4x, 500 kbps and 400 ms with web security on (a never-opened kept subpage, a visited page and a full reload of the kept parent open with the server stopped, the kept page is editable after a cold reload and the edit reaches the server when it returns, a kept database opens with its rows, no layout shift); an independent re-audit with a relaunched browser profile confirmed the fixes and kept the row at partial for database row pages. A Pebble-issued certificate was served over TLS, and the Phase 4 to 10 suites were re-run and pass. salt.md v1.1.0 (92254c4) was not re-read for this edition.\n\nNotion. Every Notion fact was fetched on October 8, 2026 under a no-memory rule: Notion's help centre, release notes, pricing, developer documentation and engineering blog count as Notion's own claim, and a row is marked as independently supported only when an editorial outlet reports the same capability. AI summaries, wikis, forums, blogs, listicles and competitors' comparison pages were excluded. 20 rows have an independent source, 50 rest on Notion's own documents, none on a single outside source; three loose matches were downgraded or noted (calendar view, timeline, cursors).\n\nScoring. Full counts 1, partial one half, none 0, over the 67 rows outside the platform category. Rows are Notion's capabilities, so anything Notion lacks (self-hosting, an open licence, a graph) cannot raise a score and appears in its own table. Where Notion's own version is partial (cursors, suggested edits, offline, encryption), a build can still be graded full against the capability as described.\n\nLimits. Notion's monthly prices came from price data in the pricing page's HTML because the visible text defaults to yearly billing. No Notion feature was used hands-on; Notion's side describes what its documents and reporters say it does, not how well it works.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled October 9, 2026 from Form.md v0.11.0 (acc5f68) and salt.md v1.1.0 at 92254c4, against Notion 3.7 of September 15, 2026, with 108 Notion sources.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "June 25, 2026; read October 8, 2026",
+      "kind": "independent",
+      "note": "Gives the Notion Mail shutdown date as September 22, 2026.",
+      "publisher": "Android Authority (Jay Bonggolto)",
+      "tag": "AAML",
+      "title": "Notion Mail is shutting down, but your Gmail inbox isn't going anywhere",
+      "url": "https://androidauthority.com/notion-mail-is-shutting-down-3681674"
+    },
+    {
+      "date_read": "February 24, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Custom Agents integrations, credits pricing and free period to May 3, 2026.",
+      "publisher": "Notion Labs (Akshay Kothari)",
+      "tag": "BCA",
+      "title": "Introducing Custom Agents",
+      "url": "https://www.notion.com/blog/introducing-custom-agents"
+    },
+    {
+      "date_read": "July 1, 2024; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Debezium, Kafka, Hudi, Spark and S3 data lake for over 200 billion blocks.",
+      "publisher": "Notion Labs (XZ Tie and others)",
+      "tag": "BDL",
+      "title": "Building and scaling Notion's data lake",
+      "url": "https://www.notion.com/blog/building-and-scaling-notions-data-lake"
+    },
+    {
+      "date_read": "May 18, 2021; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Block data model, transactions, WebSocket sync and client caching.",
+      "publisher": "Notion Labs (Jake Teton-Landis)",
+      "tag": "BDM",
+      "title": "The data model behind Notion's flexibility",
+      "url": "https://www.notion.com/blog/data-model-behind-notion"
+    },
+    {
+      "date_read": "July 15, 2025; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Hosted MCP transports, OAuth, agent tools and Notion-flavored Markdown.",
+      "publisher": "Notion Labs (Kenneth Sinder)",
+      "tag": "BMCP",
+      "title": "Notion's hosted MCP server: an inside look",
+      "url": "https://www.notion.com/blog/notions-hosted-mcp-server-an-inside-look"
+    },
+    {
+      "date_read": "December 11, 2025; read October 8, 2026",
+      "kind": "vendor",
+      "note": "SQLite persistence, offline page tracking and CRDT migration for offline pages.",
+      "publisher": "Notion Labs (Raymond Xu)",
+      "tag": "BOFF",
+      "title": "How we made Notion available offline",
+      "url": "https://www.notion.com/blog/how-we-made-notion-available-offline"
+    },
+    {
+      "date_read": "July 17, 2023; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Resharding from 32 to 96 Postgres machines.",
+      "publisher": "Notion Labs (Arka Ganguli, Tanner Johnson, Ben Kraft, Nathan Northcutt)",
+      "tag": "BRS",
+      "title": "The Great Re-shard: adding Postgres capacity (again) with zero downtime",
+      "url": "https://www.notion.com/blog/the-great-re-shard"
+    },
+    {
+      "date_read": "October 6, 2021; read October 8, 2026",
+      "kind": "vendor",
+      "note": "480 logical shards on 32 Postgres databases keyed by workspace ID.",
+      "publisher": "Notion Labs (Garrett Fidalgo)",
+      "tag": "BSH",
+      "title": "Herding elephants: Lessons learned from sharding Postgres at Notion",
+      "url": "https://www.notion.com/blog/sharding-postgres-at-notion"
+    },
+    {
+      "date_read": "August 13, 2024; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports chart view (bar, donut, line) beside table and board views, then paid-only.",
+      "publisher": "Computerworld (Matthew Finnegan)",
+      "tag": "CWCH",
+      "title": "Notion adds charts to help visualize work projects",
+      "url": "https://www.computerworld.com/article/3486308/notion-adds-charts-to-help-visualize-work-projects.html"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Base URL, token types, JSON conventions and pagination.",
+      "publisher": "Notion Labs",
+      "tag": "DAPI",
+      "title": "Introduction (API reference)",
+      "url": "https://developers.notion.com/reference/intro"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Block types including heading 4, synced block, tab and breadcrumb, and 72 code languages including Mermaid.",
+      "publisher": "Notion Labs",
+      "tag": "DBLK",
+      "title": "Block (API reference)",
+      "url": "https://developers.notion.com/reference/block"
+    },
+    {
+      "date_read": "Date not shown; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports Notion 3.0 agents, upcoming Custom Agents, MCP integrations and Claude Sonnet 4 and GPT-5 support.",
+      "publisher": "The Decoder (author not shown)",
+      "tag": "DEC",
+      "title": "Notion 3.0 introduces AI agents for documents, workflows, and team automation",
+      "url": "https://the-decoder.com/notion-3-0-introduces-ai-agents-for-documents-workflows-and-team-automation/"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Rate limits by plan and payload size limits.",
+      "publisher": "Notion Labs",
+      "tag": "DLIM",
+      "title": "Request limits",
+      "url": "https://developers.notion.com/reference/request-limits"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Server URLs, OAuth requirement, client list and the unmaintained open-source server.",
+      "publisher": "Notion Labs",
+      "tag": "DMCC",
+      "title": "Connect to Notion MCP",
+      "url": "https://developers.notion.com/docs/get-started-with-mcp"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Notion MCP is a remote server hosted by Notion using OAuth.",
+      "publisher": "Notion Labs",
+      "tag": "DMCP",
+      "title": "Notion MCP",
+      "url": "https://developers.notion.com/docs/mcp"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Integration webhook events, verification and signatures.",
+      "publisher": "Notion Labs",
+      "tag": "DWH",
+      "title": "Webhooks",
+      "url": "https://developers.notion.com/reference/webhooks"
+    },
+    {
+      "date_read": "v0.11.0 at acc5f68, read October 9, 2026",
+      "kind": "code",
+      "note": "Every Form.md cell was traced in this tree: the schema, the command, the interface that exposes it and the server path that stores or serves it. Phase 11 passed its exit test (with the server stopped a visited page and a never-opened kept page reloaded with tree and body; no page text in the database, WAL or files of an encrypted instance; a wrong or missing key stopped the start; a Pebble-issued certificate served) before grading, and the two newly graded rows were audited independently.",
+      "publisher": "nodemode-ai (this build)",
+      "tag": "FMD",
+      "title": "Form.md source tree",
+      "url": "https://github.com/nodemode-ai/form.md"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Official JavaScript API client released under the MIT licence.",
+      "publisher": "Notion (makenotion GitHub organisation)",
+      "tag": "GSDK",
+      "title": "makenotion/notion-sdk-js",
+      "url": "https://github.com/makenotion/notion-sdk-js"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Notion AI on Business and Enterprise, trial responses on Free and Plus, model switching.",
+      "publisher": "Notion Labs",
+      "tag": "HAI",
+      "title": "What is Notion AI? FAQs",
+      "url": "https://www.notion.com/help/notion-ai-faqs"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Enterprise audit log with 365-day history, CSV export and SIEM streaming.",
+      "publisher": "Notion Labs",
+      "tag": "HAUD",
+      "title": "Audit log",
+      "url": "https://www.notion.com/help/audit-log"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Triggers, actions and paid-plan requirement for automations.",
+      "publisher": "Notion Labs",
+      "tag": "HAUT",
+      "title": "Database automations",
+      "url": "https://www.notion.com/help/database-automations"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Page links, automatic backlinks and block links.",
+      "publisher": "Notion Labs",
+      "tag": "HBL",
+      "title": "Links and backlinks",
+      "url": "https://www.notion.com/help/create-links-and-backlinks"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Button actions and which need paid plans.",
+      "publisher": "Notion Labs",
+      "tag": "HBTN",
+      "title": "Buttons",
+      "url": "https://www.notion.com/help/buttons"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Board grouping and sub-groups.",
+      "publisher": "Notion Labs",
+      "tag": "HBV",
+      "title": "Board view (Kanban)",
+      "url": "https://www.notion.com/help/boards"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Calendar view options and the link to Notion Calendar.",
+      "publisher": "Notion Labs",
+      "tag": "HCAL",
+      "title": "Calendar view databases",
+      "url": "https://www.notion.com/help/calendars"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Syntax highlighting, wrapping and captions in code blocks.",
+      "publisher": "Notion Labs",
+      "tag": "HCB",
+      "title": "Code blocks",
+      "url": "https://www.notion.com/help/code-blocks"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Chart types, one chart on Free, PNG or SVG export and dashboards.",
+      "publisher": "Notion Labs",
+      "tag": "HCH",
+      "title": "Chart view",
+      "url": "https://www.notion.com/help/charts"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Simultaneous editing with an unlimited number of people and presence avatars.",
+      "publisher": "Notion Labs",
+      "tag": "HCLB",
+      "title": "Collaborate with people",
+      "url": "https://www.notion.com/help/collaborate-with-people"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Inline and page comments, resolving, mentions and notification behaviour.",
+      "publisher": "Notion Labs",
+      "tag": "HCM",
+      "title": "Comments, mentions and reactions",
+      "url": "https://www.notion.com/help/comments-mentions-and-reminders"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Columns (not on phones), headings, toggle headings and dividers.",
+      "publisher": "Notion Labs",
+      "tag": "HCOL",
+      "title": "Columns, headings and dividers",
+      "url": "https://www.notion.com/help/columns-headings-and-dividers"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Credits only on Business and Enterprise; agents pause when credits run out.",
+      "publisher": "Notion Labs",
+      "tag": "HCRD",
+      "title": "Notion credits (Custom Agent pricing)",
+      "url": "https://www.notion.com/help/custom-agent-pricing"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Trash retention and page history retention by plan.",
+      "publisher": "Notion Labs",
+      "tag": "HDR",
+      "title": "Delete and restore content",
+      "url": "https://www.notion.com/help/duplicate-delete-and-restore-content"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Embeds from over 1,900 domains via Iframely, bookmarks and link mentions.",
+      "publisher": "Notion Labs",
+      "tag": "HEMB",
+      "title": "Embeds, bookmarks and link mentions",
+      "url": "https://www.notion.com/help/embed-and-connect-other-apps"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Block and inline equations rendered with KaTeX.",
+      "publisher": "Notion Labs",
+      "tag": "HEQ",
+      "title": "Math equations",
+      "url": "https://www.notion.com/help/math-equations"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Enterprise Search on Business and Enterprise with app connectors.",
+      "publisher": "Notion Labs",
+      "tag": "HES",
+      "title": "Enterprise Search",
+      "url": "https://www.notion.com/help/enterprise-search"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "PDF, HTML and Markdown/CSV export, plan limits and what is lost.",
+      "publisher": "Notion Labs",
+      "tag": "HEXP",
+      "title": "Export your content",
+      "url": "https://www.notion.com/help/export-your-content"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Forms on all plans and conditional logic on Business and Enterprise.",
+      "publisher": "Notion Labs",
+      "tag": "HFRM",
+      "title": "Forms",
+      "url": "https://www.notion.com/help/forms"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "About 88 functions across text, number, date, logic, list and variables.",
+      "publisher": "Notion Labs",
+      "tag": "HFS",
+      "title": "Formula syntax and functions",
+      "url": "https://www.notion.com/help/formula-syntax"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Formula editor and AI formula help on Business and Enterprise.",
+      "publisher": "Notion Labs",
+      "tag": "HFX",
+      "title": "Intro to formulas",
+      "url": "https://www.notion.com/help/formulas"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Gallery card previews and options.",
+      "publisher": "Notion Labs",
+      "tag": "HGV",
+      "title": "Gallery view databases",
+      "url": "https://www.notion.com/help/galleries"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Importers, file formats and import size limits.",
+      "publisher": "Notion Labs",
+      "tag": "HIMP",
+      "title": "Import data into Notion",
+      "url": "https://www.notion.com/help/import-data-into-notion"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Markdown shortcuts and slash commands including /toc and /bread.",
+      "publisher": "Notion Labs",
+      "tag": "HKS",
+      "title": "Notion keyboard shortcuts",
+      "url": "https://www.notion.com/help/keyboard-shortcuts"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Minimal list view.",
+      "publisher": "Notion Labs",
+      "tag": "HLV",
+      "title": "List view databases",
+      "url": "https://www.notion.com/help/lists"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Map view from a Place property, up to 100 items shown.",
+      "publisher": "Notion Labs",
+      "tag": "HMAP",
+      "title": "Map view",
+      "url": "https://www.notion.com/help/maps"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Supported AI clients and admin controls for Notion MCP.",
+      "publisher": "Notion Labs",
+      "tag": "HMCP",
+      "title": "Connect AI tools with Notion MCP",
+      "url": "https://www.notion.com/help/notion-mcp"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Media blocks, formats and upload limits by plan.",
+      "publisher": "Notion Labs",
+      "tag": "HMED",
+      "title": "Images, files and media",
+      "url": "https://www.notion.com/help/images-files-and-media"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Mobile apps and what they cannot do compared with desktop.",
+      "publisher": "Notion Labs",
+      "tag": "HMOB",
+      "title": "Notion for mobile (iOS and Android)",
+      "url": "https://www.notion.com/help/notion-for-mobile"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Recording method by platform, plans, 16 languages and retention.",
+      "publisher": "Notion Labs",
+      "tag": "HMTG",
+      "title": "Take AI Meeting Notes in Notion",
+      "url": "https://www.notion.com/help/ai-meeting-notes"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Inbox triggers and push timing.",
+      "publisher": "Notion Labs",
+      "tag": "HNOT",
+      "title": "Inbox and notifications",
+      "url": "https://www.notion.com/help/updates-and-notifications"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Offline mode apps, plan differences, 50-row database cap and unsupported blocks.",
+      "publisher": "Notion Labs",
+      "tag": "HOFF",
+      "title": "Use pages offline",
+      "url": "https://www.notion.com/help/use-pages-offline"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Views, unique viewers, editors and opting out.",
+      "publisher": "Notion Labs",
+      "tag": "HPA",
+      "title": "Page analytics",
+      "url": "https://www.notion.com/help/page-analytics"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Monthly and yearly billing exist and yearly billing costs less.",
+      "publisher": "Notion Labs",
+      "tag": "HPLN",
+      "title": "Change your plan",
+      "url": "https://www.notion.com/help/upgrade-or-downgrade-your-plan"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Lists 22 property types and that rows are pages.",
+      "publisher": "Notion Labs",
+      "tag": "HPRP",
+      "title": "Database properties",
+      "url": "https://www.notion.com/help/database-properties"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Publishing, notion.site domain, paid customisation and no password protection.",
+      "publisher": "Notion Labs",
+      "tag": "HPUB",
+      "title": "Publish a website with Notion Sites",
+      "url": "https://www.notion.com/help/public-pages-and-web-publishing"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Relation options and rollup calculations.",
+      "publisher": "Notion Labs",
+      "tag": "HREL",
+      "title": "Relations and rollups",
+      "url": "https://www.notion.com/help/relations-and-rollups"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Date reminders, notification channels and no recurring reminders.",
+      "publisher": "Notion Labs",
+      "tag": "HREM",
+      "title": "Reminders",
+      "url": "https://www.notion.com/help/reminders"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "US, EU, Japan and Korea regions, Enterprise eligibility and exceptions.",
+      "publisher": "Notion Labs",
+      "tag": "HRES",
+      "title": "Data residency for Notion",
+      "url": "https://www.notion.com/help/data-residency"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Unlimited nesting, drag to nest, Favorites, Private, Teamspaces section and 30-day Trash.",
+      "publisher": "Notion Labs",
+      "tag": "HSB",
+      "title": "Navigate with the sidebar",
+      "url": "https://www.notion.com/help/navigate-with-the-sidebar"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "SCIM on Enterprise with supported identity providers.",
+      "publisher": "Notion Labs",
+      "tag": "HSCI",
+      "title": "Provision users and groups with SCIM",
+      "url": "https://www.notion.com/help/provision-users-and-groups-with-scim"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "AES-256 at rest, TLS 1.2 or newer in transit, AWS hosting and staff access policy.",
+      "publisher": "Notion Labs",
+      "tag": "HSEC",
+      "title": "Security practices",
+      "url": "https://www.notion.com/help/security-and-privacy"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Permission levels, guests, public links and expiry.",
+      "publisher": "Notion Labs",
+      "tag": "HSHR",
+      "title": "Sharing and permissions",
+      "url": "https://www.notion.com/help/sharing-and-permissions"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Search scope, filters, sorts, recent pages and AI search.",
+      "publisher": "Notion Labs",
+      "tag": "HSRC",
+      "title": "Search in your workspace",
+      "url": "https://www.notion.com/help/search"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "SAML SSO on Business and Enterprise and enforcement options.",
+      "publisher": "Notion Labs",
+      "tag": "HSSO",
+      "title": "SAML SSO configuration",
+      "url": "https://www.notion.com/help/saml-sso-configuration"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Icons, covers, colours, fonts and page width options.",
+      "publisher": "Notion Labs",
+      "tag": "HST",
+      "title": "Style and customize your page",
+      "url": "https://www.notion.com/help/customize-and-style-your-content"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Suggesting mode, who can suggest and which blocks it covers.",
+      "publisher": "Notion Labs",
+      "tag": "HSUG",
+      "title": "Suggested edits",
+      "url": "https://www.notion.com/help/suggested-edits"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Synced blocks across pages and workspaces and their unsync limits.",
+      "publisher": "Notion Labs",
+      "tag": "HSY",
+      "title": "Synced blocks",
+      "url": "https://www.notion.com/help/synced-blocks"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Timeline needs a date range, with time scales from hours to years.",
+      "publisher": "Notion Labs",
+      "tag": "HTL",
+      "title": "Timeline view",
+      "url": "https://www.notion.com/help/timelines"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Starter templates, Marketplace, database templates and template buttons.",
+      "publisher": "Notion Labs",
+      "tag": "HTM",
+      "title": "Start with a template",
+      "url": "https://www.notion.com/help/start-with-a-template"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Open, closed and private teamspaces and moving pages between them.",
+      "publisher": "Notion Labs",
+      "tag": "HTS",
+      "title": "Intro to teamspaces",
+      "url": "https://www.notion.com/help/intro-to-teamspaces"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Table view, and notes that simple tables lack database features.",
+      "publisher": "Notion Labs",
+      "tag": "HTV",
+      "title": "Table view databases",
+      "url": "https://www.notion.com/help/tables"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "2SV methods, backup codes and Enterprise guest enforcement.",
+      "publisher": "Notion Labs",
+      "tag": "HTWO",
+      "title": "Two-step verification",
+      "url": "https://www.notion.com/help/two-step-verification"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "View types and AND/OR filter groups up to three levels deep.",
+      "publisher": "Notion Labs",
+      "tag": "HVW",
+      "title": "Views, filters, sorts and groups",
+      "url": "https://www.notion.com/help/views-filters-and-sorts"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Blocks, slash menu, drag handle, Turn into and Markdown shortcuts.",
+      "publisher": "Notion Labs",
+      "tag": "HWE",
+      "title": "Intro to writing and editing",
+      "url": "https://www.notion.com/help/writing-and-editing-basics"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Multiple workspaces, switcher and moving pages between workspaces.",
+      "publisher": "Notion Labs",
+      "tag": "HWS",
+      "title": "Create, join and leave workspaces",
+      "url": "https://www.notion.com/help/create-delete-and-switch-workspaces"
+    },
+    {
+      "date_read": "September 3, 2025; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports EU data residency in Frankfurt with AWS for Enterprise workspaces.",
+      "publisher": "IT Europa (Antony Savvas)",
+      "tag": "ITE",
+      "title": "Notion is in motion across EMEA with new offices and partner head",
+      "url": "https://iteuropa.com/news/notion-motion-across-emea-new-offices-and-partner-head"
+    },
+    {
+      "date_read": "August 20, 2025; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports per-document, per-device offline downloads and features that need a connection.",
+      "publisher": "9to5Mac (Zac Hall)",
+      "tag": "NMAC",
+      "title": "Notion gains offline mode, but it's not quite automatic",
+      "url": "https://9to5mac.com/2025/08/20/notion-offline-mode/"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Plan prices, AI by plan, credits and per-plan limits; the visible prices are the yearly figures (yearly toggle on by default) and the monthly figures come from price data embedded in the same page.",
+      "publisher": "Notion Labs",
+      "tag": "NP",
+      "title": "Pricing plans",
+      "url": "https://www.notion.com/pricing"
+    },
+    {
+      "date_read": "Newest entry September 15, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Shows Notion 3.7 as the newest release entry.",
+      "publisher": "Notion Labs",
+      "tag": "NR",
+      "title": "What's New (release notes index)",
+      "url": "https://www.notion.com/releases"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Free calendar app for Mac, Windows, iPhone and Android with Google, Outlook and iCloud calendars.",
+      "publisher": "Notion Labs",
+      "tag": "PCAL",
+      "title": "Notion Calendar",
+      "url": "https://www.notion.com/product/calendar"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "macOS and Windows builds, including ARM64; no Linux.",
+      "publisher": "Notion Labs",
+      "tag": "PDT",
+      "title": "Download Notion for desktop",
+      "url": "https://www.notion.com/desktop"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "A third-party connection, not maintained by Notion, that adds a knowledge graph of pages.",
+      "publisher": "Notion Labs (listing of a third-party connection by Graphify)",
+      "tag": "PGR",
+      "title": "Graphify",
+      "url": "https://www.notion.com/integrations/graphify"
+    },
+    {
+      "date_read": "Not dated; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Apps available on iOS and Android.",
+      "publisher": "Notion Labs",
+      "tag": "PMOB",
+      "title": "Download Notion for mobile",
+      "url": "https://www.notion.com/mobile"
+    },
+    {
+      "date_read": "Not dated (2026 footer); read October 8, 2026",
+      "kind": "vendor",
+      "note": "Certifications (SOC 2 Type 2, ISO 27001 and others), HIPAA BAA, AWS and Cloudflare; no end-to-end encryption mentioned.",
+      "publisher": "Notion Labs",
+      "tag": "PSEC",
+      "title": "Security and privacy",
+      "url": "https://www.notion.com/security"
+    },
+    {
+      "date_read": "September 18, 2025; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Launch of Notion Agent for multi-step work, with memory and built-in Claude and GPT models.",
+      "publisher": "Notion Labs",
+      "tag": "RAG",
+      "title": "Notion 3.0: Agents",
+      "url": "https://www.notion.com/releases/2025-09-18"
+    },
+    {
+      "date_read": "May 13, 2021; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Public beta of the Notion API with Zapier, Typeform and Automate.io integrations.",
+      "publisher": "Notion Labs",
+      "tag": "RAPI",
+      "title": "Start building with the API",
+      "url": "https://www.notion.com/releases/2021-05-13"
+    },
+    {
+      "date_read": "February 24, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Custom Agents on triggers and schedules, with credits from May 4, 2026.",
+      "publisher": "Notion Labs",
+      "tag": "RCA",
+      "title": "Notion 3.3: Custom Agents",
+      "url": "https://www.notion.com/releases/2026-02-24"
+    },
+    {
+      "date_read": "March 26, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Dashboards, tabs block, page archiving, presentation mode, H4 headings and a Markdown Content API.",
+      "publisher": "Notion Labs",
+      "tag": "RDB",
+      "title": "Notion 3.4 (part 1)",
+      "url": "https://www.notion.com/releases/2026-03-26"
+    },
+    {
+      "date_read": "September 22, 2023; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Formulas 2.0, database automations, frozen columns and database template references.",
+      "publisher": "Notion Labs",
+      "tag": "RFM",
+      "title": "Notion 2.33: Automate workflows",
+      "url": "https://www.notion.com/releases/2023-09-22"
+    },
+    {
+      "date_read": "July 10, 2025; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Feed view, CSV import property types and more enterprise search connectors.",
+      "publisher": "Notion Labs",
+      "tag": "RFV",
+      "title": "Notion 2.52: Everything is database",
+      "url": "https://www.notion.com/releases/2025-07-10"
+    },
+    {
+      "date_read": "September 9, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Business and Enterprise owners can restrict models for Notion Agent and Custom Agents.",
+      "publisher": "Notion Labs",
+      "tag": "RMC",
+      "title": "Control which AI models your agents can use",
+      "url": "https://www.notion.com/releases/2026-09-09"
+    },
+    {
+      "date_read": "December 23, 2021; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Mermaid diagrams in code blocks, toggle headings, simple table colours and columns on tablets.",
+      "publisher": "Notion Labs",
+      "tag": "RMD",
+      "title": "Hack week",
+      "url": "https://www.notion.com/releases/2021-12-23"
+    },
+    {
+      "date_read": "May 13, 2025; read October 8, 2026",
+      "kind": "vendor",
+      "note": "AI meeting notes, enterprise search, research mode and AI bundled into Business and Enterprise.",
+      "publisher": "Notion Labs",
+      "tag": "RMN",
+      "title": "Notion 2.51",
+      "url": "https://www.notion.com/releases/2025-05-13"
+    },
+    {
+      "date_read": "August 14, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Model picker with speed, intelligence and cost scorecards and effort setting.",
+      "publisher": "Notion Labs",
+      "tag": "RMS",
+      "title": "Model selection, simplified",
+      "url": "https://www.notion.com/releases/2026-08-14"
+    },
+    {
+      "date_read": "August 19, 2025; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Offline mode in desktop and mobile apps, plus the MCP server and Notion Calendar database links.",
+      "publisher": "Notion Labs",
+      "tag": "ROF",
+      "title": "Notion 2.53: Offline mode",
+      "url": "https://www.notion.com/releases/2025-08-19"
+    },
+    {
+      "date_read": "August 28, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Agents can propose edits for one-by-one approval.",
+      "publisher": "Notion Labs",
+      "tag": "RSE",
+      "title": "Ask your agent to suggest edits",
+      "url": "https://www.notion.com/releases/2026-08-28"
+    },
+    {
+      "date_read": "September 15, 2026; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Agent skills, sub-agents, custom MCP connections and the Notion Agents iOS app.",
+      "publisher": "Notion Labs",
+      "tag": "RSK",
+      "title": "Notion 3.7: Agent skills for your whole team",
+      "url": "https://www.notion.com/releases/2026-09-15"
+    },
+    {
+      "date_read": "December 15, 2022; read October 8, 2026",
+      "kind": "vendor",
+      "note": "Tabs in the Mac and Windows desktop apps, and subtasks and dependencies.",
+      "publisher": "Notion Labs",
+      "tag": "RTB",
+      "title": "Notion 2.19, now with subtasks and dependencies",
+      "url": "https://www.notion.com/en-gb/releases/2022-12-15"
+    },
+    {
+      "date_read": "v1.1.0 at 92254c4 (October 7, 2026); fd52ade on October 8 changes only a CLA list",
+      "kind": "code",
+      "note": "Every salt.md cell was traced in the AGPL-3.0 source, read only; README and wiki claims were checked against the code, not counted.",
+      "publisher": "salt.md contributors",
+      "tag": "SMD",
+      "title": "saltmd/salt.md source tree",
+      "url": "https://github.com/saltmd/salt.md"
+    },
+    {
+      "date_read": "September 18, 2025; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports the agent creating and updating pages and databases for up to 20 minutes, with memory on a profile page.",
+      "publisher": "TechCrunch (Ivan Mehta)",
+      "tag": "TCAG",
+      "title": "Notion launches agents for data analysis and task automation",
+      "url": "https://techcrunch.com/2025/09/18/notion-launches-agents-for-data-analysis-and-task-automation/"
+    },
+    {
+      "date_read": "June 7, 2026; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports users selecting Anthropic Opus 4.7 and 4.8 models in Notion AI.",
+      "publisher": "TechCrunch (Anthony Ha)",
+      "tag": "TCAN",
+      "title": "Notion restores access to Anthropic after service disruption",
+      "url": "https://techcrunch.com/2026/06/07/notion-restores-access-to-anthropic-after-service-disruption/"
+    },
+    {
+      "date_read": "September 8, 2021; read October 8, 2026",
+      "kind": "independent",
+      "note": "Notes that Notion had launched its API to the public a few months earlier.",
+      "publisher": "TechCrunch (Manish Singh)",
+      "tag": "TCAU",
+      "title": "Notion acquires India's Automate.io in push to accelerate product expansion",
+      "url": "https://techcrunch.com/2021/09/08/notion-acquires-indias-automate-io-in-push-to-accelerate-product-expansion/"
+    },
+    {
+      "date_read": "January 17, 2024; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports the free Notion Calendar app built on Cron, with date sync to Notion databases.",
+      "publisher": "TechCrunch (Frederic Lardinois)",
+      "tag": "TCCL",
+      "title": "Notion launches a standalone calendar app",
+      "url": "https://techcrunch.com/2024/01/17/notion-launches-a-calendar-app/"
+    },
+    {
+      "date_read": "October 24, 2024; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports Notion Forms launching with a Notion database behind them, plus layouts and Marketplace.",
+      "publisher": "TechCrunch (Frederic Lardinois)",
+      "tag": "TCEM",
+      "title": "Here is Notion's email client",
+      "url": "https://techcrunch.com/2024/10/24/here-is-notions-email-client/"
+    },
+    {
+      "date_read": "May 13, 2026; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports Custom Agents (over 1 million built), Workers, external agents and the Notion CLI.",
+      "publisher": "TechCrunch (Sarah Perez)",
+      "tag": "TCHB",
+      "title": "Notion just turned its workspace into a hub for AI agents",
+      "url": "https://techcrunch.com/2026/05/13/notion-just-turned-its-workspace-into-a-hub-for-ai-agents/"
+    },
+    {
+      "date_read": "June 25, 2026; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports Notion Mail closing on September 22 in favour of email agents.",
+      "publisher": "TechCrunch (Ivan Mehta)",
+      "tag": "TCML",
+      "title": "Notion Mail shuts down amid agent takeover",
+      "url": "https://techcrunch.com/2026/06/25/notion-mail-shuts-down-amid-agent-takeover/"
+    },
+    {
+      "date_read": "May 13, 2025; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports the system-audio meeting notetaker, enterprise search and research mode.",
+      "publisher": "TechCrunch (Ivan Mehta)",
+      "tag": "TCMN",
+      "title": "Notion takes on AI notetakers like Granola with its own transcription feature",
+      "url": "https://techcrunch.com/2025/05/13/notion-takes-on-ai-notetakers-like-granola-with-its-own-transcription-feature/"
+    },
+    {
+      "date_read": "August 20, 2025; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports offline mode on desktop and mobile, auto-downloads on paid plans and blocks that do not work offline.",
+      "publisher": "TechCrunch (Ivan Mehta)",
+      "tag": "TCOF",
+      "title": "Finally, Notion now works without an internet connection",
+      "url": "https://techcrunch.com/2025/08/20/finally-notion-now-works-without-an-internet-connection/"
+    },
+    {
+      "date_read": "June 25, 2024; read October 8, 2026",
+      "kind": "independent",
+      "note": "Reports custom domains, basic SEO, Google Analytics and navigation options for Sites.",
+      "publisher": "TechCrunch (Frederic Lardinois)",
+      "tag": "TCST",
+      "title": "Notion Sites takes Notion sites up a level",
+      "url": "https://techcrunch.com/2024/06/25/notion-sites/"
+    },
+    {
+      "date_read": "January 3, 2026; read October 8, 2026",
+      "kind": "independent",
+      "note": "Hands-on piece saying Free and Plus get an AI trial, full Agent access needs Business, and listing available models.",
+      "publisher": "TechRadar (Lloyd Coombes)",
+      "tag": "TRAD",
+      "title": "Notion isn't just a note-taking app: here are 5 ways I'm using it to run my life in 2026",
+      "url": "https://techradar.com/computing/websites-apps/notion-is-now-way-more-than-a-note-taking-app-here-are-5-ways-im-using-it-to-run-my-life-in-2026"
+    },
+    {
+      "date_read": "Published February 28, 2024, modified January 5, 2026; read October 8, 2026",
+      "kind": "independent",
+      "note": "Review covering unlimited real-time collaborators, SAML on Business, audit log and provisioning on Enterprise and mobile apps; its prices are out of date.",
+      "publisher": "TechRepublic (Aminu Abdullahi)",
+      "tag": "TREP",
+      "title": "Notion Review: Pricing, Features, Pros and Cons",
+      "url": "https://www.techrepublic.com/article/notion-review/"
+    }
+  ],
+  "tested_version": "0.11.0",
+  "title": "form.md against Notion"
+}

@@ -1,0 +1,2388 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Substance 3D Painter",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Project and mesh",
+      "short": "Project"
+    },
+    {
+      "name": "Painting, tools and brushes",
+      "short": "Painting"
+    },
+    {
+      "name": "Channels and layers",
+      "short": "Layers"
+    },
+    {
+      "name": "Effects, masks and smart materials",
+      "short": "Effects"
+    },
+    {
+      "name": "Baking",
+      "short": "Baking"
+    },
+    {
+      "name": "Viewport and color",
+      "short": "Viewport"
+    },
+    {
+      "name": "Export, performance and automation",
+      "short": "Output"
+    }
+  ],
+  "h1": "FormSurface, ArmorPaint and Blender, measured against Substance 3D Painter",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormSurface"
+    },
+    {
+      "key": "c",
+      "kind": "rival",
+      "name": "ArmorPaint"
+    },
+    {
+      "key": "u",
+      "kind": "rival",
+      "name": "Blender"
+    }
+  ],
+  "legacy": {
+    "baseline_availability": {
+      "none": "Not a baseline feature",
+      "pro": "Pro or cloud",
+      "yes": "Yes"
+    }
+  },
+  "legacy_id": "surface",
+  "product": "formsurface",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "One Texture Set per material definition on the model.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P01",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Texture sets per material",
+      "grades": {
+        "c": {
+          "evidence": "Atlases share one material across objects with one texture set per atlas; no per-material set list documented. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "One texture set per material name from glTF, OBJ or FBX (multi-material groups included), each with its own layers, undo, base material, bakes and exported maps; the viewport shows every set. Each set has its own resolution (256 to 4096, resampled on change) and its own channel list: the four shared channels plus an optional fifth chosen per set (user, opacity, ambient occlusion or emissive); in the test body.1001 carried a user channel, body.1002 opacity, trim emissive and each exported only its own. As in Painter, strokes reach only the active set. A set holds at most one channel beyond the four.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Material paint mode detects image slots from the material; no texture set concept. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "partial"
+        }
+      },
+      "id": "formsurface.r001",
+      "position": 1,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "UV tile project mode with per-tile resolution and painting across tiles.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P02",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "UDIM and UV tile workflow",
+      "grades": {
+        "c": {
+          "evidence": "Import splits .obj by UDIM tile and code maps UVs per tile id; per-tile resolution not shown. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "UVs outside 0 to 1 split into UDIM tiles exported as material_channel.1001 and so on; with UV tiles on, a material's tiles share one layer stack and one stroke paints across tile borders (undo included). Each tile (and each texture set) has its own resolution: body.1001 at 512, body.1002 at 1024 and trim at 2048 exported at those sizes, a stroke kept its share of the texture through the resize (0.0188 before and after), painting and undo worked at the new size, and the AO bake ran at each set's size. Resizing resamples painted layers bilinearly, clears undo and asks for a new bake; 2048 exports failed readback once on the software GPU used for testing.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "UDIM manual page exists but body unreadable. Source: docs.blender.org/udims.html.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r002",
+      "position": 2,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Select a mesh at File > New; FBX, OBJ, glTF, USD and others.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P03",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Mesh import formats",
+      "grades": {
+        "c": {
+          "evidence": "OBJ import is documented; full format list not confirmed. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "glTF, GLB, OBJ, FBX, USD (USDA, USDC and USDZ), PLY and Collada through the three.js loaders, for the paint mesh, the high-poly mesh and the cage; a UV-mapped cube written as USDA, USDZ, PLY and Collada loaded with its UVs in each (the USDC path was not exercised because no binary USD file was available to write). No Alembic.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r003",
+      "position": 3,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Export mesh with optional triangulation or tessellated displacement.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P04",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Mesh export",
+      "grades": {
+        "c": {
+          "evidence": "Mesh export to OBJ or GLB and --export-mesh CLI; no displacement tessellation documented. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Exports the mesh as OBJ with normals, the original UDIM UVs and one group per texture set, either keeping the quads and n-gons of OBJ and ASCII PLY sources (a test grid came back as 16 quads and 1 pentagon) or triangulated, and optionally tessellated up to three levels and displaced by the painted height (a sphere at 2 levels and 0.05 came back with 16 times the triangles and radii from 1.000 to 1.025). Tessellated output is triangulated with unshared vertices, so displaced UV seams can open; no FBX or glTF mesh output.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r004",
+      "position": 4,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Reload edited mesh and reproject layers and strokes automatically.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P05",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Mesh reimport with reprojection",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Reloading a mesh keeps every texture set's layers when its material and UDIM tile match, and with Reproject layers on mesh reload (or load_mesh reproject) their paint, values and masks follow the surface: strokes on a sphere kept 98 percent of their screen overlap after a reload with mirrored, squeezed UVs and a 2 percent larger surface (by UV they left the visible side), and a three-set model reloaded with all three sets carried and reprojected onto 99.98 percent of texels, its trim paint intact. Strokes are resampled as pixels rather than replayed from history, texels farther than 5 percent of the radius from the old surface come out empty, and undo history is cleared.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r005",
+      "position": 5,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Camera, Tangent Wrap, Tangent Planar and UV stamp alignment on the mesh.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P06",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Brush alignment modes",
+      "grades": {
+        "c": {
+          "evidence": "TexCoord offers UV Map, Project from view and Triplanar; no tangent wrap or tangent planar. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Camera, tangent wrap, tangent planar and UV alignments, selectable per stroke, with occlusion and facing tests.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Projection painting is view based with occlusion, backface and normal falloff options. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "partial"
+        }
+      },
+      "id": "formsurface.r006",
+      "position": 6,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Seven fill projections: UV, tri-planar, planar, spherical, cylindrical, warp, fill.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P07",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Fill projection modes",
+      "grades": {
+        "c": {
+          "evidence": "Fill layers support UV Map, Project and Triplanar only. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "All seven: UV, tri-planar, planar (X, Y or Z), spherical, cylindrical, warp and Fill (match per UV tile), with scale, rotation and offset. Warp is a planar projection bent by a 4 by 4 grid dragged on the model or set by MCP; at rest it matched planar exactly, and moving the middle columns by 0.1 moved a stripe edge on the sphere from x 0.000 to 0.201. Fill (match per UV tile) put wood.1001 and wood_1002 on body.1001 and body.1002 (red and blue, the white corner top-left in each) and skipped a file without a tile number. The warp grid is fixed at 4 by 4 with straight bilinear cells rather than Bezier tangents and no split tools, projection depth or depth culling; per-tile images are read as sRGB rather than through the Resources panel's color space.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r007",
+      "position": 7,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Smooths strokes by trailing the cursor with a radius.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P08",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Lazy mouse",
+      "grades": {
+        "c": {
+          "evidence": "Lazy Radius trails the cursor and Lazy Step paints in steps. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Lazy mouse distance up to 120 px.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r008",
+      "position": 8,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Paint directly in the 2D UV layout view.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P09",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "2D view painting",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "2D view (U) shows the active texture set's UV layout as base color, roughness, metallic or height; brush strokes, the path tool and polygon fill work on it and paint straight into the texture, including faces the 3D camera cannot see. Symmetry, the stencil and strokes across UDIM tiles stay in the 3D view.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Image editor painting not confirmed in checked sources. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r009",
+      "position": 9,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Per-layer non-destructive erase with per-channel targeting.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P10",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Eraser",
+      "grades": {
+        "c": {
+          "evidence": "Eraser (E) erases on the active layer with radius, opacity, hardness and symmetry. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Eraser tool removes coverage per channel from the active layer.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r010",
+      "position": 10,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Clone from a set source point, from a layer or the full stack.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P11",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Clone tool",
+      "grades": {
+        "c": {
+          "evidence": "Clone (L) copies from an Alt-set source point; symmetry supported. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Clone tool: Ctrl+click a source point, then strokes copy either the visible stack or one chosen paint or fill layer (only where it has paint) at a fixed UV-space offset into the active layer, per enabled channel, in 3D or 2D. The offset is in UV space, so sources on another UV island land distorted.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "RNA exposes clone_image and use_clone_layer. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "full"
+        }
+      },
+      "id": "formsurface.r011",
+      "position": 11,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Fill triangle, polygon, mesh or UV chunk regions.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P12",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Polygon fill",
+      "grades": {
+        "c": {
+          "evidence": "Fill tool targets single faces, faces by angle, or the UV island; no whole-mesh mode shown. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Polygon fill tool with triangle, polygon, mesh part (welded positions) and UV chunk modes. Polygon mode fills the source quad or n-gon for meshes from OBJ and ASCII PLY (the editor reads the face list beside the loader; a quad filled 2 triangles, 0.0628 of the UV area against 0.0625 expected); glTF, FBX, USD and Collada arrive triangulated, so there it fills the flat face around the triangle, and PLY faces above four corners are dropped by the loader.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r012",
+      "position": 12,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Bezier path painting with paint, ribbon, filled and erase modes.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P13",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Path tool",
+      "grades": {
+        "c": {
+          "evidence": "Path or Curve layers with editable control points; ribbon and filled modes not documented. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Path tool (L) with paint, ribbon, filled and erase modes: control points kept on the surface and draggable after placing, a smooth (Catmull-Rom) or straight, open or closed curve; paint stamps the brush, ribbon lays one strip as wide as the brush shaped by hardness or the image tip repeated along the curve (a two-tone alpha came back as 30 px dashes every 60 px, 15 px thick, ends on the end points), filled fills the inside (a square came back at 12,960 of 12,939 expected pixels, nothing on the far side), and any mode can erase; one undo step, in 3D or the 2D view. The curve passes through its points rather than using Bezier tangent handles, points cannot be inserted between others, and ribbon and filled reach only the surface visible from the current view.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r013",
+      "position": 13,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mirror or radial duplication on brushes and fill layers.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P14",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Symmetry (mirror and radial)",
+      "grades": {
+        "c": {
+          "evidence": "Mirrors on X, Y, Z for brush, eraser, decal, text, clone, blur; no radial documented. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Mirror or radial symmetry (2 to 32 copies) about the X, Y or Z axis through the mesh center.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r014",
+      "position": 14,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Distance between stamps along the stroke.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P15",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Spacing",
+      "grades": {
+        "c": {
+          "evidence": "Manual does not cover brush spacing. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Spacing as a fraction of brush diameter, applied in world space along the stroke.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r015",
+      "position": 15,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Randomizes size, flow, angle and position per stamp.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P16",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Jitter",
+      "grades": {
+        "c": {
+          "evidence": "Jitter via a Random brush node wired to Brush Output; no built-in sliders. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Size, angle, position and flow jitter.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r016",
+      "position": 16,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Global grayscale mask with tiling and interactive transform.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P17",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Stencil",
+      "grades": {
+        "c": {
+          "evidence": "Stencil image on Brush Output socket, Ctrl to transform, Z to hide. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Screen-space stencil from any image with scale, rotation and offset; image brush alphas; round, square and spray tips.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "RNA exposes stencil_image, stencil_color and use_stencil_layer. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "full"
+        }
+      },
+      "id": "formsurface.r017",
+      "position": 17,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Ignore surfaces beyond a set normal angle.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P18",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Backface culling",
+      "grades": {
+        "c": {
+          "evidence": "Brush shader discards texels past a normal angle threshold. Source: github.com/make_brush.c.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Backface culling toggle in the paint pass.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "RNA exposes use_backface_culling and normal_angle. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "full"
+        }
+      },
+      "id": "formsurface.r018",
+      "position": 18,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Paint base color, roughness, metallic, height, normal and more together.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P19",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Multi-channel PBR painting",
+      "grades": {
+        "c": {
+          "evidence": "PBR workflow paints all channels; layers can be limited to chosen channels. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Base color, roughness, metallic and height painted in one stroke with per-channel toggles, normal derived from height, plus one extra channel per texture set painted and filled in the same stroke: opacity (a stroke at 0 cut holes, shown as a screen-door cut-out), ambient occlusion, emissive (exported as base color times strength; its mean matched the base color at strength 1), transmission or scattering (both rendered by the path tracer), and since 0.39.0 two further named grayscale channels per set in the same stroke. Only one extra role per set at a time, no specular, anisotropy or displacement channels of their own, and emissive is a strength of the base color rather than its own RGB.",
+          "grade": "partial"
+        },
+        "u": {
+          "evidence": "Paints image slots detected from material; one canvas at a time. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "partial"
+        }
+      },
+      "id": "formsurface.r019",
+      "position": 19,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Add custom renameable channels beyond the supported set.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P20",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "User-defined channels",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Up to three named user channels per texture set: the extra channel set to user plus slots 2 and 3 (0.39.0). With wear and dirt on body.1001, a stroke at 0.8 and 0.3 exported body_wear.1001.png at a median 203 and body_dirt.1001.png at 76 over 9.9 percent of texels, a fill at 0.2 gave 51 elsewhere, every other map was identical with and without them, and both survived merge down, undo, flatten, paging (80 MB freed) and a resize to 512 exactly; a custom template packed them into r and g with no difference. Three per set rather than Painter's eight, the names are kept by the editor rather than the engine, and they use normal blending only.",
+          "grade": "partial"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r020",
+      "position": 20,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Per-channel 8, 16 and 32 bit formats, gray or RGB.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P21",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Channel bit depth formats",
+      "grades": {
+        "c": {
+          "evidence": "Per-layer color depth 8, 16 or 32 bit; no per-channel gray formats noted. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Layers are 16-bit float internally and export as 8 or 16-bit PNG; no per-channel format choice or 32-bit.",
+          "grade": "partial"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r021",
+      "position": 21,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Paint layers, fill layers and folders.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P22",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Layer types",
+      "grades": {
+        "c": {
+          "evidence": "Paint, Fill, Decal, Path, Mask, Filter and Group layers. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Paint, fill and filter layers and nested folders whose visibility, opacity and mask apply to their contents (passthrough blending only).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "No native layer stack confirmed; inferred only from single canvas fields. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r022",
+      "position": 22,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "32 blend modes including normal map combine.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P23",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Blending modes",
+      "grades": {
+        "c": {
+          "evidence": "18 blend modes in code, no normal map combine. Source: github.com/enums.h.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "All 32: normal, disable, replace, multiply, divide, inverse divide, darken, lighten, linear dodge, subtract, inverse subtract, difference, exclusion, signed addition, overlay, screen, linear burn, color burn, color dodge, soft light, hard light, vivid light, linear light, pin light, tint, saturation, color, value, the three normal map modes, and passthrough on folders. Each blends color and roughness, metallic and height; the normal map modes combine height, since normals come from height here. Measured against the formulas on 16-bit exports.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r023",
+      "position": 23,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Paste layers as live instances across texture sets.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P24",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Layer instancing",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Any layer, folders with everything inside, instanced into other texture sets; settings, mask generator, name, opacity, blend and visibility edits reach every copy, and a layer added to the source folder follows into each instance folder. As Painter documents, paint actions stay on the source set: a folder holding a red fill and a blue stroke, instanced from body.1001 into trim, gave trim the red fill (share 1.0) without the stroke (blue 0.0 against 0.017 on the source), a stroke on the trim copy was refused, and the folder's opacity change and a filter added inside it reached trim. Unlike Painter, settings can be edited from any copy rather than only the source, there is no cycle detection (moving an instance into its source folder is not refused) and no in-place same-set paste as instance.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r024",
+      "position": 24,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Flatten groups and export layers or masks to disk.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P25",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Layer flatten and merge",
+      "grades": {
+        "c": {
+          "evidence": "Merge down, duplicate and per-layer or mask export documented. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Flatten the whole stack or one folder (keeping its opacity and mask) into a paint layer, merge a paint or fill layer down, and export any layer (color, roughness, metallic, height with coverage in alpha) or layer mask as PNG. Normal-blend merges reproduce the viewport exactly; a non-normal top layer over empty pixels becomes normal paint; not undoable.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r025",
+      "position": 25,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "White, black, bitmap and color selection masks with mask effects.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P26",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Layer masks",
+      "grades": {
+        "c": {
+          "evidence": "Black, white and fill masks; invert, apply to parent, export. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "White, black and painted masks, bitmap masks over the UV layout, color selection from the baked ID map, generator masks that follow every bake, and a stack of up to 16 mask effects per mask: fill, generator, levels, invert, blur and compare mask, each with a blend mode (normal, multiply, add, subtract, lighten, darken, screen), opacity and visibility, edited in the layer properties or over MCP. Measured on a sphere: fill 0 hid the layer, levels mapped a 0.3 fill through 0.2 to 0.4 to the same strength as a half-opacity white fill, invert of white hid it, a hidden effect changed nothing, a from-top generator multiplied in kept 0.499 of the layer, blur 16 px raised the share of partial texels from 0.017 to 0.056, and comparing with a black mask hid it by multiply and kept it by lighten. Painted strokes always sit under the stack rather than as a movable paint effect; no anchor points or other filters inside masks.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r026",
+      "position": 26,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Stackable filters such as levels, blur and stylization.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P27",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Filter effects",
+      "grades": {
+        "c": {
+          "evidence": "Node-based Filter layers; set of filters not enumerated. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Filter layers stack and act on everything below through opacity and mask: blur and sharpen (every channel, kept inside UV islands), pixelate, levels (input and output black and white points), invert, posterize, brightness, contrast, hue, saturation, gamma and roughness or metallic offsets. No warp, Kuwahara or highpass, levels have no midtone or per-channel control, and filters cannot sit inside a mask (stacked mask effects are their own row).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r027",
+      "position": 27,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mask builder, AO, curvature and noise generators.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P28",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Procedural generators",
+      "grades": {
+        "c": {
+          "evidence": "Node-based procedural materials; generator library not verified. Source: armorpaint.org.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Ten generators for fill layers and masks: cavity (AO), edges (curvature), thickness, from top, light from a direction, position along a direction, 3D noise, dirt, metal edge wear, and a mask builder mixing AO, curvature and noise by weight; level, softness, invert and noise breakup on each. Fewer tuning parameters per generator than Painter's.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r028",
+      "position": 28,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Temporary mask limiting where paint lands.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P29",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Quick mask",
+      "grades": {
+        "c": {
+          "evidence": "Select tool draws a rectangular mask; Color ID and Picker make viewport masks. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Quick mask per texture set, toggled with T: edit it with strokes, fills and polygon fill (red overlay on protected areas), then every stroke and fill lands only where it allows; clear, allow all and invert.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r029",
+      "position": 29,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Layer presets that adapt to mesh curvature and AO.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P30",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Smart materials",
+      "grades": {
+        "c": {
+          "evidence": "No smart material system documented; materials are node graphs. Source: armorpaint.org.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Four built-in smart materials and saved ones in a workspace library, applied as fill and filter layer stacks whose generators follow curvature, AO, thickness and position from the bakes, browsed with smart masks in an asset grid with thumbnails (built-ins rendered by the app, saved ones captured from the viewport when saved), search and a material or mask filter. Any asset can be shared as a .fsasset.json file and imported into another workspace: Rusty iron exported with its 3 layers, re-imported under a new name and listed with its thumbnail. No Substance (.sbsar) materials, which are a proprietary format, and no online asset store.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r030",
+      "position": 30,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Effect presets that generate mesh-driven masks.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P31",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Smart masks",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Eight smart mask presets plus any layer's generator setup saved by name to the workspace library; applied to fill layers as their generator or to any other layer as a mask that follows every bake. Saved smart masks hold generator settings, not painted strokes.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r031",
+      "position": 31,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Fonts usable in brushes and projections.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P32",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Text resources",
+      "grades": {
+        "c": {
+          "evidence": "Text tool with font selection; drop a .ttf to change font. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Text in a built-in or loaded font (TTF, OTF, WOFF), bold or regular, becomes a brush tip, a screen stencil or a fill layer image projected like any fill. Single line only.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r032",
+      "position": 32,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Normal, AO, curvature, ID, position, thickness, height, bent normal.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P33",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Mesh map bakers",
+      "grades": {
+        "c": {
+          "evidence": "Bake node covers AO, curvature, normal, height, position, thickness, bent normal, IDs. Source: github.com/enums.h.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Every baker Painter lists: from a high-poly mesh tangent-space normal, ID, height, opacity, and ambient occlusion and bent normal from rays over the high-poly detail; from the paint mesh ambient occlusion, curvature, thickness, position and world normal. Curvature and thickness are not taken from the high-poly mesh, and the high-poly bake runs on the CPU in a worker.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Cycles bake exists; not documented in texture paint sources. Source: blender.org/5-2.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r033",
+      "position": 33,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Bake from high poly with cage and ray distance control.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P34",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "High to low poly bake with cage",
+      "grades": {
+        "c": {
+          "evidence": "Normal bake mode exists; high-to-low and cage not confirmed. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "High-poly bakes run through a distance cage (front and rear fractions of the mesh radius) or a custom cage file (the low mesh with its vertices moved, checked triangle for triangle), in a background worker. A 10 percent custom cage reproduced the 0.1 distance bake exactly on the normal map and within 0.02 of 255 on height, while a zero distance cage hit nothing; a cage missing one triangle is refused. No automatic cage (experimental in Painter).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r034",
+      "position": 34,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Fast GPU raytracing backend for bakes.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P35",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "GPU ray-traced baking",
+      "grades": {
+        "c": {
+          "evidence": "GPU ray-traced bake; AO, bent normal, thickness need an RT GPU. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Ambient occlusion and thickness can be ray traced on the GPU: a fragment pass per texel casts cosine-weighted rays through the mesh's BVH (stackless traversal over storage buffers), paced a few rows per frame so the GPU never stalls. On the torus knot, traced AO matched the depth-map AO (correlation 0.96) without its faceted streaks, and traced thickness was near-constant along the tube where the depth maps banded. Curvature, position and world normal still come from rasterization, the high-poly bake traces on the CPU in a worker, and 8 rays leave visible noise (more rays cost time).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r035",
+      "position": 35,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pair low and high poly by name suffix.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P36",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Match by mesh name",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Match by mesh name: low and high parts pair once _low/_high or _lo/_hi is removed, and rays only hit the matching part (cross-part ID texels went from 10,520 and 9,599 to 0 and 0 on two touching spheres). The suffixes are fixed rather than user-set.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r036",
+      "position": 36,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "HDR environment with exposure, rotation and blur.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P37",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Environment lighting",
+      "grades": {
+        "c": {
+          "evidence": "Custom .hdr maps with intensity, angle and blur. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "HDR environments (Radiance .hdr, equirectangular, run-length encoded or flat) light the viewport with exposure, rotation, background and background blur, or the built-in studio sky. Prefiltered by box blur rather than GGX convolution, and no shadows (not in Painter's row).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r037",
+      "position": 37,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Iray path tracer for in-app rendering.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P38",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Path-traced viewport",
+      "grades": {
+        "c": {
+          "evidence": "Path-traced viewport on Direct3D12, Vulkan and Metal. Source: armorpaint.org.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Progressive GPU path tracer for the viewport and screenshots over every texture set: GGX and Lambert with shadow rays to the studio lights, importance-sampled HDR lighting with multiple importance sampling, 1 to 12 bounces, opacity cut-outs and emissive, refining to 64 to 4096 samples and restarting on change, plus an optional denoiser guided by albedo, normals and depth. Measured on lavapipe on a knot: noise against the 64-sample image fell from 7.13 at 4 samples to 3.90 at 16; under an HDR at 24 samples, importance sampling cut local noise from 9.58 to 5.97 and the denoiser halved the error against a 128-sample image (5.52 to 2.80) with mean brightness unchanged (65.4 against 65.6); an emissive stroke lit 3.3 percent of pixels and an opacity stroke opened the same background share as the raster view (0.6884 against 0.6883). Render to file at any size up to 3840 by 3840 (a 640 by 360, 16-sample render was saved as a PNG of that size, its model share 0.246 matching the viewport's 0.312 scaled by the wider aspect) and thin-lens depth of field (aperture 0.8 with the focus pulled forward cut the silhouette gradient from 83.4 to 51.8); shadow rays pass through opacity cut-outs. Glass and subsurface through the extra channel: a transmission sphere under an HDR showed the refracted, inverted horizon (blue minus red in the lower middle 17.3 against 4.7 opaque), and a random-walk scattering sphere kept its brightness (mean 159 against 167 diffuse) while its darkest quarter turned redder (red over blue 1.68 against 1.61); the viewport post effects run on the traced image (grain raised corner noise from 1.25 to 8.98 without restarting samples). Limits: one of transmission or scattering per texture set, glass casts untinted shadows and no caustics, the scattering lobe replaces the specular lobe where chosen, a light-through-a-hole check found no measurable change, and offscreen renders skip post effects.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r038",
+      "position": 38,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Bloom, vignette, grain, tone mapping and color correction.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P39",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Post effects",
+      "grades": {
+        "c": {
+          "evidence": "Bloom, vignette, noise grain and .cube LUT grading; tone mapping not covered. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "All ten of Painter's post effects on the viewport and screenshots: depth of field (aperture and focus within the model's depth), bloom, glare streaks, lens flare ghosts and halo, chromatic aberration, vignette, sharpen, film grain, ACES-style tone mapping and color correction (brightness, contrast, saturation, temperature, tint). Effects run after tone mapping on the 8-bit image and there is one tone mapping curve; exports never change.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r039",
+      "position": 39,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Vulkan on Windows and Linux, Metal on Mac.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P40",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Modern GPU viewport backend",
+      "grades": {
+        "c": {
+          "evidence": "Direct3D12, Vulkan and Metal backends in source. Source: github.com/backends.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "wgpu 30 on WebGPU (Metal, Vulkan, Direct3D 12 underneath).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Backend enum has OpenGL, Metal, Vulkan; 5.2 default not verified. Source: github.com/GPU_platform_backend_enum.h.",
+          "grade": "partial"
+        }
+      },
+      "id": "formsurface.r040",
+      "position": 40,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "OpenColorIO 2 with ACES configs and display transform.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P41",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "OCIO and ACES",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "OpenColorIO 2.6 in the service: the ten built-in ACES CG and studio configs (ACES 1.3 to 2.1) or any .ocio file in the workspace, with every display, view and look listed and applied to the viewport, environment background, path-traced view and screenshots as a 65-point 3D LUT baked by OpenColorIO itself; fill images and HDR environments can be read in any color space of the config. Measured against OpenColorIO's own CPU processor on an HDR of known stripes: ACES 2.0 SDR (studio config), ACES 1.0 SDR Video (CG config) and Un-tone-mapped all matched within 0.7 of an 8-bit level, raster and path-traced alike, where the old built-in ACES fit was 54 levels off; an environment read as ACEScg matched within 0.42 on an in-gamut orange. An ACEScg working space, as in Painter's ACES mode: switching converts every painted layer (the exported base color map moved at most 1 level and returned exactly on switching back), and the saturated ACEScg blue that came out 28 levels off in a Rec.709 working space now matches OpenColorIO within 0.34; Rec.709 inputs in the ACEScg space match within 1.03, raster and path traced. Limits: base color maps export as sRGB-encoded Rec.709 rather than a chosen OCIO output space, filters work in whichever space is active, and switching clears undo.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r041",
+      "position": 41,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Set color space on imported textures and environments.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P42",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Per-resource color space override",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Every imported fill image, brush alpha, stencil, image mask and HDR environment is listed with its own color space (sRGB, Linear or Raw data) and is re-read when it changes: a linear-marked fill exported within 0.0001 of the encoded value, an sRGB-marked mask decoded within 0.6 of 255, and an sRGB-marked environment darkened the frame and switched back exactly. Three spaces, not an OCIO list (P41).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r042",
+      "position": 42,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Configurable file maps with packed channels.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P43",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Output templates and channel packing",
+      "grades": {
+        "c": {
+          "evidence": "Custom JSON presets with RGBA swizzle per texture slot. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Five built-in output templates plus templates built in the Export panel or over MCP, with any source per R, G, B and A (base color, normal OpenGL or DirectX, AO, roughness, smoothness, metallic, height, curvature, thickness, constants), saved to the workspace library and listed with the built-in ones. Sources are the built-in channels only.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r043",
+      "position": 43,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Ready presets for common engines and apps.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P44",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Engine export presets",
+      "grades": {
+        "c": {
+          "evidence": "Presets: Generic, Unreal, Unity, Minecraft, base_color, specular. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "13 presets: separate PBR maps, glTF 2.0, Unreal Engine, Unity HDRP, Unity URP, Unity Standard specular, Godot 4, Blender, Arnold, Redshift, USD Preview Surface, Sketchfab and PBR specular glossiness (diffuse and specular converted from base color and metallic, within 0.2 of 255). No Lens Studio, V-Ray, Corona, CryEngine or RenderMan presets, and no emissive or opacity channel outputs, since those channels are not painted (P19).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r044",
+      "position": 44,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PNG, TIFF, EXR, HDR, JPEG and PSD at 8 to 32 bit.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P45",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Export formats and bit depth",
+      "grades": {
+        "c": {
+          "evidence": "PNG, JPG and EXR at 8, 16, 32 bit; no TIFF or PSD listed. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "PNG 8 and 16 bit, TIFF 8, 16 and 32-bit float, OpenEXR 16-bit half and 32-bit float, Radiance HDR, JPEG and PSD 8, 16 and 32 bit, each read back by an outside decoder (tifffile, OpenEXR, OpenCV, psd-tools, Pillow); float files store base color linear. Values above 16-bit half precision are not available because layers are 16-bit float.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r045",
+      "position": 45,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Dilation of UV islands to avoid seam bleed.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P46",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Padding and dilation",
+      "grades": {
+        "c": {
+          "evidence": "Dilate radius and export padding; GPU dilation shader. Source: armorpaint.org/manual.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Painter's padding modes at export: infinite dilation, or a dilation width (0 to 256 texels) followed by transparent, a background color or a diffusion fill, computed from each texture set's UV islands.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "seam_bleed extends paint beyond UVs while painting only. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "partial"
+        }
+      },
+      "id": "formsurface.r046",
+      "position": 46,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Stream texture tiles to cap GPU memory.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P47",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Sparse virtual textures",
+      "grades": {
+        "c": {
+          "evidence": "Not covered by the ArmorPaint manual page or notes. Source: armorpaint.org/manual.",
+          "grade": "unknown"
+        },
+        "m": {
+          "evidence": "Paging at texture-set granularity: idle texture sets' layer stacks and undo history move out of GPU memory into the editor and back in when selected, exported or baked, automatically after each switch or on demand. Measured on the three-set sample at 1024 px with two layers each: paging out the two idle sets freed 256 MB of the 384 MB of layer storage, the viewport screenshot was identical (max difference 0), all 15 exported maps matched the pre-paging export exactly after paging back in, and a stroke undone on a set that had been paged out and in returned its base color to the pre-stroke map exactly. Not virtual texturing: whole stacks move rather than streamed tiles, composites stay resident, there is no budget that pages on its own, and paging in costs a full upload.",
+          "grade": "partial"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r047",
+      "position": 47,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "4K in-app channels, 8K export (page may be outdated).",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P48",
+        "k": "yes",
+        "mvm": true
+      },
+      "feature": "Maximum texture resolution",
+      "grades": {
+        "c": {
+          "evidence": "GPU painting up to 16K claimed. Source: armorpaint.org.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Up to 4096 px per texture set to work in, as in Painter, and an export size from 128 to 8192 (gated by the GPU's texture limit) that recomputes the stack at that size, one layer at a time since 0.41.0, with fills, generators and mask effects rendered natively and paint resampled, leaving the working set untouched. Exercised on lavapipe: on a seven-layer stack with a masked folder carrying a generator effect, a smart mask with levels and blur, a compare effect and a filter, a 1024 set exported at 2048 matched the same set resized to 2048 on all five maps exactly, the working export, viewport, undo and redo were unchanged afterwards, and 4096 ran from that stack in 262 s (0.40.0 ran out of memory at 4096 from two layers); repeated exports returned memory each time. 8192 needs about 12 GB and has not run anywhere yet, so the grade waits for the real-GPU pass.",
+          "grade": "partial"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r048",
+      "position": 48,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Embedded Python API with layer stack, export and baking modules.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P49",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Python scripting API",
+      "grades": {
+        "c": {
+          "evidence": "Scripting exists but in a minimal interpreted C variant, not Python. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "A Python API (formsurface_api) with project, textureset, layerstack, baking, export, resource and display modules over the same validated tools as the MCP server, run either beside the editor (./formsurface script, headless or not) or embedded in it: the Python panel runs scripts in the page through Pyodide, with the MCP tool definitions and their argument checks running unchanged on top of small in-page stand-ins, an event module (mesh_loaded, stroke_end, layer_stack_changed, texture_set_changed, export_finished, bake_finished), plugin buttons through ui.add_button, and a runner for every script in workspace/scripts. Measured in the editor: a script loaded a sample, added a fill, exported 5 maps, had an out-of-range brush size refused with the same message as MCP, saw mesh_loaded, export_finished and stroke_end events, and listed 56 tools; a plugin from the scripts folder added a button whose click read the layer stack. Plugins are run on demand rather than at start-up, the panel is one console rather than dockable plugin widgets, and the first run loads the interpreter (about 25 s on the software GPU test machine). 56 MCP tools drive the editor (image import and color space, post effects, custom bake cages, all blend modes, levels, posterize and pixelate filters, high-poly AO rays, merge and flatten, layer export, environment, smart masks, export templates and formats, mesh load, 2D view, paths, text resources, layer instances, texture sets, UV tiles, mask sources, clone, flatten, mesh export, layers, folders, fills, polygon fill, masks, quick mask, filters, bakes, smart materials, brush, camera, strokes, undo, screenshot, export templates).",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Full Python bpy; ImagePaint exposed via RNA. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "full"
+        }
+      },
+      "id": "formsurface.r049",
+      "position": 49,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CLI for mesh update, baking, export and remote scripting.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "id": "P50",
+        "k": "yes",
+        "mvm": false
+      },
+      "feature": "Command line batch",
+      "grades": {
+        "c": {
+          "evidence": "CLI flags --script, --export-textures, --export-mesh, --api; no bake flag. Source: armorpaint.org/manual.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "./formsurface batch (JSON steps) and ./formsurface script (Python) run from a terminal; with --headless they start the service, the editor and a windowless Chrome, Chromium or Edge, run, and stop everything. Verified from a cold start: load mesh, bake, smart mask and export finished with exit 0, the albedo carried the masked fill on 33 percent of texels, and nothing was left running. Remote scripting goes through the same service. The editor still runs in a browser underneath; on Linux it uses a virtual display because Chrome's own headless mode failed texture readback on a software GPU.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Blender manual bodies did not render; not confirmed in RNA source. Source: github.com/rna_sculpt_paint.cc.",
+          "grade": "unknown"
+        }
+      },
+      "id": "formsurface.r050",
+      "position": 50,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Agents drive the open editor over MCP",
+      "grades": {
+        "c": {
+          "evidence": "No MCP server or agent bridge in the manual or repository; scripting is in-app plugins.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "53 formsurface_* tools on MCP SDK 2.3.0 over stdio, relayed to the editor the person has open (Agent link, off by default), and the same tools from ./formsurface batch scripts; mesh load, 2D view, paths, text resources, layer instances, texture sets, UV tiles, mask sources, clone, flatten, mesh export, strokes, polygon fill, quick mask, filters, layers, folders, fills, masks, bakes, smart materials, brush, material, camera, undo, screenshot and templated export, with the service's error text passed back to the agent.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Python scripting inside Blender; no MCP server ships with it.",
+          "grade": "none"
+        }
+      },
+      "id": "formsurface.r051",
+      "position": 51,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Runs in a web browser",
+      "grades": {
+        "c": {
+          "evidence": "Builds for WASM and WebGPU are part of the iron engine targets (github.com/armory3d/armorpaint).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Rust engine compiled to WebAssembly on WebGPU; the editor is a Vite page on localhost.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "Desktop application only.",
+          "grade": "none"
+        }
+      },
+      "id": "formsurface.r052",
+      "position": 52,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 6,
+      "confidence": "",
+      "dist": false,
+      "extra": {
+        "k": "none"
+      },
+      "feature": "Open-source license",
+      "grades": {
+        "c": {
+          "evidence": "zlib-style license in the repository (the GitHub API reports it as unrecognised).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Apache-2.0.",
+          "grade": "full"
+        },
+        "u": {
+          "evidence": "GPL v2 or later.",
+          "grade": "full"
+        }
+      },
+      "id": "formsurface.r053",
+      "position": 53,
+      "scored": false,
+      "sources": []
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Substance 3D Painter",
+      "note": "verified baseline"
+    },
+    "h1": "FormSurface, ArmorPaint and Blender, measured against Substance 3D Painter",
+    "rows": [
+      {
+        "full": 45,
+        "key": "m",
+        "n": 50,
+        "name": "FormSurface",
+        "none": 0,
+        "partial": 5,
+        "pts": 47.5
+      },
+      {
+        "full": 17,
+        "key": "c",
+        "n": 50,
+        "name": "ArmorPaint",
+        "none": 0,
+        "partial": 20,
+        "pts": 27.0
+      },
+      {
+        "full": 4,
+        "key": "u",
+        "n": 50,
+        "name": "Blender",
+        "none": 0,
+        "partial": 5,
+        "pts": 6.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "FormSurface was rebuilt from a clean tree after an earlier build graded itself 100 percent against acceptance sentences it wrote for itself. Every row below is one capability Adobe documents for Substance 3D Painter 12.1.5, fifty in all. FormSurface 0.41.0 was graded from its running build: strokes painted, maps exported and viewports read back in Chromium on WebGPU. ArmorPaint was graded from its manual and repository; Blender from its source tree and release notes, and left not verified where its manual could not be read. Revision 40 streams export compositing layer by layer; the resolution row stays partial until 8192 runs on a real GPU.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v0.41.0 (2026-10-12), Apache-2.0, Rust engine on wgpu in WebAssembly, TypeScript and Vite editor, FastAPI service and MCP server",
+          "heading": "FormSurface"
+        },
+        {
+          "body": "1.0 (tag 26.09), zlib-style license, C on the iron engine with Direct3D 12, Vulkan, Metal and WebGPU",
+          "heading": "ArmorPaint"
+        },
+        {
+          "body": "5.2.2 LTS texture paint, GPL v2 or later, C and C++ with OpenGL, Metal and Vulkan",
+          "heading": "Blender"
+        },
+        {
+          "body": "12.1.5 (15 September 2026), proprietary, the reference",
+          "heading": "Substance 3D Painter"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Painting works the way Painter's does: stamps land on the 3D surface and are written into UV textures on the GPU, with Painter's four brush alignments, round, square, spray and image tips, stencils, jitter, lazy mouse, mirror and radial symmetry, four painted channels, layers with eight blend modes, undo, and an MCP server that lets agents paint in the open editor. Fill layers, painted masks, baking from the mesh and from a high-poly mesh, generators, filter layers and smart materials now exist; texture sets, UDIMs, color management and a real asset library do not.",
+          "heading": "FormSurface: the painting core is right, and layered texturing has started"
+        },
+        {
+          "body": "Fill, decal, mask, filter and group layers, 13 bake types, UDIM atlases and export presets, on its own C engine across desktop, mobile and the web. 13 rows could not be confirmed from its manual and are shown as not verified.",
+          "heading": "ArmorPaint: the closest open rival, with the texturing stack FormSurface lacks"
+        },
+        {
+          "body": "Projection painting with occlusion, stencils and clone, and Cycles baking; its lane is mostly not verified because its manual pages did not load through the tools used, so its score understates it.",
+          "heading": "Blender: a capable texture painter whose documentation could not be read here"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "FormSurface went from 0.40.0 to 0.41.0. The rival columns are unchanged.",
+      "title": "What changed since revision 39"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means the Painter workflow can be done at production resolution. Partial means a narrower version exists. None means it was not found. Not verified means the rival's documentation could not be read for that row; it scores nothing and is not the same as none. Each Painter cell describes the capability as Adobe documents it.",
+      "title": "Parity with Painter, line by line"
+    },
+    {
+      "id": "ultramock",
+      "shape": "text",
+      "text": "These were graded from their own pages and source trees under the verified-sourcing rules: no wikis, forums or AI summaries, single-source claims flagged. 3DCoat and Mari are commercial and appear here rather than in the lanes because too few of their rows could be verified.",
+      "title": "Blender, 3DCoat and Mari, sourced rather than traced"
+    },
+    {
+      "id": "ultramock-ufacts",
+      "items": [
+        {
+          "body": "Blender 5.2.2 LTS paints in 3D with projection, occlusion, backface and normal-falloff options, stencil and clone, and bakes with Cycles. Its node-based materials are not a layer stack in Painter's sense.",
+          "heading": "Blender texture paint",
+          "meta": "blender.org release notes; source tree rna_sculpt_paint.cc"
+        },
+        {
+          "body": "Commercial. Adds GPU node texturing, procedural smart materials, masks and filters and 30 channels; graded on 12 of 50 rows from its own pages, the rest not verifiable.",
+          "heading": "3DCoat 2026.11",
+          "meta": "3dcoat.com; single-source"
+        },
+        {
+          "body": "Commercial (Foundry). Node graph and layers, smart masks, the Bakery, up to 32K per UDIM, Python scripting; graded on 15 of 50 rows.",
+          "heading": "Mari 7.5v2",
+          "meta": "foundry.com; single-source"
+        }
+      ],
+      "shape": "cards",
+      "title": "Blender, 3DCoat and Mari, sourced rather than traced"
+    },
+    {
+      "id": "merit",
+      "shape": "text",
+      "text": "How each paints, stores and automates. FormSurface rows are read from its code and from runs in Chromium on WebGPU over a software Vulkan driver; ArmorPaint rows from its repository and manual.",
+      "title": "Engine and platform"
+    },
+    {
+      "columns": [
+        "Area",
+        "ArmorPaint",
+        "FormSurface"
+      ],
+      "id": "merit-meritrows",
+      "rows": [
+        [
+          "How a stroke reaches the texture",
+          "Painting renders the mesh in UV space and tests each texel's world position against the brush with a depth comparison (make_paint.c), the published projection-painting method.",
+          "The same method on wgpu: a UV-space paint pass with world-space stamps, view-depth occlusion, facing and backface tests, accumulated in a stroke mask and applied over a per-stroke snapshot. Verified through exported maps and viewport readback, not yet on a real GPU."
+        ],
+        [
+          "Engine and GPU",
+          "C on its own iron engine, with Direct3D 12, Vulkan, Metal and WebGPU back ends.",
+          "Rust on wgpu 30 compiled to WebAssembly and run on WebGPU; the editor never paints, it forwards pointer samples."
+        ],
+        [
+          "Texture storage",
+          "Layer textures per channel; 8, 16 and 32 bit project formats.",
+          "Three 16-bit float textures per layer (color, values, per-channel coverage), composited and dilated on the GPU; exports 8-bit PNG only."
+        ],
+        [
+          "Automation",
+          "Plugins and a Scripts tab in a minimal C variant, plus command-line flags.",
+          "An MCP server whose tools drive the same engine calls a person uses, so agent strokes are undoable and visible in the panels; no scripting language yet."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Statements in an earlier build or an earlier revision of this page that the evidence contradicts.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "The previous build graded itself full on 92 of 92 rows, each against an acceptance sentence it wrote for itself and observed on 32 to 64 pixel fixtures. Its brush stamped flat circles in UV space through an HTTP round trip per stroke and broke strokes at every UV seam. The repository was rebuilt from v0.1.0 and every row here is graded against Adobe's documentation instead.",
+          "heading": "FormSurface 0.2.0 (the earlier build): 'Substance Painter parity 100%'",
+          "meta": "formsurface_v0.2.0 (previous build) native/src/painting.rs, frontend/src/main.ts, .docs/research/parity.json"
+        },
+        {
+          "body": "The first FormSurface page used its own layout and no frame bridge, so it neither looked nor behaved like the other comparisons. This revision is built on the same page as FormCut's comparison.",
+          "heading": "This page, revision 1: a page unlike the others in the tracker",
+          "meta": "FormAI-Parity-Matrix-consolidated.html, PAGES.surface"
+        },
+        {
+          "body": "Blender's manual pages could not be read through the fetch tools used here, so most Blender cells are graded from its source tree or left not verified. Not verified scores no points and is not the same as none; Blender's real coverage is higher than its lane shows.",
+          "heading": "Rival cells marked not verified",
+          "meta": "rivals_and_tech.md; parity.json"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "capcut",
+      "shape": "text",
+      "text": "The gaps that decide whether FormSurface can stand in for Painter on a real asset.",
+      "title": "What Painter still has that FormSurface does not"
+    },
+    {
+      "id": "capcut-capfacts",
+      "items": [
+        {
+          "body": "Painter stacks generators, filters and paint inside one mask. FormSurface drives fill layers with four generators and has filter layers, painted masks and folders, but each mask is a single painted texture with no effects of its own, and folders only pass through.",
+          "heading": "Effect stacks"
+        },
+        {
+          "body": "Painter bakes ten mesh maps from the high-poly mesh with automatic or custom cages and matches parts by name. FormSurface bakes normal and ID from the high-poly mesh with cage distances, and AO, curvature and thickness from the paint mesh only.",
+          "heading": "Baking depth"
+        },
+        {
+          "body": "Painter ships hundreds of smart materials, masks, alphas and environments with a browser. FormSurface ships four smart materials and five smart masks, plus whatever the person saves.",
+          "heading": "The asset library"
+        },
+        {
+          "body": "FormSurface paints one layer stack across a material's UDIM tiles, but every tile uses the project texture size, and OCIO or ACES pipelines are absent.",
+          "heading": "Per-tile resolution and color management"
+        }
+      ],
+      "shape": "cards",
+      "title": "What Painter still has that FormSurface does not"
+    },
+    {
+      "id": "site",
+      "shape": "text",
+      "text": "How agents reach FormSurface, as built in 0.41.0.",
+      "title": "Agents and automation"
+    },
+    {
+      "id": "site-sitefacts",
+      "items": [
+        {
+          "body": "The editor connects to the local service over a WebSocket only when the person presses Agent link; until then every tool answers with that instruction. Commands run through the same controls a person uses, so panels show what an agent changed and Ctrl+Z undoes it.",
+          "heading": "Agent link",
+          "meta": "frontend/src/ui/agent-link.ts; backend/app/main.py /api/live, /api/agent"
+        },
+        {
+          "body": "mcp/server.py on MCP SDK 2.3.0 (MCPServer, stdio), started by ./formsurface mcp and registered in .mcp.json; 53 formsurface_* tools with bounded parameters; mcp/batch.py runs them from JSON scripts. Before 0.9.0 the SDK masked the service's error text; tools now raise ToolError so agents read the fix.",
+          "heading": "MCP server",
+          "meta": "mcp/server.py; .mcp.json"
+        },
+        {
+          "body": "formsurface-painting teaches agents the order of work; formsurface-harness routes development work. Both pass the god-tier validator with 0 FAIL and 0 WARN.",
+          "heading": "Skills",
+          "meta": ".claude/skills; .agents/skills"
+        }
+      ],
+      "shape": "cards",
+      "title": "Agents and automation"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Ordered by how much of Painter each item unlocks. High means a gap that stops FormSurface texturing a production asset.",
+      "title": "Where FormSurface can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "Each layer and its masks are rebuilt at the export size just before their composite pass, so export memory follows the size, not the layer count.",
+          "heading": "Streamed export compositing",
+          "meta": "Closed · native/fs-engine/src/gpu.rs composite_scaled, scaled_mask, effects_into, rasterize_set"
+        },
+        {
+          "body": "The active set's stack is rebuilt at the export size beside the working one, fills and generators re-rendered, exported, and swapped back untouched.",
+          "heading": "Export at another size",
+          "meta": "Closed · native/fs-engine/src/gpu.rs export_scale_begin, export_scale_end; native/fs-engine/src/lib.rs export_size_begin; frontend/src/main.ts renderMaps"
+        },
+        {
+          "body": "Slots 2 and 3 carry named grayscale channels beside the extra channel through paint, fill, composite, merge, flatten, undo, resize, paging, the 2D view and export.",
+          "heading": "Two more user channels per set",
+          "meta": "Closed · native/fs-engine/src/gpu.rs aux, set_aux_roles; native/fs-engine/src/shaders.rs APPLY, COMPOSITE over(); frontend/src/main.ts setUserChannel"
+        },
+        {
+          "body": "Layer stacks and undo history of idle texture sets move out of GPU memory and come back on selection, export or bake, with the viewport unchanged.",
+          "heading": "Texture set paging",
+          "meta": "Closed · native/fs-engine/src/gpu.rs page_out, page_out_finish, page_in; frontend/src/main.ts pageOutIdle"
+        },
+        {
+          "body": "Painting, compositing and shading can run in ACEScg: inputs convert in, painted layers convert on switch, views and exports convert out.",
+          "heading": "ACEScg working space",
+          "meta": "Closed · native/fs-engine/src/gpu.rs set_working_space, working_color; native/fs-engine/src/shaders.rs COLOR_MATRIX, to_display_space, decode_image; frontend/src/main.ts setWorkingSpace"
+        },
+        {
+          "body": "The service runs OpenColorIO on the viewport's linear values and the editor applies each display view as a 3D LUT; resources can be read in any config color space.",
+          "heading": "OpenColorIO configs, views and color spaces",
+          "meta": "Closed · backend/app/ocio.py; native/fs-engine/src/shaders.rs ENV_COMMON view_transform; native/fs-engine/src/lib.rs set_display_lut; frontend/src/main.ts applyOcio"
+        },
+        {
+          "body": "Transmission and scattering extra-channel roles: refraction at index 1.5 with rough microfacets, a random walk inside closed meshes with its own light sampling at the exit, and the post chain on the traced view.",
+          "heading": "Glass and subsurface in the path tracer",
+          "meta": "Closed · native/fs-engine/src/shaders.rs PATH; native/fs-core/src/document.rs ExtraRole; native/fs-engine/src/gpu.rs encode_post"
+        },
+        {
+          "body": "The path tracer renders the current view offscreen at a chosen size and saves a PNG; a thin lens gives depth of field; shadow rays pass through cut-outs.",
+          "heading": "Path render to file and depth of field",
+          "meta": "Closed · native/fs-engine/src/lib.rs path_render_begin, path_render_read; native/fs-engine/src/gpu.rs path_read; native/fs-engine/src/shaders.rs PATH cut and lens"
+        },
+        {
+          "body": "HDR lighting is importance-sampled from a luminance distribution and combined with BRDF sampling by MIS; an a-trous filter guided by first-hit albedo, normal and depth cleans low sample counts.",
+          "heading": "Path tracer sampling and denoise",
+          "meta": "Closed · native/fs-engine/src/shaders.rs PATH env_pick, PATH_FILTER; native/fs-engine/src/gpu.rs set_environment, encode_path"
+        },
+        {
+          "body": "A progressive GPU path tracer over the BVH with every texture set's paint, studio lights with shadow rays or the HDR, up to 12 bounces, refining to a sample count and restarting on change.",
+          "heading": "Path-traced viewport",
+          "meta": "Closed · native/fs-engine/src/shaders.rs PATH, PATH_GATHER, PATH_SHOW; native/fs-engine/src/gpu.rs path_reset, path_sample; native/fs-core/src/bvh.rs gpu_attributes"
+        },
+        {
+          "body": "Each texture set can add opacity, ambient occlusion, emissive or a named user channel, carried through painting, fills, merging, export and the viewport.",
+          "heading": "Per-set extra channel and a user channel",
+          "meta": "Closed · native/fs-engine/src/shaders.rs APPLY, FILL, COMPOSITE, MERGE, EXPORT, VIEW; native/fs-engine/src/lib.rs set_extra_channel"
+        },
+        {
+          "body": "Smart materials and masks in a thumbnail grid with search, and shareable .fsasset.json files.",
+          "heading": "Smart asset browser and shared asset files",
+          "meta": "Closed · frontend/src/ui/asset-browser.ts; frontend/src/assets/smart; backend/app/main.py thumbnails"
+        },
+        {
+          "body": "The formsurface_api package and the MCP tool definitions run inside the page through Pyodide, with events and plugin buttons.",
+          "heading": "Python embedded in the editor",
+          "meta": "Closed · frontend/src/ui/python.ts; frontend/src/python; backend/app/main.py /api/scripts"
+        },
+        {
+          "body": "Each mask takes an ordered stack of fill, generator, levels, invert, blur and compare effects, each with a blend mode and opacity.",
+          "heading": "Mask effect stacks",
+          "meta": "Closed · native/fs-engine/src/gpu.rs run_effects; native/fs-engine/src/shaders.rs MASK_FX; frontend/src/ui/mask-effects.ts"
+        },
+        {
+          "body": "Each set or tile picks its own size; its layers are resampled and exports, bakes and mesh export follow it.",
+          "heading": "Per texture set and per UV tile resolution",
+          "meta": "Closed · native/fs-engine/src/gpu.rs resize_current, fit_shared; native/fs-engine/src/shaders.rs RESAMPLE"
+        },
+        {
+          "body": "Paint layers and folders instance across texture sets, new layers in a source folder follow, and paint actions stay on the source.",
+          "heading": "Instancing for every layer kind and folders",
+          "meta": "Closed · native/fs-engine/src/lib.rs instance_into, replicate_into_instances, instance_copy"
+        },
+        {
+          "body": "A planar projection bent by a draggable 4 by 4 grid, and an image sequence spread over a material's UDIM tiles by name.",
+          "heading": "Warp and Fill (match per UV tile) projections",
+          "meta": "Closed · native/fs-engine/src/shaders.rs FILL unwarp; native/fs-engine/src/gpu.rs tile_patterns; native/fs-engine/src/lib.rs set_fill_image_tile, projection_plane_at"
+        },
+        {
+          "body": "The path tool lays an even strip shaped by hardness or the brush alpha, or fills its outline, on the visible surface or in the 2D view.",
+          "heading": "Path ribbon and filled modes, draggable points",
+          "meta": "Closed · native/fs-engine/src/shaders.rs PATH_COVER; native/fs-engine/src/lib.rs path_cover; frontend/src/ui/path.ts ribbonCover, filledCover"
+        },
+        {
+          "body": "Source polygons read from OBJ and PLY drive polygon fill and OBJ faces, and exported meshes can carry the painted height as geometry.",
+          "heading": "True polygon fill and n-gon, tessellated and displaced mesh export",
+          "meta": "Closed · native/fs-core/src/regions.rs polygon_loop; native/fs-engine/src/lib.rs set_polygons, mesh_obj_with; frontend/src/engine/meshes.ts polygonIds"
+        },
+        {
+          "body": "AO and thickness traced per texel on the GPU, and all texture sets carried and reprojected when the mesh changes.",
+          "heading": "GPU ray-traced baking and every set through a mesh reload",
+          "meta": "Closed · native/fs-engine/src/shaders.rs TRACE; native/fs-core/src/bvh.rs gpu_buffers; native/fs-engine/src/gpu.rs upload_mesh"
+        },
+        {
+          "body": "Batch and Python runs with nothing open, painting that follows a reloaded mesh, and four display transforms.",
+          "heading": "Headless batch, mesh reload reprojection, view transforms",
+          "meta": "Closed · mcp/headless.py; native/fs-core/src/bake.rs reproject_map; native/fs-engine/src/shaders.rs REPROJECT, view_transform"
+        },
+        {
+          "body": "USD, PLY and Collada meshes, a Resources panel with a color space per import, and Python scripting over the validated tools.",
+          "heading": "USD import, per-resource color space, a Python API",
+          "meta": "Closed · frontend/src/engine/meshes.ts parseScene; frontend/src/main.ts resources; mcp/formsurface_api"
+        },
+        {
+          "body": "Painter's ten viewport post effects, cage files for high-poly bakes, and 13 export presets including specular glossiness.",
+          "heading": "Post effects, custom bake cages, renderer and engine presets",
+          "meta": "Closed · native/fs-engine/src/shaders.rs POST, BLOOM; native/fs-core/src/bake.rs cage_ray; frontend/src/ui/export-templates.ts"
+        },
+        {
+          "body": "Painter's full blend list on every channel, four more filters, and height, opacity, AO and bent normal from the high-poly mesh.",
+          "heading": "Every blend mode, levels and posterize filters, high-poly AO and bent normal",
+          "meta": "Closed · native/fs-engine/src/shaders.rs BLEND, COMPOSITE; native/fs-core/src/bake.rs bake_high_matched"
+        },
+        {
+          "body": "Layer-stack housekeeping like Painter's, a layer clone source, and a 2D view that takes fills and paths.",
+          "heading": "Merge, folder flatten, layer export, clone from a layer, 2D tools",
+          "meta": "Closed · native/fs-engine/src/shaders.rs MERGE, LAYER_EXPORT, APPLY; native/fs-engine/src/lib.rs merge_down, flatten_folder"
+        },
+        {
+          "body": "Image-based lighting with rotation and background blur, ten generators with a mask builder, and smart masks saved from any layer.",
+          "heading": "HDR environments, generator library, saved smart masks",
+          "meta": "Closed · native/fs-engine/src/gpu.rs set_environment; shaders.rs ENV_COMMON, BACKGROUND, FILL; frontend/src/ui/hdr.ts"
+        },
+        {
+          "body": "Six file formats up to 32-bit float, Painter's padding modes, and an output template editor with a saved library.",
+          "heading": "Export formats, padding modes, saved templates",
+          "meta": "Closed · frontend/src/ui/image-formats.ts, padding.ts, template-editor.ts; backend/app/main.py /api/templates"
+        },
+        {
+          "body": "Paint the UV layout directly, stroke curves through surface points, and use text as brush, stencil or fill.",
+          "heading": "2D view, path tool, text resources",
+          "meta": "Closed · native/fs-engine/src/lib.rs push_uv_stamp, flat_matrix; frontend/src/ui/path.ts, text.ts"
+        },
+        {
+          "body": "Name-matched high-poly bakes, JSON batch scripts over the MCP tools, and fill and filter instances across texture sets.",
+          "heading": "Match by name, batch runner, layer instancing",
+          "meta": "Closed · native/fs-core/src/bvh.rs raycast_filter; mcp/batch.py; native/fs-engine/src/lib.rs propagate"
+        },
+        {
+          "body": "OBJ export with UDIM UVs, an aligned clone tool, stack flatten and mask export.",
+          "heading": "Mesh export, clone, flatten",
+          "meta": "Closed · native/fs-engine/src/lib.rs mesh_obj, flatten_stack; shaders.rs APPLY"
+        },
+        {
+          "body": "One stack across a material's tiles; image, ID color and generator masks.",
+          "heading": "UV tiles workflow and mask sources",
+          "meta": "Closed · native/fs-engine/src/lib.rs relay, mask_*"
+        },
+        {
+          "body": "A temporary mask that limits painting, and spatial filters on every channel.",
+          "heading": "Quick mask, blur and sharpen",
+          "meta": "Closed · native/fs-engine/src/gpu.rs paint, quick_*; shaders.rs COMPOSITE"
+        },
+        {
+          "body": "Four fill modes, 16-bit PNG, the high-poly bake in a worker.",
+          "heading": "Polygon fill, 16-bit export and a background bake",
+          "meta": "Closed · native/fs-core/src/regions.rs; frontend/src/engine/bake-worker.ts"
+        },
+        {
+          "body": "Nested passthrough folders; five export presets and custom channel packing.",
+          "heading": "Folders and output templates",
+          "meta": "Closed · native/fs-core/src/document.rs tree_order; frontend/src/ui/export-templates.ts"
+        },
+        {
+          "body": "One texture set per material and per UDIM tile with its own stack, bakes and maps.",
+          "heading": "Texture sets and UDIM tiles",
+          "meta": "Closed · native/fs-core/src/sets.rs; native/fs-engine/src/gpu.rs select_set"
+        },
+        {
+          "body": "Normal and ID through a cage; four smart materials, a saved library and five smart masks.",
+          "heading": "High-to-low baking and smart materials",
+          "meta": "Closed · native/fs-core/src/bake.rs; frontend/src/ui/smart.ts"
+        },
+        {
+          "body": "AO, curvature, thickness, position and world normal; cavity, edge, thin and top generators; color and value filters.",
+          "heading": "GPU baking, generators and filter layers",
+          "meta": "Closed · native/fs-engine/src/gpu.rs bake_maps; shaders.rs BAKE_*, FILL, COMPOSITE"
+        },
+        {
+          "body": "Five projections, four procedural patterns and image fills; white or black masks painted with the brush.",
+          "heading": "Fill layers with projections and layer masks",
+          "meta": "Closed · native/fs-engine/src/gpu.rs fill_layer_content; shaders.rs FILL, APPLY_MASK"
+        },
+        {
+          "body": "World-space stamps written into UV textures on the GPU; strokes keep their size and cross seams.",
+          "heading": "Paint on the 3D surface, not in UV space",
+          "meta": "Closed · native/fs-engine/src/gpu.rs paint; shaders.rs PAINT"
+        },
+        {
+          "body": "Moved five rows to full in 0.3.0.",
+          "heading": "Painter's brush alignments, tips, stencils, jitter, lazy mouse and symmetry",
+          "meta": "Closed · native/fs-engine/src/lib.rs push_stamp"
+        },
+        {
+          "body": "MCP server, relay and Agent link.",
+          "heading": "Agents can drive the editor",
+          "meta": "Closed · mcp/server.py; backend/app/main.py"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSurface can improve · Closed since the rebuild"
+    },
+    {
+      "id": "improve-imp-capcut",
+      "items": [
+        {
+          "body": "Stack generators, filters and paint inside one mask.",
+          "heading": "Effects inside masks",
+          "meta": "Medium · P26"
+        },
+        {
+          "body": "Resolution and channel lists per texture set and per UDIM tile.",
+          "heading": "Per-set and per-tile settings",
+          "meta": "Medium · P01, P02"
+        },
+        {
+          "body": "Choose 8, 16 or 32 bit and gray or RGB per channel, and add renamable channels.",
+          "heading": "Per-channel formats and user channels",
+          "meta": "Medium · P20, P21"
+        },
+        {
+          "body": "Normal, height, opacity, AO and bent normal already come from the detailed mesh; curvature and thickness still come from the low one.",
+          "heading": "Curvature and thickness from the high-poly mesh",
+          "meta": "Low · P33"
+        },
+        {
+          "body": "Instance paint layers and folders across texture sets.",
+          "heading": "Paint-layer instances",
+          "meta": "Low · P24"
+        },
+        {
+          "body": "Load an OpenColorIO config for working space, views and looks; four built-in view transforms exist.",
+          "heading": "OCIO configs",
+          "meta": "Low · P41"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSurface can improve · Missing against Painter"
+    },
+    {
+      "id": "improve-imp-concat",
+      "items": [
+        {
+          "body": "ArmorPaint has decal layers.",
+          "heading": "Decal layers",
+          "meta": "Medium · P07"
+        },
+        {
+          "body": "ArmorPaint ships 13 bake types; FormSurface bakes 11 (six from the high-poly mesh, five from the paint mesh).",
+          "heading": "More bakers",
+          "meta": "Low · P33"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSurface can improve · Missing against ArmorPaint"
+    },
+    {
+      "id": "improve-imp-change",
+      "items": [
+        {
+          "body": "Every capture so far came from Chromium on a software Vulkan driver; frame time, stroke latency and readbacks need a run on the owner's machine.",
+          "heading": "Run the full check on a real GPU",
+          "meta": "Medium · TEST_PLAN.md"
+        },
+        {
+          "body": "The high-poly bake already runs in a worker; move the whole engine to one with an OffscreenCanvas so panels never wait on the GPU.",
+          "heading": "Engine in a Worker",
+          "meta": "Low · frontend/src/main.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSurface can improve · Should change"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "Ribbon and filled path modes with movable points, and polygon fill on the original quads and n-gons kept from import.",
+          "heading": "Path modes and true polygon fill",
+          "meta": "Low · P12, P13"
+        },
+        {
+          "body": "Symmetry, the stencil and strokes across UDIM tiles in the 2D view.",
+          "heading": "2D view across tiles",
+          "meta": "Low · P09"
+        },
+        {
+          "body": "A clone source aligned on the surface rather than in UV space, so sources on other islands land undistorted.",
+          "heading": "Clone in world space",
+          "meta": "Low · P11"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormSurface can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Rows. Fifty capabilities, each taken from a page of Adobe's Substance 3D Painter documentation and linked from the research inventory in the planning sidecar. No row was written from FormSurface's own feature list.\n\nFormSurface. Graded from the 0.41.0 build: the engine compiled to WebAssembly and run in Chromium on WebGPU over lavapipe, strokes painted by hand and through the agent relay, maps exported and viewports read back. A real GPU run is still owed; frame time and stroke latency are unmeasured.\n\nRivals. ArmorPaint from its manual and repository; Blender from its source tree and release notes. Cells that could not be confirmed are marked not verified and score nothing.\n\nScoring. The first chart and each card's first score count Painter's rows: full is one point, partial half. The second chart counts the capabilities Painter lacks the same way. Both are shares of a feature list, not quality scores.",
+      "title": "Method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled 2026-10-12. formsurface_v0.41.0.zip read and run; Substance 3D Painter 12.1.5 documentation, ArmorPaint 1.0 and Blender 5.2.2 sources as listed above.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Adobe's user guide; every row's Painter side.",
+      "publisher": "",
+      "tag": "U1",
+      "title": "Substance 3D Painter documentation",
+      "url": "https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/home"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Primary source for ArmorPaint's cells.",
+      "publisher": "",
+      "tag": "U2",
+      "title": "ArmorPaint manual",
+      "url": "https://armorpaint.org/manual"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Engine, targets and the paint shader.",
+      "publisher": "",
+      "tag": "U3",
+      "title": "ArmorPaint repository",
+      "url": "https://github.com/armory3d/armorpaint"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Paint options as Blender defines them.",
+      "publisher": "",
+      "tag": "U4",
+      "title": "Blender source, paint RNA",
+      "url": "https://github.com/blender/blender/blob/main/source/blender/makesrna/intern/rna_sculpt_paint.cc"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Self-reported features.",
+      "publisher": "",
+      "tag": "U5",
+      "title": "3DCoat",
+      "url": "https://3dcoat.com/"
+    },
+    {
+      "date_read": "",
+      "kind": "",
+      "note": "Self-reported features.",
+      "publisher": "",
+      "tag": "U6",
+      "title": "Mari",
+      "url": "https://www.foundry.com/products/mari"
+    }
+  ],
+  "tested_version": "0.41.0",
+  "title": "FormSurface 0.41.0, ArmorPaint and Blender against Substance 3D Painter: a comparison, revision 40"
+}

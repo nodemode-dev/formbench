@@ -1,0 +1,460 @@
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core import lifecycle
+from app.core.db import create_all, iso, new_session, now
+from app.engine.commands import CommandError, Ctx, command
+from app.models.account import Account
+from app.models.parity import GRADES, Comparison, GradeProposal, Product, Row, RowRevision, Source
+from app.parity import importer, tracker
+
+GROUPS = ("adobe", "other", "active")
+GROUP_RANK = {g: i for i, g in enumerate(importer.GROUP_TITLES)}
+
+
+class Snapshot:
+    def __init__(self, db: Session):
+        self.products = list(db.scalars(select(Product)))
+        self.products.sort(key=lambda p: (tracker.GROUP_ORDER.index(p.ranker_group) if p.ranker_group in tracker.GROUP_ORDER else 9, p.sort, p.id))
+        self.comps = {c.product_id: c for c in db.scalars(select(Comparison))}
+        self.rows: dict[str, list[Row]] = defaultdict(list)
+        for r in db.scalars(select(Row).order_by(Row.product_id, Row.position)):
+            self.rows[r.product_id].append(r)
+        self.by_id = {p.id: p for p in self.products}
+
+    def scores(self, pid: str) -> dict[str, dict]:
+        comp = self.comps.get(pid)
+        if comp is None:
+            return {}
+        rows = [{"scored": r.scored, "grades": r.grades} for r in self.rows.get(pid, [])]
+        return {lane["key"]: importer.lane_score(rows, lane["key"]) for lane in comp.lanes}
+
+
+def form_lane(comp: Comparison) -> str:
+    keys = [lane["key"] for lane in comp.lanes]
+    if "m" in keys:
+        return "m"
+    return next((lane["key"] for lane in comp.lanes if lane.get("kind") == "form"), keys[0] if keys else "m")
+
+
+def account_ref(a: Account | None) -> dict | None:
+    if a is None:
+        return None
+    return {"id": a.id, "handle": a.handle, "display_name": getattr(a, "display_name", "") or a.handle,
+            "avatar_url": getattr(a, "avatar_url", None), "role": a.role, "reputation": getattr(a, "reputation", 0) or 0}
+
+
+def product_dto(snap: Snapshot, p: Product) -> dict:
+    comp = snap.comps.get(p.id)
+    scores = snap.scores(p.id)
+    official = best = None
+    if comp is not None:
+        official = scores.get(form_lane(comp))
+        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") != "form" and lane["key"] in scores and scores[lane["key"]]["n"]]
+        if rivals:
+            lane, s = max(rivals, key=lambda x: x[1]["pct"])
+            best = {"name": lane["name"], "pct": s["pct"], "pts": s["pts"], "n": s["n"]}
+    release = {"version": p.release_version, "date": p.release_date, "url": p.release_url} if p.release_version else None
+    return {"id": p.id, "name": p.name, "kind": p.kind, "summary": p.summary, "alt_of": p.alt_of, "group": p.ranker_group,
+            "status": p.status, "repository": p.repository, "hue": p.hue, "sort": p.sort, "release": release, "commits": p.commits,
+            "has_comparison": comp is not None, "official": official, "baseline": comp.baseline_name if comp else None,
+            "best_rival": best, "needs_reverify": bool(comp and comp.needs_reverify)}
+
+
+def row_dto(r: Row) -> dict:
+    return {"id": r.id, "product": r.product_id, "position": r.position, "cat": r.cat, "feature": r.feature,
+            "baseline_note": r.baseline_note, "sources": r.sources, "confidence": r.confidence, "scored": r.scored,
+            "beyond": r.beyond, "dist": r.dist, "added_in": r.added_in, "grades": r.grades, "updated_at": iso(r.updated_at)}
+
+
+def source_dto(s: Source) -> dict:
+    return {"tag": s.tag, "title": s.title, "publisher": s.publisher, "date_read": s.date_read, "url": s.url, "kind": s.kind, "note": s.note}
+
+
+def need_product(db: Session, pid: str) -> Product:
+    p = db.get(Product, pid)
+    if p is None:
+        raise CommandError(f"No product with id {pid}", 404)
+    return p
+
+
+def need_row(db: Session, rid: str) -> Row:
+    r = db.get(Row, rid)
+    if r is None:
+        raise CommandError(f"No row with id {rid}", 404)
+    return r
+
+
+def seed(db: Session) -> dict:
+    if importer.registry_path().is_file():
+        registry, comparisons = importer.read_files()
+    else:
+        registry, comparisons = importer.build_all(tracker.load())
+    return importer.upsert(db, registry, comparisons)
+
+
+@lifecycle.on_startup(order=10)
+def seed_on_startup() -> None:
+    create_all()
+    db = new_session()
+    try:
+        if db.scalar(select(func.count()).select_from(Product)) == 0 and importer.registry_path().is_file():
+            seed(db)
+            db.commit()
+    finally:
+        db.close()
+
+
+@command("products.list", "List the products in the registry", {"group": {"type": "string", "enum": list(GROUPS)}}, mutates=False,
+         tool="list_products", when="Use to see every Form app with its official parity score, optionally for one group.")
+def products_list(ctx: Ctx, group: str | None = None) -> list[dict]:
+    snap = Snapshot(ctx.db)
+    return [product_dto(snap, p) for p in snap.products if not group or p.ranker_group == group]
+
+
+@command("products.get", "Get one product", {"product": {"type": "string", "required": True}}, mutates=False,
+         tool="get_product", when="Use to read one product's registry entry and official score.")
+def products_get(ctx: Ctx, product: str) -> dict:
+    snap = Snapshot(ctx.db)
+    if product not in snap.by_id:
+        raise CommandError(f"No product with id {product}", 404)
+    return product_dto(snap, snap.by_id[product])
+
+
+@command("comparisons.get", "Get a product's full parity comparison", {"product": {"type": "string", "required": True}}, mutates=False,
+         tool="get_comparison", when="Use to read every graded row, lane, source and written section for one product.")
+def comparisons_get(ctx: Ctx, product: str) -> dict:
+    snap = Snapshot(ctx.db)
+    p = snap.by_id.get(product)
+    if p is None:
+        raise CommandError(f"No product with id {product}", 404)
+    comp = snap.comps.get(product)
+    if comp is None:
+        raise CommandError(f"{p.name} has no comparison yet", 404)
+    sources = {s.tag: source_dto(s) for s in ctx.db.scalars(select(Source).where(Source.comparison_id == comp.id).order_by(Source.tag))}
+    return {"product": product_dto(snap, p), "title": comp.title, "h1": comp.h1,
+            "baseline": {"name": comp.baseline_name, "note": comp.baseline_note, "extra": comp.baseline_extra},
+            "revision": comp.revision, "tested_version": comp.tested_version, "lanes": comp.lanes, "categories": comp.categories,
+            "scores": snap.scores(product), "refs": comp.refs, "sections": comp.sections, "sources": sources,
+            "rows": [row_dto(r) for r in snap.rows.get(product, [])], "needs_reverify": comp.needs_reverify,
+            "reverify_release": comp.reverify_release, "updated_at": iso(comp.updated_at),
+            "archive_url": f"/api/archive/v3.1/{product}" if p.legacy_id else None}
+
+
+@command("overview.get", "Summarise parity across every product", mutates=False, tool="get_overview",
+         when="Use first for the big picture: how many apps are built, the average score, who leads and who trails.")
+def overview_get(ctx: Ctx) -> dict:
+    snap = Snapshot(ctx.db)
+    dtos = [product_dto(snap, p) for p in snap.products]
+    built = [d for d in dtos if d["official"] and d["official"]["n"]]
+    pts = sum(d["official"]["pts"] for d in built)
+    n = sum(d["official"]["n"] for d in built)
+    ahead = [d["id"] for d in built if d["best_rival"] and d["official"]["pct"] >= d["best_rival"]["pct"]]
+    behind = [{"product": d["id"], "rival": d["best_rival"]["name"]} for d in built if d["best_rival"] and d["official"]["pct"] < d["best_rival"]["pct"]]
+    low = min(built, key=lambda d: d["official"]["pct"], default=None)
+    counted = [p for p in snap.products if p.commits is not None]
+    return {
+        "built": len(built), "total": len(dtos),
+        "mean_pct": round(sum(d["official"]["pct"] for d in built) / len(built), 1) if built else 0.0,
+        "pts": pts, "rows": n, "overall_pct": round(pts / n * 100, 1) if n else 0.0,
+        "ahead": ahead, "behind": behind,
+        "lowest": {"product": low["id"], "pct": low["official"]["pct"], "baseline": low["baseline"] or ""} if low else None,
+        "commits": {"total": sum(p.commits or 0 for p in counted), "counted": len(counted),
+                    "items": [{"product": p.id, "name": p.name, "version": p.release_version or "", "commits": p.commits or 0} for p in counted]},
+        "groups": [{"id": g, "label": importer.GROUP_TITLES[g], "products": [d["id"] for d in dtos if d["group"] == g]} for g in GROUPS],
+        "products": dtos,
+    }
+
+
+def revision_dto(rev: RowRevision, accounts: dict[int, Account]) -> dict:
+    return {"id": rev.id, "row": rev.row_id, "account": account_ref(accounts.get(rev.account_id)), "at": iso(rev.at),
+            "reason": rev.reason, "before": rev.before, "after": rev.after}
+
+
+def proposal_dto(db: Session, pr: GradeProposal, row: Row | None = None) -> dict:
+    row = row or db.get(Row, pr.row_id)
+    return {"id": pr.id, "row": pr.row_id, "product": row.product_id if row else "", "feature": row.feature if row else "",
+            "lane": pr.lane, "grade": pr.grade, "evidence": pr.evidence, "release": pr.release, "status": pr.status,
+            "account": account_ref(db.get(Account, pr.account_id)), "created_at": iso(pr.created_at),
+            "resolved_by": account_ref(db.get(Account, pr.resolved_by)) if pr.resolved_by else None,
+            "resolved_at": iso(pr.resolved_at) if pr.resolved_at else None, "note": pr.note}
+
+
+def history(db: Session, rid: str, limit: int = 50) -> list[dict]:
+    revs = list(db.scalars(select(RowRevision).where(RowRevision.row_id == rid).order_by(RowRevision.at.desc(), RowRevision.id.desc()).limit(limit)))
+    accounts = {a.id: a for a in db.scalars(select(Account).where(Account.id.in_([r.account_id for r in revs if r.account_id])))} if revs else {}
+    return [revision_dto(r, accounts) for r in revs]
+
+
+@command("rows.get", "Get one row with its history and open proposals", {"row": {"type": "string", "required": True}}, mutates=False,
+         tool="get_row", when="Use to read one feature row in full: every lane's grade and evidence, sources, change history and proposals.")
+def rows_get(ctx: Ctx, row: str) -> dict:
+    r = need_row(ctx.db, row)
+    snap = Snapshot(ctx.db)
+    comp = snap.comps[r.product_id]
+    cats = comp.categories
+    category = cats[r.cat] if 0 <= r.cat < len(cats) else {"name": "", "short": ""}
+    sources = [source_dto(s) for s in ctx.db.scalars(select(Source).where(Source.comparison_id == comp.id, Source.tag.in_(r.sources or [])).order_by(Source.tag))]
+    proposals = ctx.db.scalars(select(GradeProposal).where(GradeProposal.row_id == r.id).order_by(GradeProposal.id.desc()))
+    return {"row": row_dto(r), "product": product_dto(snap, snap.by_id[r.product_id]), "lanes": comp.lanes, "category": category,
+            "sources": sources, "history": history(ctx.db, r.id), "proposals": [proposal_dto(ctx.db, pr, r) for pr in proposals]}
+
+
+@command("rows.history", "List the change history of a row", {"row": {"type": "string", "required": True}, "limit": {"type": "integer"}},
+         mutates=False, tool="get_row_history", when="Use to see who changed a row's grade or wording and why.")
+def rows_history(ctx: Ctx, row: str, limit: int = 50) -> list[dict]:
+    need_row(ctx.db, row)
+    return history(ctx.db, row, max(1, min(limit, 200)))
+
+
+@command("search.query", "Search products and feature rows", {"q": {"type": "string", "required": True, "maxLength": 200}, "limit": {"type": "integer"}},
+         mutates=False, tool="search_parity", when="Use to find a feature or product by words, such as 'curves' or 'batch export'.")
+def search_query(ctx: Ctx, q: str, limit: int = 20) -> dict:
+    needle = q.strip().lower()
+    limit = max(1, min(limit, 100))
+    if not needle:
+        return {"products": [], "rows": []}
+    snap = Snapshot(ctx.db)
+    products = [product_dto(snap, p) for p in snap.products if needle in f"{p.id} {p.name} {p.alt_of} {p.summary} {p.kind}".lower()][:limit]
+    found = []
+    for p in snap.products:
+        for r in snap.rows.get(p.id, []):
+            blob = f"{r.feature} {r.baseline_note} " + " ".join(c.get("evidence", "") for c in r.grades.values())
+            if needle in blob.lower():
+                found.append({"row": row_dto(r), "product": p.id})
+                if len(found) >= limit:
+                    return {"products": products, "rows": found}
+    return {"products": products, "rows": found}
+
+
+def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
+    before = {}
+    after = {}
+    for k, v in changes.items():
+        if k == "grade_cell":
+            lane, cell = v
+            old = r.grades.get(lane)
+            if old != cell:
+                before[f"grades.{lane}"] = old
+                after[f"grades.{lane}"] = cell
+                r.grades = {**r.grades, lane: cell}
+        elif getattr(r, k) != v:
+            before[k] = getattr(r, k)
+            after[k] = v
+            setattr(r, k, v)
+    if after:
+        r.updated_by = ctx.account_id
+        ctx.db.add(RowRevision(row_id=r.id, account_id=ctx.account_id, reason=reason, before=before, after=after))
+        comp = ctx.db.get(Comparison, r.comparison_id)
+        comp.updated_by = ctx.account_id
+        comp.updated_at = now()
+        ctx.db.flush()
+        ctx.emit("row.updated", row=r.id, before=before, after=after, reason=reason)
+    return {"before": before, "after": after}
+
+
+@command("rows.update", "Change a row's grade, evidence or wording", {
+    "row": {"type": "string", "required": True}, "reason": {"type": "string", "required": True, "maxLength": 1000},
+    "lane": {"type": "string"}, "grade": {"type": "string", "enum": list(GRADES)}, "evidence": {"type": "string", "maxLength": 4000},
+    "feature": {"type": "string", "maxLength": 1000}, "baseline_note": {"type": "string", "maxLength": 2000},
+    "sources": {"type": "array"}, "confidence": {"type": "string", "maxLength": 20}, "scored": {"type": "boolean"}},
+    role="maintainer", scope="maintain", tool="update_row", when="Use only when a maintainer corrects a row; always give the reason.")
+def rows_update(ctx: Ctx, row: str, reason: str, lane: str | None = None, grade: str | None = None, evidence: str | None = None,
+                feature: str | None = None, baseline_note: str | None = None, sources: list | None = None,
+                confidence: str | None = None, scored: bool | None = None) -> dict:
+    r = need_row(ctx.db, row)
+    comp = ctx.db.get(Comparison, r.comparison_id)
+    changes: dict[str, Any] = {}
+    if grade is not None or evidence is not None:
+        key = lane or form_lane(comp)
+        if key not in [la["key"] for la in comp.lanes]:
+            raise CommandError(f"{comp.product_id} has no lane {key}", 422)
+        cell = dict(r.grades.get(key) or {"grade": "none", "evidence": ""})
+        if grade is not None:
+            cell["grade"] = grade
+        if evidence is not None:
+            cell["evidence"] = evidence
+        changes["grade_cell"] = (key, cell)
+    for k, v in (("feature", feature), ("baseline_note", baseline_note), ("sources", sources), ("confidence", confidence), ("scored", scored)):
+        if v is not None:
+            changes[k] = [str(x) for x in v] if k == "sources" else v
+    apply_row(ctx, r, changes, reason)
+    return row_dto(r)
+
+
+@command("rows.create", "Add a feature row to a comparison", {
+    "product": {"type": "string", "required": True}, "cat": {"type": "integer", "required": True},
+    "feature": {"type": "string", "required": True, "maxLength": 1000}, "grade": {"type": "string", "required": True, "enum": list(GRADES)},
+    "reason": {"type": "string", "required": True, "maxLength": 1000}, "evidence": {"type": "string", "maxLength": 4000},
+    "baseline_note": {"type": "string", "maxLength": 2000}},
+    role="maintainer", scope="maintain", tool="create_row", when="Use only when a maintainer adds a new feature to compare.")
+def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reason: str, evidence: str = "", baseline_note: str = "") -> dict:
+    comp = ctx.db.scalar(select(Comparison).where(Comparison.product_id == product))
+    if comp is None:
+        raise CommandError(f"{product} has no comparison", 404)
+    if not 0 <= cat < len(comp.categories):
+        raise CommandError(f"cat must be between 0 and {len(comp.categories) - 1}", 422)
+    position = (ctx.db.scalar(select(func.max(Row.position)).where(Row.comparison_id == comp.id)) or 0) + 1
+    r = Row(id=f"{product}.r{position:03d}", comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
+            baseline_note=baseline_note, sources=[], confidence="", scored=True, beyond=False, dist=False, added_in=comp.tested_version,
+            grades={form_lane(comp): {"grade": grade, "evidence": evidence}}, extra={}, updated_by=ctx.account_id)
+    ctx.db.add(r)
+    ctx.db.add(RowRevision(row_id=r.id, account_id=ctx.account_id, reason=reason, before={}, after={"feature": feature, "grade": grade}))
+    ctx.db.flush()
+    ctx.emit("row.updated", row=r.id, before={}, after={"feature": feature, "grade": grade}, reason=reason)
+    return row_dto(r)
+
+
+@command("proposals.create", "Propose a different grade for a row", {
+    "row": {"type": "string", "required": True}, "grade": {"type": "string", "required": True, "enum": list(GRADES)},
+    "evidence": {"type": "string", "required": True, "maxLength": 4000}, "lane": {"type": "string"}, "release": {"type": "string", "maxLength": 40}},
+    role="tester", scope="test", tool="propose_grade", rate="30/hour",
+    when="Use when testing shows a row's official grade is wrong; give the evidence a maintainer can check.")
+def proposals_create(ctx: Ctx, row: str, grade: str, evidence: str, lane: str | None = None, release: str | None = None) -> dict:
+    account = ctx.require("tester")
+    r = need_row(ctx.db, row)
+    comp = ctx.db.get(Comparison, r.comparison_id)
+    key = lane or form_lane(comp)
+    if key not in [la["key"] for la in comp.lanes]:
+        raise CommandError(f"{comp.product_id} has no lane {key}", 422)
+    pr = GradeProposal(row_id=r.id, lane=key, account_id=account.id, grade=grade, evidence=evidence, release=release)
+    ctx.db.add(pr)
+    ctx.db.flush()
+    return proposal_dto(ctx.db, pr, r)
+
+
+@command("proposals.list", "List grade proposals", {"product": {"type": "string"}, "status": {"type": "string", "enum": ["open", "accepted", "rejected"]},
+                                                      "limit": {"type": "integer"}}, mutates=False, tool="list_proposals",
+         when="Use to review proposed grade changes, by default the newest first.")
+def proposals_list(ctx: Ctx, product: str | None = None, status: str | None = None, limit: int = 50) -> list[dict]:
+    q = select(GradeProposal, Row).join(Row, Row.id == GradeProposal.row_id)
+    if product:
+        q = q.where(Row.product_id == product)
+    if status:
+        q = q.where(GradeProposal.status == status)
+    q = q.order_by(GradeProposal.id.desc()).limit(max(1, min(limit, 200)))
+    return [proposal_dto(ctx.db, pr, r) for pr, r in ctx.db.execute(q)]
+
+
+@command("proposals.resolve", "Accept or reject a grade proposal", {
+    "proposal": {"type": "integer", "required": True}, "decision": {"type": "string", "required": True, "enum": ["accept", "reject"]},
+    "note": {"type": "string", "maxLength": 1000}}, role="maintainer", scope="maintain", tool="resolve_proposal",
+    when="Use when a maintainer decides a proposed grade; accepting applies the grade to the row.")
+def proposals_resolve(ctx: Ctx, proposal: int, decision: str, note: str = "") -> dict:
+    pr = ctx.db.get(GradeProposal, proposal)
+    if pr is None:
+        raise CommandError("No such proposal", 404)
+    if pr.status != "open":
+        raise CommandError(f"This proposal is already {pr.status}", 409)
+    r = need_row(ctx.db, pr.row_id)
+    if decision == "accept":
+        cell = {"grade": pr.grade, "evidence": pr.evidence or (r.grades.get(pr.lane) or {}).get("evidence", "")}
+        apply_row(ctx, r, {"grade_cell": (pr.lane, cell)}, f"Accepted proposal {pr.id}" + (f": {note}" if note else ""))
+    pr.status = "accepted" if decision == "accept" else "rejected"
+    pr.resolved_by = ctx.account_id
+    pr.resolved_at = now()
+    pr.note = note
+    ctx.db.flush()
+    out = proposal_dto(ctx.db, pr, r)
+    ctx.emit("proposal.resolved", audience=pr.account_id, proposal=out)
+    return out
+
+
+@command("products.update", "Edit a product's registry entry", {
+    "product": {"type": "string", "required": True}, "name": {"type": "string", "maxLength": 80}, "repository": {"type": "string", "maxLength": 200},
+    "hue": {"type": "string", "maxLength": 20}, "status": {"type": "string", "maxLength": 20},
+    "group": {"type": "string", "enum": list(GROUPS)}, "release_version": {"type": "string", "maxLength": 40},
+    "release_url": {"type": "string", "maxLength": 300}, "release_date": {"type": "string", "maxLength": 40}},
+    role="admin", scope="admin", tool="update_product", when="Use only when an admin edits a product's name, group, repository or release.")
+def products_update(ctx: Ctx, product: str, name: str | None = None, repository: str | None = None, hue: str | None = None,
+                    status: str | None = None, group: str | None = None, release_version: str | None = None,
+                    release_url: str | None = None, release_date: str | None = None) -> dict:
+    p = need_product(ctx.db, product)
+    for attr, value in (("name", name), ("repository", repository), ("hue", hue), ("status", status), ("ranker_group", group),
+                        ("release_version", release_version), ("release_url", release_url), ("release_date", release_date)):
+        if value is not None:
+            setattr(p, attr, value)
+    ctx.db.flush()
+    snap = Snapshot(ctx.db)
+    return product_dto(snap, snap.by_id[product])
+
+
+@command("parity.import_legacy", "Rebuild the registry and comparisons from the v3.1 tracker", {
+    "file": {"type": "string"}, "write_json": {"type": "boolean"}}, role="admin", scope="admin", tool="import_legacy_parity",
+    when="Use once to rebuild data/registry.json and data/parity from the legacy tracker; it also loads them into the database.")
+def parity_import_legacy(ctx: Ctx, file: str | None = None, write_json: bool = False) -> dict:
+    t = tracker.load(file)
+    registry, comparisons = importer.build_all(t)
+    written = importer.write_json(registry, comparisons) if write_json else []
+    counts = importer.upsert(ctx.db, registry, comparisons)
+    return {"source": str(t.path), **counts, "written": len(written), "paths": written}
+
+
+@command("parity.verify_import", "Check imported scores against the v3.1 tracker totals", mutates=False, tool="verify_parity_import",
+         when="Use to confirm every lane's points and grade counts match the legacy tracker; mismatches should be zero.")
+def parity_verify_import(ctx: Ctx) -> dict:
+    snap = Snapshot(ctx.db)
+    if not snap.comps:
+        seed(ctx.db)
+        snap = Snapshot(ctx.db)
+    out = []
+    mismatches = 0
+    for p in snap.products:
+        comp = snap.comps.get(p.id)
+        if comp is None:
+            continue
+        actual = snap.scores(p.id)
+        lanes = []
+        for exp in comp.score_check.get("rows", []):
+            got = actual.get(exp.get("key") or "", {})
+            fields = ("pts", "n", "full", "partial", "none")
+            exp = dict(exp)
+            if exp.get("full", 0) + exp.get("partial", 0) + exp.get("none", 0) != exp.get("n"):
+                exp["none"] = exp["n"] - exp.get("full", 0) - exp.get("partial", 0)
+            bad = [f for f in fields if got.get(f) != exp.get(f)]
+            mismatches += 1 if bad else 0
+            lanes.append({"lane": exp.get("key"), "name": exp["name"], "expected": {f: exp.get(f) for f in fields},
+                          "actual": {f: got.get(f) for f in fields}, "mismatch": bad})
+        out.append({"product": p.id, "rows": len(snap.rows.get(p.id, [])), "lanes": lanes})
+    return {"comparisons": len(out), "mismatches": mismatches, "products": out}
+
+
+@command("parity.import", "Load data/registry.json and data/parity into the database", {"product": {"type": "string"}},
+         role="admin", scope="admin", tool="import_parity", when="Use after editing the data files to apply them to the database.")
+def parity_import(ctx: Ctx, product: str | None = None) -> dict:
+    registry, comparisons = importer.read_files(product)
+    return importer.upsert(ctx.db, registry, comparisons, product)
+
+
+@command("parity.export", "Write the database back to data/registry.json and data/parity", {"product": {"type": "string"}},
+         role="admin", scope="admin", tool="export_parity", when="Use to save grading changes made in the app back into the data files.")
+def parity_export(ctx: Ctx, product: str | None = None) -> dict:
+    snap = Snapshot(ctx.db)
+    registry = {"format": "formranker-registry", "format_version": 1, "revision": tracker.REVISION,
+                "groups": [{"id": g, "label": importer.GROUP_TITLES[g]} for g in GROUPS],
+                "products": [{c.name: getattr(p, c.name) for c in Product.__table__.columns if c.name not in ("created_at", "updated_at")} for p in snap.products]}
+    comparisons = {}
+    for p in snap.products:
+        comp = snap.comps.get(p.id)
+        if comp is None or (product and p.id != product):
+            continue
+        sources = [{c: getattr(s, c) for c in ("tag", "title", "publisher", "date_read", "url", "kind", "note")}
+                   for s in ctx.db.scalars(select(Source).where(Source.comparison_id == comp.id).order_by(Source.tag))]
+        comparisons[p.id] = {
+            "product": p.id, "legacy_id": p.legacy_id, "title": comp.title, "h1": comp.h1,
+            "baseline": {"name": comp.baseline_name, "note": comp.baseline_note, "extra": comp.baseline_extra},
+            "revision": comp.revision, "tested_version": comp.tested_version, "lanes": comp.lanes, "categories": comp.categories,
+            "sections": comp.sections, "refs": comp.refs, "legacy": comp.legacy, "score_check": comp.score_check, "sources": sources,
+            "rows": [{"id": r.id, "position": r.position, "cat": r.cat, "feature": r.feature, "baseline_note": r.baseline_note,
+                      "sources": r.sources, "confidence": r.confidence, "scored": r.scored, "beyond": r.beyond, "dist": r.dist,
+                      "added_in": r.added_in, "grades": r.grades, "extra": r.extra} for r in snap.rows.get(p.id, [])]}
+    if product:
+        path = importer.parity_dir() / f"{product}.json"
+        importer.parity_dir().mkdir(parents=True, exist_ok=True)
+        path.write_text(importer.dumps(comparisons[product]), encoding="utf-8")
+        return {"written": [str(path)]}
+    return {"written": importer.write_json(registry, comparisons)}

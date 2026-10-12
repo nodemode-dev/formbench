@@ -1,0 +1,3547 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Acrobat",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "PDF viewing",
+      "short": "View"
+    },
+    {
+      "name": "PDF annotation",
+      "short": "Annotate"
+    },
+    {
+      "name": "Content editing",
+      "short": "Edit"
+    },
+    {
+      "name": "PDF forms and signing",
+      "short": "Forms"
+    },
+    {
+      "name": "PDF organize",
+      "short": "Organize"
+    },
+    {
+      "name": "PDF protect and redact",
+      "short": "Protect"
+    },
+    {
+      "name": "PDF convert",
+      "short": "Convert"
+    },
+    {
+      "name": "Review and comments",
+      "short": "Review"
+    },
+    {
+      "name": "Collaboration and sharing",
+      "short": "Sharing"
+    },
+    {
+      "name": "Accessibility",
+      "short": "Access"
+    },
+    {
+      "name": "Import and export",
+      "short": "Import"
+    },
+    {
+      "name": "Print",
+      "short": "Print"
+    },
+    {
+      "name": "Automation and agents",
+      "short": "Agents"
+    },
+    {
+      "name": "Platform",
+      "short": "Platform"
+    }
+  ],
+  "h1": "FormPDF and PdfCraft, measured against Adobe Acrobat",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormPDF"
+    },
+    {
+      "key": "s",
+      "kind": "rival",
+      "name": "PdfCraft"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "single": "One independent source only",
+      "two": "An independent source agrees",
+      "vendor": "Adobe's own claim only"
+    }
+  },
+  "legacy_id": "pdf",
+  "product": "formpdf",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "View with thumbnails, zoom, fit width or page, rotate view",
+      "grades": {
+        "m": {
+          "evidence": "frontend/src/pdf/viewer.ts Viewer (pdf.js), workbench.ts",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Thumbnails panel, zoom/fit commands (view.fit_width_scrolling, view.fit_one_page) and view rotation (canvas.rs rotation).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "AD-NAV",
+        "AD-BOOKMARKS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Search text",
+      "grades": {
+        "m": {
+          "evidence": "frontend/src/pdf/find.ts",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.find (commands.rs) with options and a results panel.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "AD-SEARCH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Bookmarks and links",
+      "grades": {
+        "m": {
+          "evidence": "workbench.ts Bookmarks side panel, viewer.ts link layer",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Bookmarks panel and link following; bookmark.add/rename/move.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "AD-BOOKMARKS",
+        "AD-LINKS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Open password-protected PDFs",
+      "grades": {
+        "m": {
+          "evidence": "workbench.ts askPassword, services/pdf/core.py reader(passwords)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "core.password-prompt: file.open asks for user/owner password; RC4 and AES R2-R6 in crates/crypt.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "AD-PWD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Reflow and Read Out Loud documented; two-page layout via page display.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Read aloud, reflow, two-page layout",
+      "grades": {
+        "m": {
+          "evidence": "viewer.ts setLayout (single, continuous, two-page, two-page continuous, cover), reading.ts Reflow over layout.py reflow, reading.ts Speaker (speechSynthesis with sentence and word highlight)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Two-page and cover layouts (view.layout.two_up); read aloud and reflow are planned.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "AD-READ"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Merges FormDeck rows 108 (summarize or ask) and 142 (built-in AI assistant): for a PDF editor both are Acrobat AI Assistant.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Summarize or ask questions of a PDF (AI Assistant)",
+      "grades": {
+        "m": {
+          "evidence": "Assistant tab (tools/assistant.ts) over services/ai.py ask, summary: questions and summaries from the person's agent (answer_question), Anthropic or OpenAI with their key, or a local model; answers cite pages as links and every quotation is checked against the cited page, unverified ones marked",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No AI summary, Q&A or assistant in code; ledger misc.ai-summary, misc.ai-ask and misc.ai-provider are planned.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "AD-AI",
+        "AD-SUMMARY",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Highlight, underline, strike through text",
+      "grades": {
+        "m": {
+          "evidence": "frontend/src/pdf/annotate.ts, backend/app/services/pdf/annot.py annotate",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "comment.highlight/underline/strikeout tools in ui-egui/src/comments.rs.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "AD-MARKUP",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Sticky notes and text boxes",
+      "grades": {
+        "m": {
+          "evidence": "annotate.ts note and freetext tools",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "comment.note sticky notes and comment.freetext text boxes.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "AD-STICKY"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Drawing: ink, rectangle, ellipse, line, arrow",
+      "grades": {
+        "m": {
+          "evidence": "annotate.ts tools, annot.py draw",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "comment.ink, comment.square, comment.circle, comment.line, comment.arrow (plus polygon, cloud).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "AD-DRAW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Stamps",
+      "grades": {
+        "m": {
+          "evidence": "pdf/stamps.ts STAMPS (standard, dynamic with name and date, sign-here, marks, picture stamps), annot.py _stamp Stamp annotations with appearance streams",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "comment.stamp with standard, sign-here, dynamic and custom stamps (commands.rs 'comment.stamp').",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "AD-STAMPS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Merges FormDeck row 81 (Comments: add, list, resolve), which for a PDF is the same Acrobat comment list.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Comment list with replies and status",
+      "grades": {
+        "m": {
+          "evidence": "Comment panel threads with replies and status (panels.ts syncAnnots), written as /IRT reply and /State annotations (annot.py _thread), read by GET /pdf/{id}/comments",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "comment.list panel with replies, review status, filter and sort.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "AD-REPLY",
+        "AD-RESOLVE",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Annotation flattening is not explicit in current Acrobat help; Adobe's guide covers flattening with Acrobat Pro.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Flatten annotations into the page",
+      "grades": {
+        "m": {
+          "evidence": "panels.ts Flatten into the page, annot.py annotate(flatten)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "comment.flatten command bakes annotations into page content.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "AD-FLATTEN"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat records measurements as comments.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Measure distance, perimeter and area",
+      "grades": {
+        "m": {
+          "evidence": "Comment > Measure (frontend/src/tools/measure.ts): distance, perimeter and area with a live value, units, calibration from a known length, snapping to path ends, midpoints and crossings, 45 degree steps, a list with remove and CSV export; saved as Line, PolyLine and Polygon measurement annotations with a Measure dictionary and their own appearance (services/pdf/measure.py change, read, snap; actions measure, measurements, snap_points)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "crates/ui-egui/src/measure_ui.rs command (measure.distance, perimeter, area, export) over crates/measure (snap.rs snapping, scale viewports); saved as measurement annotations with CSV export; distance is single-unit only.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "AD-MEASURE"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Fill form fields",
+      "grades": {
+        "m": {
+          "evidence": "frontend/src/pdf/fill.ts, services/pdf/edit.py read_fields, fill_fields",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "form.fields opens RightPanel::Fields; text, check, radio and choice fields with AF formatting and JS (crates/forms, crates/js).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "AD-FILL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Form flattening not explicit in current Acrobat help; kept from input.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Flatten a filled form",
+      "grades": {
+        "m": {
+          "evidence": "edit.py fill_fields(flatten)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "form.flatten command.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "AD-FLATTEN",
+        "AD-FILL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Place a drawn or typed signature",
+      "grades": {
+        "m": {
+          "evidence": "panels.ts signature pad (Draw, Type), placeSignature",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "ui-egui/src/fill_sign.rs signature_at (drawn) and typed_signature_at (typed) place signatures and initials.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "AD-ESIGN",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Certificate-based digital signatures",
+      "grades": {
+        "m": {
+          "evidence": "Fill & Sign > Sign with a digital ID (tools/certsign.ts) and the sign and signatures actions (services/pdf/sign.py, pyHanko): digital IDs made here or imported from .p12 and .pfx, PAdES signatures into a field or a drawn box with a text or picture appearance, certification with forms, comments or no changes allowed, field locking, RFC 3161 timestamps from a server the person sets; validation against certificates trusted on this computer with plain-sentence verdicts and FormPDF's own change analysis, signed versions saved out; comments and form filling save incrementally so signatures stay valid",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "sign.digital (commands.rs QuickTool::SignArea) signs PAdES B-B with Keychain, Windows store or PKCS#12 (crates/sign/src/pkcs12.rs); validation panel.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "AD-DIGSIG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Request signatures from others",
+      "grades": {
+        "m": {
+          "evidence": "Fill & Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends, reminds and collects through its cloud service and FormPDF leaves sending to the person's own email",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Shared review and sending are Adobe-cloud items marked na.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "AD-REQSIGN",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Form authoring documented (form field tools).",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Create form fields",
+      "grades": {
+        "m": {
+          "evidence": "Prepare form tab (pdf/form.ts FormBuilder: text, multi-line, check box, radio groups, dropdown, list box, date, signature; rename, delete), forms.py prepare writes AcroForm fields with appearance streams",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "form.add.text/check/radio/combo/date/image/signature with a properties dialog.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "AD-FORMS",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Reorder, rotate, delete, insert blank and insert pages from a PDF",
+      "grades": {
+        "m": {
+          "evidence": "frontend/src/pdf/organize.ts Organizer, services/pdf/edit.py organize",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "page.organize grid with drag reorder, page.rotate, page.delete, page.insert_blank, page.insert.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "AD-ROTATE",
+        "AD-MOVE",
+        "AD-DELETE",
+        "AD-BLANK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Extract pages",
+      "grades": {
+        "m": {
+          "evidence": "panels.ts Extract selected",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "page.extract opens Dialog::Extract (single or separate files).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "AD-EXTRACT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Split by ranges",
+      "grades": {
+        "m": {
+          "evidence": "services/pdf/core.py split",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "page.split opens Dialog::Split (every N, before pages, size, bookmarks).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "AD-SPLIT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Merge PDFs",
+      "grades": {
+        "m": {
+          "evidence": "core.py merge, routers/pdf.py /pdf/merge",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "page.combine combine_dialog with per-file page ranges and bookmarks.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "AD-COMBINE",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Crop pages",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Crop pages by margins, a drawn box or white-margin detection (edit.py crop, annotate.ts crop tool, POST /pdf/{id}/crop)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "page.crop tool and page.boxes.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "AD-CROP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Page numbers, headers and footers, watermark",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Header and footer with tokens and Bates numbering (edit.py header_footer), page numbers and watermark",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.header_footer (page-number tokens, Bates) and edit.watermark commands.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "AD-HF",
+        "AD-WM",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat Pro adds Bates numbers across a set of legal documents.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Bates numbering",
+      "grades": {
+        "m": {
+          "evidence": "services/pdf/edit.py header_footer(bates) with a <<bates>> token, prefix, suffix, start and digits from Edit > Header and footer and MCP pdf header_footer; across a set of legal documents from Home > Batch (routers/batch.py _bates, _numbered): numbers continue from file to file in the order listed, each row shows its range, and Bates numbers.csv records file, numbered copy, first and last",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "crates/ui-egui/src/commands.rs \"edit.bates\" opens Header & Footer with a Bates token (crates/edit header-footer); no multi-file batch (ledger edit.bates-numbering partial).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "AD-BATES",
+        "AD-HF"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Password protection with permissions",
+      "grades": {
+        "m": {
+          "evidence": "edit.py protect, panels.ts Password and permissions",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "protect.password with permissions matrix and RC4/AES levels.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "AD-ADDPWD",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Remove protection",
+      "grades": {
+        "m": {
+          "evidence": "edit.py unlock",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "protect.remove command (needs the permissions password).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "AD-RMPWD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Redact marked areas",
+      "grades": {
+        "m": {
+          "evidence": "redact.py apply: text, covered pixels, shapes, comments, fields and item text under each box removed, the rest stays text; marks in the file applied with their own fill and overlay text; re-read and render checks before writing; mark_redactions; Protect > Redact (fill, text on box, Scanned pages for edit.py redact raster)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "redact.mark then redact.apply removes glyphs, image pixels, vectors and tags and re-verifies.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "AD-REDACT",
+        "REV-PCMAG-ACRO",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Find and redact text or patterns",
+      "grades": {
+        "m": {
+          "evidence": "Protect > Find text to redact: words, regex, email, phone, card and date presets (search.py find), redacted through edit.py redact; MCP pdf redact",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "redact.search with patterns (phone, email, card, SSN, dates).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "AD-REDACTTXT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Remove metadata and hidden information",
+      "grades": {
+        "m": {
+          "evidence": "Protect > Remove hidden information (sanitize.py scan, sanitize: metadata, JavaScript, attachments, comments, flattened fields, hidden layers, links, bookmarks, thumbnails, private data, hidden text)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "redact.sanitize opens Dialog::Sanitize to remove hidden information and metadata.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "AD-SANITIZE",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "FormPDF replaces FormDeck's PDF-to-deck actions with a .pptx export.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Export to PowerPoint (.pptx)",
+      "grades": {
+        "m": {
+          "evidence": "Convert > Export to PowerPoint and the to_pptx action (services/pdf/slides.py to_pptx, objects.py split): one slide per page; words as real text boxes (turned words as turned boxes, text in form XObjects included), detected tables as PowerPoint tables, lines, rectangles and other paths as PowerPoint shapes and pictures as pictures, over a slide picture that keeps only what cannot be rebuilt (shadings, soft masks, clipped or skewed objects and what is drawn before them)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No .pptx writer; ledger create.export-pptx is planned.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "AD-TOPPT",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Text (.txt) export; no Markdown.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Extract text as .txt or .md",
+      "grades": {
+        "m": {
+          "evidence": "core.py extract_text, panels.ts text-txt, text-md",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "export.text via Dialog::Export(ExportKind::Text) in reading order; also HTML/RTF.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "AD-TOTXT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat exports to HTML, RTF, XML and more.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Export to HTML or RTF",
+      "grades": {
+        "m": {
+          "evidence": "Convert > Web page, rich text and Excel (tools/exports.ts), MCP pdf to_html and to_rtf (exports.py): one self-contained HTML file with pictures inline, or RTF with lists, tables and pictures; headings, lists and tables in reading order with running headers and footers left out",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "crates/ui-egui/src/commands.rs export.html, export.rtf -> export_office_dialog -> crates/export/src/lib.rs html (headings, paragraphs, images, tables) and rtf (no images).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "AD-EXPORT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Extract pictures",
+      "grades": {
+        "m": {
+          "evidence": "core.py extract_images",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "export.all_images via Dialog::Export(ExportKind::AllImages).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "AD-EXPORT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Tables to Excel",
+      "grades": {
+        "m": {
+          "evidence": "Convert > Save as Excel and MCP pdf to_xlsx (exports.py): one sheet per page in reading order, table numbers, money and percentages stored as real numbers with their formats, a tables-only option; Extract > Tables (core.py tables_xlsx) still exports detected tables",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Export to .xlsx is planned; detected tables only reach DOCX/HTML.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "AD-TOXL",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Merges FormDeck row 96 (slides as PNG or JPEG), which in Acrobat's terms is the same export.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Pages to pictures",
+      "grades": {
+        "m": {
+          "evidence": "services/pdf/core.py pages_zip, render_png, Convert > pages as PNG at 72, 144, 216 or 300 dpi; PNG only",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "export.image (PNG, JPEG, TIFF) via Dialog::Export(ExportKind::Image).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "AD-TOIMG",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Compress",
+      "grades": {
+        "m": {
+          "evidence": "edit.py compress",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "optimize.reduce reduce_file_size plus optimize.advanced (downsample, discard).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "AD-REDUCE"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "PDF to Word",
+      "grades": {
+        "m": {
+          "evidence": "Convert > Word (word.py to_docx: headings, styled paragraphs, Word bullet and numbered lists, pictures, tables, column sections, running headers and footers in the Word header and footer with a PAGE field), MCP pdf to_docx",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "export.docx export_office_dialog -> pdfcraft_export::docx: paragraphs, headings, images, tables; per-character fidelity limited (ledger partial).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "AD-EXPORT",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "OCR for scanned pages",
+      "grades": {
+        "m": {
+          "evidence": "Convert > Make searchable (OCR) and the ocr action (services/pdf/ocr.py): RapidOCR with PaddleOCR's Apache-2.0 models on onnxruntime, on this computer; skips pages with text, caps the render at the scan's resolution, straightens tilted scans, writes an invisible per-word text layer in an embedded Unicode font that find, redaction and exports use, rotated pages included; Batch, MCP and CLI",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "ocr.recognize -> Dialog::RecognizeText via ocrs (crates/ocr) adds an invisible text layer, with ranges and batch; but Models::find needs PDFCRAFT_MODELS or `cargo xtask models` (packaging does not bundle them) and LANGUAGES is English only.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "AD-OCR",
+        "REV-PCMAG-ACRO",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Create a PDF from pictures",
+      "grades": {
+        "m": {
+          "evidence": "create.py from_files (one page per picture, fit, A4 or Letter, margins, orientation; PDFs combined in order), pdf/create.ts from Home and the Open menu",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "create.images create_from_images_dialog (JPEG, PNG, TIFF, GIF, BMP, JPEG 2000).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "AD-CONVERT",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat scans from a connected scanner and can recognise text.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Scan paper documents to PDF",
+      "grades": {
+        "m": {
+          "evidence": "Home and File > Scan (pdf/scan.ts, services/scan.py): network scanners found over mDNS and driven with eSCL (glass, feeder, both sides, resolution, colour), USB scanners through SANE on Linux and WIA on Windows; into a new PDF or added to the open one, made searchable on the way",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No scanner support; ledger ocr.scanner-acquire and organize.insert-from-scanner are planned.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "AD-SCAN"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Edit PDF text and pictures in place",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Text and pictures > Select: any paragraph already on the page (textedit.py detect: lines, table walls, duplicate and invisible layers, alignment, bullets) is retyped in place, rewraps to its box and keeps its own font where the font has the letters (items.py orig fonts), or moves, widens, rotates and restyles; pictures already on the page move, resize, rotate, flip, crop, are replaced or deleted without re-encoding; MCP and CLI edit_items {page, paragraph}",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.edit_text -> crates/edit/src/text.rs rewrite_block retypes and rewraps paragraphs (font reused or Helvetica substituted), images.rs change_image moves, resizes, rotates, flips and replaces page images; per-character formatting and keeping tags not yet.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "AD-EDITTEXT",
+        "AD-MODIMG",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat adds text boxes as page content and formats them.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Add new text to PDF pages",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Text and pictures > Add text (tools/content.ts, tools/richtext.ts): type on the page in a live editor, saved as page content that stays editable (services/pdf/items.py, actions items and edit_items in MCP and the CLI); double-click to edit again, move, resize the width, rotate; Make page text turns a comment text box into page text",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "crates/edit/src/added.rs add_content (AddedText) places a text box as page content, editable later: retype, move, font family with bold/italic, size, colour, alignment.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "AD-LISTS",
+        "AD-EDITTEXT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: format text on PDF pages.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Edit PDF text formatting: font, size, colour, style",
+      "grades": {
+        "m": {
+          "evidence": "for added text and text already on the page: the document's font or Inter, Noto Serif or JetBrains Mono, size, colour, bold, italic, underline, strike, super and subscript per run, alignment, lists, line spacing (tools/content.ts, items.py layout, textedit.py); the pane names the font edits will use",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.edit_text Format panel (crates/edit/src/text.rs BlockStyle) changes size, colour, bold, italic and underline of existing and added text, but families are only Helvetica, Times and Courier; no strike or super/subscript.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "AD-FORMAT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: lists in added or edited PDF text.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Bulleted and numbered lists in PDF text",
+      "grades": {
+        "m": {
+          "evidence": "in added page text: bulleted and numbered lists with hanging indents and four levels (Tab and Shift+Tab), numbering restarting after other paragraphs (richtext.ts setList, indent, items.py layout)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No list editing; ledger edit.lists is planned.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "AD-LISTS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: horizontal alignment only.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Align PDF paragraphs: left, centre, right, justify",
+      "grades": {
+        "m": {
+          "evidence": "in added page text, per paragraph: left, centre, right and justify with the last line left (richtext.ts, items.py layout)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "crates/edit/src/text.rs rewrite_block with BlockStyle align Left, Center, Right or Justify for existing paragraphs and added text (word spacing per line).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "AD-FORMAT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: web and page links.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Add links to PDF pages",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Links (frontend/src/tools/links.ts): draw a box and link it to a web address, an email address or a page, link every web and email address in the text, list and remove links; services/pdf/links.py change, read (actions edit_links and links in MCP, the CLI and Batch); following a link offers http, https and mailto only, behind a prompt (workbench.ts openLink)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.link (commands.rs) creates web and page links; edit.links_from_urls.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "AD-LINKS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: spell check while editing text and comments.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Spell check edited text and comments",
+      "grades": {
+        "m": {
+          "evidence": "Comment > Check spelling (tools/spell.ts, F7) over PDF comments, text boxes, form field text and comments not applied yet, with suggestions, Change, Change all, Ignore, Ignore all and Add to dictionary; engine spell.py reads Hunspell dictionaries (SCOWL en_US bundled, more in Formpdf/dictionaries), MCP pdf spell and spell_fix; Preferences > Spelling sets the language and your words",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Spell check planned in the ledger; nothing in code.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "AD-SPELL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: adding images to PDF pages.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Add pictures to PDF pages",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Text and pictures > Add picture (tools/content.ts): PNG, JPEG, GIF, WebP, BMP or TIFF placed as page content at full resolution, JPEG kept as JPEG, EXIF orientation honoured, editable afterwards (items.py image_object)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.image add_image_dialog -> crates/edit/src/added.rs AddedImage (PNG, JPEG, TIFF, GIF, BMP) as page content; move, resize, rotate, flip, crop and replace later.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "AD-ADDIMG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat crops images (no crop-to-shape).",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Crop pictures on PDF pages",
+      "grades": {
+        "m": {
+          "evidence": "Select a picture added by FormPDF or already on the page, Crop and drag the handles (Enter keeps it), Reset crop; a clip in the picture's form, never a re-encode (items.py _picture_form, Page.convert)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "edit.image crop trims added images only (ledger partial).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "AD-MODIMG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat via Adobe Express.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Generate pictures with AI (Adobe Express)",
+      "grades": {
+        "m": {
+          "evidence": "Assistant > Generate a picture and the ai_picture action (services/ai.py picture): a prompt goes to OpenAI's image API or a picture server on the person's computer, and the result is placed as an editable page picture (items.py) that Edit > Select moves, resizes and crops",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No image generation; nothing in code.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "AD-AIIMG",
+        "AD-ADDIMG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: arrange objects on PDF pages.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Arrange objects: bring forward, send backward",
+      "grades": {
+        "m": {
+          "evidence": "Bring to front, Bring forward, Send backward, Send to back (Mod+], Mod+[ with Shift for front and back) for page text, pictures (added or already on the page) and comments (tools/content.ts arrange; items.py Page.arrange, edit_items comments for comments already in the PDF)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No object arrange; ledger edit.arrange-objects is planned.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "AD-MODIMG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: align objects on PDF pages.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Align and distribute objects on a page",
+      "grades": {
+        "m": {
+          "evidence": "align left, centre, right, top, middle, bottom and distribute across or down for selected page text, pictures and comments (Edit > Text and pictures) and for new form fields (Prepare form > Align fields, Shift-click to select several) (pdf/align.ts, tools/formalign.ts)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Prepare form aligns, centres and distributes form fields (crates/ui-egui/src/prepare.rs, ledger form.align-distribute-fields); images and text boxes cannot be aligned (edit.align-distribute-objects planned).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "AD-MODIMG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: rotate and flip images.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Rotate and flip pictures on PDF pages",
+      "grades": {
+        "m": {
+          "evidence": "rotate by any angle with the rotate handle (Shift for 15 degree steps) or by 90 degrees, flip horizontally or vertically, for pictures added by FormPDF and pictures already on the page, by transform only (items.py placement)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "crates/edit/src/images.rs turn_about_centre and change_image rotate either way and flip page images; added.rs AddedImage rotation, flip_h, flip_v for added ones.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "AD-MODIMG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat embeds files of any type in a PDF.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Attach files to a PDF",
+      "grades": {
+        "m": {
+          "evidence": "Edit > Attached files (frontend/src/tools/attachments.ts): attach files of any type to the document, pin a file to a spot on a page (a FileAttachment comment with a paperclip), list, save a copy and remove; services/pdf/attach.py change, read, get_file (actions edit_attachments and attachments), GET /api/pdf/{id}/attachment; Remove hidden information still strips them",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Attachments panel lists, opens and saves embedded files (crates/ui-egui/src/panels.rs) and the attach-file comment embeds a file (crates/annot FileAttachment); adding document-level attachments is planned (organize.attachments-add).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "AD-ATTACH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Compare two versions of a PDF",
+      "grades": {
+        "m": {
+          "evidence": "pdf/compare.ts Comparer, services/pdf/compare.py compare: View > Compare against an older or newer PDF, word-level insertions, changes and deletions marked on the page with optional picture changes, every difference listed with before and after text; no summary report file",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "doc.compare opens Dialog::CompareFiles: word-level text diff, visual page diff and a PDF report (engine/src/compare.rs).",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r057",
+      "position": 57,
+      "scored": true,
+      "sources": [
+        "AD-COMPARE",
+        "REV-PCMAG-ACRO",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat tracks shared reviews.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Track a review: who commented, when, and with what status",
+      "grades": {
+        "m": {
+          "evidence": "Home > Reviews (ui/reviews.ts, services/reviews.py): every recent PDF with comments, its reviewers with their counts and last dates, open and resolved threads and last activity, opening on the Comment tab; reviews pass between copies as XFDF (xfdf.py export_xfdf, import_xfdf, Comment > Share comments) with replies, status, authors and dates, matched by name so nothing is duplicated",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Comment review history of status changes (crates/ui-egui/src/comment_props.rs, ledger comment.review-history) and an xref revision list; no review tracker.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r058",
+      "position": 58,
+      "scored": true,
+      "sources": [
+        "AD-TRACK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Share PDF links with permissions",
+      "grades": {
+        "m": {
+          "evidence": "nothing found: no hosted service",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "No sharing; ledger misc.share-links is na (Adobe cloud).",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r059",
+      "position": 59,
+      "scored": true,
+      "sources": [
+        "AD-SHARE"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Works offline on local files",
+      "grades": {
+        "m": {
+          "evidence": "local engine; working copies under the data folder (services/pdf/docs.py root) and Save writes the PDF back to disk (routers/pdf.py /pdf/{doc_id}/save)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Local native app; files stay on disk.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r060",
+      "position": 60,
+      "scored": true,
+      "sources": [
+        "AD-OVERVIEW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Accessibility checker for PDFs",
+      "grades": {
+        "m": {
+          "evidence": "Accessibility > Accessibility check and the accessibility action (services/pdf/access.py check): Acrobat's 32 rules in its seven groups with passed, failed, manual and skipped, page findings, a fix per repairable rule (fix_accessibility: tags, title, language, tab order, untagged comments and fields, field descriptions, table summaries, bookmarks) and an HTML report (accessibility_report)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "a11y.check start_accessibility_check runs 32 rules with an HTML report and fix/skip.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r061",
+      "position": 61,
+      "scored": true,
+      "sources": [
+        "AD-A11YCHK",
+        "REV-TR-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Reading Order tool for tagged PDFs",
+      "grades": {
+        "m": {
+          "evidence": "Accessibility > Reading order (tools/access.ts): numbered tagged regions on the pages, retag, move earlier or later, mark as background; structure and edit_structure for agents",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "The checker only lists logical reading order as a manual rule (crates/a11y rule logical-reading-order); the Reading Order tool is planned (a11y.reading-order-tool).",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r062",
+      "position": 62,
+      "scored": true,
+      "sources": [
+        "AD-READORD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Screen reader support in the app",
+      "grades": {
+        "m": {
+          "evidence": "labelled region, tabs pattern with arrow keys and labelled tab panels (workbench.ts), status region for long jobs, dialogs labelled with focus kept inside (ui/dialogs.ts), ARIA labels on buttons and fields; page content is pdf.js canvas plus text layer; partial because it has not been tried with VoiceOver or NVDA",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "AccessKit labels on custom widgets (ledger partial, audit pending).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r063",
+      "position": 63,
+      "scored": true,
+      "sources": [
+        "AD-A11Y"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat: alternate text for tagged figures.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Alternate text for figures",
+      "grades": {
+        "m": {
+          "evidence": "Accessibility > Alternate text (tools/access.ts): figure by figure with a crop of the page, alternate text or decorative; edit_structure {alt, decorative}",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "a11y.alt_text -> crates/a11y/src/alt.rs Set Alternate Text dialog figure by figure with a preview and a decorative option, written to the tagged Figure /Alt.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r064",
+      "position": 64,
+      "scored": true,
+      "sources": [
+        "AD-A11YCHK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Tag a PDF for accessibility (autotag)",
+      "grades": {
+        "m": {
+          "evidence": "Accessibility > Tags and the autotag action (services/pdf/access.py tag): headings, paragraphs, lists, tables with header cells, figures with boxes, links, fields and comments in reading order from layout.page_blocks, running headers and footers as artifacts, marked content written stream by stream; renders unchanged and Poppler reads the tree",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No autotagging; PdfCraft does not create tagged PDFs.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r065",
+      "position": 65,
+      "scored": true,
+      "sources": [
+        "AD-A11YCHK"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Merges FormDeck rows 93 (open PowerPoint files) and 95 (PDF export with searchable text): in Acrobat both are Convert to PDF.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Create PDFs from Office files (Word, PowerPoint, Excel)",
+      "grades": {
+        "m": {
+          "evidence": "Combine files, drops on Home and the workbench, open_pdf, merge and the CLI convert Word, PowerPoint, Excel, OpenDocument, RTF, text and CSV through the LibreOffice the person installs (services/office.py, create.py from_files), headless with macros and link updates off; the window says when LibreOffice is missing, as Acrobat needs Office for some of its own conversions",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "create.file opens PDFs, images and plain text; Office conversion is planned (create.from-office, LibreOffice sidecar).",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r066",
+      "position": 66,
+      "scored": true,
+      "sources": [
+        "AD-CONVERT",
+        "AD-CONVFMT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Print PDFs, including several pages per sheet",
+      "grades": {
+        "m": {
+          "evidence": "Print tab (tools/print.ts, pdf/printjob.ts) over services/pdf/printing.py: pages per sheet (1 to 16) in four orders with borders, booklets with binding side, posters with overlap, cut marks and labels, comments and fields choice, a live preview of every sheet, printed through a print PDF sized with @page on every platform or saved",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "print.dialog open_print (crates/ui-egui/src/print_ui.rs) with ranges, n-up 2 to 16, booklet, poster and preview, spooled by crates/print/src/spool.rs to CUPS only; Windows reports printing is not available yet.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r067",
+      "position": 67,
+      "scored": true,
+      "sources": [
+        "AD-PRINT"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Print settings: paper size, grayscale, scaling",
+      "grades": {
+        "m": {
+          "evidence": "fit, shrink, actual and custom scale, named or page-sized paper, orientation and margins (printing.py options); grayscale converted in the file by rewriting colours and pictures (colour.py), not left to the driver",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "print dialog scaling (fit, actual, shrink, custom), duplex and orientation; grayscale only asks the printer for monochrome; paper through the CUPS printer; no Windows.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r068",
+      "position": 68,
+      "scored": true,
+      "sources": [
+        "AD-PRINTSET"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat Pro preflight checks colours, fonts, transparency and resolution and saves PDF/X, PDF/A and PDF/E.",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Preflight and PDF/A, PDF/X standards",
+      "grades": {
+        "m": {
+          "evidence": "PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 with a supplied printer profile; preflight profiles with fixups and a report (preflight.py); partial because there is no CMYK conversion, transparency flattening or PDF/X validation",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "standards.pdfa -> crates/preflight/src/lib.rs verify and convert PDF/A-1b to 4 (XMP, sRGB output intent, actions, annotation flags); no preflight profiles, fixups or PDF/X (ledger optimize.preflight planned).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r069",
+      "position": 69,
+      "scored": true,
+      "sources": [
+        "AD-PREFLIGHT",
+        "AD-PDFA"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat PDF Spaces generates a presentation from your files.",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Generate a presentation from PDFs and files with AI (PDF Spaces)",
+      "grades": {
+        "m": {
+          "evidence": "Assistant > Generate a presentation, ai_outline and ai_deck (services/ai.py outline, deck): an outline drafted from this PDF and up to ten more PDFs, Office or text files, edited in the pane, saved as PowerPoint with sources in the notes; partial because slides are text on the default template, without a designed theme or pictures from the sources",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "No AI presentation; ledger misc.ai-presentation is planned.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r070",
+      "position": 70,
+      "scored": true,
+      "sources": [
+        "AD-SPACES"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat runs form and document JavaScript and Action Wizard sequences.",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "JavaScript and guided actions",
+      "grades": {
+        "m": {
+          "evidence": "action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (lists.py run_list, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with Acrobat's standard functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r071",
+      "position": 71,
+      "scored": true,
+      "sources": [
+        "AD-JS",
+        "AD-ACTIONS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat plug-in marketplace not confirmed in fetched help (kept from input).",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Plug-ins and add-ons",
+      "grades": {
+        "m": {
+          "evidence": "plug-in folders with an engine file and a window file, off until the person allows them and off again when they change (plugins.py); a plug-in registers ordinary actions that reach the MCP tool, the palette, Batch, action lists and the CLI, and adds tool sections to any tab (pdf/plugins.ts, pdf/tools.ts registerTool); sample in docs/plugins/word-count",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No add-in marketplace.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r072",
+      "position": 72,
+      "scored": true,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not offered by Acrobat per fetched docs.",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "MCP server for outside agents (HTTP and stdio)",
+      "grades": {
+        "m": {
+          "evidence": "backend/app/routers/mcp.py HTTP server on 127.0.0.1:8198/mcp and setup/mcp_stdio.py stdio bridge (engine found through ~/Formpdf/engine.json); tools get_context, open_pdf, pdf, render_pages, extract, save, undo",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "pdfcraft-cli mcp is an opt-in stdio server (115 tools in crates/automation/src/tools.rs); no HTTP transport.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r073",
+      "position": 73,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Agent edits land live in the open window and undo per turn",
+      "grades": {
+        "m": {
+          "evidence": "a change from mcp.py t_pdf without an out path replaces the PDF open in the window live (live/agent.ts, pdf/workbench.ts), labelled Agent: in its history; Undo turn in the status bar, Edit > Undo agent turn (Alt+Mod+Z) and the MCP undo tool return the version before the turn; the agent's change is refused if the person edited meanwhile",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Live window driving goes through the opt-in UI control channel (pdfcraft --control, pdfcraft-cli ui), not MCP; edits are undoable steps.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r074",
+      "position": 74,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Agent sees its pages",
+      "grades": {
+        "m": {
+          "evidence": "render_pages returns a contact sheet of chosen pages (services/pdf/slides.py, pdfium) and extract returns text, tables and pictures (core.py extract_text, extract_tables, extract_images)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "MCP resources expose page images and text (misc.mcp-resources) and the page_render tool.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r075",
+      "position": 75,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": true
+      },
+      "feature": "Agent consent and on/off switch",
+      "grades": {
+        "m": {
+          "evidence": "mcp.py _mutating sends open_pdf, save, undo and every change or export action of the pdf tool through _consent (Allow agents to edit? in the window); reads never ask; Preferences > Agents turns agents off",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "MCP and control channel are opt-in at launch with --root confinement; no in-app on/off switch.",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r076",
+      "position": 76,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Skills shipped for Claude Code, Codex and Cursor",
+      "grades": {
+        "m": {
+          "evidence": ".claude/skills/formpdf-harness and formpdf-skillset, mirrored by ./formpdf agents sync to .agents/skills; .mcp.json, .codex/config.toml and .cursor/mcp.json point at the FormPDF MCP server",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "No SKILL.md or agent skills shipped.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r077",
+      "position": 77,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Headless processing from the command line",
+      "grades": {
+        "m": {
+          "evidence": "./formpdf run (setup/cli.py): any pdf action on files with --out, --pages, --preset and the rest, plus render and merge, headless",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "pdfcraft-cli run/--script and inspect/render/extract commands headless.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r078",
+      "position": 78,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Desktop app",
+      "grades": {
+        "m": {
+          "evidence": "Tauri shell in src-tauri/, bundles from .github/workflows/desktop.yml; signing optional",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "apps/pdfcraft eframe desktop app; packaging for macOS, Windows MSI, Linux deb/Flatpak and FreeBSD.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r079",
+      "position": 79,
+      "scored": false,
+      "sources": [
+        "AD-OVERVIEW",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat online runs in a browser.",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Runs in a browser",
+      "grades": {
+        "m": {
+          "evidence": "Vite app against a local engine; no hosted service",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "apps/pdfcraft-web WASM build; ledger view.web-app partial (recent list and downloads pending).",
+          "grade": "partial"
+        }
+      },
+      "id": "formpdf.r080",
+      "position": 80,
+      "scored": false,
+      "sources": [
+        "AD-OVERVIEW",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "Phone and tablet",
+      "grades": {
+        "m": {
+          "evidence": "nothing found",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "No phone or tablet build.",
+          "grade": "none"
+        }
+      },
+      "id": "formpdf.r081",
+      "position": 81,
+      "scored": false,
+      "sources": [
+        "AD-OVERVIEW",
+        "REV-PCMAG-ACRO"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Acrobat desktop runs on macOS and Windows, not Linux.",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "mvm": false
+      },
+      "feature": "macOS, Windows and Linux builds",
+      "grades": {
+        "m": {
+          "evidence": ".github/workflows/desktop.yml builds the Tauri app on macos-latest, ubuntu-22.04 and windows-latest (src-tauri/tauri.conf.json bundle targets all)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "packaging/ for macOS, Windows MSI, Linux deb and Flatpak, plus FreeBSD.",
+          "grade": "full"
+        }
+      },
+      "id": "formpdf.r082",
+      "position": 82,
+      "scored": false,
+      "sources": [
+        "AD-OVERVIEW"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Acrobat",
+      "note": "verified baseline"
+    },
+    "h1": "FormPDF and PdfCraft, measured against Adobe Acrobat",
+    "rows": [
+      {
+        "full": 66,
+        "key": "m",
+        "n": 72,
+        "name": "FormPDF",
+        "none": 1,
+        "partial": 5,
+        "pts": 68.5
+      },
+      {
+        "full": 43,
+        "key": "s",
+        "n": 72,
+        "name": "PdfCraft",
+        "none": 15,
+        "partial": 14,
+        "pts": 50.0
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "Every build cell on this page was traced in code: the data model, the command, the interface that exposes it, and the path that writes the file. FormPDF was read at 0.13.0 at 8c291bf, twelve releases after it left FormDeck as its own app. PdfCraft was read from its source tree at its October 8 tag, and its README and feature ledger were checked against the code, not counted. Acrobat's side comes from Adobe's own help pages, read on October 8 and 10, 2026, with independent reviews where they exist, and every reference cell is tiered by provenance. Wikis, forums, AI summaries and sponsored pages were not used. Stars, downloads and user counts play no part in any grade.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v0.13.0 at 8c291bf, 11 October 2026, Apache-2.0, TypeScript over a Python engine in a Tauri 2 shell, macOS, Windows and Linux, with an MCP server, a CLI and skills for outside agents",
+          "heading": "FormPDF"
+        },
+        {
+          "body": "(storytold/printcraft) v0.4.0 at f70c4ca, 8 October 2026, MIT or Apache-2.0, pure Rust on egui with the hayro PDF renderer, macOS, Windows, Linux, FreeBSD and the web",
+          "heading": "PdfCraft"
+        },
+        {
+          "body": "Pro and Studio on desktop, continuous track, help current to the August 2026 feature update, proprietary, the reference",
+          "heading": "Acrobat"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Of the 72 Acrobat capabilities traced here, FormPDF is full on 66, partial on 5 and has nothing for 1. Twelve releases after the move out of FormDeck it edits the PDF's own text and pictures, redacts without rasterising, runs OCR and connected scanners, signs with certificates, tags and checks accessibility, prints booklets and posters, converts to PDF/A, runs action lists and plug-ins, converts Office files, rebuilds PowerPoint slides from objects and answers questions with checked page citations, and it is still the only one of the two an outside agent can drive live. What is left is narrow: designed AI decks, service-sent signing requests, form JavaScript beyond Acrobat's standard functions, CMYK and flattening for print, a screen reader pass, and hosted share links, which FormPDF leaves out by choice.",
+          "heading": "FormPDF: ahead of PdfCraft on 26 rows, short of Acrobat on six"
+        },
+        {
+          "body": "Full on 43, partial on 14, nothing for 15. It edits PDF text and pictures in place, signs with certificates, runs OCR (English only, models installed separately), redacts without rasterising, measures, checks accessibility and runs Acrobat JavaScript with an action wizard. Printing reaches only CUPS on macOS and Linux, text formatting is limited to the Helvetica, Times and Courier families, and its own ledger still lists 320 of 829 features as planned.",
+          "heading": "PdfCraft: strong on the PDF's own content, held at its October 8 tag"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "overview-3",
+      "shape": "text",
+      "text": "On what each can do, FormPDF covers 95 percent of the Acrobat baseline traced here and PdfCraft 69 percent, over 72 scored rows. FormPDF is ahead on 26 rows and PdfCraft on 1. Neither has share pdf links with permissions. Neither reaches parity with Acrobat.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "Twelve releases, one parity phase each, from 39.5 to 68.5 of 72. Rows marked since 0.1.0 in the table below moved up in that time; PdfCraft is held at its October 8 tag.",
+      "title": "What changed since 0.1.0"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface through to the saved file. Partial means present but narrower than Acrobat's, or not reachable. None means nothing was found. File names are where each trace ended. Rows outside the PDF areas are written in Acrobat's terms: what it does to a PDF. The platform rows and FormPDF's agent rows, which no Adobe page documents, are shown but not scored.",
+      "title": "Parity with Acrobat, line by line"
+    },
+    {
+      "id": "exceeds",
+      "shape": "text",
+      "text": "FormPDF is ahead of PdfCraft on 26 scored rows: Read aloud, reflow, two-page layout; Summarize or ask questions of a PDF (AI Assistant); Request signatures from others; Bates numbering; Export to PowerPoint (.pptx); Tables to Excel; PDF to Word; OCR for scanned pages; Scan paper documents to PDF; Edit PDF text and pictures in place; Edit PDF text formatting: font, size, colour, style; Bulleted and numbered lists in PDF text; Spell check edited text and comments; Crop pictures on PDF pages; Generate pictures with AI (Adobe Express); Arrange objects: bring forward, send backward; Align and distribute objects on a page; Attach files to a PDF; Track a review: who commented, when, and with what status; Reading Order tool for tagged PDFs; Tag a PDF for accessibility (autotag); Create PDFs from Office files (Word, PowerPoint, Excel); Print PDFs, including several pages per sheet; Print settings: paper size, grayscale, scaling; Generate a presentation from PDFs and files with AI (PDF Spaces); Plug-ins and add-ons. PdfCraft is ahead on 1: JavaScript and guided actions.",
+      "title": "Where the builds part ways"
+    },
+    {
+      "columns": [
+        "Area",
+        "FormPDF",
+        "PdfCraft"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Rendering",
+          "pdf.js in the window and pdfium on the engine; edits, redactions and exports work on PDF objects, not page pictures, except where the person asks for rasterised redaction of scans.",
+          "Vendored hayro renderer with tiled deep zoom and visible-first scheduling; the ledger still marks page rendering and JBIG2/JPX codecs partial."
+        ],
+        [
+          "Files",
+          "Edits in place, true redaction, OCR text layers, PAdES signing with incremental saves, tagging, PDF/A-2b, 2u and 3b and PDF/X-4, XFDF in and out; Word, Excel, HTML, RTF and object-level PowerPoint export; Office files in through LibreOffice.",
+          "Deep PDF coverage (repair, encryption, incremental save, XFA, FDF/XFDF, PAdES signing, PDF/A conversion) and DOCX, HTML and RTF export; no PPTX or XLSX export."
+        ],
+        [
+          "Automation",
+          "One registry of 68 actions behind the window, HTTP and stdio MCP with consent and per-turn undo, Batch, action lists with recording, plug-ins behind a hashed consent, a CLI, and AI tools whose quotations are checked against the page.",
+          "115 tools through the CLI and an opt-in stdio MCP with root confinement and page-image resources, plus Acrobat JavaScript and Action Wizard; live-window driving only through the control channel."
+        ],
+        [
+          "Release",
+          "Thirteen tagged releases, 0.1.0 to 0.13.0, each with a parity score, a manual, skill packs and a test plan; the desktop workflow builds the Tauri app on macOS, Windows and Linux, with signing and notarisation still to wire in 1.0.",
+          "v0.4.0 tagged 2026-10-08 after 373 commits; same packaging set; ledger counts 413 shipped, 73 partial, 320 planned and 23 n/a out of 829, with signed installers still planned."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Claims from READMEs, feature ledgers and FormPDF's own manual, checked against the code.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "crates/print/src/spool.rs talks only to CUPS on macOS and Linux; other platforms 'report that printing isn't available yet', although a Windows MSI is packaged.",
+          "heading": "PdfCraft printing is shipped (16 print rows)",
+          "meta": "Held up partly"
+        },
+        {
+          "body": "crates/ocr Models::find needs PDFCRAFT_MODELS or `cargo xtask models`, the packaging scripts do not bundle the models, and LANGUAGES is English only.",
+          "heading": "PdfCraft OCR is shipped",
+          "meta": "Held up partly"
+        },
+        {
+          "body": "ui-egui/src/fill_sign.rs signature_at and typed_signature_at place drawn and typed signatures and initials from the panel; the remaining gap is minor.",
+          "heading": "PdfCraft Fill & Sign signatures are partial",
+          "meta": "Understated"
+        },
+        {
+          "body": "pdfcraft-cli mcp is a headless stdio server; the open window is driven only through the separate opt-in UI control channel (pdfcraft --control, pdfcraft-cli ui).",
+          "heading": "PdfCraft agents edit the open window over MCP",
+          "meta": "Held up partly"
+        },
+        {
+          "body": "crates/edit/src/added.rs base_font maps added and restyled text to the standard Helvetica, Times and Courier families only; a paragraph keeps its embedded font only while it is not restyled.",
+          "heading": "PdfCraft formats edited text in any font (ledger: edit.text-format-font shipped)",
+          "meta": "Held up partly"
+        },
+        {
+          "body": "crates/a11y/src/alt.rs drives a figure-by-figure Set Alternate Text dialog with a preview and a decorative option, the same workflow Acrobat offers on tagged files.",
+          "heading": "PdfCraft alternate text is partial",
+          "meta": "Understated"
+        },
+        {
+          "body": "crates/a11y only reports logical reading order as a manual checker rule; the Reading Order tool is planned (a11y.reading-order-tool).",
+          "heading": "PdfCraft has a reading-order tool (earlier grade: partial)",
+          "meta": "Overstated"
+        },
+        {
+          "body": "At 0.1.0 edit.py redact re-rendered whole pages as pictures; since 0.5.0 redact.py removes text, picture pixels, shapes, comments and fields under each box and checks before writing, with rasterising kept as an option for scans.",
+          "heading": "FormPDF redaction keeps the page as text",
+          "meta": "Fixed since"
+        },
+        {
+          "body": "veraPDF 1.30.3 agrees with FormPDF's own verdict on 32 of 32 conversions (29 pass, 3 fail in both for .notdef references and characters with no text equivalent).",
+          "heading": "FormPDF converts to PDF/A that validates",
+          "meta": "Held up"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "photoshop",
+      "items": [
+        {
+          "body": "Acrobat collects files into shareable PDF Spaces with an AI assistant and generates audio podcast overviews of documents.",
+          "heading": "Acrobat PDF Spaces and AI podcasts",
+          "meta": "Sources: AD-SPACES, AD-PODCAST"
+        },
+        {
+          "body": "Documented by Acrobat; neither FormPDF nor PdfCraft has it.",
+          "heading": "Share PDF links with permissions",
+          "meta": "Sources: AD-SHARE"
+        }
+      ],
+      "shape": "cards",
+      "title": "What Acrobat still has that neither does"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Scored for FormPDF 0.13.0 against Acrobat and PdfCraft 0.4.0. High means Acrobat documents it, PdfCraft has it in full and FormPDF has nothing; medium, a gap someone would hit within a week; low, polish. Open items name where in the tree they start when FormPDF has a partial version.",
+      "title": "Where FormPDF can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Assistant tab (tools/assistant.ts) over services/ai.py ask, summary: questions and summaries from the person's agent (answer_question), Anthropic or OpenAI with their key, or a local model; answers cite pages as links and every quotation is checked against...",
+          "heading": "Summarize or ask questions of a PDF (AI Assistant)",
+          "meta": "Closed · tools/assistant.ts; services/ai.py ask, summary"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Comment > Measure (frontend/src/tools/measure.ts): distance, perimeter and area with a live value, units, calibration from a known length, snapping to path ends, midpoints and crossings, 45 degree steps, a list with remove and CSV export; saved as Line,...",
+          "heading": "Measure distance, perimeter and area",
+          "meta": "Closed · frontend/src/tools/measure.ts; services/pdf/measure.py change, read, snap"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Fill & Sign > Sign with a digital ID (tools/certsign.ts) and the sign and signatures actions (services/pdf/sign.py, pyHanko): digital IDs made here or imported from .p12 and .pfx, PAdES signatures into a field or a drawn box with a text or picture...",
+          "heading": "Certificate-based digital signatures",
+          "meta": "Closed · tools/certsign.ts; services/pdf/sign.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: partial. Fill & Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends,...",
+          "heading": "Request signatures from others",
+          "meta": "Closed · services/pdf/sign.py"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. services/pdf/edit.py header_footer(bates) with a <> token, prefix, suffix, start and digits from Edit > Header and footer and MCP pdf header_footer; across a set of legal documents from Home > Batch (routers/batch.py _bates, _numbered): numbers...",
+          "heading": "Bates numbering",
+          "meta": "Closed · services/pdf/edit.py header_footer(bates); pdf header_footer; routers/batch.py _bates, _numbered"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. redact.py apply: text, covered pixels, shapes, comments, fields and item text under each box removed, the rest stays text; marks in the file applied with their own fill and overlay text; re-read and render checks before writing; mark_redactions; Protect >...",
+          "heading": "Redact marked areas",
+          "meta": "Closed · redact.py apply; mark_redactions; edit.py redact"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Convert > Export to PowerPoint and the to_pptx action (services/pdf/slides.py to_pptx, objects.py split): one slide per page; words as real text boxes (turned words as turned boxes, text in form XObjects included), detected tables as PowerPoint tables,...",
+          "heading": "Export to PowerPoint (.pptx)",
+          "meta": "Closed · services/pdf/slides.py to_pptx; objects.py split"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Convert > Web page, rich text and Excel (tools/exports.ts), MCP pdf to_html and to_rtf (exports.py): one self-contained HTML file with pictures inline, or RTF with lists, tables and pictures; headings, lists and tables in reading order with running headers...",
+          "heading": "Export to HTML or RTF",
+          "meta": "Closed · tools/exports.ts; pdf to_html; to_rtf"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Convert > Save as Excel and MCP pdf to_xlsx (exports.py): one sheet per page in reading order, table numbers, money and percentages stored as real numbers with their formats, a tables-only option; Extract > Tables (core.py tables_xlsx) still exports...",
+          "heading": "Tables to Excel",
+          "meta": "Closed · pdf to_xlsx; exports.py; core.py tables_xlsx"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Convert > Word (word.py to_docx: headings, styled paragraphs, Word bullet and numbered lists, pictures, tables, column sections, running headers and footers in the Word header and footer with a PAGE field), MCP pdf to_docx",
+          "heading": "PDF to Word",
+          "meta": "Closed · word.py to_docx; pdf to_docx"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Convert > Make searchable (OCR) and the ocr action (services/pdf/ocr.py): RapidOCR with PaddleOCR's Apache-2.0 models on onnxruntime, on this computer; skips pages with text, caps the render at the scan's resolution, straightens tilted scans, writes an...",
+          "heading": "OCR for scanned pages",
+          "meta": "Closed · services/pdf/ocr.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Home and File > Scan (pdf/scan.ts, services/scan.py): network scanners found over mDNS and driven with eSCL (glass, feeder, both sides, resolution, colour), USB scanners through SANE on Linux and WIA on Windows; into a new PDF or added to the open one,...",
+          "heading": "Scan paper documents to PDF",
+          "meta": "Closed · pdf/scan.ts; services/scan.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Edit > Text and pictures > Select: any paragraph already on the page (textedit.py detect: lines, table walls, duplicate and invisible layers, alignment, bullets) is retyped in place, rewraps to its box and keeps its own font where the font has the letters...",
+          "heading": "Edit PDF text and pictures in place",
+          "meta": "Closed · textedit.py detect; items.py; edit_items {page, paragraph}"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Edit > Text and pictures > Add text (tools/content.ts, tools/richtext.ts): type on the page in a live editor, saved as page content that stays editable (services/pdf/items.py, actions items and edit_items in MCP and the CLI); double-click to edit again,...",
+          "heading": "Add new text to PDF pages",
+          "meta": "Closed · tools/content.ts; tools/richtext.ts; services/pdf/items.py"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. for added text and text already on the page: the document's font or Inter, Noto Serif or JetBrains Mono, size, colour, bold, italic, underline, strike, super and subscript per run, alignment, lists, line spacing (tools/content.ts, items.py layout,...",
+          "heading": "Edit PDF text formatting: font, size, colour, style",
+          "meta": "Closed · tools/content.ts; items.py layout; textedit.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. in added page text: bulleted and numbered lists with hanging indents and four levels (Tab and Shift+Tab), numbering restarting after other paragraphs (richtext.ts setList, indent, items.py layout)",
+          "heading": "Bulleted and numbered lists in PDF text",
+          "meta": "Closed · richtext.ts setList, indent; items.py layout"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. in added page text, per paragraph: left, centre, right and justify with the last line left (richtext.ts, items.py layout)",
+          "heading": "Align PDF paragraphs: left, centre, right, justify",
+          "meta": "Closed · richtext.ts; items.py layout"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Edit > Links (frontend/src/tools/links.ts): draw a box and link it to a web address, an email address or a page, link every web and email address in the text, list and remove links; services/pdf/links.py change, read (actions edit_links and links in MCP,...",
+          "heading": "Add links to PDF pages",
+          "meta": "Closed · frontend/src/tools/links.ts; services/pdf/links.py change, read; workbench.ts openLink"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Comment > Check spelling (tools/spell.ts, F7) over PDF comments, text boxes, form field text and comments not applied yet, with suggestions, Change, Change all, Ignore, Ignore all and Add to dictionary; engine spell.py reads Hunspell dictionaries (SCOWL...",
+          "heading": "Spell check edited text and comments",
+          "meta": "Closed · tools/spell.ts; spell.py; pdf spell"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Edit > Text and pictures > Add picture (tools/content.ts): PNG, JPEG, GIF, WebP, BMP or TIFF placed as page content at full resolution, JPEG kept as JPEG, EXIF orientation honoured, editable afterwards (items.py image_object)",
+          "heading": "Add pictures to PDF pages",
+          "meta": "Closed · tools/content.ts; items.py image_object"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Select a picture added by FormPDF or already on the page, Crop and drag the handles (Enter keeps it), Reset crop; a clip in the picture's form, never a re-encode (items.py _picture_form, Page.convert)",
+          "heading": "Crop pictures on PDF pages",
+          "meta": "Closed · items.py _picture_form; Page.convert"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Assistant > Generate a picture and the ai_picture action (services/ai.py picture): a prompt goes to OpenAI's image API or a picture server on the person's computer, and the result is placed as an editable page picture (items.py) that Edit > Select moves,...",
+          "heading": "Generate pictures with AI (Adobe Express)",
+          "meta": "Closed · services/ai.py picture; items.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Bring to front, Bring forward, Send backward, Send to back (Mod+], Mod+[ with Shift for front and back) for page text, pictures (added or already on the page) and comments (tools/content.ts arrange; items.py Page.arrange, edit_items comments for comments...",
+          "heading": "Arrange objects: bring forward, send backward",
+          "meta": "Closed · tools/content.ts arrange; items.py Page.arrange"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. align left, centre, right, top, middle, bottom and distribute across or down for selected page text, pictures and comments (Edit > Text and pictures) and for new form fields (Prepare form > Align fields, Shift-click to select several) (pdf/align.ts,...",
+          "heading": "Align and distribute objects on a page",
+          "meta": "Closed · pdf/align.ts; tools/formalign.ts"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. rotate by any angle with the rotate handle (Shift for 15 degree steps) or by 90 degrees, flip horizontally or vertically, for pictures added by FormPDF and pictures already on the page, by transform only (items.py placement)",
+          "heading": "Rotate and flip pictures on PDF pages",
+          "meta": "Closed · items.py placement"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Edit > Attached files (frontend/src/tools/attachments.ts): attach files of any type to the document, pin a file to a spot on a page (a FileAttachment comment with a paperclip), list, save a copy and remove; services/pdf/attach.py change, read, get_file...",
+          "heading": "Attach files to a PDF",
+          "meta": "Closed · frontend/src/tools/attachments.ts; services/pdf/attach.py change, read, get_file"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Home > Reviews (ui/reviews.ts, services/reviews.py): every recent PDF with comments, its reviewers with their counts and last dates, open and resolved threads and last activity, opening on the Comment tab; reviews pass between copies as XFDF (xfdf.py...",
+          "heading": "Track a review: who commented, when, and with what status",
+          "meta": "Closed · ui/reviews.ts; services/reviews.py; xfdf.py export_xfdf, import_xfdf"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Accessibility > Accessibility check and the accessibility action (services/pdf/access.py check): Acrobat's 32 rules in its seven groups with passed, failed, manual and skipped, page findings, a fix per repairable rule (fix_accessibility: tags, title,...",
+          "heading": "Accessibility checker for PDFs",
+          "meta": "Closed · services/pdf/access.py check; fix_accessibility; accessibility_report"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Accessibility > Reading order (tools/access.ts): numbered tagged regions on the pages, retag, move earlier or later, mark as background; structure and edit_structure for agents",
+          "heading": "Reading Order tool for tagged PDFs",
+          "meta": "Closed · tools/access.ts; structure; edit_structure"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Accessibility > Alternate text (tools/access.ts): figure by figure with a crop of the page, alternate text or decorative; edit_structure {alt, decorative}",
+          "heading": "Alternate text for figures",
+          "meta": "Closed · tools/access.ts; edit_structure {alt, decorative}"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Accessibility > Tags and the autotag action (services/pdf/access.py tag): headings, paragraphs, lists, tables with header cells, figures with boxes, links, fields and comments in reading order from layout.page_blocks, running headers and footers as...",
+          "heading": "Tag a PDF for accessibility (autotag)",
+          "meta": "Closed · services/pdf/access.py tag; layout.page_blocks"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. Combine files, drops on Home and the workbench, open_pdf, merge and the CLI convert Word, PowerPoint, Excel, OpenDocument, RTF, text and CSV through the LibreOffice the person installs (services/office.py, create.py from_files), headless with macros and...",
+          "heading": "Create PDFs from Office files (Word, PowerPoint, Excel)",
+          "meta": "Closed · services/office.py; create.py from_files"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. Print tab (tools/print.ts, pdf/printjob.ts) over services/pdf/printing.py: pages per sheet (1 to 16) in four orders with borders, booklets with binding side, posters with overlap, cut marks and labels, comments and fields choice, a live preview of every...",
+          "heading": "Print PDFs, including several pages per sheet",
+          "meta": "Closed · tools/print.ts; pdf/printjob.ts; services/pdf/printing.py"
+        },
+        {
+          "body": "0.1.0: partial. 0.13.0: full. fit, shrink, actual and custom scale, named or page-sized paper, orientation and margins (printing.py options); grayscale converted in the file by rewriting colours and pictures (colour.py), not left to the driver",
+          "heading": "Print settings: paper size, grayscale, scaling",
+          "meta": "Closed · printing.py options; colour.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: partial. PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 with a supplied printer profile; preflight profiles with...",
+          "heading": "Preflight and PDF/A, PDF/X standards",
+          "meta": "Closed · pdfa.py; preflight.py"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: partial. Assistant > Generate a presentation, ai_outline and ai_deck (services/ai.py outline, deck): an outline drafted from this PDF and up to ten more PDFs, Office or text files, edited in the pane, saved as PowerPoint with sources in the notes; partial because...",
+          "heading": "Generate a presentation from PDFs and files with AI (PDF Spaces)",
+          "meta": "Closed · services/ai.py outline, deck"
+        },
+        {
+          "body": "0.1.0: none. 0.13.0: full. plug-in folders with an engine file and a window file, off until the person allows them and off again when they change (plugins.py); a plug-in registers ordinary actions that reach the MCP tool, the palette, Batch, action lists and the CLI, and adds tool...",
+          "heading": "Plug-ins and add-ons",
+          "meta": "Closed · plugins.py; pdf/plugins.ts; pdf/tools.ts registerTool"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormPDF can improve · Closed since 0.1.0"
+    },
+    {
+      "id": "improve-imp-ref",
+      "items": [
+        {
+          "body": "FormPDF has nothing yet: nothing found: no hosted service",
+          "heading": "Share PDF links with permissions",
+          "meta": "Medium"
+        },
+        {
+          "body": "FormPDF is partial: labelled region, tabs pattern with arrow keys and labelled tab panels (workbench.ts), status region for long jobs, dialogs labelled with focus kept inside (ui/dialogs.ts), ARIA labels on buttons and fields; page content is pdf.js canvas plus text layer; partial because it has not been tried with VoiceOver or NVDA PdfCraft: AccessKit labels on custom widgets (ledger partial, audit pending).",
+          "heading": "Screen reader support in the app",
+          "meta": "Medium · workbench.ts; ui/dialogs.ts"
+        },
+        {
+          "body": "FormPDF is partial: PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 with a supplied printer profile; preflight profiles with fixups and a report (preflight.py); partial because there is no CMYK conversion, transparency flattening or PDF/X validation PdfCraft: standards.pdfa -> crates/preflight/src/lib.rs verify and convert PDF/A-1b to 4 (XMP, sRGB output intent, actions, annotation flags); no preflight profiles, fixups or PDF/X (ledger optimize.preflight planned).",
+          "heading": "Preflight and PDF/A, PDF/X standards",
+          "meta": "Medium · pdfa.py; preflight.py"
+        },
+        {
+          "body": "FormPDF is partial: action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (lists.py run_list, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with Acrobat's standard functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available PdfCraft: Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds.",
+          "heading": "JavaScript and guided actions",
+          "meta": "Medium · lists.py run_list; tools/lists.ts; pdf/recorder.ts"
+        },
+        {
+          "body": "FormPDF is partial: Fill & Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends, reminds and collects through its cloud service and FormPDF leaves sending to the person's own email",
+          "heading": "Request signatures from others",
+          "meta": "Low · services/pdf/sign.py"
+        },
+        {
+          "body": "FormPDF is partial: Assistant > Generate a presentation, ai_outline and ai_deck (services/ai.py outline, deck): an outline drafted from this PDF and up to ten more PDFs, Office or text files, edited in the pane, saved as PowerPoint with sources in the notes; partial because slides are text on the default template, without a designed theme or pictures from the sources",
+          "heading": "Generate a presentation from PDFs and files with AI (PDF Spaces)",
+          "meta": "Low · services/ai.py outline, deck"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormPDF can improve · Missing against Acrobat"
+    },
+    {
+      "id": "improve-imp-s",
+      "items": [
+        {
+          "body": "PdfCraft: Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds. FormPDF: action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (lists.py run_list, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with Acrobat's standard functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available (partial)",
+          "heading": "JavaScript and guided actions",
+          "meta": "Medium"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormPDF can improve · Missing against PdfCraft"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "Acrobat collects files into shareable PDF Spaces with an AI assistant and generates audio podcast overviews of documents. Not yet a row.",
+          "heading": "Acrobat PDF Spaces and AI podcasts",
+          "meta": "Low · docs/parity.py"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormPDF can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Code tracing. FormPDF at 8c291bf (0.13.0) was traced row by row from the tree, and every row that changed since 0.1.0 was exercised in the built app, over MCP and from the CLI under 4x CPU and network throttling; PDF/A output was checked with veraPDF, signatures with pdfsig, and PowerPoint and Office round trips through LibreOffice. PdfCraft at f70c4ca (v0.4.0) was traced row by row to a command, the interface that reaches it and its file path; its ledger and README were checked against that trace.\n\nSourcing. Each Acrobat mark comes from Adobe's Acrobat help, current to the August 2026 update, read on October 8 and 10, 2026; rows marked with an independent source are also corroborated by a review. Vendor pages establish what a product documents, not how well it works. Wikis, forums, AI summaries and sponsored content were excluded.\n\nScoring. Full counts 1, partial one half, none 0, over the 72 capabilities Acrobat documents. Platform rows and FormPDF's agent rows are shown but not scored, so the agent surface does not lift FormPDF's score.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled October 11, 2026 from FormPDF 0.13.0 at 8c291bf and PdfCraft v0.4.0 at f70c4ca, against Acrobat Pro and Studio (August 2026 update).",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "read 2026-10-08; page dated Aug 7, 2026",
+      "kind": "",
+      "note": "Accessibility features incl. screen reader support.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-A11Y",
+      "title": "Accessibility features in PDFs",
+      "url": "https://helpx.adobe.com/acrobat/using/accessibility-features-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Accessibility checker, tags and alternate text.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-A11YCHK",
+      "title": "Create and verify PDF accessibility, Acrobat Pro",
+      "url": "https://helpx.adobe.com/acrobat/using/create-verify-pdf-accessibility.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Jun 7, 2026",
+      "kind": "",
+      "note": "PDF actions.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-ACTIONS",
+      "title": "PDF actions in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/apply-pdf-actions/pdf-actions.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Adding images, incl. AI-generated via Adobe Express.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-ADDIMG",
+      "title": "Add images to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-images-or-objects/add-image.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "Adding passwords and permissions.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-ADDPWD",
+      "title": "Add passwords to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/protect-with-passwords/add-passwords-to-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Apr 3, 2026",
+      "kind": "",
+      "note": "AI Assistant answers and insights.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-AI",
+      "title": "Get smarter insights with personalized AI Assistant",
+      "url": "https://helpx.adobe.com/acrobat/desktop/explore-pdf-spaces/custom-ai-insights.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Generating AI images from text.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-AIIMG",
+      "title": "Generate AI images from text in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/enhance-pdfs-with-adobe-express/get-ai-images.html"
+    },
+    {
+      "date_read": "read 2026-10-10; page dated 2026-05-27",
+      "kind": "",
+      "note": "Embedding files (images, documents, spreadsheets, multimedia) in a PDF.",
+      "publisher": "Adobe Help",
+      "tag": "AD-ATTACH",
+      "title": "Add attachments to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-links-and-attachments/add-attachment.html"
+    },
+    {
+      "date_read": "read 2026-10-10; page dated 2025-09-23",
+      "kind": "",
+      "note": "Bates numbers as sequential identifiers for legal documents.",
+      "publisher": "Adobe Help",
+      "tag": "AD-BATES",
+      "title": "Add Bates numbering to PDFs in Acrobat Pro",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/apply-bates-numbering/add-bates.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Inserting blank pages.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-BLANK",
+      "title": "Insert blank pages in PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/combine-files/insert-blank-page.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Page thumbnails and bookmarks.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-BOOKMARKS",
+      "title": "Page thumbnails and bookmarks in PDFs, Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/using/page-thumbnails-bookmarks-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Jan 20, 2026",
+      "kind": "",
+      "note": "Combining files.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-COMBINE",
+      "title": "Combine files into one PDF in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/combine-files/combine-files.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Comparing two versions of a PDF.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-COMPARE",
+      "title": "Compare two versions of a PDF file in Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/using/compare-documents.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Jul 30, 2026",
+      "kind": "",
+      "note": "Converting Office files and images to PDF.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-CONVERT",
+      "title": "Convert files to PDF in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/create-documents/create-pdfs/convert-to-pdf.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Formats Acrobat converts to PDF, incl. PowerPoint.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-CONVFMT",
+      "title": "Supported file formats for PDF conversion in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/create-documents/create-pdfs/pdf-conversion-supported-file-formats.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated May 27, 2026",
+      "kind": "",
+      "note": "Cropping pages.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-CROP",
+      "title": "Crop pages in PDFs using Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/crop-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Deleting pages.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-DELETE",
+      "title": "Delete pages in PDFs with Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/delete-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Certificate-based digital signatures.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-DIGSIG",
+      "title": "Add digital signatures to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/e-sign-documents/fill-sign-documents/add-digital-sign.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Shapes, lines and freeform drawings.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-DRAW",
+      "title": "Add shapes, lines, and drawings in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/review-documents/add-stickynotes-bubbles.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Aug 31, 2026",
+      "kind": "",
+      "note": "Editing PDF text in place.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-EDITTEXT",
+      "title": "Edit text in PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-text-in-pdfs/modify-text.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "Drawn, typed or image signatures.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-ESIGN",
+      "title": "E-sign agreements in Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/e-sign-documents/fill-sign-documents/add-esign.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Export to Word and other formats, incl. exporting all images.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-EXPORT",
+      "title": "Convert or export PDFs to other file formats, Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/using/exporting-pdfs-file-formats.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Extracting pages.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-EXTRACT",
+      "title": "Extract pages from PDFs in Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/extract-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Filling and signing forms.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-FILL",
+      "title": "Fill and sign PDF forms in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/work-with-pdf-forms/fill-sign-forms/check-security.html"
+    },
+    {
+      "date_read": "read 2026-10-08; no page date shown",
+      "kind": "",
+      "note": "Adobe's own how-to for flattening PDFs with Acrobat Pro (Print Production tools).",
+      "publisher": "Adobe (adobe.com Acrobat guide)",
+      "tag": "AD-FLATTEN",
+      "title": "How to flatten a PDF",
+      "url": "https://www.adobe.com/acrobat/hub/how-to-flatten-a-pdf.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Aug 31, 2026",
+      "kind": "",
+      "note": "Font, size, colour, styles, alignment, super/subscript in PDF text.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-FORMAT",
+      "title": "Format text in PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-text-in-pdfs/format-text.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Working with form fields when authoring forms.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-FORMS",
+      "title": "Move form fields in PDF forms",
+      "url": "https://helpx.adobe.com/acrobat/desktop/work-with-pdf-forms/create-forms/move-fields.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "Headers, footers and page numbers.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-HF",
+      "title": "Add headers and footers to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-headers-and-footers/add-header-footer.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "JavaScript in PDF forms.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-JS",
+      "title": "Add JavaScript to PDF forms in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/work-with-pdf-forms/create-forms/create.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Adding links.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-LINKS",
+      "title": "Add links to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-links-and-attachments/link-web-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Adding text incl. bulleted and numbered lists.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-LISTS",
+      "title": "Add and format text in PDFs using Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-text-in-pdfs/edit-lists.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Text markups: highlight, underline, strikethrough.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-MARKUP",
+      "title": "Add markups to PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/review-documents/add-callouts.html"
+    },
+    {
+      "date_read": "read 2026-10-10; page dated 2026-02-26",
+      "kind": "",
+      "note": "Measuring tools for distance, perimeter and area, recorded as comments.",
+      "publisher": "Adobe Help",
+      "tag": "AD-MEASURE",
+      "title": "Use grids, guides, and measurements in PDFs",
+      "url": "https://helpx.adobe.com/acrobat/using/grids-guides-measurements-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "Crop, rotate, flip, replace, align and arrange images.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-MODIMG",
+      "title": "Modify images in PDFs using Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-images-or-objects/modify-image.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Moving/copying pages.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-MOVE",
+      "title": "Move or copy pages in PDFs in Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/move-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Page navigation, zoom and views.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-NAV",
+      "title": "Navigate through pages in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/get-started/learn-the-basics/navigation.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "OCR for scanned PDFs.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-OCR",
+      "title": "Recognize text in scanned PDFs with Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/create-documents/scan-documents-to-pdfs/recognize-text.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Acrobat on desktop overview, products and versions.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-OVERVIEW",
+      "title": "Acrobat on desktop overview",
+      "url": "https://helpx.adobe.com/acrobat/desktop/get-started/learn-the-basics/products-versions.html"
+    },
+    {
+      "date_read": "read 2026-10-10; page dated 2026-02-26",
+      "kind": "",
+      "note": "Checking PDFs against PDF/X, PDF/A, PDF/VT and PDF/E and saving compliant copies.",
+      "publisher": "Adobe Help",
+      "tag": "AD-PDFA",
+      "title": "PDF/X-, PDF/A-, and PDF/E-compliant files (Acrobat Pro)",
+      "url": "https://helpx.adobe.com/acrobat/using/pdf-x-pdf-a-pdf.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Aug 18, 2026",
+      "kind": "",
+      "note": "Audio podcast overviews generated from documents.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-PODCAST",
+      "title": "Create podcasts from documents in Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/use-acrobat-ai/podcasts/create.html"
+    },
+    {
+      "date_read": "read 2026-10-10; page dated 2023-05-24",
+      "kind": "",
+      "note": "Preflight profiles check colours, fonts, transparency, image resolution and PDF version, with fixups.",
+      "publisher": "Adobe Help",
+      "tag": "AD-PREFLIGHT",
+      "title": "Analyzing documents with the Preflight tool (Acrobat Pro)",
+      "url": "https://helpx.adobe.com/acrobat/using/analyzing-documents-preflight-tool-acrobat.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Printing multiple pages per sheet.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-PRINT",
+      "title": "Print PDFs with mixed page sizes in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/multiple-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated May 1, 2026",
+      "kind": "",
+      "note": "Print settings incl. paper size.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-PRINTSET",
+      "title": "Adjust print settings in Acrobat Pro",
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/print-settings.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Password security: open and permissions passwords.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-PWD",
+      "title": "Password security overview in Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/protect-with-passwords/password-security-overview.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Reflow, Read Out Loud and page display.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-READ",
+      "title": "Reading PDFs with reflow and accessibility features",
+      "url": "https://helpx.adobe.com/acrobat/using/reading-pdfs-reflow-accessibility-features.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Reading Order tool.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-READORD",
+      "title": "Reading Order tool for PDFs (Adobe Acrobat Pro)",
+      "url": "https://helpx.adobe.com/acrobat/using/touch-reading-order-tool-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Aug 31, 2026",
+      "kind": "",
+      "note": "Redacting marked content.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-REDACT",
+      "title": "Redact sensitive content in PDFs in Acrobat Pro",
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/redact-pdfs/redact.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Search and redact text and patterns.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-REDACTTXT",
+      "title": "Search and redact text in PDFs with Acrobat Pro",
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/redact-pdfs/redact-text.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Reducing file size.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-REDUCE",
+      "title": "Reduce PDF file size in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/create-documents/optimize-pdfs/audit-space.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Replying to comments.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-REPLY",
+      "title": "Manage shared files in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/manage-reviews/reply-comments.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Jul 30, 2026",
+      "kind": "",
+      "note": "Requesting e-signatures.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-REQSIGN",
+      "title": "Send documents for e-signature in Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/e-sign-documents/request-e-signatures/send-for-signing.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Comment status: unread/resolved.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-RESOLVE",
+      "title": "Mark comments as unread or resolved in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/manage-reviews/view-comments.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Removing passwords.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-RMPWD",
+      "title": "Remove passwords from PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/protect-with-passwords/remove-passwords-from-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Rotating pages.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-ROTATE",
+      "title": "Rotate pages in PDFs using Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/rotate-pages.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Sanitizing metadata and hidden content.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SANITIZE",
+      "title": "Sanitize PDFs and remove hidden content in Acrobat Pro",
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/redact-pdfs/sanitize.html"
+    },
+    {
+      "date_read": "read 2026-10-10; page dated 2026-04-30",
+      "kind": "",
+      "note": "Scanning paper to PDF from a connected scanner, with text recognition.",
+      "publisher": "Adobe Help",
+      "tag": "AD-SCAN",
+      "title": "Scan documents to PDF in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/create-documents/scan-documents-to-pdfs/scan.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Feb 26, 2026",
+      "kind": "",
+      "note": "Searching PDFs.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SEARCH",
+      "title": "Searching PDFs, Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/using/searching-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "Sharing PDF links with permissions.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SHARE",
+      "title": "Share PDF links in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/share-documents/share-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 9, 2026",
+      "kind": "",
+      "note": "PDF Spaces creations incl. a generated presentation from your files.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SPACES",
+      "title": "Customize PDF Spaces Overview",
+      "url": "https://helpx.adobe.com/acrobat/desktop/explore-pdf-spaces/customize-pdf-spaces-overview.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Spell check.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SPELL",
+      "title": "Check spellings and manage custom dictionaries in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-text-in-pdfs/spell-check.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 4, 2025",
+      "kind": "",
+      "note": "Splitting PDFs.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SPLIT",
+      "title": "Split PDFs in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/split-pdfs.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "Stamps.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-STAMPS",
+      "title": "Add and modify stamps in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/use-stamps/add-modify-stamps.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Sticky notes and text box comments.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-STICKY",
+      "title": "Add comments with sticky notes in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/review-documents/add-textbox-comments.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Jun 7, 2026",
+      "kind": "",
+      "note": "Generative summary.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-SUMMARY",
+      "title": "Generative summary in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/use-acrobat-ai/get-started-with-generative-ai/generative-summary-overview.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "PDF pages to image formats.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-TOIMG",
+      "title": "Convert PDFs to image formats in Adobe Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/save-export-documents/convert-to-other-formats/pdfs-to-image-formats.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Dec 5, 2025",
+      "kind": "",
+      "note": "PDF to PowerPoint.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-TOPPT",
+      "title": "Convert PDFs to PowerPoint presentations in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/save-export-documents/convert-to-other-formats/pdf-to-ppt.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "PDF to text.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-TOTXT",
+      "title": "Convert PDFs to text and XML formats in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/save-export-documents/convert-to-other-formats/pdf-to-text.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "PDF to Excel.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-TOXL",
+      "title": "Convert PDFs to Excel and XML formats in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/save-export-documents/convert-to-other-formats/pdf-to-excel.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Sep 23, 2025",
+      "kind": "",
+      "note": "Tracking shared reviews.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-TRACK",
+      "title": "Track shared PDF reviews in Acrobat",
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/manage-reviews/unlock-comments.html"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated Jan 21, 2026",
+      "kind": "",
+      "note": "Watermarks.",
+      "publisher": "Adobe HelpX (Acrobat on desktop)",
+      "tag": "AD-WM",
+      "title": "Add watermarks to PDFs in Acrobat on desktop",
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/add-backgrounds-and-watermarks/add-watermarks.html"
+    },
+    {
+      "date_read": "commit f70c4ca, tag v0.4.0, 2026-10-08",
+      "kind": "",
+      "note": "Read and traced row by row: tools, UI, file paths and the feature ledger.",
+      "publisher": "storytold",
+      "tag": "PC",
+      "title": "storytold/printcraft source tree (PdfCraft)",
+      "url": "https://github.com/storytold/printcraft"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated 2024-06-17",
+      "kind": "",
+      "note": "Review: AI Assistant summaries, Express integration, OCR, redaction, editing, file comparison, signing, combining, forms, page numbering, desktop/mobile/web apps.",
+      "publisher": "PCMag (Edward Mendelson)",
+      "tag": "REV-PCMAG-ACRO",
+      "title": "Adobe Acrobat Pro Review",
+      "url": "https://www.pcmag.com/reviews/adobe-acrobat-pro-dc"
+    },
+    {
+      "date_read": "read 2026-10-08; page dated 2024-03-11",
+      "kind": "",
+      "note": "Review: export to Word/Excel/PowerPoint/images, passwords, accessibility checker, OCR, redaction, metadata removal, Compare Files.",
+      "publisher": "TechRadar (Steve Paris)",
+      "tag": "REV-TR-ACRO",
+      "title": "Adobe Acrobat Pro (2024) review",
+      "url": "https://www.techradar.com/pro/software-services/adobe-acrobat-pro-2024-review"
+    }
+  ],
+  "tested_version": "0.13.0",
+  "title": "formpdf Parity Comparison"
+}

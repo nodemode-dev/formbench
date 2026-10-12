@@ -1,0 +1,2075 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Lightroom Classic",
+    "note": "reference"
+  },
+  "categories": [
+    {
+      "name": "Import and catalog",
+      "short": "Import"
+    },
+    {
+      "name": "Library and organizing",
+      "short": "Library"
+    },
+    {
+      "name": "Culling and views",
+      "short": "Culling"
+    },
+    {
+      "name": "Develop tone and colour",
+      "short": "Tone and colour"
+    },
+    {
+      "name": "Detail, optics, geometry",
+      "short": "Detail"
+    },
+    {
+      "name": "Local and retouching",
+      "short": "Local"
+    },
+    {
+      "name": "AI and computational",
+      "short": "AI"
+    },
+    {
+      "name": "Output",
+      "short": "Output"
+    }
+  ],
+  "h1": "FormLit, darktable and LightCraft, measured against Lightroom Classic",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormLit"
+    },
+    {
+      "key": "p",
+      "kind": "rival",
+      "name": "darktable"
+    },
+    {
+      "key": "s",
+      "kind": "rival",
+      "name": "LightCraft"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "vendor": "Adobe's own documentation"
+    }
+  },
+  "legacy_id": "lit",
+  "product": "formlit",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Import dialog",
+      "grades": {
+        "m": {
+          "evidence": "Add, copy, move, Copy as DNG, second copy, rename and develop presets, keywords on import (services/importer.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Add to library and copy and import with renaming patterns (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Add in place, copy or move, rename and folder templates, devices (README status table).",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Raw coverage",
+      "grades": {
+        "m": {
+          "evidence": "LibRaw through rawpy into linear Rec. 2020, CR3 and compressed formats included (services/decode.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Broad rawspeed coverage; 5.6.0 notes list Apple ProRAW, lossy Fujifilm RAF, high-efficiency NEF and some ARW modes as still unsupported.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Its README says CR3 and compressed Fujifilm and Olympus raws open as embedded previews only, and non-DNG raws use a neutral colour matrix.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Other formats",
+      "grades": {
+        "m": {
+          "evidence": "JPEG, TIFF, PNG, PSD, HEIC, AVIF, JPEG XL, WebP, ICC-aware (decode.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "JPEG, PNG, TIFF and more; 5.6.0 adds HEIF and two EXR export options.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "JPEG, PNG, TIFF, WebP, AVIF on export; PSD and HEIC not listed.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Folders, synchronize, missing files",
+      "grades": {
+        "m": {
+          "evidence": "folder.synchronize imports new, removes missing, rescans metadata.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Film rolls and folder collections; no Lightroom-style synchronize (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Folders and local folder browsing; no synchronize listed.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Previews and smart previews",
+      "grades": {
+        "m": {
+          "evidence": "2560 px float16 smart previews used when the original is offline (services/previews.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Thumbnail cache; no offline editing proxy (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Disk thumbnail cache and instant previews; no offline smart previews listed.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "15.4 adds automatic duplicate detection that groups duplicates into stacks.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Duplicates, auto import, tethering",
+      "grades": {
+        "m": {
+          "evidence": "Suspected duplicates by quick hash, watched folders, gphoto2 and digiCamControl tethering.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Tethering view; no watched-folder auto import (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Duplicate detection and watched folders; no tethering listed.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "XMP sidecars",
+      "grades": {
+        "m": {
+          "evidence": "Writes, checks conflicts, auto-writes crs settings (services/xmpwrite.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Writes its own .xmp sidecar per image (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Read and write, auto-write, reads crs develop settings.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Ratings, flags, labels",
+      "grades": {
+        "m": {
+          "evidence": "photo.rate, photo.flag, photo.label with label sets.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Stars, reject and colour labels (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Listed in its status table.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Collections, sets, smart collections",
+      "grades": {
+        "m": {
+          "evidence": "Collections, sets, smart collections with rule validation.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Saved collection queries and filters rather than static collections (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Albums, folders and smart albums.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Hierarchical keywords",
+      "grades": {
+        "m": {
+          "evidence": "Hierarchy, synonyms, person keywords, merge, painter.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Hierarchical tagging module (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in its status table.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Metadata panel and presets",
+      "grades": {
+        "m": {
+          "evidence": "Metadata views and presets (library/inspect.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Metadata editor and image information (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not in its status table.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Stacks and virtual copies",
+      "grades": {
+        "m": {
+          "evidence": "stack.group, stack.auto, photo.virtualCopy.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Grouping and duplicates (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Stacks with auto-stack, virtual copies.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Filter bar",
+      "grades": {
+        "m": {
+          "evidence": "Text, attribute, metadata columns with presets.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Collection filters (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Filter bar, search, sort.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Batch rename and capture time",
+      "grades": {
+        "m": {
+          "evidence": "Rename tokens, photo.rename, photo.setCaptureTime.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Renaming on import and export variables; no in-place batch rename (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Rename templates on import and export naming templates only.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "People",
+      "grades": {
+        "m": {
+          "evidence": "YuNet and SFace face finding, naming, confirmation.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "No face recognition module found.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Faces listed as not started.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Map module",
+      "grades": {
+        "m": {
+          "evidence": "Map styles, search, drag to tag, GPX track log, saved locations.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Map view and geotagging (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Map module listed as a gap.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Grid",
+      "grades": {
+        "m": {
+          "evidence": "ThumbGrid with badges and sorts.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Lighttable file manager (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Grids listed.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Loupe and navigator",
+      "grades": {
+        "m": {
+          "evidence": "Fit, Fill, 1:1, 2:1 with navigator.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Full preview and darkroom navigation (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Loupe in its Edit view.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Compare and survey",
+      "grades": {
+        "m": {
+          "evidence": "Compare with linked focus and survey.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Culling layout (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Compare with synced zoom and Survey.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Before and after",
+      "grades": {
+        "m": {
+          "evidence": "develop.before, setBefore, side by side and split.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Snapshots compare a past state (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Before and after section in its README.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Filmstrip, second window, slideshow",
+      "grades": {
+        "m": {
+          "evidence": "Filmstrip, second window modes, impromptu slideshow.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Filmstrip, second darkroom window, slideshow view (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Filmstrip listed; no second window found.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Histogram, clipping, soft proofing",
+      "grades": {
+        "m": {
+          "evidence": "Histogram, clipping overlay, soft proof with ICC.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Histogram and scopes, clipping and gamut checks, soft proofing (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Not detailed in its status table.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Basic and auto",
+      "grades": {
+        "m": {
+          "evidence": "Basic panel, Auto Settings, White Balance Selector (rewritten in 0.4.0).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Exposure, white balance and tone modules exist; no one-panel Basic or Lightroom-style Auto (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Light and Color panels.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Presence",
+      "grades": {
+        "m": {
+          "evidence": "Texture, Clarity, Dehaze, Vibrance with skin protection (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Local contrast, haze removal and colour balance rgb cover the same ground.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Listed under Light and Effects.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Tone curve, targeted adjustment",
+      "grades": {
+        "m": {
+          "evidence": "Parametric and point curves with Refine Saturation and a targeted tool.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Tone curve and rgb curve modules; targeted on-image dragging not traced (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Tone curve with refine saturation and targeted adjustment.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Colour mixer and point colour",
+      "grades": {
+        "m": {
+          "evidence": "Eight-band mixer and Point Color with variance and range.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Color equalizer and color zones.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Color Mixer with targeted tool and Point Color.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Colour grading",
+      "grades": {
+        "m": {
+          "evidence": "Shadows, midtones, highlights and global wheels with blending and balance.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Color balance rgb.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Color Grading listed.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "B&W",
+      "grades": {
+        "m": {
+          "evidence": "B&W treatment with mix and Auto B&W.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Monochrome module and color calibration's grey tab.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Listed.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Profiles and browser",
+      "grades": {
+        "m": {
+          "evidence": "Looks as 3D tables with Amount, camera styles per maker, Adobe RGB-table and DCP import.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "LUT 3D and styles; no Lightroom-style profile browser (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Its own Color, Neutral, Vivid, Landscape, Portrait, Monochrome looks; camera colour neutral for non-DNG raws.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Calibration",
+      "grades": {
+        "m": {
+          "evidence": "Shadows tint and primaries hue and saturation.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Color calibration.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Listed.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Presets",
+      "grades": {
+        "m": {
+          "evidence": "Develop presets with amount, xmp and lrtemplate import.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Styles and module presets (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Presets and XMP preset files.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "History, snapshots, reset",
+      "grades": {
+        "m": {
+          "evidence": "History, snapshots, reset.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "History stack and snapshots (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Versions and history.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Copy, paste, sync",
+      "grades": {
+        "m": {
+          "evidence": "Copy, paste, sync, auto sync, match exposure.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Selective copy and paste of history (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Copy, paste and sync settings.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Sharpening",
+      "grades": {
+        "m": {
+          "evidence": "Amount, radius, detail, masking, scale-aware (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Sharpen and diffuse or sharpen.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Listed.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Noise reduction",
+      "grades": {
+        "m": {
+          "evidence": "Luminance and colour NR, scale-aware (rewritten), plus AI denoise.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Denoise (profiled), raw denoise, astrophoto denoise.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Luminance and colour NR.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Lens corrections",
+      "grades": {
+        "m": {
+          "evidence": "Lensfun profiles, DNG opcodes, manual distortion, vignetting, CA, defringe.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Lens correction (Lensfun) and chromatic aberration modules.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "DNG-embedded corrections and manual; no lens profile database.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Upright and transform",
+      "grades": {
+        "m": {
+          "evidence": "Auto, Level, Vertical, Full, Guided; manual transform (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Rotate and perspective with structure detection.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Auto, Level, Vertical, Full, Guided.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Crop and straighten",
+      "grades": {
+        "m": {
+          "evidence": "Aspects, overlays, Straighten tool, Auto Straighten (direction fixed in 0.4.0).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Crop module.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Crop, straighten, auto straighten, overlays.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Vignette and grain",
+      "grades": {
+        "m": {
+          "evidence": "Post-crop vignette with three styles, grain (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Vignetting and grain modules.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Vignette styles and grain.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Brush, linear, radial, combine",
+      "grades": {
+        "m": {
+          "evidence": "Brush, linear, radial with add, subtract, intersect (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Drawn masks: brush, circle, ellipse, path, gradient, with combinations (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Brush, linear, radial with add, subtract, intersect.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Range masks",
+      "grades": {
+        "m": {
+          "evidence": "Luminance, colour and depth ranges.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Parametric masks on many channels (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Luminance and colour; no depth range.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Local sliders",
+      "grades": {
+        "m": {
+          "evidence": "18 local controls plus local curve and Point Color.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Any module applied through a mask (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Implied by its masking row.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Spot removal, heal, clone",
+      "grades": {
+        "m": {
+          "evidence": "Heal in the gradient domain, clone, auto source (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Retouch module.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Remove, Heal, Clone with auto source and Visualize Spots.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Red eye and pet eye",
+      "grades": {
+        "m": {
+          "evidence": "Red eye and pet eye (rewritten).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "No red-eye module in the processing module list.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Red Eye and Pet Eye with catchlight.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "15.4 improves subject detection; 15.5 adds Feather and Edge mask sliders.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "AI masks",
+      "grades": {
+        "m": {
+          "evidence": "Subject, sky, background, objects, people, landscape parts.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "5.6.0 adds an optional AI object mask (SAM 2.1 or SegNext), off by default; no one-click subject or sky.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Subject and sky by classical heuristics, its README says.",
+          "grade": "partial"
+        }
+      },
+      "id": "formlit.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "15.6 improves Reflection Removal from glass, windows and water.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Generative and content-aware remove",
+      "grades": {
+        "m": {
+          "evidence": "LaMa fill with variations and Detect Objects; reflection removal still waits on a model.",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Content-aware fill listed as in progress.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Denoise and super resolution",
+      "grades": {
+        "m": {
+          "evidence": "AI denoise and super resolution.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "5.6.0's optional neural restore: raw denoise, denoise and 2x or 4x upscale.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "AI denoise and super resolution not started.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "HDR and panorama merge",
+      "grades": {
+        "m": {
+          "evidence": "HDR and panorama merges with boundary warp.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "HDR DNG creation; no panorama merge (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "HDR, panorama and HDR panorama to DNG.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Lens blur",
+      "grades": {
+        "m": {
+          "evidence": "Depth map and bokeh shapes.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Not listed.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "15.4 adds a Faces panel with Eye Focus and Eyes Open scores.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Assisted culling",
+      "grades": {
+        "m": {
+          "evidence": "Sharpness, eyes and grouping scores.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Not listed.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "15.5 adds Render to DNG.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Export",
+      "grades": {
+        "m": {
+          "evidence": "JPEG, PNG, TIFF, PSD, JPEG XL, AVIF, DNG with sharpening and watermark.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Export module; 5.6.0 adds HEIF and EXR options.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "JPEG, PNG, TIFF, WebP, AVIF, DNG with watermark and size limit.",
+          "grade": "full"
+        }
+      },
+      "id": "formlit.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Print",
+      "grades": {
+        "m": {
+          "evidence": "Print module with layouts and ICC.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Print view (not re-fetched this session)",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Listed as a gap.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Book",
+      "grades": {
+        "m": {
+          "evidence": "Spreads, covers, Blurb and PDF.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "A LaTeX book template export (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Listed as a gap.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Slideshow",
+      "grades": {
+        "m": {
+          "evidence": "Slideshow with music, clips and video export.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Slideshow view without video export (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not listed.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Web",
+      "grades": {
+        "m": {
+          "evidence": "Web galleries with FTP upload.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Website gallery export (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not listed.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Publish services",
+      "grades": {
+        "m": {
+          "evidence": "Publish services with plug-in SDK.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Piwigo export storage (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not listed.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "Edit in another app",
+      "grades": {
+        "m": {
+          "evidence": "Edit In with copies, original or layered PSD.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Through Lua scripts (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Not listed.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r057",
+      "position": 57,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {},
+      "feature": "HDR and video output",
+      "grades": {
+        "m": {
+          "evidence": "HDR AVIF, JPEG XL, TIFF, Ultra HDR gain maps.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "HEIF and EXR high bit depth; no gain-map output (not re-fetched this session)",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "HDR export not started.",
+          "grade": "none"
+        }
+      },
+      "id": "formlit.r058",
+      "position": 58,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Lightroom Classic",
+      "note": "reference"
+    },
+    "h1": "FormLit, darktable and LightCraft, measured against Lightroom Classic",
+    "rows": [
+      {
+        "full": 57,
+        "key": "m",
+        "n": 58,
+        "name": "FormLit",
+        "none": 0,
+        "partial": 1,
+        "pts": 57.5
+      },
+      {
+        "full": 34,
+        "key": "p",
+        "n": 58,
+        "name": "darktable",
+        "none": 5,
+        "partial": 19,
+        "pts": 43.5
+      },
+      {
+        "full": 31,
+        "key": "s",
+        "n": 58,
+        "name": "LightCraft",
+        "none": 15,
+        "partial": 12,
+        "pts": 37
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "Fifty-eight Lightroom Classic capabilities, the rows of FormLit's own parity audit, graded Full, Partial or None found for three open builds. FormLit's cells come from its source tree and its parity audit. darktable's come from its 5.6.0 release notes and the processing-module list of its user manual, fetched for this page; where a cell rests on the manual's wider structure and was not fetched again, it says so in grey. LightCraft's come from the feature-status table in its README at 5cee0c0, checked against its crate list but not traced function by function. Lightroom's side is Adobe's own documentation. Stars, downloads and marketing claims play no part in any grade.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v0.5.0, 8 October 2026, Apache-2.0, TypeScript and Vite over a Python engine (FastAPI, numpy, numba), in a Tauri 2 shell, with an MCP server",
+          "heading": "FormLit"
+        },
+        {
+          "body": "5.6.0, June 2026, open source, C with OpenCL, macOS, Windows (including ARM) and Linux",
+          "heading": "darktable"
+        },
+        {
+          "body": "at 5cee0c0, 6 October 2026, MIT or Apache-2.0, Rust with a wgpu pipeline, native and WebAssembly, with an MCP server",
+          "heading": "LightCraft"
+        },
+        {
+          "body": "15.6, September 2026, proprietary, the reference",
+          "heading": "Lightroom Classic"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Every module Lightroom Classic has, from People and Map to Book, Publish and HDR output, with the develop engine rewritten in 0.4.0. Its grades predate that rewrite: the next audit has to confirm the new sliders.",
+          "heading": "FormLit: Lightroom's shape, end to end"
+        },
+        {
+          "body": "Strongest raw processing toolkit of the three by module count, with any module through any mask. It skips Lightroom's people, generative, lens-blur and culling features, and its new AI tools ship off by default.",
+          "heading": "darktable: deepest pipeline, different workflow"
+        },
+        {
+          "body": "Library and develop are well covered in Rust, natively and in the browser. Its own README lists the gaps: neutral camera colour for non-DNG raws, no AI masks or denoise, and no Print, Book or Map.",
+          "heading": "LightCraft: a fast core, young everywhere else"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "The develop engine was rewritten from published standards, papers and Lightroom's documented controls, in five versions on 8 October 2026.",
+      "title": "What changed in FormLit since v0.3.4"
+    },
+    {
+      "id": "changes-1",
+      "items": [
+        {
+          "body": "Colour and white balance, output profiles, the settings table, the geometry frame and Upright, tone, detail and colour, the render stage and its compiled kernel, built-in looks, Auto, the camera look, masks, heal, clone and red eye.",
+          "heading": "Engine rewritten (0.4.0)"
+        },
+        {
+          "body": "Tint ran backwards (positive went green) and Auto Straighten rotated the wrong way. Both were found by black-box comparison during the rewrite; both now behave as Lightroom does.",
+          "heading": "Two old defects fixed"
+        },
+        {
+          "body": "The tone curve editor draws the engine's own monotone spline and parametric regions; Colour Mixer tracks take their colours from the control table.",
+          "heading": "Interface follows the engine (0.5.0)"
+        },
+        {
+          "body": "On the sample raws, an edited 1600-pixel render took 0.2 to 0.7 s after the first, and 1:1 region renders 0.01 to 0.04 s. The first start compiles the kernel in about a minute.",
+          "heading": "Speed on the new engine",
+          "meta": "Measured in this session on a 2-core VM."
+        }
+      ],
+      "shape": "cards",
+      "title": "What changed in FormLit since v0.3.4"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "One row per capability. The evidence under each grade says where it was found.",
+      "title": "Parity with Lightroom Classic, line by line"
+    },
+    {
+      "columns": [
+        "Area",
+        "FormLit",
+        "darktable",
+        "LightCraft"
+      ],
+      "id": "exceeds",
+      "rows": [
+        [
+          "Leadsbeyond the rows",
+          "formlitEvery Lightroom output module, People, assisted culling, lens blur, generative remove, Ultra HDR gain maps, and an MCP server that drives all of it.",
+          "Liquify, negative inversion (negadoctor), tone equalizer, filmic, sigmoid and AgX tone mappers, astrophoto denoise, colour harmonizer, a Lua scripting API.",
+          "A pure-Rust GPU pipeline that it says matches its CPU within 1/255, and the same app in the browser through WebAssembly."
+        ],
+        [
+          "Gapsby their own sources",
+          "formlitReflection removal waits on a learned model; slider strengths of the rewritten engine are not yet compared with Lightroom side by side.",
+          "No people, generative remove, lens blur or assisted culling; no red-eye module; Apple ProRAW and some compressed raws unsupported.",
+          "Neutral colour for non-DNG raws, CR3 and compressed Fujifilm and Olympus as previews only, no AI masks or denoise, no Print, Book or Map."
+        ]
+      ],
+      "shape": "table",
+      "title": "Where the builds part ways"
+    },
+    {
+      "columns": [
+        "Area",
+        "FormLit",
+        "darktable",
+        "LightCraft"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Language and renderer",
+          "formlitPython engine with a numba-compiled finish stage and a numpy reference that must agree; TypeScript interface; Tauri 2 desktop shell.",
+          "C with OpenCL; 5.6.0 tiles the guided filter on OpenCL and gives the overlay module an OpenCL path.",
+          "Rust with a wgpu compute pipeline and a CPU fallback."
+        ],
+        [
+          "AI",
+          "formlitLocal ONNX models downloaded on first use and checked by hash: masks, denoise, super resolution, fill, depth, faces.",
+          "Optional ONNX Runtime build, off by default: an AI object mask (SAM 2.1 or SegNext) and neural restore for denoise and upscale.",
+          "Classical heuristics for subject and sky; AI masks, denoise and super resolution not started."
+        ],
+        [
+          "Agents",
+          "formlitEvery action is one registered command shared by the interface, REST, CLI and MCP, and every agent change is undoable.",
+          "Lua API, now with darktable.ai for model inference.",
+          "MCP server, CLI and a control channel, headless or in the live app."
+        ],
+        [
+          "Licence",
+          "formlitApache-2.0.",
+          "GPL-3.0 (not re-fetched this session).",
+          "MIT or Apache-2.0."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "items": [
+        {
+          "body": "Before 0.4.0, positive Tint turned photos green and Auto Straighten rotated away from level. Neither was caught by three parity audits, which graded rows by tracing code paths, not by the direction of a slider.",
+          "heading": "FormLit's own Tint and Auto Straighten"
+        },
+        {
+          "body": "Its README puts it at about 79 percent by feature count (core 98 percent) on its own row list. On these 58 rows, its own status table supports 64 percent; its README also says that as a day-to-day replacement it is nearer 60 to 70 percent.",
+          "heading": "LightCraft: about 79 percent of Lightroom"
+        },
+        {
+          "body": "They exist, but only in builds made with the optional AI flag and only after turning them on in preferences; a default install has neither the object mask nor neural restore.",
+          "heading": "darktable's \"new AI features\"",
+          "meta": "Single source: darktable's own release notes. The independent report found could not be fetched."
+        },
+        {
+          "body": "That score was earned by the v0.3.4 engine. The rows still exist after the rewrite, but whether each slider still behaves like Lightroom's has to be graded again.",
+          "heading": "FormLit at 57.5 of 58"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "improve",
+      "items": [
+        {
+          "body": "Run an independent parity audit on 0.5.0 with side-by-side renders against Lightroom for every develop slider, and retune the built-in camera styles, whose offsets were set against the old engine.",
+          "heading": "Re-audit the rewritten engine",
+          "meta": "High"
+        },
+        {
+          "body": "The one Partial row. Lightroom 15.6 improved its version again; FormLit needs a learned model with a permissive licence.",
+          "heading": "Reflection removal",
+          "meta": "High"
+        },
+        {
+          "body": "Mask Feather and Edge sliders, Render to DNG, crop overlay opacity, a Faces panel with eye scores, and automatic duplicate stacking.",
+          "heading": "Lightroom 15.4 to 15.6 additions",
+          "meta": "Medium"
+        },
+        {
+          "body": "The engine log, the wiki's Pipeline page and the agent pipeline reference still describe the v0.3.4 engine.",
+          "heading": "Design notes",
+          "meta": "Medium"
+        },
+        {
+          "body": "Ship the compiled kernel cache in the desktop bundle so the first launch does not spend a minute compiling.",
+          "heading": "First start",
+          "meta": "Low"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormLit can improve"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Lightroom Classic. Adobe, \"What's new in Lightroom Classic\" (helpx.adobe.com), read for this page: 15.6 (September 2026), 15.5 (August 2026) and 15.4 (June 2026). Every Lightroom cell is Adobe's own claim; no independent corroboration was gathered for this page.\n\ndarktable. darktable.org, \"darktable 5.6.0 released\", and the darktable user manual's processing-module reference (docs.darktable.org), both read for this page. Cells marked \"not re-fetched this session\" rest on the manual's wider structure (views, utility modules, export storages) and were not fetched again; two fetches of those pages failed. An independent report on 5.6.0 (9to5linux) refused automated reading.\n\nLightCraft. README.md and the crate list at commit 5cee0c0 (github.com/storytold/lightcraft). Grades follow its own feature-status table; a row it does not mention is None found.\n\nFormLit. docs/PARITY.md and the source tree at v0.5.0. Grades are from the last independent audit (v0.3.x engine); rows the rewrite touched are noted.\n\nScoring. Full 1, Partial 0.5, None found 0, over 58 rows; the percentage is points over rows.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "FormLit comparison · 8 October 2026 · grades are evidence-based and may change with each release.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "",
+      "kind": "vendor",
+      "note": "What's new in Lightroom Classic: 15.6, 15.5 and 15.4, read for this page.",
+      "publisher": "Adobe",
+      "tag": "AH",
+      "title": "Adobe Lightroom Classic help",
+      "url": ""
+    }
+  ],
+  "tested_version": "0.5.0",
+  "title": "formlit vs Lightroom Classic"
+}

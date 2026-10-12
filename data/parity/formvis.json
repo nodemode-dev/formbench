@@ -1,0 +1,2874 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Photoshop",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Layers and compositing",
+      "short": "Layers"
+    },
+    {
+      "name": "Selections and masks",
+      "short": "Select"
+    },
+    {
+      "name": "Painting and retouching",
+      "short": "Paint"
+    },
+    {
+      "name": "Adjustments and filters",
+      "short": "Adjust"
+    },
+    {
+      "name": "Transform and canvas",
+      "short": "Transform"
+    },
+    {
+      "name": "Type and vectors",
+      "short": "Type"
+    },
+    {
+      "name": "Generative AI",
+      "short": "AI"
+    },
+    {
+      "name": "Files, colour and output",
+      "short": "Files"
+    },
+    {
+      "name": "Platforms and access",
+      "short": "Access"
+    }
+  ],
+  "h1": "FormVis, Photon, GIMP, Krita and PhotoCraft, measured against Photoshop",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormVis"
+    },
+    {
+      "key": "p",
+      "kind": "rival",
+      "name": "Photon"
+    },
+    {
+      "key": "c",
+      "kind": "rival",
+      "name": "Krita"
+    },
+    {
+      "key": "s",
+      "kind": "rival",
+      "name": "PhotoCraft"
+    },
+    {
+      "key": "g",
+      "kind": "rival",
+      "name": "GIMP"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "single": "One independent source only",
+      "two": "An independent source agrees",
+      "vendor": "Adobe's own claim only"
+    },
+    "source_labels": {
+      "AH": "Adobe help",
+      "CG": "CG Channel",
+      "CGC": "CG Channel",
+      "G30": "GIMP 3.0",
+      "G32": "GIMP 3.2",
+      "KR53": "Krita 5.3",
+      "KRD": "Krita manual",
+      "LXT": "LinuxTeck",
+      "PCR": "PhotoCraft",
+      "PL": "Adobe plans",
+      "PP": "PetaPixel",
+      "TR": "TechRadar"
+    }
+  },
+  "legacy_id": "vis",
+  "product": "formvis",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Layers and folders",
+      "grades": {
+        "c": {
+          "evidence": "Paint, vector, group, clone, file, fill and filter layers (KRD).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Layer groups with pass-through, multi-layer selection since 3.0 (G30).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Flat bottom-to-top layers with pass-through folders nested to depth 64 (MAX_DEPTH); drag, rename, duplicate with a settings dialog, merge, group, Move Out of Folder, Bring Forward and Send Backward (ui/layers.ts, engine/tree.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Groups with New Group and Group Layers, clipping, Isolate and Find Layers in the UI catalogue (index-CfH49p1s.js); the layer tree lives in documentEditWorker and compositionWorker.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Groups, multi-layer selection, align, distribute and link (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Blend modes",
+      "grades": {
+        "c": {
+          "evidence": "Dozens of blending modes.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Its full set of layer modes, Overwrite added in 3.2 (CGC).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "All 27 in Photoshop's menu order (BLEND_MODES in engine/types.ts): 17 native to Canvas 2D and ten composited per pixel in engine/blend.ts on the CPU path; all 27 in WGSL and GLSL on the WebGPU and WebGL2 displays (gpu/blend-wgsl.ts, gpu/gl-display.ts), matched to the CPU within 3 levels, with Dissolve kept on the CPU.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "All 27, Dissolve, Darker Color, Lighter Color, Hard Mix, Divide and Subtract included, in the UI catalogue (index-CfH49p1s.js) and the composite shader (native/src/composite.wgsl).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Photoshop's modes, checked against Photoshop's own composite (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Layer masks",
+      "grades": {
+        "c": {
+          "evidence": "Transparency and selection masks on any layer (KRD); no vector masks.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Layer masks on layers and groups; no vector masks.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Raster masks with enabled and linked flags and their own placement, folder masks, clipping chains up to 256 long, Option-drag mask copy, Apply and Delete Layer Mask, and Add Mask Hiding All (engine/index.ts, ui/layers.ts). Since 1.66.1 also vector masks: Layer > Vector Mask and Rasterize > Vector Mask.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Layer masks, vector masks, clipping masks, Blend Clipped Layers as Group, Layer Mask Hides Effects (index-CfH49p1s.js; channelMask and mask operations in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Pixel and vector masks (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "TechRadar's verdict cites a huge arsenal of adjustment tools.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Adjustment layers",
+      "grades": {
+        "c": {
+          "evidence": "Filter layers and filter masks, non-destructive (KRD).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "No adjustment layers; non-destructive filters on layers, channels and pass-through groups stand in (G32).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Twenty-three kinds: Levels, Curves, Hue/Saturation, Exposure, Gradient Map and Grain with film-speed presets (engine/adjust.ts) plus Brightness/Contrast, Vibrance, Color Balance, Black and White, Photo Filter, Channel Mixer, Invert, Posterize, Threshold, Selective Color, Shadows/Highlights, HDR Toning, Color Lookup, Develop, Split Toning, Halation and Glow (engine/adjust-params.ts, 1.51.6), each live and saved.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Levels, Curves, Hue/Saturation, Exposure, Shadows/Highlights, HDR Toning, Color Lookup, Selective Color, Channel Mixer, Gradient Map, Photo Filter, Vibrance, Posterize, Threshold, Black and White and more (index-CfH49p1s.js; adjustment and clut operations in editWorker, native/src/adjustment.rs).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Adjustment layers (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Layer styles",
+      "grades": {
+        "c": {
+          "evidence": "Layer styles with Photoshop's effects, fewer controls (KRD lists them).",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "No layer effects; some Photoshop styles import from PSD (G32).",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "All ten effects with several instances, stroke positions, contours and Global Light, written to PSD as Photoshop effects; Blending Options with Knockout (None, Shallow, Deep) and Blend If on one channel or Gray per layer, in projects and PSD (engine/types.ts blendIf, knockout; io/psd.ts, 1.54.5). Photoshop keeps three channel pairs at once and one knockout flag, so a Deep knockout reads back from PSD as Shallow. Bevel techniques, Contour and Texture complete since 1.65.2.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Bevel and Emboss, Satin, the overlays, Contour, Global Light, plus Blend If and Knockout in blending options (index-CfH49p1s.js; dropShadow, innerGlow and the rest in compositionWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Layer effects, cached effect maps (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Smart objects",
+      "grades": {
+        "c": {
+          "evidence": "File layers and clone layers; no smart filters on embedded contents (KRD).",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Link layers follow an external file (G32), compared to Smart Objects by CG Channel; no smart filters or kept transforms.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Convert to Smart Object keeps the source raster with a stack of editable smart filters and a filter mask (SmartObject in types.ts); Edit Contents opens the source as its own document, Replace Contents and Place Linked with relink and embed, Distort and Perspective stay editable, and they round-trip PSD as placed layers.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Smart objects with smart filters and a filter mask, Edit and Replace Contents, linked objects, and smart object stacks (smartObjectWorker; smartObject, smartFilterMask, smartStack operations).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Live smart objects with smart filters, kept transforms and warps (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Artboards and frames",
+      "grades": {
+        "c": {
+          "evidence": "None found; 5.3 adds comic panels, not artboards (KR53).",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Artboards with backgrounds, Artboard from Layers and Export Artboards to Files (artboard-dialog.ts), and a Frame tool (K): a rectangular or elliptical frame is a folder masked to its shape that a placed image fills (extensions/tools/frame.ts, engine/types.ts FrameSpec). Artboard from Group and Frame from Layers since 1.65.4.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Artboards with backgrounds and guides, and a Frame Tool with Replace Frames (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Artboard items in its menu tree; depth not traced.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Align and distribute",
+      "grades": {
+        "c": {
+          "evidence": "Alignment for vector shapes, not layers.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Align tool and distribute.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Six Align and eight Distribute commands under Layer > Arrange (app.ts, engine alignLayers and distributeLayers), enabled for the layers selected.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Align and Distribute commands, Align Edges and auto-align (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Align and distribute (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Marquee, lasso and magic wand",
+      "grades": {
+        "c": {
+          "evidence": "Rectangle, ellipse, freehand, contiguous, similar colour.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Rectangle, ellipse, free, fuzzy select.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Marquee with single row and column, Lasso with Polygonal and Magnetic modes (engine/livewire.ts), Magic Wand, a Selection Brush, add, subtract and intersect modes (extensions/tools/lasso.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Rectangular and Elliptical Marquee, Lasso, Polygonal and Magnetic Lasso, Magic Wand (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Marquees, lassos, Magic Wand (PCR tool list).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "TechRadar credits AI subject selection with speeding up edits.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Select Subject and object selection",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "Foreground Select, semi-automatic; Paint Select still experimental (G30, G32).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Object Selection on SAM 2.1 and Select Subject on U²-Net with nothing to install, and Select > Sky on a local sky model (backend/app/localgen/sky.py, 1.57.6).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Object Selection Tool and Select Subject on device: the withoutBG matting model and, since 0.1.41, SAM 2.1 tiny ship in the app (dist/models/sam2.1-hiera-tiny-vision-encoder.onnx, withoutbg-open-weights.onnx).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Object Selection listed (PCR); no learned model found.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Quick Selection and Color Range",
+      "grades": {
+        "c": {
+          "evidence": "Similar Color selection; no Quick Selection.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Select by Color; no Quick Selection.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "A Quick Selection brush, Select > Color Range with fuzziness and a preview, and Select > Focus Area with In-Focus Range, Image Noise Level and Soften Edge (engine/focus-area.ts, 1.57.6).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Quick Selection Tool, Color Range with up to five samples and a preview, and Focus Area (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Quick Selection listed (PCR); Color Range in its menu tree.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Refine edges",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "Foreground Select refines an edge; no Select and Mask.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Select and Mask with Photoshop's Global Refinements (Radius as a guided filter, Smooth, Feather, Contrast, Shift Edge), the Refine Edge brush that re-solves the matte where painted, Decontaminate Colors with Amount, the Onion Skin, Marching Ants, Overlay, On Black, On White, Black and White and On Layers views, and output to a selection, a layer mask, a new layer or a new layer with mask (engine/select-mask.ts, ui/panels/select-mask-dialog.ts, 1.33.0).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Refine Edge Brush and Decontaminate Colors in a Select and Mask workspace (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Select and Mask in its menu tree; depth not traced.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Modify selections",
+      "grades": {
+        "c": {
+          "evidence": "Grow, shrink, border, feather.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Grow, Shrink, Border, Feather.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Feather, Border, Smooth, Expand and Contract, plus Inverse and Load Selection from a layer's pixels or a mask's black areas (engine/selection.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Border, Smooth, Expand, Contract, Feather, Grow and Similar, and Quick Mask (index-CfH49p1s.js; quickMask in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Select menu wired (inventory).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Transform a selection",
+      "grades": {
+        "c": {
+          "evidence": "Transform on selections.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "The transform tools work on selections.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Transform Selection (Alt+Mod+T) floats the pixels with handles for scale and rotate and merges back, growing the layer past its edges; drag inside a selection to move or duplicate its pixels (extensions/tools/move.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Transform Selection and Free Transform on floating pixels (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Transform Selection wired (inventory).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Brush and eraser",
+      "grades": {
+        "c": {
+          "evidence": "Its brush engines are the reference for painting.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Paintbrush and the MyPaint brush on its v2 engine with 20 new brushes (G32, CGC).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Size, hardness, opacity, Flow, Smoothing, Airbrush and brush Modes, pressure and tilt, every Brush Settings group (engine/brush-dynamics.ts), .abr import, a Pencil, a Mixer Brush with Wet, Load and Mix (extensions/tools/mixer.ts, 1.56.2), and Eraser, Background Eraser and Magic Eraser.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Pen pressure and tilt, Shape Dynamics, Scattering, Texture, Dual Brush, Color Dynamics, Transfer, Wet Edges and a Mixer Brush (index-CfH49p1s.js; brushWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Brush engine with shape, scattering, texture, dual brush dynamics (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Spot healing",
+      "grades": {
+        "c": {
+          "evidence": "Smart Patch tool.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Heal tool; no one-click spot healing.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Spot Healing with Content-Aware, Create Texture and Proximity Match, seam-blended by a coarse-to-fine Poisson solve (retouch.ts), a Mode menu (Normal, Replace, Multiply, Screen, Darken, Lighten, Color, Luminosity) and Sample All Layers to heal onto an empty layer (extensions/tools/heal.ts, 1.12.0).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Spot Healing Brush with Proximity Match and Create Texture (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Spot Healing (PCR tool list).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Healing Brush and Patch",
+      "grades": {
+        "c": {
+          "evidence": "Smart Patch only.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Heal tool.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Healing Brush with source and pattern modes, the Patch tool, Content-Aware Move with Move and Extend, and Red Eye (healing-brush.ts, patch.ts, extensions/tools/content-aware-move.ts, red-eye.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Healing Brush, Patch Tool and Content-Aware Move Tool (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Healing Brush (PCR tool list).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Clone Stamp",
+      "grades": {
+        "c": {
+          "evidence": "Clone brush.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Clone and Perspective Clone.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Five clone sources with scale, rotation, flips and an overlay, Sample as Current Layer, Current and Below or All Layers, and Mode and Flow in the bar (extensions/tools/clone.ts, 1.50.6).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Clone Stamp with a Clone Source panel, several sources and offsets (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Clone Stamp (PCR tool list).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Content-Aware Fill",
+      "grades": {
+        "c": {
+          "evidence": "None in the core program.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None in the core program.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Edit > Content-Aware Fill opens a workspace with a sampling area, rotation and colour adaptation controls and output to a new layer (content-fill-dialog.ts); the fill is Criminisi exemplar-based inpainting (retouch.ts contentFill). Quick Content-Aware Fill runs it in one step.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Content-Aware Fill with Output To and Color Adaptation, and Content-Aware Scale (index-CfH49p1s.js); no sampling-area brush was found.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A content-aware kernel (crates/algo); no learned model.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CG Channel reports 27.6 adding a general distractions category to the Remove tool.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Remove tool and distraction removal",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The Remove tool heals what is brushed, Remove Wires and Cables finds thin lines, and Remove People and Remove Distractions find the people other than the subject and the salient objects with models on this computer, then fill them (extensions/tools/remove.ts, backend/app/routers/remove_find.py, 1.57.4).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "A Remove Tool since 0.1.41: brush inside the selection and LaMa, now shipped in the app, fills the area, with Remove after each stroke (dist/models/lama-inpainting.onnx; index-CfH49p1s.js). No people or distraction detection.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR",
+        "CG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Blur, smudge and liquify brushes",
+      "grades": {
+        "c": {
+          "evidence": "Smudge, blur brushes; Liquify much faster in 5.3 (KR53, LXT).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Blur/Sharpen, Smudge and Warp Transform.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Smear with Liquify, Blur, Sharpen and Smudge modes and their options, and Filter > Liquify with Forward Warp, Reconstruct, Twirl, Pucker and Bloat, a Freeze and Thaw Mask, and Face-Aware Liquify on a local face model (engine/liquify.ts, engine/face-liquify.ts, 1.56.5, 1.56.7). Eye Tilt, Eye Width, Lips and Jawline wait for a model with more landmarks.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Blur, Sharpen and Smudge tools; Liquify with Forward Warp, a Freeze Mask and Face-Aware Liquify, backed by shipped face-landmark model licences (models/LICENSE-MEDIAPIPE-FACE-MESH.txt; liquify in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Smudge, blur and Liquify in its menu tree.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Dodge and burn",
+      "grades": {
+        "c": {
+          "evidence": "Dodge and burn brushes and filters.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Dodge/Burn tool.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Dodge, Burn and Sponge with Shadows, Midtones and Highlights, Exposure, Protect Tones and Sponge's Vibrance, on by default as Photoshop's (tone.ts, 1.50.7).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Dodge, Burn and Sponge tools (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Dodge and burn listed.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CG Channel notes new gradient fill options in 27.6.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Gradients and fills",
+      "grades": {
+        "c": {
+          "evidence": "Gradient tool; Fill closes gaps in 5.3 (KR53, LXT).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Blend tool and bucket fill.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "All five gradient types with a Gradient Editor, presets and noise gradients, Transparency and Photoshop's Perceptual, Linear and Classic methods (engine/gradients.ts, 1.50.6); Edit > Fill; Define Pattern; a Paint Bucket with patterns and a blend Mode. Fill layers since 1.66.0.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Gradient Tool and Gradient Editor, Paint Bucket, Define Pattern, fill layers (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Fill layers: solid, gradient, pattern (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "AH",
+        "CG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Levels, Curves, Hue/Saturation, Exposure",
+      "grades": {
+        "c": {
+          "evidence": "Levels, Curves, HSV and more as filter layers (KRD).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Levels, Curves, Hue-Saturation, Exposure, non-destructive since 3.0 (G30).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "All four as adjustment layers or direct edits: Levels with histogram, Auto and black, grey and white eyedroppers; per-channel Curves; Hue/Saturation with spectrum band handles, eyedroppers and targeted adjustment; Exposure (engine/adjust.ts, ui/panels/adjust-panel.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "All four as adjustments with live previews (index-CfH49p1s.js; levels, curves, exposure operations in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Adjustment layers (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Colour and Vibrance, Clarity, Dehaze, Light",
+      "grades": {
+        "c": {
+          "evidence": "Colour adjustments; no Dehaze or Clarity.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Vibrance new in 3.2 (G32); no Dehaze or Clarity.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Filter > Develop covers tone, presence (texture, clarity, dehaze), colour, detail, a Point Curve, a Colour Mixer, Colour Grading, Optics, Geometry and Calibration, with a live histogram, waveform and vectorscope of the developed preview (engine/develop.ts, engine/scopes.ts, 1.53.4); Vibrance is also an adjustment layer.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "A Camera Raw Filter with Color Grading and Calibration, and RAW noise reduction from a DRUNet model (index-CfH49p1s.js; models/drunet-color.onnx.json).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Camera Raw items in its menu tree; depth not traced.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Blur filters",
+      "grades": {
+        "c": {
+          "evidence": "Blur filters.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "GEGL blurs.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Gaussian, Motion and Lens Blur (filters.ts, filters-more.ts), Radial Blur with Spin and Zoom, Surface Blur, and a Blur Gallery with Field, Iris, Tilt-Shift and Path Blur (engine/blur-gallery.ts, 1.31.0). The gallery's pins, ellipse and path are set with sliders rather than dragged on the canvas. The filter library since 1.64.0: every Photoshop filter, 75 of 75, and the Filter Gallery's 47 effects.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Field and Iris Blur with pins, Lens Blur driven by a depth map from the shipped Depth Anything v2 model (native/src/lens_blur.rs, raw_lens_blur.wgsl).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Its Filter menu complete (inventory).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Sharpening filters",
+      "grades": {
+        "c": {
+          "evidence": "Unsharp mask.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Unsharp Mask and Sharpen.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Unsharp Mask, Smart Sharpen with Gaussian, lens or motion blur removal, Shake Reduction with an estimated straight blur trace (shake.ts), and a Sharpen brush mode on Smear.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Smart Sharpen, Unsharp Mask and High Pass (index-CfH49p1s.js); no Shake Reduction found.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Filter menu complete.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Noise and grain",
+      "grades": {
+        "c": {
+          "evidence": "Noise filters.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Noise filters.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Add Noise with Gaussian and Monochromatic options and Grain, as adjustment layers or direct edits (engine/filters.ts addNoise, engine/adjust.ts grain).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Add Noise, Dust and Scratches, Median and Film Grain (index-CfH49p1s.js; noise and median operations in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Filter menu complete.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Lens correction and warps",
+      "grades": {
+        "c": {
+          "evidence": "Lens blur and warps in Transform; no lens correction.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Lens Distortion, Warp Transform, Cage Transform.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Lens Correction, Warp, Puppet Warp, Perspective Warp, Adaptive Wide Angle, Content-Aware Scale, Filter > Vanishing Point with planes and perspective paste (engine/vanishing.ts, 1.58.3), and File > Automate > Photomerge and Merge to HDR (backend/app/routers/merge.py, 1.58.2).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Lens Correction, Puppet Warp, Perspective Warp, Adaptive Wide Angle and Warp (index-CfH49p1s.js; puppetWarp, perspectiveWarp, mesh operations in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Filter menu complete.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "TechRadar found them uneven, calling some results uncanny.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Neural filters",
+      "grades": {
+        "c": {
+          "evidence": "None in the core program.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Filter > Neural Filters, a gallery with a live preview and one undo step (ui/panels/neural-dialog.ts): Depth Blur on Depth Anything V2, Colorize on DDColor-tiny, Style Transfer with five fast-neural-style presets and Super Zoom on Real-ESRGAN, each model run on this computer and pinned (backend/app/localgen/style.py, model_manager.py); Harmonize, Skin Smoothing and JPEG Artifacts Removal by algorithm (engine/neural.ts). No Smart Portrait, Makeup Transfer, Landscape Mixer or Photo Restoration.",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "No neural filters; the shipped face and CLIP models serve Liquify and organising, not a filter gallery (models/NOTICE-ORGANIZE-MODELS.txt).",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Free transform",
+      "grades": {
+        "c": {
+          "evidence": "Transform tool, also as a non-destructive transform mask (KRD).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Unified Transform.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Move with transform handles, snapping to canvas, guides, grid and other layers by visible pixels, exact X, Y, W, H, Scale and Angle, and several layers or a folder together (extensions/tools/move.ts, engine/transform.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Free Transform with Skew, Distort, Perspective and Warp (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Lossless transforms (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Perspective and distort",
+      "grades": {
+        "c": {
+          "evidence": "Perspective, warp, cage, mesh, liquify.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Perspective and Unified Transform.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Distort and Perspective in the transform, kept editable on smart objects (distort.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Distort, Perspective and a surface-based perspective edit (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Distort and perspective.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Crop",
+      "grades": {
+        "c": {
+          "evidence": "Crop tool.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Crop tool.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Crop with W x H x Resolution and presets, composition overlays, Straighten, Content-Aware edges, Perspective Crop and a Delete Cropped Pixels toggle on by default (crop.ts, crop-overlays.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Crop with Straighten, content-aware edges and Crop and Straighten Photos (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Crop tool.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Image and canvas size",
+      "grades": {
+        "c": {
+          "evidence": "Scale and canvas size.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Scale Image, Canvas Size.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Canvas Size with anchors, Image Size with resampling, Trim and Reveal All (size-dialogs.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Image Size, Canvas Size, Trim and Reveal All (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Image and Canvas Size.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Guides and grids",
+      "grades": {
+        "c": {
+          "evidence": "Guides, grids, assistants.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Guides and grids.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Rulers, guides dragged from them or placed with New Guide, a layout grid, Clear Guides, and snapping of moves by each layer's visible pixels (0.77.0, 0.78.0) (ui/panels/guide-dialog.ts, engine/index.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Guides, guide layouts, grids and snapping (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Guides and grids.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CG Channel reports new Dynamic Text options in 27.6.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Type layers",
+      "grades": {
+        "c": {
+          "evidence": "Text tool rewritten in 5.3: on-canvas, OpenType, text in shapes and on paths (KR53, LXT).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Text tool with an on-canvas editor, draggable in 3.2 (G32); no paragraph or character panels.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Editable text layers with font, size, line height, alignment, bold, italic, colour, Tracking and Kerning (engine/text.ts, io/psd.ts); fonts detected on the machine and, in Chromium, every installed font through the Local Font Access API (ui/fonts.ts); Layer > Warp Text with fifteen styles, Bend and distortion, Layer > Type on Path along a pen path with a Start Offset, and Window > Paragraph Styles kept in the document (ui/panels/warp-text-dialog.ts, type-on-path-dialog.ts, paragraph-styles.ts, 1.35.0 to 1.37.0). No OpenType features, baseline shift or text inside a shape; system fonts need Chromium or the desktop shell; anti-aliasing and a colour swatch in the bar, which restyles the selected type layer (1.50.4).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Type with Tracking, Baseline Shift, Character and Paragraph Styles, Glyphs, Warp Text, text on a path and vertical type masks, set with opentype.js (index-CfH49p1s.js). No kerning control was found.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Its Type menu wired, 44 items (inventory).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "AH",
+        "CG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Pen tool and paths",
+      "grades": {
+        "c": {
+          "evidence": "Bezier and vector tools on vector layers.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Paths tool; paths become vector layers in 3.2 (G32, CGC).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Pen with Path and Shape modes and Auto Add/Delete, Freeform and Curvature Pens, Direct and Path Selection, path operations, a Paths panel, Make Selection, Fill and Stroke Path, and paths in PSD (paths.ts, psd-paths.ts, 1.52.8).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Pen, Curvature Pen and Freeform Pen, Direct Selection, Paths, Make Selection, Fill and Stroke Path (index-CfH49p1s.js; booleanOp and path operations in editWorker).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Pen and paths.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Shapes",
+      "grades": {
+        "c": {
+          "evidence": "Vector shape tools.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Vector layers from paths (G32); no shape tools.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Rectangle, ellipse, polygon, star, line, arrow and custom shapes with live corners, fill and a stroke with Solid, Dashed or Dotted type and Inside, Center or Outside align (extensions/tools/shape.ts, 1.52.8), kept as vector layers in PSD.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Rectangle, polygon, custom shapes and line tools with fill and stroke (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Shapes and vector masks.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CG Channel and PetaPixel report Firefly Image 5 and Gemini 3.1 models in 27.6.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Generative Fill, Expand and text-to-image",
+      "grades": {
+        "c": {
+          "evidence": "None in the core program.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Generative Fill and Expand on fal, a ComfyUI workflow, Krea 2 or LaMa; Edit > Generate Image on fal, OpenAI, Google, Black Forest Labs or Ideogram with your own keys, a ComfyUI workflow, Krea 2 or Klein (backend/app/services/providers.py, 1.58.4). The four new providers are tested against stand-in servers, and a real Krea 2 or Klein run is not recorded.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "A Generative Fill label exists in the UI catalogue (index-CfH49p1s.js) but no code path uses it, and no generative model ships or is fetched.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR",
+        "CG",
+        "PP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Remove Background",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Image > Remove Background with rembg or the always-available GrabCut engine, a Basic or Advanced refine panel with a guided filter for hair, Contrast and Shift Edge, writing an editable layer mask (ui/panels/background-panel.ts, backend services/background.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Remove Background and Separate Background on device through the shipped withoutBG model (dist/models/README.md).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "AH",
+        "TR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Harmonize and Generative Upscale",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Upscale two or four times with Real-ESRGAN on this computer or on fal (backend/app/localgen/ai_upscale.py); Harmonize in Neural Filters moves a layer's colour and light toward what lies beneath by matching each channel's mean and spread (engine/neural.ts harmonize), and Color Match adds a clipped Curves layer. Neither relights the layer or adds shadows as Photoshop's generative Harmonize does.",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "A Swin2SR upscaling model is listed (models/swin2sr-lightweight-x2.onnx.json) but no command reaches it; no Harmonize.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Added to the Contextual Task Bar in 27.10, August 2026.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Natural-language editing",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Window > Assistant: a chat beside the canvas that acts on the open document through the engine's catalogue of 39 tools, the same ones MCP clients get, each change undoable, anything that costs money asked first, at most 12 steps a turn (ui/panels/assistant.ts, backend/app/routers/mcp.py). It needs a language model: Ollama or LM Studio on this computer, or a service with a key (backend/app/services/llm.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "No prompt in the app. An external coding agent (Codex or Claude Code) drives it through a Photon CLI and MCP server with six skill packs (skills/automation/photon-edit/SKILL.md).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Agents over MCP, headless or bridged to the app (PCR); no language model inside.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Layered PSD and PSB files",
+      "grades": {
+        "c": {
+          "evidence": "PSD round trips improved, text objects in PSD in 5.3 (KR53, LXT).",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "PSD import, PSB export new in 3.2, layer styles import better (G32, CGC).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Opens and writes PSD and PSB with ag-psd (psd.ts): layers, folders, masks, clipping, opacity, blend modes, visibility, live adjustment layers, layer effects, editable type, paths, vector shapes and smart objects as placed layers, with a notes list for anything narrowed.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Opens and writes PSD and PSB with ag-psd (writePsd in the bundles; app.asar package.json), with a notice listing unsupported features on open (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "PSD and PSB; 307 of 309 psd-tools files render the same after a round trip (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Opening other image formats",
+      "grades": {
+        "c": {
+          "evidence": "JPEG XL, Radiance HDR, EXR and more (LXT).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Very wide: JPEG XL, QOI, DDS BC7, APNG and more (G30, G32).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "PNG, JPEG, GIF, WebP, BMP, AVIF and SVG in the browser; HEIC, TIFF with every page, 16-bit PNG and TIFF, Radiance HDR, OpenEXR and 32-bit float TIFF through the engine (backend/app/services/imaging.py); camera RAW through LibRaw; OpenRaster (io/ora.ts); .abr, .canvasor and .comp; and pictures past the size limit as a reduced copy, a region or tiles.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Camera RAW with lens profiles, JPEG XL, PDF import, TIFF, PNG, JPEG and GIF (RawLensProfilePicker bundle; native/jxl/codec.cpp). No WebP, HEIC or AVIF was found (index-CfH49p1s.js).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "PNG, JPEG, TIFF, WebP, AVIF, EXR, HDR and more (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Exporting",
+      "grades": {
+        "c": {
+          "evidence": "Exports to the same.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Exports to the same.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "PNG and TIFF at 8 or 16 bits, float TIFF, Radiance HDR and OpenEXR at 32 bits (backend/app/routers/io.py), JPEG, WebP, PDF, AVIF, animated GIF, PSD, PSB and OpenRaster; Export As with Scale, Fit Within or Frame, presets, the document's own profile embedded, and an AI label (io/ai-label.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "PSD, PDF, JPEG XL, PNG, JPEG, TIFF and animated GIF, Export As and Quick Export (index-CfH49p1s.js); no WebP or AVIF was found.",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "Symmetric read and write at 8, 16, 32 bits (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Colour management and bit depth",
+      "grades": {
+        "c": {
+          "evidence": "CMYK, Lab and 8, 16, 32-bit, HDR painting improved in 5.3 (KR53).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Colour managed, wide RGB spaces kept; CMYK import, export and soft proofing, not CMYK editing (G30).",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "RGB, Grayscale, Bitmap, Indexed, CMYK and Lab Color modes (engine/types.ts DocMode, engine/lab.ts), each at 8, 16 or 32 bits; CMYK and Lab PSD and TIFF open with their layers and profile; layer styles, blend modes and every adjustment layer compose at 16 bits, in CMYK and Lab, and at 32 bits in linear light (1.56.4 to 1.57.9); Assign and Convert to Profile and soft proofing in every mode through LittleCMS (backend/app/services/colour.py). Not offered: Duotone and Multichannel; a PSB from a CMYK document is written as RGB.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "RGB, CMYK, Lab, Grayscale, Bitmap, Indexed and Duotone modes, 16 and 32 bits per channel, Assign and Convert to Profile and soft proofing (index-CfH49p1s.js; labToXyz, gamut and float32 paths in the workers). Traced, not run.",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "RGB, Gray, CMYK, Lab at 8, 16, 32 bits; ICC in Rust with soft proofing (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Actions and batch processing",
+      "grades": {
+        "c": {
+          "evidence": "Python scripting; no action recorder.",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "Python 3, Script-Fu, JavaScript plug-ins (G30); no action recorder.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Record commands, filters, adjustments, layer styles and size changes into actions, replay and share them as JSON, stop and dialog pauses, and Batch a folder of images into one zip (ui/actions.ts, actions-dialogs.ts).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Actions with record, stops and dialog toggles, Photoshop .atn import that flags unmapped steps, Batch (ActionsPanelFull bundle).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Headless action lists over folders (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Animation and video",
+      "grades": {
+        "c": {
+          "evidence": "Animation timeline; Recorder docker records in real time in 5.3 (KR53).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Layers as GIF and APNG frames; no timeline.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "A frame Timeline with tweening, and since 1.59 a video timeline: a clip per layer trimmed and moved in time, keyframes of position, opacity, fill and style, transitions and fades, Video Frames to Layers, and File > Export > Render Video as MP4, GIF or a PNG sequence (engine/video-timeline.ts, backend/app/routers/video.py). Video needs ffmpeg installed, which FormVis does not bundle, and a clip arrives as frames on layers: no layer plays a video.",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "Timeline with frame animation, tweening, onion skins and video layers, but no video encoder: Render Video writes an image sequence or an animated GIF (index-CfH49p1s.js).",
+          "grade": "partial"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "History",
+      "grades": {
+        "c": {
+          "evidence": "Undo History docker.",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Undo History.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A History panel with snapshots, History States and memory set from this computer's memory, older steps of long sessions kept on disk, a History Brush and an Art History Brush (extensions/tools/art-history.ts, 1.56.3), and Fill with History.",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "History panel with snapshots, History Brush, Art History Brush and a history log (index-CfH49p1s.js).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "Copy-on-write tiles make undo cheap (PCR).",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "AH"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "two",
+      "dist": true,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Desktop app",
+      "grades": {
+        "c": {
+          "evidence": "Windows, macOS, Linux (KR53, LXT).",
+          "grade": "full"
+        },
+        "g": {
+          "evidence": "Windows, macOS, Linux (CGC).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "A Tauri 2 shell that passes cargo check on Linux since 1.43.0, with signing, updater and system menus wired (src-tauri/tauri.conf.json); no compiled bundle or release yet (README Status).",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "DMG for macOS 12+ on Apple silicon and Intel, NSIS for Windows x64 and ARM64, AppImage and Flatpak for Linux x64 and ARM64, with electron-updater from the vendor's feed (resources/app-update.yml).",
+          "grade": "full"
+        },
+        "s": {
+          "evidence": "A notarized macOS build (PCR); Windows and Linux from source.",
+          "grade": "full"
+        }
+      },
+      "id": "formvis.r050",
+      "position": 50,
+      "scored": false,
+      "sources": [
+        "PL",
+        "TR"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Web app",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The primary target: a Vite build served by the engine, verified in a browser on every release (frontend/vite.config.ts, backend/app/main.py).",
+          "grade": "full"
+        },
+        "p": {
+          "evidence": "Desktop only.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "Engine and UI compile to WebAssembly (PCR).",
+          "grade": "partial"
+        }
+      },
+      "id": "formvis.r051",
+      "position": 51,
+      "scored": false,
+      "sources": [
+        "PL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Tablet and phone",
+      "grades": {
+        "c": {
+          "evidence": "Android tablets, 5.3 in beta (KR53).",
+          "grade": "partial"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The web build on a touch screen: pinch to zoom, two fingers to pan and rotate, two- and three-finger taps to undo and redo, and under 720 pixels a compact layout with sheets (1.58.6, 1.58.7). No app, and no record of a run on a real tablet or phone.",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "Desktop only.",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r052",
+      "position": 52,
+      "scored": false,
+      "sources": [
+        "PL"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "mvc": false,
+        "mvm": false,
+        "mvp": false
+      },
+      "feature": "Cloud documents and sharing",
+      "grades": {
+        "c": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "g": {
+          "evidence": "None found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A project library in FormVis's own folder or a synced one (iCloud Drive, Dropbox, OneDrive, Google Drive), with saving that never overwrites a newer copy synced in from another device (1.58.8). No share links: the changelog says they wait for a server.",
+          "grade": "partial"
+        },
+        "p": {
+          "evidence": "Local files only; the app states editing runs locally (index-CfH49p1s.js).",
+          "grade": "none"
+        },
+        "s": {
+          "evidence": "None found.",
+          "grade": "none"
+        }
+      },
+      "id": "formvis.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "AH",
+        "PL"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Photoshop",
+      "note": "verified baseline"
+    },
+    "h1": "FormVis, Photon, GIMP, Krita and PhotoCraft, measured against Photoshop",
+    "rows": [
+      {
+        "full": 46,
+        "key": "m",
+        "n": 50,
+        "name": "FormVis",
+        "none": 0,
+        "partial": 4,
+        "pts": 48
+      },
+      {
+        "full": 40,
+        "key": "p",
+        "n": 50,
+        "name": "Photon",
+        "none": 4,
+        "partial": 6,
+        "pts": 43
+      },
+      {
+        "full": 37,
+        "key": "s",
+        "n": 50,
+        "name": "PhotoCraft",
+        "none": 7,
+        "partial": 6,
+        "pts": 40
+      },
+      {
+        "full": 29,
+        "key": "c",
+        "n": 50,
+        "name": "Krita",
+        "none": 11,
+        "partial": 10,
+        "pts": 34
+      },
+      {
+        "full": 26,
+        "key": "g",
+        "n": 50,
+        "name": "GIMP",
+        "none": 10,
+        "partial": 14,
+        "pts": 33
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "FormVis was traced in its own code at 1.66.1. Photon Studio keeps the cells the v15 page traced in its 0.1.41 build. GIMP and Krita were graded from their release notes and manuals; PhotoCraft from its README and the menu inventory taken from its source at 2628b0d. Cells a fetched source supports name it; the rest are graded from each program's documented tool set and should be read as one source only.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v1.66.1, 8 October 2026, Apache-2.0, TypeScript over a Python engine, in a Tauri 2 shell",
+          "heading": "FormVis"
+        },
+        {
+          "body": "v0.1.41 by Tenzen Studio, free, closed source, Electron with a Rust native module, macOS, Windows and Linux (cells as the v15 page measured them, October 3, 2026)",
+          "heading": "Photon Studio"
+        },
+        {
+          "body": "3.2, March 2026, GPLv3, C on GEGL, Windows, macOS and Linux",
+          "heading": "GIMP"
+        },
+        {
+          "body": "5.3.0, 24 March 2026 (6.0.0 experimental), GPL, C++ on Qt, desktop and Android tablets",
+          "heading": "Krita"
+        },
+        {
+          "body": "at 2628b0d, 7 October 2026, MIT or Apache-2.0, Rust with egui and wgpu",
+          "heading": "PhotoCraft"
+        },
+        {
+          "body": "27.10, proprietary, the reference",
+          "heading": "Photoshop"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Every Photoshop filter, complete Select and Layer Style menus, fill layers and now vector masks, with generative fill, removal and learned selection on top, in a browser or a desktop shell. Its gaps are Photoshop's View and Window menus, a desktop installer and vector masks in PSD files.",
+          "heading": "FormVis: the broadest here, and the only one with generative AI"
+        },
+        {
+          "body": "0.1.41 adds a Remove Tool on LaMa and ships SAM 2.1 in the download, and it keeps CMYK, Lab, Duotone, 32-bit, video layers and a plugin manager for Photoshop packages. Its remaining leads over FormVis are narrow: a layer that plays video, Duotone, and models in the download. No generative AI, no kerning, no WebP; no licence.",
+          "heading": "Photon: deep, closed, desktop only, and now behind on breadth"
+        },
+        {
+          "body": "3.2 brings link and vector layers and filters that stay editable, but no adjustment layers, no layer styles, no CMYK mode and no AI.",
+          "heading": "GIMP: strong pixels, little that stays editable"
+        },
+        {
+          "body": "The closest to Photoshop's structure, with measured PSD fidelity and a GPU compositor, graded here from its README; it has no generative or learned features.",
+          "heading": "PhotoCraft: Photoshop's menu tree, no AI"
+        },
+        {
+          "body": "The best brushes, animation and, in 5.3, type here; filter layers stand in for adjustment layers, and it has no retouching beyond Smart Patch and no AI in the core program.",
+          "heading": "Krita: a painter's app"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "FormVis moved from 1.55.9 to 1.63.0 in sixty-five releases and Photon from 0.1.35 to 0.1.41; PhotoCraft and Krita are as they were. The baseline is the same 53 rows, so the scores compare directly. Two FormVis rows moved to full and one Photon row to partial; most of FormVis's work landed inside rows it already held.",
+      "title": "What changed since the v15 page"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface through to rendering or export. Partial means present but narrower than Photoshop's, or not reachable. None means nothing was found. File names are where each trace ended; for Photon they are the shipped bundles and sources. The three platform rows are shown but not scored.",
+      "title": "Parity with Photoshop, line by line"
+    },
+    {
+      "columns": [
+        "Area",
+        "FormVis",
+        "Photon",
+        "Krita",
+        "PhotoCraft",
+        "GIMP"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Breadth against Photoshop",
+          "The widest here on AI and the web.",
+          "Deep and closed, desktop only; behind FormVis on breadth since v15.",
+          "A painting app first.",
+          "Close to Photoshop's menu tree, no AI.",
+          "Strong core editing, weak on layers that stay editable."
+        ],
+        [
+          "Files",
+          "PSD, PSB, OpenRaster, TIFF, EXR.",
+          "PSD through ag-psd, read and write.",
+          "Wide, PSD improving.",
+          "The most faithful PSD.",
+          "The widest format list."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Claims from READMEs, changelogs, the vendor and the press, checked against the code and against each other.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "CG Channel likens link layers to Smart Objects; the release notes describe a layer that follows an external file. There are no smart filters or kept transforms, so the row stays partial.",
+          "heading": "GIMP 3.2: link layers as Smart Objects",
+          "meta": "CGC; G32"
+        },
+        {
+          "body": "CMYK arrives at the file edges (import, export, soft proofing) and as groundwork; there is no CMYK document mode.",
+          "heading": "GIMP 3.0: CMYK",
+          "meta": "G30"
+        },
+        {
+          "body": "The release post says to use 5.3.0 for real work; 6.0.0 is the first Qt 6 build and experimental.",
+          "heading": "Krita 6.0 for real work",
+          "meta": "KR53; LXT"
+        },
+        {
+          "body": "Its catalogue ties all 626 items to commands; how deep each command goes was not traced here, so rows outside its README stay partial.",
+          "heading": "PhotoCraft wires every menu item",
+          "meta": "PCR; inventory of 2026-10-07"
+        },
+        {
+          "body": "The launch framing gave 20,000 users. Startup Fortune found it does not hold up: the developer's own posts gave 170 active users on day one and 458 downloads soon after, and PBX Science corroborates those with more than 2,300 downloads on one mirror by September 19.",
+          "heading": "Photon: 20,000 users",
+          "meta": "Startup Fortune; PBX Science"
+        },
+        {
+          "body": "The words appear in the app's interface catalogue, but no code path uses them and no generative model ships or is fetched. The press did not claim it; the label would suggest it.",
+          "heading": "Photon: Generative Fill",
+          "meta": "index-_Y50Lj5V.js; dist/models"
+        },
+        {
+          "body": "Holds for reading and writing: ag-psd's writer is in the bundle. With limits: the app lists unsupported features on open, reviewers flag fidelity limits, and the developer advises keeping a backup before saving over a file.",
+          "heading": "Photon: native PSD support",
+          "meta": "app.asar; Startup Fortune"
+        },
+        {
+          "body": "Reported consistently by two independent outlets, but both rest on the developer's own post; the figure itself cannot be checked.",
+          "heading": "Photon: built for $2,000 in tokens",
+          "meta": "Startup Fortune; VGTimes"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "photoshop",
+      "items": [
+        {
+          "body": "2D cutouts rotated as if 3D, and reflections on glass removed to a separate layer; none of the four has either.",
+          "heading": "Rotate Object and Remove Reflections",
+          "meta": "Sources: CG, PP"
+        },
+        {
+          "body": "Harmonize that relights a placed object and casts its shadows, and filters such as Smart Portrait, Makeup Transfer and Landscape Mixer. FormVis has a gallery of seven, its Harmonize matching colour and light statistically; the others have none.",
+          "heading": "Generative Harmonize and the rest of Neural Filters",
+          "meta": "Sources: AH, TR"
+        },
+        {
+          "body": "Photoshop 27.10 edits from a sentence and from marks drawn on the picture that guide generation. FormVis and PhotoCraft each have an assistant; FormVis's Markup tool draws arrows, callouts and redactions as layers but does not guide generation.",
+          "heading": "Prompt to Edit and Markup, with credits",
+          "meta": "Sources: AC, CG, PL"
+        },
+        {
+          "body": "Rental only. All four builds are free with no account; Photon is closed source, the other three open.",
+          "heading": "The subscription",
+          "meta": "Sources: PL"
+        }
+      ],
+      "shape": "cards",
+      "title": "What Photoshop still has that none of the five does"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Re-scored for FormVis 1.66.1 against Photoshop 27.10, Photon 0.1.41, GIMP 3.2, Krita 5.3 and PhotoCraft at 2628b0d.",
+      "title": "Where FormVis can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "75 of 75 Filter menu items and the Filter Gallery.",
+          "heading": "Every Photoshop filter",
+          "meta": "Closed · engine/filter-library.ts; engine/filters-lib/"
+        },
+        {
+          "body": "Both complete.",
+          "heading": "Select menu and Layer Style",
+          "meta": "Closed · engine/index.ts; engine/renderer.ts"
+        },
+        {
+          "body": "Both, in projects; PSD for fill layers.",
+          "heading": "Fill layers and vector masks",
+          "meta": "Closed · engine/fill-layers.ts; engine/vector-mask.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Closed since 1.63.0"
+    },
+    {
+      "id": "improve-imp-ps",
+      "items": [
+        {
+          "body": "Carry them in PSD files and show them in the Layers panel.",
+          "heading": "Vector masks in PSD and a Layers thumbnail",
+          "meta": "High · io/psd.ts; ui/layers.ts"
+        },
+        {
+          "body": "Most of Photoshop's View and Window items are missing.",
+          "heading": "View and Window menus",
+          "meta": "Medium · app.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Missing against Photoshop"
+    },
+    {
+      "id": "improve-imp-p",
+      "items": [
+        {
+          "body": "Photon ships LaMa, SAM 2.1 and its matting, sky and depth models in the download; FormVis fetches each on first use, which needs a connection the first time.",
+          "heading": "Models ready at first launch",
+          "meta": "Low · backend/app/localgen/model_manager.py"
+        },
+        {
+          "body": "Photon's plugin manager accepts Photoshop CCX, ZXP and native packages (not run here); FormVis runs only its own JavaScript plugins.",
+          "heading": "Photoshop plugin packages",
+          "meta": "Low · plugins/host.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Missing against Photon"
+    },
+    {
+      "id": "improve-imp-s",
+      "items": [
+        {
+          "body": "PhotoCraft wires the Type menu and measures PSD round trips.",
+          "heading": "Type menu and PSD fidelity",
+          "meta": "High · extensions/tools/type.ts; io/psd.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Missing against PhotoCraft"
+    },
+    {
+      "id": "improve-imp-c",
+      "items": [
+        {
+          "body": "Krita 5.3 has both.",
+          "heading": "Text on paths and in shapes",
+          "meta": "Medium · extensions/tools/type.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Missing against Krita"
+    },
+    {
+      "id": "improve-imp-g",
+      "items": [
+        {
+          "body": "GIMP runs Python 3 and other plug-ins.",
+          "heading": "A plug-in API",
+          "meta": "Medium · extensions/"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Missing against GIMP"
+    },
+    {
+      "id": "improve-imp-ch",
+      "items": [
+        {
+          "body": "All three competitors ship one.",
+          "heading": "Ship a desktop installer",
+          "meta": "Medium · src-tauri/; .github/workflows/desktop.yml"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Should change"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "Next in DEV_PLAN 27.7.",
+          "heading": "Smart Objects' stack modes",
+          "meta": "Low · engine/index.ts"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormVis can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "FormVis. 1.66.1 at its own tree; rows changed since the v15 page say since when.\n\nPhoton. The cells, leads and claims are the v15 page's, from its 0.1.41 Linux build diffed on October 3, 2026; no newer build was examined.\n\nGIMP and Krita. Release notes, the Krita manual and two trade articles were fetched on October 8, 2026 (sources list). Cells they support name them; other cells come from each program's documented tools and rest on one source only. Third-party plug-ins (Resynthesizer, AI Diffusion) are not counted.\n\nPhotoCraft. Its README at 2628b0d and the 627-item menu inventory taken from its source; command depth was not traced, so rows beyond the README are partial.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category, as in v15. Scumble and Compositor remain on the v15 page.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled October 8, 2026 from FormVis v1.66.1, Photon Studio 0.1.41 (as measured for v15), GIMP 3.2, Krita 5.3.0 and PhotoCraft at 2628b0d, against Photoshop 27.10.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "August 28, 2026, read by search September 29",
+      "kind": "",
+      "note": "Adobe's announcement of the current release: Prompt to Edit, Markup, the AI Assisted editor beta, the Light adjustment layer and Dynamic Text for shapes and paths.",
+      "publisher": "Adobe Community, Srishti Bali (Adobe employee)",
+      "tag": "AC",
+      "title": "Photoshop 27.10: New AI editing tools, Light adjustment layer, and more",
+      "url": "https://community.adobe.com/announcements-710/photoshop-27-10-new-ai-editing-tools-light-adjustment-layer-and-more-1639062"
+    },
+    {
+      "date_read": "release notes last updated August 28, 2026; re-read September 24, 2026, read September 25, 2026 (re-checked)",
+      "kind": "vendor",
+      "note": "Adobe's own record of Photoshop 27.10 and its help centre's documented capabilities. Vendor evidence: used to establish what Photoshop documents, not how well it works. Re-read for this comparison: it lists nothing newer than 27.10.",
+      "publisher": "Adobe",
+      "tag": "AH",
+      "title": "Adobe Photoshop on desktop: release notes and help centre",
+      "url": "https://helpx.adobe.com/photoshop/desktop/whats-new/photoshop-on-desktop-release-notes.html"
+    },
+    {
+      "date_read": "published April 2026, read September 25, 2026 (re-checked)",
+      "kind": "independent",
+      "note": "Independent industry news covering Rotate Object, Remove Reflections, the Remove tool's distractions category, partner generative models and their credit costs.",
+      "publisher": "CG Channel",
+      "tag": "CG",
+      "title": "Adobe releases Photoshop 27.6",
+      "url": "https://www.cgchannel.com/2026/04/adobe-releases-photoshop-27-6/"
+    },
+    {
+      "date_read": "March 16, 2026; read October 8, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Jim Thacker, CG Channel",
+      "tag": "CGC",
+      "title": "GIMP team releases GIMP 3.2 with new vector and link layers",
+      "url": "https://www.cgchannel.com/2026/03/gimp-team-releases-gimp-3-2-with-new-vector-and-link-layers/"
+    },
+    {
+      "date_read": "read October 8, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "The GIMP team",
+      "tag": "G30",
+      "title": "GIMP 3.0 Release Notes",
+      "url": "https://gimp.org/release-notes/gimp-3.0.html"
+    },
+    {
+      "date_read": "read October 8, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "The GIMP team",
+      "tag": "G32",
+      "title": "GIMP 3.2 Release Notes",
+      "url": "https://www.gimp.org/release-notes/gimp-3.2.html"
+    },
+    {
+      "date_read": "March 24, 2026; read October 8, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "The Krita team",
+      "tag": "KR53",
+      "title": "Krita 5.3.0 released",
+      "url": "https://krita.org/en/posts/2026/krita-5.3.0-released/"
+    },
+    {
+      "date_read": "read October 8, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "The Krita team",
+      "tag": "KRD",
+      "title": "Krita manual: Layers and Masks",
+      "url": "https://docs.krita.org/en/user_manual/layers_and_masks.html"
+    },
+    {
+      "date_read": "read October 8, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "LinuxTeck",
+      "tag": "LXT",
+      "title": "Krita 5.3 and 6.0 released",
+      "url": "https://www.linuxteck.com/krita-5-3-released-2026/"
+    },
+    {
+      "date_read": "September 2026, read by search September 28",
+      "kind": "",
+      "note": "Independent corroboration of the adoption figures, and the version the press covered (0.1.10).",
+      "publisher": "PBX Science",
+      "tag": "PB",
+      "title": "Photon Studio Brings Free, Offline Editing and Native PSD Support to Mac, Windows and Linux",
+      "url": "https://pbxscience.com/photon-studio-brings-free-offline-editing-and-native-psd-support-to-mac-windows-and-linux/"
+    },
+    {
+      "date_read": "October 7, 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "storytold",
+      "tag": "PCR",
+      "title": "PhotoCraft README at 2628b0d",
+      "url": "https://github.com/storytold/photocraft"
+    },
+    {
+      "date_read": "read September 24, 2026, read September 25, 2026 (re-checked)",
+      "kind": "vendor",
+      "note": "The primary source for prices, storage, generative credits, platforms and the subscription-only licence. The FAQ confirms Photoshop cannot be bought outright.",
+      "publisher": "Adobe (UK)",
+      "tag": "PL",
+      "title": "Compare Photoshop plans, and the plans FAQ",
+      "url": "https://adobe.com/uk/products/photoshop/compare-plans.html"
+    },
+    {
+      "date_read": "published April 28, 2026, read September 25, 2026 (re-checked)",
+      "kind": "independent",
+      "note": "Independent photography news covering Photoshop 27.6's generative models, reference images and in-app text-to-image.",
+      "publisher": "PetaPixel",
+      "tag": "PP",
+      "title": "Adobe's Latest Photoshop and Lightroom Updates Focus on Speed",
+      "url": "https://petapixel.com/2026/04/28/adobes-latest-photoshop-and-lightroom-updates-focus-on-speed/"
+    },
+    {
+      "date_read": "September 25, 2026, read September 28",
+      "kind": "",
+      "note": "Independent reporting on the build process, the adoption figures and reviewers' limits on PSD fidelity.",
+      "publisher": "Startup Fortune, Julian Lim",
+      "tag": "SF",
+      "title": "A Solo Developer Built a Free Photoshop Rival for About $2,000 in AI Tokens",
+      "url": "https://startupfortune.com/a-solo-developer-built-a-free-photoshop-rival-for-about-2000-in-ai-tokens/"
+    },
+    {
+      "date_read": "2023, read September 25, 2026 (re-checked)",
+      "kind": "independent",
+      "note": "A hands-on review by an established technology publication. Dated, but independent of Adobe; its verdict covers subject selection, object removal, Generative Fill and neural filters.",
+      "publisher": "TechRadar, Chris Rowlands",
+      "tag": "TR",
+      "title": "Adobe Photoshop CC (2023) review",
+      "url": "https://www.techradar.com/computing/creative-software/adobe-photoshop-cc-2023-review"
+    },
+    {
+      "date_read": "read September 28, 2026",
+      "kind": "",
+      "note": "The vendor's page and its release API, which reported 0.1.41 on October 3; that build was downloaded and diffed against 0.1.35, the last diff in a chain back to the 0.1.31 traced first.",
+      "publisher": "Tenzen Studio (vendor)",
+      "tag": "TS",
+      "title": "Photon Studio: Free Desktop Photo Editor",
+      "url": "https://tenzen.studio/photon/"
+    },
+    {
+      "date_read": "September 2026, read by search September 28",
+      "kind": "",
+      "note": "Independent corroboration of the build process and the PSD read and write claim.",
+      "publisher": "VGTimes",
+      "tag": "VG",
+      "title": "A Free Photoshop Was Built With AI for $2,000",
+      "url": "https://vgtimes.com/news/167890-reddit-user-built-a-free-photoshop-alternative-with-gpt-6-photon-studio.html"
+    }
+  ],
+  "tested_version": "1.66.1",
+  "title": "formvis, Photon, GIMP, Krita and PhotoCraft against Photoshop"
+}

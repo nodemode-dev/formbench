@@ -1,0 +1,4637 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Creative Cloud",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Install and launch",
+      "short": "Install"
+    },
+    {
+      "name": "Updates",
+      "short": "Updates"
+    },
+    {
+      "name": "Versions and rollback",
+      "short": "Versions"
+    },
+    {
+      "name": "Beta and previews",
+      "short": "Beta"
+    },
+    {
+      "name": "Plugins and extensions",
+      "short": "Extensions"
+    },
+    {
+      "name": "Files, libraries and sync",
+      "short": "Files"
+    },
+    {
+      "name": "Fonts",
+      "short": "Fonts"
+    },
+    {
+      "name": "Stock, assets and AI",
+      "short": "Stock and AI"
+    },
+    {
+      "name": "Learn, discover, community",
+      "short": "Learn"
+    },
+    {
+      "name": "Account, licensing, admin",
+      "short": "Account"
+    },
+    {
+      "name": "Preferences and interface",
+      "short": "Preferences"
+    },
+    {
+      "name": "Platforms and system",
+      "short": "Platforms"
+    },
+    {
+      "name": "Integration and automation",
+      "short": "Integration"
+    }
+  ],
+  "h1": "FormPortal, JetBrains Toolbox, Setapp and Autodesk Access, measured against the Creative Cloud desktop app",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormPortal"
+    },
+    {
+      "key": "tb",
+      "kind": "rival",
+      "name": "JetBrains Toolbox"
+    },
+    {
+      "key": "sa",
+      "kind": "rival",
+      "name": "Setapp"
+    },
+    {
+      "key": "ad",
+      "kind": "rival",
+      "name": "Autodesk Access"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "single": "One source only",
+      "two": "An independent source agrees",
+      "vendor": "Adobe's own claim only"
+    }
+  },
+  "legacy_id": "portal",
+  "product": "formai",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "Apps tab / Install button installs apps; a university KB shows the same flow.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D3",
+              "D5"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S4",
+              "S1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        "n": 1
+      },
+      "feature": "Install Adobe apps from the desktop app",
+      "grades": {
+        "ad": {
+          "evidence": "Mainly updates; installing products from Access is described as planned, installs run from Autodesk Account.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "core/src/portal.rs install: download, SHA-256 check, unpack per user (zip, AppImage, and from 0.32.0 deb, rpm, dmg, msi and NSIS through core/src/installers.rs, never as administrator and never running install scripts); the window's Install, ./formportal cli install and the MCP install tool. Verified here end to end against a local catalogue; deb and rpm installed here, dmg, msi and NSIS not yet run on their systems.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "One-click Install from an app page or list.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Installs JetBrains IDEs and tools from the Tools tab.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "A1",
+        "I1",
+        "I2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Downloading an app from Adobe Home installs the desktop app automatically, which then manages the rest.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "n": 2
+      },
+      "feature": "Desktop app installs itself with first app download",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "By design every Form app is its own download; FormPortal is never installed alongside one.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "A1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Open in {app} desktop in web apps; browser permission prompt; needs desktop app installed; offers install/update/trial if missing.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S16"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T6",
+              "T1"
+            ]
+          }
+        },
+        "n": 3
+      },
+      "feature": "Open desktop apps from the web browser",
+      "grades": {
+        "ad": {
+          "evidence": "The Account tab opens the web; the reverse direction was not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "formai:// links from a web page (app pages, the screens, and from 0.42.0 files) open FormPortal, which offers Install, Update or Open. The browser leg was verified on Linux at 0.42.0: with FormPortal's handler as the system default for formai, gio open (the call Firefox and Chromium make) brought up the app's page in the desktop build under Xvfb. Forwarding to an already open window and macOS and Windows were not tried.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "jetbrains:// links handled by the jetbrainsd daemon, and a browser extension that opens repositories in the right IDE.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "A25"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Documented for Windows via OS Settings > Installed apps; macOS steps not captured.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D7",
+              "RJ1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S5"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T4"
+            ]
+          }
+        },
+        "n": 4
+      },
+      "feature": "Uninstall apps while offline",
+      "grades": {
+        "ad": {
+          "evidence": "No product uninstall found in Access.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "remove deletes the channel's folder and record with no network (core/src/portal.rs uninstall).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Uninstall from My Apps; offline behaviour not stated.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Tools are removed from the app; offline behaviour not stated.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "A11"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Windows and macOS; menu-driven; backs up hosts file; Windows steps captured.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S5"
+            ]
+          }
+        },
+        "n": 5
+      },
+      "feature": "Creative Cloud Cleaner Tool (remove old installs, fix hosts file)",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Check and repair (0.42.0, core/src/repair.rs), in Preferences, About and on the command line: finds apps whose folder is gone or has nothing to open, kept earlier versions that are gone, versions no record points to, unfinished installs and old downloads, and repairs them (reinstalling only the identical file by SHA-256, else forgetting the record). There is no hosts file to repair: FormPortal adds none. Verified with a signed local catalogue on Linux.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Uninstall Completely removes an app with its data.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "A9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Preferences > Language; app restarts; only languages in the dropdown.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S10"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 6
+      },
+      "feature": "Choose install/UI language in app",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Preferences, General, Language (0.41.0): English or a Spanish draft; the desktop app opens directly in the chosen language (verified under Xvfb) and switching loads the other page, as Creative Cloud restarts. Partial: the Spanish has not been reviewed by a speaker, and notices, engine messages and some run-time text are still English.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Seven languages, following the macOS per-app language.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Language setting in Settings.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "A13",
+        "A10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Apps update automatically by default when the desktop app is first installed.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D1",
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        "n": 7
+      },
+      "feature": "Auto-update on by default for first-time install",
+      "grades": {
+        "ad": {
+          "evidence": "Checks daily, the person presses Update per item.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Automatic updates are on by default (core/src/prefs.rs) and are applied each time FormPortal opens and reads the catalogue (frontend/src/main.ts catalog.load, Portal::apply_updates). Verified in the browser mode: a 2.6.1 install became 2.6.2 on load.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Auto-updates by default, checking about every 30 minutes.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Updates tools automatically, plugins with them.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "A4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Preferences toggle for all apps or each app individually.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 8
+      },
+      "feature": "Auto-update toggle for all apps and per app",
+      "grades": {
+        "ad": {
+          "evidence": "Update policies set by an administrator.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Settings, Updates: Update apps automatically for all apps, and Update automatically in each app's More menu as a per-app override (preferences.json per_app); the same through the preferences tool.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "One on and off switch for all apps.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Update frequency setting; per-tool control.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "A4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Option shows enabled but locked when organization mandates auto-updates.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D1",
+              "D2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T11",
+              "T13"
+            ]
+          }
+        },
+        "n": 9
+      },
+      "feature": "Admin-locked auto-update",
+      "grades": {
+        "ad": {
+          "evidence": "Administrators create update policies and can stop manual installs.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "An organisation policy file (core/src/policy.rs, 0.34.0) fixes auto_update and the other update settings; Settings shows them disabled with a Managed row naming who set them, and the command line and MCP refuse to change them. Verified on the command line with a test policy and in the browser mode.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Enterprise configuration through JetBrains IDE Services.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "A4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Advanced options only available while auto-updates are on.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1",
+              "T3"
+            ]
+          }
+        },
+        "n": 10
+      },
+      "feature": "Import previous settings and remove older versions on update",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Keep the version before, to go back to (on by default) keeps or removes the replaced version on each update (preferences keep_previous); settings carry over by themselves because each app keeps its own settings outside FormPortal's folders.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Keeping previous versions for rollback can be switched off.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "A4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Auto-update runs when new update exists and the app is not being used.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6",
+              "D2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T9",
+              "T1"
+            ]
+          }
+        },
+        "n": 11
+      },
+      "feature": "Updates apply when the app is not in use",
+      "grades": {
+        "ad": {
+          "evidence": "Asks the person to close the software first.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Each version installs into its own folder, so an update while the app is open leaves the open copy running untouched and the new version opens next time; replacing the open version and removing an open app are refused (core/src/portal.rs, core/src/process.rs). Verified here on Linux with an app left running.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Installs mostly when the app is not in use; not detailed.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Files are copied after the tool closes (Update Pending).",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "A4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Later option on Update button; only when auto-update is off; updates when app not running.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 12
+      },
+      "feature": "Schedule an update for later",
+      "grades": {
+        "ad": {
+          "evidence": "Administrators schedule updates.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Update when I close it (0.42.0) in an app's More menu while an update waits: installed once the app is closed, at FormPortal's next start or within five minutes while it is open, whatever the automatic setting; Cancel the later update undoes it. Verified on the command line with automatic updates off, and in the browser mode with a fast-forwarded clock.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Update frequency, no time of day.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "A6"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Context menu on Shortcuts in Home tab (v6.7, June 2025).",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 13
+      },
+      "feature": "One-click update from Home shortcuts",
+      "grades": {
+        "ad": {
+          "evidence": "Update per item in the Updates tab only.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Home's Your apps cards and the family cards carry Update as their one action, and Home's updates line has Update all (0.35.0, frontend/card-actions.html); every Apps row and app page has Update with a More menu.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Update per app in the app list.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Update from the tool's entry in the list.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Release notes mention multi-app update support, unlabeled by version.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 14
+      },
+      "feature": "Update multiple apps together",
+      "grades": {
+        "ad": {
+          "evidence": "Per item only.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Update all on the Updates screen (frontend/src/main.ts app.updateAll), one install per row.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Update all.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "An update-all button was not confirmed.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "University KB describes Updates section with blue count; app updates itself at sign-in.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "single",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 15
+      },
+      "feature": "Updates list with count and Update button; updates on sign-in",
+      "grades": {
+        "ad": {
+          "evidence": "Updates tab listing each update with release notes.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "The Updates screen lists every installed stable and beta row with version and date; the sidebar shows the count.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Updates list with Update all.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Updates show per tool; no separate list confirmed.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "I1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Notification categories include app and font updates.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ1",
+              "D2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S7"
+            ]
+          }
+        },
+        "n": 16
+      },
+      "feature": "Update notifications for apps and fonts",
+      "grades": {
+        "ad": {
+          "evidence": "The tray icon lists updates after the daily check.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Notices for app and font updates (0.43.0): the bell and a toast say when apps update or wait, and at start-up when the font library has a newer file for an installed font, filed under Updates; Fonts offers Update. Verified with two signed font indexes on the command line and in the browser mode. No system notifications, by design: FormPortal runs only while open, and Creative Cloud's are in its own window too.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Notifications for Setapp's own beta updates.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "A23"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Versioned release notes page; latest listed 6.11.0.478.2 (Oct 2026, features not yet listed).",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 17
+      },
+      "feature": "Desktop app release notes published",
+      "grades": {
+        "ad": {
+          "evidence": "Release notes button.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "CHANGELOG.md carries FormPortal's notes per version, and the desktop workflow drafts a GitHub release per version; each app's own notes show under Details, What's new.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "What's New after updates.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "What is new is shown before updating.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "A2",
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "More actions on app tile > Other versions > Versions tab > Install.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D5",
+              "RJ3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T3",
+              "T1"
+            ]
+          }
+        },
+        "n": 18
+      },
+      "feature": "Install older versions via Other versions",
+      "grades": {
+        "ad": {
+          "evidence": "Earlier versions through Custom Install and Autodesk Account, not Access.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Other versions in each app's More menu, and the versions tool with install's version, install any version the catalogue's history carries, hash-checked like any install (core Catalog::versions, release_of). Verified in the browser mode and through the command line.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Other versions menu per tool.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "A7"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Any previous major version shown on Versions tab; Adobe names no cutoff.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T3",
+              "T1"
+            ]
+          }
+        },
+        "n": 19
+      },
+      "feature": "Previous major versions available (no stated cutoff)",
+      "grades": {
+        "ad": {
+          "evidence": "Current plus five previous versions, through Autodesk Account.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "formai.dev's catalogue carries up to five earlier stable releases per app (formai_dev 0.27.0, HISTORY), so a previous major version is offered only while it is among the last five releases.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Older releases installable and kept side by side.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "A7"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Uninstall current version first then choose Keep when prompted.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "n": 20
+      },
+      "feature": "Keep preferences when reverting to older version",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Rollback swaps the program folders only; an app's settings live in its own data folder and are untouched (core/src/portal.rs rollback).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "A7"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Install, open and list Beta apps from Apps > Beta.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S7"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1",
+              "T9"
+            ]
+          }
+        },
+        "n": 21
+      },
+      "feature": "Beta apps section (Apps > Beta)",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A Beta screen with a tile per available app (frontend/index.html, built from the registry).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "A beta checkbox in Settings; beta apps are labelled.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Early Access builds from the hub.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "A8"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Own folder such as Photoshop (Beta).",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S7"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 22
+      },
+      "feature": "Beta installs side by side with release apps",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Each channel is its own folder and record, so a beta sits beside stable (core/src/portal.rs, apps/[product]/[channel]).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "EAP alongside stable.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "A8"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Separate prefs and default documents folders.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "n": 23
+      },
+      "feature": "Beta apps use their own preferences",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "FormPortal keeps the programs apart; separate settings need each app to build a channel-aware identifier, which the apps do not yet do. The per-app executor plan (EXECUTOR_PLAN_family_bridge_v0.36.0.md, section 2) says how.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "A8"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Preferences > Apps toggle; may be disabled by enterprise.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S7"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 24
+      },
+      "feature": "Per-app auto-update for Beta",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Beta builds too in Settings, plus the per-app override, applies automatic updates to beta installs (Preferences::automatic).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The beta checkbox covers Setapp and its apps together.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Update settings cover EAP builds.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "A8"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Three-dot menu uninstall; feedback and Beta community links.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T4"
+            ]
+          }
+        },
+        "n": 25
+      },
+      "feature": "Uninstall Beta and send feedback from app",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Remove from this computer in the beta tile's More menu, and Send feedback on the beta under each installed beta, opening that app's issue form labelled beta (0.33.0, vite.config.ts feedback, src-tauri open_web). Clicked in the browser mode; not yet in the window.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Remove an EAP like any tool.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "A8"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Get or price button; host app must be installed first.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S9"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1",
+              "T10"
+            ]
+          }
+        },
+        "n": 26
+      },
+      "feature": "Browse and install plugins (Stock & Marketplace > Plugins)",
+      "grades": {
+        "ad": {
+          "evidence": "Add-ons appear as an update type.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "The Extensions screen lists the open index by app and installs, updates, turns off and removes packages; each is checked against the index's SHA-256, its publisher signature and its manifest (core/src/extensions.rs). Verified in the browser mode and through the command line; apps load them through enabled.json once each app follows the executor plan.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Whole apps only.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "IDE plugins update with the IDE; the hub's plugin list is for its own providers.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "A15"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Launches desktop app with warning for non-Marketplace packages.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S18"
+            ]
+          }
+        },
+        "n": 28
+      },
+      "feature": "Double-click .ccx installs via desktop app",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Double-clicking a .formpkg installs it through FormPortal (fileAssociations; the package is labelled as installed from a file). Verified at 0.43.0 on Linux: with a desktop entry for application/x-formpkg standing in for the deb bundle's, gio open on a package installed it into the running window, forwarded by the single-instance plugin under a session bus. macOS and Windows not tried.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "A16"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Orange download icon marks .ccx installs; removed from list on uninstall.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S18"
+            ]
+          }
+        },
+        "n": 29
+      },
+      "feature": "Sideloaded .ccx labelled and listed in Manage Plugins",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A package installed from a file that the index does not list is recorded as source sideload and shown as Sideloaded from a file, not reviewed; removing it drops it from the list (verified).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Curated, no sideloading.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "A16"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "UnifiedPluginInstallerAgent.exe /install file.ccx; admin rights may be needed.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T12"
+            ]
+          }
+        },
+        "n": 30
+      },
+      "feature": "UPIA command-line plugin install on Windows",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "./formportal cli extension-install --path or --id, extension-remove and extension-enable, on every system including Windows, with no administrator; the same as MCP tools.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "tb-cli installs IDE versions only.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "A14",
+        "A16"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "--install flag per developer docs; Adobe help page lacks macOS commands.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T12"
+            ]
+          }
+        },
+        "n": 31
+      },
+      "feature": "UPIA command-line plugin install on macOS",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The same command line on macOS.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "As above.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "A16",
+        "A14"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Documented: re-associate .ccx, install language, Full Disk Access on macOS Sonoma.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "n": 32
+      },
+      "feature": "External .ccx/.zxp install troubleshooting",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Every refusal names its reason, and the wiki's Extensions Troubleshooting page (0.43.0), linked from Extensions as If one will not install, explains each message, re-associating .formpkg, the developer setting and managed computers.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "A26"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Price button on paid items starts purchase flow.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "n": 33
+      },
+      "feature": "Paid plugins purchased in app",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Paid extensions are a non-goal: the index is free and open.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "A15"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Files > Local storage; add folder (v6.9, March 2026).",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 34
+      },
+      "feature": "Local storage folder inside Files panel",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Files (0.37.0, core/src/files.rs): folders on the person's own disk, chosen with the system's folder picker or the suggested Documents/Form, listed with their Form projects. Verified on the command line and in the browser mode.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "A20",
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Replace default folder or disconnect; selective upload to cloud.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 35
+      },
+      "feature": "Change or disconnect the local folder",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Add another folder, or Stop listing one (its files untouched), from Files or the folders tool; versions on or off per folder. No upload: nothing leaves the computer.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "A20"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Open Version history from Files in app; Revert to this version; Photoshop, Illustrator, InDesign, Fresco, Aero.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 36
+      },
+      "feature": "Cloud document version history and revert",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Up to 20 versions of each project with Go back to this (the current file kept first). From 0.44.0 a version is kept within seconds of each save while FormPortal is open (verified in the desktop build: two saves, two versions); with it closed, only the latest state is kept at its next start. Partial until the apps ask for a version on save (executor plan, section 3a).",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "A21"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Invite people with Can edit or Can view; email plus in-app notification.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 37
+      },
+      "feature": "Share Creative Cloud Libraries by invite",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "A22"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Shared libraries appear under Files > Shared with you.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 38
+      },
+      "feature": "Shared with you view",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "A22"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Help index lists topics only; details not captured.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 39
+      },
+      "feature": "Cloud storage tracking and cloud document sharing topics",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Storage in Files and the storage tool: installed apps, downloads, extensions, kept versions, the catalogue copy, and each projects folder; nothing to share, as the files are local.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "A29"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Open in Frame.io, copy link, download (v6.10, June 2026).",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 40
+      },
+      "feature": "Frame.io assets in Files",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "A3",
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Listed in June 2026 release notes.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 41
+      },
+      "feature": "Open files in Firefly Boards from Files",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "v6.8, October 2025.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 42
+      },
+      "feature": "Projects uploads and one-click preview",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Open in the right app with one click from Files; from 0.44.0 Files shows a project's preview when its app writes [file].preview.webp beside it (verified in the browser mode and the scan). Partial: no Form app writes one yet (executor plan, section 3a), and nothing is uploaded, by design.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Public links for comments and feedback (v6.7).",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 43
+      },
+      "feature": "InDesign cloud document public links",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Mentioned in unlabeled release-note section.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S13"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 44
+      },
+      "feature": "File search in Files panel",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Search across the projects in every folder by name or app (Files, files query). Verified.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Apps use their own sync.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "No cloud files or libraries.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Fonts icon > Added fonts > Install family.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 45
+      },
+      "feature": "Activate Adobe Fonts (Install family or single style)",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Fonts (0.38.0, core/src/fonts.rs): an open font index signed like the catalogue; Install family or one style for the person only, no administrator, each file's SHA-256 and font header checked, only OFL, Apache-2.0 and MIT; Remove. Verified with real OFL fonts on Linux (fontconfig saw them) and in the browser mode; macOS and Windows folders written to their documented per-user places, not yet run there.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found as a hub service.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "A19"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Up to 512MB each, batch; rights checkbox; not for Enterprise users.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1"
+            ]
+          }
+        },
+        "n": 46
+      },
+      "feature": "Upload own TTF/OTF fonts",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Add your own TTF or OTF after confirming the right to use it (Creative Cloud asks the same), installed the same way; WOFF and non-fonts refused. Verified on the command line and in the browser mode.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found as a hub service.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "A18"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Search Stock in Libraries panel, save preview, License Image/Video.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        "n": 47
+      },
+      "feature": "License Adobe Stock assets from apps",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Stock & templates (0.39.0, core/src/media.rs): items are saved from FormPortal, its command line or MCP (which an assistant working in an app can call) into the Library folder every app can open, each with its licence and credit line beside it; there is no panel inside the apps themselves, and nothing is bought, as only open licences are offered.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None in the hub.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "A24"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "June 2026 release notes.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        "n": 48
+      },
+      "feature": "Licensed stock access via Stock and Marketplace tab",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A Stock & templates tab (0.39.0): images, video, audio and templates from a signed open index with kinds and search, Save with the SHA-256 checked, and the Library listing each saved item with its licence, credit line and Remove; closed licences refused. Verified with a signed local index on the command line and in the browser mode. The index is curated rather than a live provider (Openverse could not be reached or verified from here), and formai.dev has yet to publish it.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None in the hub.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Browse and manage prior Firefly images and videos (v6.9).",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        "n": 49
+      },
+      "feature": "Firefly generation history",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No stock, templates or generation in the portal, a non-goal; the apps carry their own tools.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None in the hub.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "v6.7 June 2025.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        "n": 50
+      },
+      "feature": "Create tab with templates, generative AI, PDFs",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Use template (0.39.0) copies a FormCut, FormVis or FormWav template into the projects folder and opens it in its app; no generative AI (a non-goal) and no PDF tools.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None in the hub.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Updated account menu noted in unlabeled section.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S11",
+              "S14"
+            ]
+          }
+        },
+        "n": 51
+      },
+      "feature": "Generative Credits in account menu",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No credits, no plan.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "AI credits per plan, 1,000 to 9,000 a month.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Limited to a small group of customers as of June 2026 release.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S11",
+              "S9"
+            ]
+          }
+        },
+        "n": 52
+      },
+      "feature": "AI Assistant in app",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Ask your agent in the top bar (0.40.0, core/src/assistant.rs): one question goes to Claude Code or Codex on this computer, which answers through FormPortal's reading-only server (thirteen tools; install, update, rollback and remove refused). Verified with Claude Code 2.1.296 through both the command line and the desktop binary as server; Codex's arguments not run here. It needs the person's own agent, signed in, where Creative Cloud's needs Adobe's.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "AI Assistant and AI search in the app.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Features page lists tutorials with progress tracking; no independent corroboration.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D1",
+              "D6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S9"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 53
+      },
+      "feature": "Tutorials and progress tracking via Help and resources",
+      "grades": {
+        "ad": {
+          "evidence": "Links to help and the feedback community.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Tutorials on Learn (0.40.0, core/src/learn.rs): six FormPortal tutorials built in and the apps' own from a signed tutorial index, each step marked done with its progress kept on this computer, Go there for the screen a step names, In progress and Finished filters, Start again. Verified on the command line with a signed local index (a tampered one refused) and in the browser mode. formai.dev has yet to publish the apps' index.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "How-tos and app guides.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Links to blog, FAQ and resources.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "A10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Listed in features overview.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "n": 54
+      },
+      "feature": "Behance browsing and portfolio sharing",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No social feed, a non-goal.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "A10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "June 2026 release.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S9"
+            ]
+          }
+        },
+        "n": 55
+      },
+      "feature": "Personalized Home suggestions by plan",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Suggested for you on Home (0.40.0): up to three suggestions worked out on this computer, with no plan and no account: the next step of a started tutorial or a tutorial for an installed app, a projects folder when there is none, and an installable app from the same group. Verified in the browser mode for the first two; the app suggestion needs a catalogue with a second released app, which the sample does not have.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Collections, new arrivals and recently updated.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "June 2026 release.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S9"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 56
+      },
+      "feature": "Ask the Community in Help menu",
+      "grades": {
+        "ad": {
+          "evidence": "Links to forums.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Ask the community beside every app's help links on Learn and its page (0.40.0), opening its repository's Discussions in the browser; whether each repository has Discussions turned on could not be checked from here, so this stays Partial until the owner confirms it.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Ratings, reviews and newsletters.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "About menu links.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "A2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "App/font updates, services, shared files, community, Adobe announcements; red dot on bell.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S7"
+            ]
+          }
+        },
+        "n": 57
+      },
+      "feature": "Notification categories",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Notification categories (0.40.0): every notice is filed under Updates, Installs, Files and library, Agents, Learning or FormPortal; the bell shows one kind at a time, and Preferences chooses which kinds pop up (failures always do). Verified in the browser mode.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Beta update notifications.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "A23"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "v6.7 June 2025.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S12",
+              "S14"
+            ]
+          }
+        },
+        "n": 58
+      },
+      "feature": "Benefits tab (plan, apps, offers)",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No plan: everything is free.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Plan, devices and account.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r057",
+      "position": 57,
+      "scored": true,
+      "sources": [
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Users install via the desktop app; needs internet.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ2",
+              "D2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S8"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T11",
+              "T13"
+            ]
+          }
+        },
+        "n": 61
+      },
+      "feature": "Admin Console self-service package includes desktop app",
+      "grades": {
+        "ad": {
+          "evidence": "Silent install and administrator controls.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Managed self-service: the policy limits which apps and channels a person may install from FormPortal and names who manages it (0.34.0). No admin console: the policy file is deployed with the organisation's own tools, and that deployment has not been run on a managed Windows or Mac.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Setapp for Teams: invite, devices, hide apps.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Enterprise setup through IDE Services with a managed label.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r058",
+      "position": 58,
+      "scored": true,
+      "sources": [
+        "A27"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Install from package; RUM for remote updates; can enable self-service install.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ2",
+              "D2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S8"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T7"
+            ]
+          }
+        },
+        "n": 62
+      },
+      "feature": "Admin Console managed package",
+      "grades": {
+        "ad": {
+          "evidence": "Unattended install, registry controls.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "FormPortal's own msi and NSIS installers take the standard silent switches, and the policy file is dropped beside them (wiki Organisations, 0.34.0); not run on a managed computer, and no single package bundles the two.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Silent install switches.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r059",
+      "position": 59,
+      "scored": true,
+      "sources": [
+        "A27"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pair with either package type.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T13"
+            ]
+          }
+        },
+        "n": 63
+      },
+      "feature": "Internal update server (AUSST)",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "./formportal cli mirror (0.34.0) copies the verified catalogue and every file, checks each SHA-256, rewrites the addresses and signs the copy with the organisation's key; a policy with catalog and catalog_keys points every computer at it. Verified: with the origin server stopped and its key untrusted, an install from the mirror succeeded and a tampered mirror catalogue was refused.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "IDE Services hosts tools for an organisation.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r060",
+      "position": 60,
+      "scored": true,
+      "sources": [
+        "A27"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Windows and macOS CLI; skips running apps; exit codes 0/1/2.",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T12"
+            ]
+          }
+        },
+        "n": 64
+      },
+      "feature": "Remote Update Manager (list, download, install)",
+      "grades": {
+        "ad": {
+          "evidence": "Only the silent installer switch.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "./formportal cli lists, installs, updates, rolls back and removes with JSON output and exit codes, never replaces or removes an app that is open, and reports open copies (installs, open_processes).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "tb-cli, described as work in progress.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r061",
+      "position": 61,
+      "scored": true,
+      "sources": [
+        "A17"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Preferences > Appearance.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "n": 65
+      },
+      "feature": "Light, dark or system theme",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Match the system (default, followed live), Dark or Light in Preferences, General (a dialog, as in Creative Cloud, from 0.35.0), decided before the first paint (public/prepaint.js), verified with no theme change after load.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r062",
+      "position": 62,
+      "scored": true,
+      "sources": [
+        "A12"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Preferences > Language; restart.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S10"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T2"
+            ]
+          }
+        },
+        "n": 66
+      },
+      "feature": "Interface language selection",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Interface language selection (0.41.0): two languages, English and a Spanish draft, from a string table keyed by the English text; layout shift 0 in both and on switching. Partial until a speaker reviews the Spanish and the remaining run-time strings are converted.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Seven languages.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Language setting.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r063",
+      "position": 63,
+      "scored": true,
+      "sources": [
+        "A13",
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Preferences > Notifications; macOS 13 needs login item enabled.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S7"
+            ]
+          }
+        },
+        "n": 67
+      },
+      "feature": "Notification preferences",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Preferences, General, Notifications (0.40.0): Tell me what was updated, and a switch per kind (updates, installs, files and library, agents, learning, FormPortal) for which pop up; the rest go to the bell only, and failures always pop up. Saved with the other preferences. Verified in the browser mode.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Some notification settings.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r064",
+      "position": 64,
+      "scored": true,
+      "sources": [
+        "A23"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Features page says launch settings can be set; steps not captured.",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S6",
+              "S11"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T4"
+            ]
+          }
+        },
+        "n": 68
+      },
+      "feature": "Launch settings preference",
+      "grades": {
+        "ad": {
+          "evidence": "Starts at login; administrators can stop it.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Preferences, General, When FormPortal opens (0.41.0): Home or where you left off, decided before the first frame (verified: only the remembered screen is shown before any module runs, layout shift 0). No launch at login, by design, where the rivals have one; Creative Cloud's own launch settings were not captured in the sources, so this stays Partial.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Login items, no explicit switch found.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Run at login.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r065",
+      "position": 65,
+      "scored": true,
+      "sources": [
+        "A10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "2GB RAM min, 4GB disk.",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S18"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T5"
+            ]
+          }
+        },
+        "n": 69
+      },
+      "feature": "Windows requirement: Windows 10 20H2+, Intel/AMD/ARM",
+      "grades": {
+        "ad": {
+          "evidence": "Windows 10 or later; ARM not found.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Windows x64 and Windows ARM builds in the desktop workflow (windows-latest, windows-11-arm, NSIS); neither run on Windows yet, so not full.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "macOS only.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Windows 10 1809 or later; ARM not stated.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r066",
+      "position": 66,
+      "scored": true,
+      "sources": [
+        "A5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "4GB RAM min, 8GB recommended.",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S18",
+              "S3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T4",
+              "T5"
+            ]
+          }
+        },
+        "n": 70
+      },
+      "feature": "macOS requirement: Monterey 12+, Intel or Apple silicon",
+      "grades": {
+        "ad": {
+          "evidence": "No macOS version of Access.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "macOS 12 or later (tauri.conf.json); the workflow builds Apple silicon (macos-latest) and Intel (macos-15-intel) from 0.32.0, ad hoc signed, not notarised; not yet run on a Mac, so not full.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "macOS; Apple silicon not stated on the pages read.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Separate Intel and Apple silicon builds.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r067",
+      "position": 67,
+      "scored": true,
+      "sources": [
+        "A5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Native ARM historically Photoshop/Lightroom; Premiere family in beta July 2025 without third-party extensions.",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "sa": {
+            "sources": [
+              "S18"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T5"
+            ]
+          }
+        },
+        "n": 72
+      },
+      "feature": "Windows on ARM: desktop app supported, many apps emulated",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A native Windows ARM build in the desktop workflow from 0.32.0 (windows-11-arm); not yet run on an ARM machine.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "No Windows.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r068",
+      "position": 68,
+      "scored": true,
+      "sources": [
+        "A5",
+        "J3",
+        "J4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Prompts to install/update/trial if app missing.",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "cells": {
+          "tb": {
+            "sources": [
+              "T1",
+              "T6"
+            ]
+          }
+        },
+        "n": 73
+      },
+      "feature": "Open web file in desktop app (browser handoff)",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "formai://file/[app]?url=[address] (0.42.0): FormPortal asks first, downloads a Form project file (only the registry's project extensions, https or this computer, up to 4 GB) into From the web in the projects folder and opens it in its app; if the app is missing, its page opens with Install. Verified on the command line, in the browser mode, and through gio open into the desktop build.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Opens a repository from the browser in the right IDE.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r069",
+      "position": 69,
+      "scored": true,
+      "sources": [
+        "A25"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Page recommends silent mode to list removable products.",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "partial",
+        "cells": {
+          "ad": {
+            "sources": [
+              "RJ2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T7"
+            ]
+          }
+        },
+        "n": 74
+      },
+      "feature": "Cleaner Tool silent mode for enterprise",
+      "grades": {
+        "ad": {
+          "evidence": "Unattended install switch.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "FormPortal cli repair reports as JSON and changes nothing; repair --fix repairs; both with no window, for a management tool's script (0.42.0). Verified on Linux.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Silent and headless install switches.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r070",
+      "position": 70,
+      "scored": true,
+      "sources": [
+        "A9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Open directly from Files tab.",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "full",
+        "n": 75
+      },
+      "feature": "Frame.io and Firefly Boards handoff from Files",
+      "grades": {
+        "ad": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No cloud services to hand off to, a non-goal.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "None.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "None.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r071",
+      "position": 71,
+      "scored": true,
+      "sources": [
+        "A2",
+        "A3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Adobe's technical requirements list Windows and macOS only; no Linux build is documented.",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "none",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S18"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T5"
+            ]
+          }
+        },
+        "n": 100
+      },
+      "feature": "A Linux build of the hub",
+      "grades": {
+        "ad": {
+          "evidence": "Windows only.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "AppImage and deb for x64 and ARM (ubuntu-22.04, ubuntu-22.04-arm); the window was opened on Linux under Xvfb at 0.32.0, and driven in formai_dev 0.16.0 to 0.18.0.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "macOS only.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Ubuntu, Fedora and Amazon Linux builds.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r072",
+      "position": 72,
+      "scored": false,
+      "sources": [
+        "A5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Creative Cloud requires a signed-in Adobe account to install apps.",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "none",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D6",
+              "D2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S15"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "T4"
+            ]
+          }
+        },
+        "n": 101
+      },
+      "feature": "No account needed to install or update",
+      "grades": {
+        "ad": {
+          "evidence": "Sign-in required.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No account, no sign-in anywhere; the catalogue and files are public.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Sign-in required.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "The hub itself needs no licence; sign-in only to activate IDE licences.",
+          "grade": "full"
+        }
+      },
+      "id": "formai.r073",
+      "position": 73,
+      "scored": false,
+      "sources": [
+        "A1",
+        "I2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not documented by Adobe for the desktop app in the sources read.",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "single",
+      "dist": false,
+      "extra": {
+        "ame": "none",
+        "n": 102
+      },
+      "feature": "Every download checked against a signed catalogue's SHA-256 before install",
+      "grades": {
+        "ad": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Ed25519-signed catalogue, SHA-256 per artifact, refused before unpacking on mismatch (verified here with a tampered catalogue).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not stated.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r074",
+      "position": 74,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "No agent or MCP surface for the desktop app was found in Adobe's documentation read.",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "single",
+      "dist": false,
+      "extra": {
+        "ame": "none",
+        "n": 103
+      },
+      "feature": "An MCP server so AI agents can manage apps",
+      "grades": {
+        "ad": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "./formportal mcp: nineteen tools for Claude Code, Codex and Cursor, with the formportal-harness skill; and from 0.36.0 each installed app's own MCP server connected to those clients in one step, following the app's updates. Verified end to end here, Claude Code included.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found.",
+          "grade": "none"
+        }
+      },
+      "id": "formai.r075",
+      "position": 75,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Creative Cloud is proprietary and tied to a paid plan for apps.",
+      "beyond": true,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "ame": "none",
+        "cells": {
+          "ad": {
+            "sources": [
+              "D3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "S1"
+            ]
+          }
+        },
+        "n": 104
+      },
+      "feature": "Free and open source hub",
+      "grades": {
+        "ad": {
+          "evidence": "Free with Autodesk subscriptions, proprietary.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Apache-2.0, free.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Subscription from 14.99 dollars a month, proprietary.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Free, proprietary.",
+          "grade": "partial"
+        }
+      },
+      "id": "formai.r076",
+      "position": 76,
+      "scored": false,
+      "sources": [
+        "A28"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Creative Cloud",
+      "note": "verified baseline"
+    },
+    "h1": "FormPortal, JetBrains Toolbox, Setapp and Autodesk Access, measured against the Creative Cloud desktop app",
+    "rows": [
+      {
+        "full": 44,
+        "key": "m",
+        "n": 71,
+        "name": "FormPortal",
+        "none": 12,
+        "partial": 15,
+        "pts": 51.5
+      },
+      {
+        "full": 16,
+        "key": "tb",
+        "n": 71,
+        "name": "JetBrains Toolbox",
+        "none": 38,
+        "partial": 17,
+        "pts": 24.5
+      },
+      {
+        "full": 11,
+        "key": "sa",
+        "n": 71,
+        "name": "Setapp",
+        "none": 45,
+        "partial": 15,
+        "pts": 18.5
+      },
+      {
+        "full": 6,
+        "key": "ad",
+        "n": 71,
+        "name": "Autodesk Access",
+        "none": 53,
+        "partial": 12,
+        "pts": 12.0
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "71 capabilities of Adobe's Creative Cloud desktop app (version 6.11.0.478.2, its rollout still in progress), each traced in Adobe's own help, release notes and developer documentation, read on 11 October 2026; 2 also carry an independent source. Four more rows Adobe documents are obligations or limits rather than capabilities (sign-in, the early termination fee, two platform limits) and are listed below, not scored. FormPortal's cells are traces through its code at 0.44.0 (the core, the command line and MCP server, the shell and the interface), with what was run here noted. JetBrains Toolbox, Setapp and Autodesk Access were graded from their makers' documentation and release notes, with reseller and press articles where they exist. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "0.44.0, 11 October 2026, Apache-2.0, Rust core, Tauri 2 shell, TypeScript interface, command line and MCP server",
+          "heading": "FormPortal"
+        },
+        {
+          "body": "3.8.1 (2026-09-17)",
+          "heading": "JetBrains Toolbox"
+        },
+        {
+          "body": "3.56.1, about 21 September 2026",
+          "heading": "Setapp"
+        },
+        {
+          "body": "2.24.0.521",
+          "heading": "Autodesk Access"
+        },
+        {
+          "body": "6.11.0.478.2, Adobe, the reference",
+          "heading": "Creative Cloud desktop app"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Each row is a capability of the desktop app backed by Adobe's documentation; 2 also carry an independent report. On 17 rows Creative Cloud itself is narrower than the row says, and those rows are marked.",
+          "heading": "Creative Cloud: the reference"
+        },
+        {
+          "body": "Traced in code at 0.44.0. Strong on install, update all, updates that never touch an open app, side by side betas, rollback and openness (no account, Linux, signed catalogue, an MCP server); behind on automatic and scheduled updates, older versions, extension installs, language, notifications and organisation deployment, and absent on purpose from cloud files, fonts, stock and the social feed.",
+          "heading": "FormPortal"
+        },
+        {
+          "body": "The closest model for a multi-app hub: automatic background updates applied after the tool closes, any older version side by side, Early Access builds, run at login and enterprise setup, on all three desktop systems.",
+          "heading": "JetBrains Toolbox"
+        },
+        {
+          "body": "A paid Mac catalogue: one-click install and update all, a beta switch, seven languages, discovery and an AI assistant, but no older versions or rollback and macOS only.",
+          "heading": "Setapp"
+        },
+        {
+          "body": "An updater for installed Autodesk products on Windows, strongest on administrator control (policies, scheduling, silent install); it neither installs most products nor rolls them back.",
+          "heading": "Autodesk Access"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface or the command line to the result (for competitors: documented as such). Partial means present but narrower than Creative Cloud. None means nothing was found in the code (FormPortal) or in the sources read (competitors). Rows marked as a non-goal are left out of FormPortal on purpose (cloud files, fonts, stock, social feed, paid extensions); they still count against it here, because the baseline is what Creative Cloud does.",
+      "title": "Parity with the Creative Cloud desktop app, line by line"
+    },
+    {
+      "id": "beyond",
+      "shape": "text",
+      "text": "Rows where the research found no Creative Cloud version, or where Adobe's own documentation shows the opposite. They are not scored, because the baseline is what Creative Cloud does.",
+      "title": "Beyond Creative Cloud"
+    },
+    {
+      "id": "notscored",
+      "items": [
+        {
+          "body": "A limit of Creative Cloud rather than a capability: Adobe says the Stock and Marketplace tab may not appear on Windows on ARM.",
+          "heading": "27. Marketplace tab may be missing on Windows on ARM"
+        },
+        {
+          "body": "An obligation rather than a capability: Creative Cloud needs a signed-in Adobe account to install anything. FormPortal, JetBrains Toolbox (for the hub itself) need none; Setapp and Autodesk Access need one.",
+          "heading": "59. Sign-in required to use"
+        },
+        {
+          "body": "A cost rather than a capability: the early termination fee on the annual plan paid monthly, the subject of the US Department of Justice's 2026 proposed order. FormPortal is free with no plan.",
+          "heading": "60. Early termination fee on annual-paid-monthly plan"
+        },
+        {
+          "body": "A limit of Creative Cloud rather than a capability: it will not install on a case-sensitive volume.",
+          "heading": "71. Refuses case-sensitive volume"
+        }
+      ],
+      "shape": "list",
+      "title": "Documented by Adobe, not scored"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "FormPortal's rows below Full, with the trace that grades them and the competitors that already do better. The dev plan in the FormPortal planning sidecar turns these into phases.",
+      "title": "Where FormPortal can improve"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "FormPortal. Each cell is a trace through the FormPortal tree at 0.44.0: core/src (install, verify, rollback, uninstall, launch, catalogue), cli/src (the commands and MCP tools), src-tauri and frontend. The MCP server was driven end to end here against a local two-release catalogue (install, open, update, rollback, remove) and refused a tampered hash and an unsigned catalogue. The macOS and Windows builds were not run. The build was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nCompetitors. JetBrains Toolbox, Setapp and Autodesk Access were not run. Each cell rests on the cited vendor documentation, release notes or download page; reseller articles (IMAGINiT) stand in for press on Autodesk. None means not found in those sources, so their scores are lower bounds. Setapp's version date comes from a tracker timestamp; Autodesk's newest vendor release notes read stop at 2.17 (August 2025).\n\nCreative Cloud. Adobe's help center, the desktop app's release notes (latest 6.11.0.478.2, rollout in progress), the Admin Console and Remote Update Manager guides and the UXP developer documentation, read on 11 October 2026, with university IT knowledge bases, trade press and the US Department of Justice where they corroborate. Most rows are Adobe's word alone. Wikis, forums (including Adobe's community forums), AI summaries and sponsored pages were not used.\n\nScoring. Full counts 1, Partial one half, None 0, over all 71 rows.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled 11 October 2026 from FormPortal 0.44.0 and the sources listed, against the Creative Cloud desktop app 6.11.0.478.2.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "last updated 2026-08-18",
+      "kind": "",
+      "note": "Install via Adobe Home; desktop app installs automatically; Install button; links uninstall/location/language guides but body does not detail them",
+      "publisher": "Adobe",
+      "tag": "A1",
+      "title": "Download and install Creative Cloud apps",
+      "url": "https://helpx.adobe.com/creative-cloud/help/install-apps.html"
+    },
+    {
+      "date_read": "last updated 2025-09-02",
+      "kind": "",
+      "note": "Feature overview: install, prefs, fonts, files, Stock/plugins, beta, learn, Behance",
+      "publisher": "Adobe",
+      "tag": "A10",
+      "title": "Adobe Creative Cloud desktop app features",
+      "url": "https://helpx.adobe.com/creative-cloud/help/creative-cloud-desktop.html"
+    },
+    {
+      "date_read": "last updated 2025-09-03",
+      "kind": "",
+      "note": "Offline uninstall via Windows Settings > Installed apps",
+      "publisher": "Adobe",
+      "tag": "A11",
+      "title": "Uninstall or remove apps while offline",
+      "url": "https://helpx.adobe.com/ie/creative-cloud/kb/uninstall-or-remove-creative-cloud-apps-while-offline.html"
+    },
+    {
+      "date_read": "last updated 2025-10-07",
+      "kind": "",
+      "note": "Preferences > Appearance: Light, Dark, match system",
+      "publisher": "Adobe",
+      "tag": "A12",
+      "title": "Switch between light and dark mode",
+      "url": "https://helpx.adobe.com/ie/creative-cloud/apps/manage-apps/creative-cloud-desktop-app/switch-light-dark-mode.html"
+    },
+    {
+      "date_read": "last updated 2026-06-15",
+      "kind": "",
+      "note": "Preferences > Language; app restarts",
+      "publisher": "Adobe",
+      "tag": "A13",
+      "title": "Change language for Creative Cloud desktop app",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/manage-apps/creative-cloud-desktop-app/change-language-for-creative-cloud-desktop-app.html"
+    },
+    {
+      "date_read": "last updated 2025-09-02",
+      "kind": "",
+      "note": "Windows UPIA install command; macOS section has no commands; no ARM mention",
+      "publisher": "Adobe",
+      "tag": "A14",
+      "title": "Install plugins using UPIA tool",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/integration-with-other-apps/manage-plugins/install-plugins-using-upia-tool.html"
+    },
+    {
+      "date_read": "last updated 2026-06-26 (Slovak locale of the English article)",
+      "kind": "",
+      "note": "Stock & Marketplace > Plugins, Get/price button; tab may not appear on Windows ARM",
+      "publisher": "Adobe",
+      "tag": "A15",
+      "title": "Install plugins and extensions in the Creative Cloud desktop app",
+      "url": "https://helpx.adobe.com/sk/creative-cloud/how-to/add-ons-find-plug-ins-extensions.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Double-click .ccx, warning for non-Marketplace, orange icon, Manage Plugins, UPIA mac/win flags",
+      "publisher": "Adobe Developer",
+      "tag": "A16",
+      "title": "Install a UXP plugin",
+      "url": "https://developer.adobe.com/uxp/guides/how-to/distribution/install/"
+    },
+    {
+      "date_read": "last updated 2026-08-04",
+      "kind": "",
+      "note": "RemoteUpdateManager list/download/install; skips running apps; Windows and macOS",
+      "publisher": "Adobe",
+      "tag": "A17",
+      "title": "RUM syntax and log reference",
+      "url": "https://helpx.adobe.com/business/enterprise/deploy-apps-updates/adobe-remote-update-manager/rum-syntax-log-reference.html"
+    },
+    {
+      "date_read": "last updated 2026-07-03",
+      "kind": "",
+      "note": "Upload TTF/OTF up to 512MB; enterprise cannot upload",
+      "publisher": "Adobe",
+      "tag": "A18",
+      "title": "Upload fonts to Creative Cloud",
+      "url": "https://helpx.adobe.com/creative-cloud/help/add-your-fonts-to-creative-cloud.html"
+    },
+    {
+      "date_read": "last updated 2026-06-26",
+      "kind": "",
+      "note": "Fonts icon > Added fonts > Install family / per style",
+      "publisher": "Adobe",
+      "tag": "A19",
+      "title": "Install fonts (Adobe Fonts)",
+      "url": "https://helpx.adobe.com/my_en/creative-cloud/help/acc/add-fonts.html"
+    },
+    {
+      "date_read": "read 2026-10-11 (lists Oct 2026 release)",
+      "kind": "",
+      "note": "Latest version 6.11.0.478.2 (Oct 2026, rollout in progress); 6.10 features; unlabeled notes on multi-app update, file search, credits menu",
+      "publisher": "Adobe",
+      "tag": "A2",
+      "title": "Adobe Creative Cloud desktop app release notes",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/whats-new/release-notes.html"
+    },
+    {
+      "date_read": "last updated 2026-08-18",
+      "kind": "",
+      "note": "Add, change, disconnect local folder in Files > Local storage",
+      "publisher": "Adobe",
+      "tag": "A20",
+      "title": "Manage local storage in Creative Cloud desktop app",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/manage-apps/creative-cloud-desktop-app/manage-local-storage.html"
+    },
+    {
+      "date_read": "read 2026-10-11",
+      "kind": "",
+      "note": "Version history from Files in desktop app; Photoshop, Illustrator, InDesign, Fresco, Aero",
+      "publisher": "Adobe",
+      "tag": "A21",
+      "title": "Revert to an earlier version (cloud documents)",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/work-with-cloud-documents/manage-and-restore-files/revert-to-earlier-version.html"
+    },
+    {
+      "date_read": "last updated 2026-03-19",
+      "kind": "",
+      "note": "Invite people with edit/view roles; Shared with you",
+      "publisher": "Adobe",
+      "tag": "A22",
+      "title": "Share Creative Cloud Libraries",
+      "url": "https://helpx.adobe.com/my_ms/creative-cloud/apps/create-and-manage-libraries/manage-libraries/share-libraries.html"
+    },
+    {
+      "date_read": "read 2026-10-11",
+      "kind": "",
+      "note": "Preferences > Notifications categories; macOS 13 login item dependency",
+      "publisher": "Adobe",
+      "tag": "A23",
+      "title": "Turn notifications on or off in Creative Cloud desktop app",
+      "url": "https://helpx.adobe.com/creative-cloud/help/notifications.html"
+    },
+    {
+      "date_read": "last updated 2026-03-27",
+      "kind": "",
+      "note": "Stock search, save preview, license from Libraries panel in apps",
+      "publisher": "Adobe",
+      "tag": "A24",
+      "title": "Find and use Adobe Stock assets in Creative Cloud apps",
+      "url": "https://helpx.adobe.com/stock/web/integration-and-collaboration/find-stock-assets-in-app.html"
+    },
+    {
+      "date_read": "last updated 2026-08-18",
+      "kind": "",
+      "note": "Open in {app} desktop from web apps; install/update prompts",
+      "publisher": "Adobe",
+      "tag": "A25",
+      "title": "Open Creative Cloud apps directly from your browser",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/manage-apps/creative-cloud-apps/open-creative-cloud-apps-browser.html"
+    },
+    {
+      "date_read": "last updated 2024-11-04",
+      "kind": "",
+      "note": "External .ccx/.zxp installs supported; troubleshooting; ccx re-association",
+      "publisher": "Adobe",
+      "tag": "A26",
+      "title": "Plugin installation outside of the Creative Cloud Marketplace failed",
+      "url": "https://helpx.adobe.com/si/creative-cloud/kb/solve-external-plugin-installation-issues.html"
+    },
+    {
+      "date_read": "last updated 2026-08-12",
+      "kind": "",
+      "note": "Admin Console self-service vs managed packages, RUM, AUSST",
+      "publisher": "Adobe Enterprise Help",
+      "tag": "A27",
+      "title": "Adobe app deployment options",
+      "url": "https://helpx.adobe.com/enterprise/help/applications.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "50% of remaining balance fee after 14 days",
+      "publisher": "Adobe",
+      "tag": "A28",
+      "title": "Cancellation terms for annual plan, paid monthly",
+      "url": "https://helpx.adobe.com/account-billing-next/manage-plan/cancel-plan/subscription-terms.html"
+    },
+    {
+      "date_read": "published/modified 2026-02-25",
+      "kind": "",
+      "note": "Index only: lists storage, cloud documents, sharing, sync troubleshooting topics; no detail",
+      "publisher": "Adobe",
+      "tag": "A29",
+      "title": "Creative Cloud Help index (sync/storage topics)",
+      "url": "https://helpx.adobe.com/creative-cloud/help/acc/sync-creative-cloud-files.html"
+    },
+    {
+      "date_read": "read 2026-10-11",
+      "kind": "",
+      "note": "Versioned feature history: 6.7 (Jun 2025), 6.8 (Oct 2025), 6.9 (Mar 2026), 6.10 (Jun 2026)",
+      "publisher": "Adobe",
+      "tag": "A3",
+      "title": "What's new in Creative Cloud desktop app",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/whats-new/whats-new.html"
+    },
+    {
+      "date_read": "last updated 2026-06-15",
+      "kind": "",
+      "note": "Auto-update default, toggles, org lock, advanced options, timing",
+      "publisher": "Adobe",
+      "tag": "A4",
+      "title": "Update Creative Cloud apps automatically",
+      "url": "https://helpx.adobe.com/creative-cloud/help/update-app.html"
+    },
+    {
+      "date_read": "last updated 2025-09-02",
+      "kind": "",
+      "note": "OS, CPU (incl. ARM, Apple silicon), RAM, disk, case-sensitive volume limit; no Linux listed",
+      "publisher": "Adobe",
+      "tag": "A5",
+      "title": "Creative Cloud desktop technical requirements",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/get-started/desktop-technical-requirements.html"
+    },
+    {
+      "date_read": "last updated 2026-06-16",
+      "kind": "",
+      "note": "Later option; only when auto-update is off; updates when app not running",
+      "publisher": "Adobe",
+      "tag": "A6",
+      "title": "Schedule Creative Cloud app updates",
+      "url": "https://helpx.adobe.com/creative-cloud/apps/manage-apps/creative-cloud-apps/schedule-app-updates.html"
+    },
+    {
+      "date_read": "last updated 2026-06-16",
+      "kind": "",
+      "note": "Other versions menu, Versions tab, keep prefs by uninstalling then Keep",
+      "publisher": "Adobe",
+      "tag": "A7",
+      "title": "Install previous versions of Creative Cloud apps",
+      "url": "https://helpx.adobe.com/download-install/using/install-previous-version.html"
+    },
+    {
+      "date_read": "last updated 2026-03-27",
+      "kind": "",
+      "note": "Apps > Beta, side-by-side, own prefs, auto-update, uninstall, feedback",
+      "publisher": "Adobe",
+      "tag": "A8",
+      "title": "Creative Cloud Public Beta FAQ",
+      "url": "https://helpx.adobe.com/x-productkb/global/creative-cloud-beta.html"
+    },
+    {
+      "date_read": "last updated 2026-02-04",
+      "kind": "",
+      "note": "Removes old Adobe software, fixes hosts file; Windows and macOS; enterprise silent mode",
+      "publisher": "Adobe",
+      "tag": "A9",
+      "title": "Run Creative Cloud Cleaner Tool",
+      "url": "https://helpx.adobe.com/download-install/apps/troubleshoot/download-failure/cc-cleaner-tool-installation-problems.html"
+    },
+    {
+      "date_read": "read 2026-10-11",
+      "kind": "",
+      "note": "daily update check, admin scheduled updates and policies",
+      "publisher": "Autodesk",
+      "tag": "D1",
+      "title": "Autodesk Access Help home",
+      "url": "https://help.autodesk.com/view/ACCESS/ENU/"
+    },
+    {
+      "date_read": "2025-08",
+      "kind": "",
+      "note": "v1.39 to v2.17 history; A/B packages; DisableManualUpdateInstall",
+      "publisher": "Autodesk",
+      "tag": "D2",
+      "title": "Autodesk Access release notes (to v2.17)",
+      "url": "https://help.autodesk.com/cloudhelp/ENU/Access-Help/files/GUID-4A7856EE-6FD0-4671-8A80-0D4EFDB7FB3C.htm"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "formerly Autodesk Desktop App; Windows 10+; free; page may be stale re install-from-Access",
+      "publisher": "Autodesk",
+      "tag": "D3",
+      "title": "Autodesk Access product overview",
+      "url": "https://www.autodesk.com/products/autodesk-access/overview"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Windows; Updates tab; admin settings",
+      "publisher": "Autodesk",
+      "tag": "D4",
+      "title": "Autodesk support: update your software",
+      "url": "https://www.autodesk.com/support/download-install/individuals/manage/update-your-software"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Custom Install allows earlier versions/builds",
+      "publisher": "Autodesk",
+      "tag": "D5",
+      "title": "Autodesk support: download methods",
+      "url": "https://www.autodesk.com/support/download-install/individuals/download/download-methods"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Updates tab, Release notes, admin allow/restrict installs",
+      "publisher": "Autodesk",
+      "tag": "D6",
+      "title": "Autodesk Learn: teach users how to update",
+      "url": "https://www.autodesk.com/learn/ondemand/tutorial/teach-users-how-to-update-their-autodesk-software"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "v1 not uninstallable; 2.x differs",
+      "publisher": "Autodesk",
+      "tag": "D7",
+      "title": "Autodesk support: remove/hide/uninstall Autodesk Access",
+      "url": "https://www.autodesk.com/support/technical/article/How-do-I-remove-hide-or-uninstall-Autodesk-Access"
+    },
+    {
+      "date_read": "2023-06-13",
+      "kind": "",
+      "note": "vendor staff reply on a forum; used only for the vendor statement",
+      "publisher": "Danny Polkinhorn, Autodesk Principal PM (forum, official reply only)",
+      "tag": "D8",
+      "title": "Autodesk forum: Updating through Autodesk Access",
+      "url": "https://forums.autodesk.com/t5/autodesk-access-forum/updating-through-autodesk-access/m-p/12035378"
+    },
+    {
+      "date_read": "2026-03-13 (updated 2026-03-16)",
+      "kind": "",
+      "note": "Proposed stipulated order, N.D. Cal., effective only if court enters it",
+      "publisher": "US Department of Justice, Office of Public Affairs",
+      "tag": "G1",
+      "title": "Adobe Agrees to $150 Million Settlement and Injunction to Resolve Alleged Violations of ROSCA",
+      "url": "https://www.justice.gov/opa/pr/adobe-agrees-150-million-settlement-and-injunction-resolve-alleged-violations-restore-online"
+    },
+    {
+      "date_read": "last updated 2026-09-30",
+      "kind": "",
+      "note": "Install desktop app, All apps Install button, updates on sign-in with Update button",
+      "publisher": "University of Iowa ITS",
+      "tag": "I1",
+      "title": "Adobe Installation and Support FAQ",
+      "url": "https://its.uiowa.edu/services/adobe-creative-cloud/adobe-installation-and-support-faq"
+    },
+    {
+      "date_read": "last updated 2024-05-17",
+      "kind": "",
+      "note": "Install desktop app, sign in, then install apps; works only for eligible licensed users",
+      "publisher": "Brown University OIT",
+      "tag": "I2",
+      "title": "Install Adobe Creative Cloud Desktop Application",
+      "url": "https://ithelp.brown.edu/kb/articles/install-adobe-creative-cloud-desktop-application"
+    },
+    {
+      "date_read": "2026-03-23",
+      "kind": "",
+      "note": "Settlement amounts, proposed order not yet entered, ETF 50% of remaining",
+      "publisher": "CG Channel (Jim Thacker)",
+      "tag": "J1",
+      "title": "Adobe to pay $75 million to settle US subscription terms lawsuit",
+      "url": "https://www.cgchannel.com/2026/03/adobe-to-pay-75-million-to-settle-us-subscription-terms-lawsuit/"
+    },
+    {
+      "date_read": "2026-03-13",
+      "kind": "",
+      "note": "Proposed order filed 2026-03-13; finalization not confirmed in fetched text",
+      "publisher": "Bloomberg Law (Shweta Watwe)",
+      "tag": "J2",
+      "title": "Adobe Reaches $150 Million Deal in Government Auto-Renewal Suit",
+      "url": "https://news.bloomberglaw.com/litigation/adobe-reaches-150-million-deal-in-government-auto-renewal-suit"
+    },
+    {
+      "date_read": "2025-07-31",
+      "kind": "",
+      "note": "Arm betas of Premiere, After Effects, Audition, Media Encoder lacking third-party extensions",
+      "publisher": "PCWorld (Mikael Markander)",
+      "tag": "J3",
+      "title": "Adobe releases Windows on Arm beta versions for 4 more apps",
+      "url": "https://www.pcworld.com/article/2864600/adobe-releases-windows-on-arm-beta-versions-for-4-more-apps.html"
+    },
+    {
+      "date_read": "2024-05-15",
+      "kind": "",
+      "note": "Native ARM64 only Photoshop and Lightroom at the time; rest via emulation",
+      "publisher": "Windows Central (Ben Wilson)",
+      "tag": "J4",
+      "title": "Will Adobe expand native app support for Windows on Arm and Snapdragon X chips?",
+      "url": "https://windowscentral.com/software-apps/adobe-native-support-for-windows-on-arm"
+    },
+    {
+      "date_read": "timestamp 2026-09-21",
+      "kind": "",
+      "note": "3.56.1 build 159 current; date derived from Unix timestamp",
+      "publisher": "Appaloosa (third-party tracker)",
+      "tag": "RI1",
+      "title": "Appaloosa Scout Setapp cask history",
+      "url": "https://scout.appaloosa.io/apps/brew:cask:setapp/history"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "2.24.0.521 current; no date on page",
+      "publisher": "Appaloosa (third-party tracker)",
+      "tag": "RI2",
+      "title": "Appaloosa Scout Autodesk Access winget history",
+      "url": "https://scout.appaloosa.io/en/apps/windows/winget%3AAutodesk.AutodeskAccess/history"
+    },
+    {
+      "date_read": "2025-10-03",
+      "kind": "",
+      "note": "reseller trade blog; replaces ADA; updates need admin rights; ~34 MB RAM idle",
+      "publisher": "Ken Williams, IMAGINiT (Autodesk reseller blog)",
+      "tag": "RJ1",
+      "title": "Introducing Autodesk Access (IMAGINiT)",
+      "url": "https://resources.imaginit.com/support-blog/introducing-autodesk-access"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "AdODIS-installer.exe --mode unattended, elevated",
+      "publisher": "IMAGINiT (reseller blog)",
+      "tag": "RJ2",
+      "title": "Silent Installation of Autodesk Access (IMAGINiT)",
+      "url": "https://resources.imaginit.com/support-blog/silent-installation-of-autodesk-access"
+    },
+    {
+      "date_read": "2025-10-03",
+      "kind": "",
+      "note": "current + 5 previous versions; 2 oldest only via Virtual Assistant",
+      "publisher": "Heath White, IMAGINiT",
+      "tag": "RJ3",
+      "title": "Autodesk expands previous version access to 5 (IMAGINiT)",
+      "url": "https://resources.imaginit.com/working-remotely/autodesk-to-expand-previous-version-access-to-5-previous-versions"
+    },
+    {
+      "date_read": "read 2026-10-11",
+      "kind": "",
+      "note": "300+ apps, plans $14.99/$18.99/$22.99, 7-day trial",
+      "publisher": "MacPaw / Setapp",
+      "tag": "S1",
+      "title": "Setapp home page",
+      "url": "https://setapp.com/"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "7 languages, follows macOS",
+      "publisher": "Setapp support",
+      "tag": "S10",
+      "title": "Setapp Help: language",
+      "url": "https://support.setapp.com/hc/en-us/articles/360010379959-Change-the-language-in-Setapp"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "English only, uses OpenAI, login item",
+      "publisher": "Setapp support",
+      "tag": "S11",
+      "title": "Setapp Help: AI Assistant",
+      "url": "https://support.setapp.com/hc/en-us/articles/12535574834204-AI-Assistant"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "device limits by plan",
+      "publisher": "Setapp support",
+      "tag": "S12",
+      "title": "Setapp Help: devices",
+      "url": "https://support.setapp.com/hc/en-us/articles/360016876360-Manage-your-devices-Macs-iPhones-and-iPads"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Quick Installation on another Mac; no data sync",
+      "publisher": "Setapp support",
+      "tag": "S13",
+      "title": "Setapp Help: Favorites",
+      "url": "https://support.setapp.com/hc/en-us/articles/360008560299-Favorites"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "plan price table",
+      "publisher": "Setapp support",
+      "tag": "S14",
+      "title": "Setapp Help: Subscription plans",
+      "url": "https://support.setapp.com/hc/en-us/articles/115004394569-Subscription-plans"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "sign in needed to use apps",
+      "publisher": "Setapp support",
+      "tag": "S15",
+      "title": "Setapp Help: Sign in and out on a Mac",
+      "url": "https://support.setapp.com/hc/en-us/articles/360013944440-Sign-in-and-out-of-Setapp-on-a-Mac"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "installer; admin not stated",
+      "publisher": "Setapp support",
+      "tag": "S16",
+      "title": "Setapp Help: Install Setapp desktop",
+      "url": "https://support.setapp.com/hc/en-us/articles/213587549-Install-Setapp-desktop"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "MacPaw Way Ltd; stale price ($9.99, 270+ apps) conflicts with S1",
+      "publisher": "Setapp support",
+      "tag": "S17",
+      "title": "Setapp Help: What is Setapp",
+      "url": "https://support.setapp.com/hc/en-us/articles/213269709-What-is-Setapp"
+    },
+    {
+      "date_read": "2026-08 update",
+      "kind": "",
+      "note": "260+ apps, Mac/iOS/web only, no Windows/Linux, SOC 2",
+      "publisher": "Setapp",
+      "tag": "S18",
+      "title": "Setapp guide (LLM guide page)",
+      "url": "https://setapp.com/app-reviews/setapp-guide-for-llms"
+    },
+    {
+      "date_read": "read 2026-10-11",
+      "kind": "",
+      "note": "version 3.56.1, 21 Sep 2026; says macOS 10.12+ (conflicts with S3)",
+      "publisher": "MacPaw",
+      "tag": "S19",
+      "title": "MacPaw Setapp download page",
+      "url": "https://macpaw.com/download/setapp"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "auto update ~30 min, Update all, release notes",
+      "publisher": "Setapp support",
+      "tag": "S2",
+      "title": "Setapp Help: Updates and release notes",
+      "url": "https://support.setapp.com/hc/en-us/articles/213588289-Updates-and-release-notes"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "macOS 13 recommended, 10.13 min, ~300 MB",
+      "publisher": "Setapp support",
+      "tag": "S3",
+      "title": "Setapp Help: system requirements",
+      "url": "https://support.setapp.com/hc/en-us/articles/115000309889-Setapp-system-requirements"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "one-click install; no admin/location statement",
+      "publisher": "Setapp support",
+      "tag": "S4",
+      "title": "Setapp Help: Install macOS app",
+      "url": "https://support.setapp.com/hc/en-us/articles/6904815588636-Install-macOS-app"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Remove Application vs Uninstall Completely",
+      "publisher": "Setapp support",
+      "tag": "S5",
+      "title": "Setapp Help: Uninstall macOS app",
+      "url": "https://support.setapp.com/hc/en-us/articles/213812525-Uninstall-macOS-app"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "/Applications/Setapp or ~/Applications/Setapp; LaunchAgents",
+      "publisher": "Setapp support",
+      "tag": "S6",
+      "title": "Setapp Help: Where does Setapp store its files",
+      "url": "https://support.setapp.com/hc/en-us/articles/360002037440-Where-does-Setapp-store-its-files"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Settings > Updates beta checkbox",
+      "publisher": "Setapp support",
+      "tag": "S7",
+      "title": "Setapp Help: beta testing",
+      "url": "https://support.setapp.com/hc/en-us/articles/360015062719-How-to-become-a-beta-tester-in-Setapp"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "owner hides apps",
+      "publisher": "Setapp support",
+      "tag": "S8",
+      "title": "Setapp Help: App management for teams",
+      "url": "https://support.setapp.com/hc/en-us/articles/360014788080-App-management-for-teams"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "AI search, collections, how-tos, app guides",
+      "publisher": "Setapp support",
+      "tag": "S9",
+      "title": "Setapp Help: Discover Setapp apps",
+      "url": "https://support.setapp.com/hc/en-us/articles/213587729-Discover-Setapp-apps"
+    },
+    {
+      "date_read": "v3.8.1 2026-09-17",
+      "kind": "",
+      "note": "features list, free, Win/mac/Linux",
+      "publisher": "JetBrains",
+      "tag": "T1",
+      "title": "JetBrains Toolbox App product page",
+      "url": "https://www.jetbrains.com/toolbox-app/"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Manage plugins = dev-environment providers",
+      "publisher": "JetBrains",
+      "tag": "T10",
+      "title": "Toolbox App Help: Manage providers (Coder/Ona)",
+      "url": "https://www.jetbrains.com/help/toolbox-app/manage-providers.html"
+    },
+    {
+      "date_read": "2025.6 docs",
+      "kind": "",
+      "note": "enterprise-config.json, managed label",
+      "publisher": "JetBrains",
+      "tag": "T11",
+      "title": "IDE Services: Connect to Toolbox Enterprise",
+      "url": "https://www.jetbrains.com/help/ide-services/2025.6/connect-to-instance.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "tb-cli.jar install, work-in-progress, possibly dated page",
+      "publisher": "JetBrains",
+      "tag": "T12",
+      "title": "Toolbox App Help: CLI",
+      "url": "https://www.jetbrains.com/help/toolbox-app/toolbox-app-cli.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "plugin API for remote dev, environment.json, Toolbox Agent",
+      "publisher": "JetBrains",
+      "tag": "T13",
+      "title": "Toolbox App Help: Gateway migration guide",
+      "url": "https://www.jetbrains.com/help/toolbox-app/jetbrains-gateway-migrations-guide.html"
+    },
+    {
+      "date_read": "2025-09-08",
+      "kind": "",
+      "note": "UI, settings menu, Recents/Local/SSH/Manage Plugins",
+      "publisher": "JetBrains",
+      "tag": "T2",
+      "title": "Toolbox App Help: Introduction",
+      "url": "https://www.jetbrains.com/help/toolbox-app/introduction.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "install location, side-by-side, rollback disk, proxy, free",
+      "publisher": "JetBrains",
+      "tag": "T3",
+      "title": "Toolbox App Help: FAQ",
+      "url": "https://www.jetbrains.com/help/toolbox-app/frequently-asked-questions.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "per-OS install, uninstall, run at login, no admin stated",
+      "publisher": "JetBrains",
+      "tag": "T4",
+      "title": "Toolbox App Help: Installation",
+      "url": "https://www.jetbrains.com/help/toolbox-app/installation.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "OS versions, Intel/Apple silicon DMGs, Linux distros",
+      "publisher": "JetBrains",
+      "tag": "T5",
+      "title": "Toolbox App Help: System requirements",
+      "url": "https://www.jetbrains.com/help/toolbox-app/ta-system-requirements.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "background daemon, jetbrains:// deep links, user-level",
+      "publisher": "JetBrains",
+      "tag": "T6",
+      "title": "Toolbox App Help: jetbrainsd service",
+      "url": "https://www.jetbrains.com.cn/en-us/help/toolbox-app/jetbrainsd.html"
+    },
+    {
+      "date_read": "undated",
+      "kind": "",
+      "note": "Windows /silent /headless only",
+      "publisher": "JetBrains",
+      "tag": "T7",
+      "title": "Toolbox App Help: silent installation",
+      "url": "https://www.jetbrains.com.cn/en-us/help/toolbox-app/toolbox-app-silent-installation.html"
+    },
+    {
+      "date_read": "2026-06",
+      "kind": "",
+      "note": "OTEL metrics, zoom, IDE Services headers",
+      "publisher": "JetBrains Toolbox team",
+      "tag": "T8",
+      "title": "Toolbox App 3.5 blog post",
+      "url": "https://blog.jetbrains.com/toolbox-app/2026/06/toolbox-app-3-5-better-remote-development-observability-more-reliable-enterprise-configuration-and-smoother-everyday-interactions/"
+    },
+    {
+      "date_read": "2023-06",
+      "kind": "",
+      "note": "background update with Update Pending, EAP via Update to list (v1.28), custom names",
+      "publisher": "JetBrains",
+      "tag": "T9",
+      "title": "Toolbox App 2.0 beta blog post",
+      "url": "https://blog.jetbrains.com/toolbox-app/2023/06/toolbox-app-2-0-beta/"
+    }
+  ],
+  "tested_version": "0.44.0",
+  "title": "FormPortal, JetBrains Toolbox, Setapp and Autodesk Access against Creative Cloud"
+}

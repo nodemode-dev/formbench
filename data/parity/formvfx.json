@@ -1,0 +1,4554 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "After Effects",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Project and footage",
+      "short": "Project"
+    },
+    {
+      "name": "Compositions",
+      "short": "Comps"
+    },
+    {
+      "name": "Layers",
+      "short": "Layers"
+    },
+    {
+      "name": "Animation",
+      "short": "Animate"
+    },
+    {
+      "name": "Text",
+      "short": "Text"
+    },
+    {
+      "name": "Shapes",
+      "short": "Shapes"
+    },
+    {
+      "name": "Masks, rotoscoping and paint",
+      "short": "Masks"
+    },
+    {
+      "name": "Effects",
+      "short": "Effects"
+    },
+    {
+      "name": "3D",
+      "short": "3D"
+    },
+    {
+      "name": "Tracking",
+      "short": "Track"
+    },
+    {
+      "name": "Expressions and scripting",
+      "short": "Expr"
+    },
+    {
+      "name": "Preview and performance",
+      "short": "Preview"
+    },
+    {
+      "name": "Render and export",
+      "short": "Render"
+    },
+    {
+      "name": "Colour, audio and interface",
+      "short": "Colour"
+    }
+  ],
+  "h1": "FormVFX, EffectCraft, Fusion, Nuke, Flame and Autograph, measured against After Effects",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormVFX"
+    },
+    {
+      "key": "c",
+      "kind": "rival",
+      "name": "EffectCraft"
+    },
+    {
+      "key": "fu",
+      "kind": "rival",
+      "name": "Fusion"
+    },
+    {
+      "key": "nk",
+      "kind": "rival",
+      "name": "Nuke"
+    },
+    {
+      "key": "fl",
+      "kind": "rival",
+      "name": "Flame"
+    },
+    {
+      "key": "ag",
+      "kind": "rival",
+      "name": "Autograph"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "two": "An independent source agrees",
+      "vendor": "Adobe's own claim only"
+    },
+    "source_labels": {
+      "ADF": "Autodesk Flame",
+      "ADH": "Flame help",
+      "AW": "Adobe",
+      "CG": "CG Channel",
+      "CGA": "CGC Autograph",
+      "CGF": "CGC Fusion",
+      "CGL": "CGC Flame",
+      "CGN": "CGC Nuke",
+      "DP": "Digital Production",
+      "DPA": "DP Autograph",
+      "EC": "EffectCraft",
+      "FNK": "Foundry Nuke",
+      "FNL": "Nuke docs",
+      "FNX": "Foundry NukeX",
+      "MXA": "Maxon Autograph"
+    }
+  },
+  "legacy_id": "vfx",
+  "product": "formvfx",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 1
+      },
+      "feature": "Project panel: folders, labels, search, comments, usage",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Project Management window with colour coding and tags (2026.1).",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "project.* (duplicate, labels and the project comment since 0.24.0), Project panel (frontend/src/panels/project.ts); Open Recent and Import Recent Footage, auto-save copies (file.autoSave, file.recoveryInfo), the .fvxprojx XML twin, project templates (templates.*, File > New > New Project from Template), placeholders and Replace with Placeholder, Solid or Layered Comp Verified: yes; 0.24.0: an .fvxprojx round trip value for value, templates created with footage extracted, placeholders rendering colour bars, Replace with Solid rendering the solid and undoing.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Scripts are managed and organised (\"Managing Scripts\", \"Organizing Scripts\"); no project bin with labels and usage is described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF",
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK",
+              "CGN"
+            ]
+          }
+        },
+        "n": 2
+      },
+      "feature": "Import video, image sequences, stills, audio, PSD as composition, AI and PDF pages, SVG",
+      "grades": {
+        "ag": {
+          "evidence": "Multi-channel EXR, Photoshop layers, ProRes, SVG and PSD from Affinity and Photoshop; AI and PDF not described.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Media management with more formats; Blackmagic RAW import.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "OpenEXR including multi-layer and deep EXR, PSD layers, CSV into MultiText; AI, PDF and SVG import not described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "file.import {importAs}, import_files; Import dialog; since 0.25.0 the Media Browser panel (mediaBrowser.*: folders, favourites, numbered stills shown and imported as one sequence) and the Footage panel (footage.*: in and out points, Overlay and Ripple Insert Edit), Check Footage Verified: mp4, png; 0.25.0: a folder of 12 stills imported as one sequence, a clip trimmed in the Footage panel ripple-inserted at the current time.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "OpenEXR, USD and Hydra; Nuke Studio conforms AAF, XML and EDL; PSD, AI, PDF and SVG not described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 3
+      },
+      "feature": "Interpret Footage, proxies",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "file.interpretFootage, file.interpretProxy, Remember and Apply Interpretation (file.rememberInterpretation, file.applyInterpretation), generated forms Verified: Apply Interpretation copying frame rate and loops.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 4
+      },
+      "feature": "Collect Files, Reduce Project, dependencies",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "file.collectFiles, File > Dependencies menu",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 5
+      },
+      "feature": "Dynamic Link with an editor",
+      "grades": {
+        "ag": {
+          "evidence": "Maxon Studio integration is for effects, not an editor.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "No Dynamic Link serving; FormVFX's link.py and /api/link routes are FormVFX's own.",
+          "grade": "none"
+        },
+        "fl": {
+          "evidence": "Batch and Batch FX integrate with the Timeline; Timeline FX and Connected Conform share effects across sequences.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Fusion runs inside DaVinci Resolve; compositions saved as macros apply to clips on the edit and cut pages.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "FormVFX's side: a composition is served as a live clip, no render, from the open project (unsaved edits included) or from any saved project through a side engine that reopens the file when it changes (GET /api/link/frame.png, /api/link/audio, /api/link/info, backend/app/engine/link.py); Export Dynamic Link Clip in the Project panel, link.export and the dynamic_link MCP tool write the .fvxlink descriptor. The editor side (placing a .fvxlink on a FormCut timeline) is not built yet. Since 0.24.0 an editor's cut travels both ways as Final Cut Pro XML, FCPXML, OTIO or a CMX 3600 EDL (file.importTimeline, file.exportTimeline) Verified: frames and audio, live and side engine, reload after save; FormCut's FCPXML, EDL, XML and OTIO imported with every clip cut at its frames, and FormVFX's exports read back by FormCut's importers.",
+          "grade": "partial"
+        },
+        "nk": {
+          "evidence": "Nuke Studio: multi-shot management, a multi-track editorial timeline, compositing and review in one app.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "CGA",
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF",
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 6
+      },
+      "feature": "Composition settings, nesting, precompose",
+      "grades": {
+        "ag": {
+          "evidence": "A layer stack and dope sheet; compositions can be used as textures on 3D models.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Batch node compositions on the Timeline (Batch FX).",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Node compositions with a settable start frame; macros nest node groups.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "comp.new, comp.settings, layer.precompose Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Node scripts; Gizmos, Toolsets and LiveGroups package and share node groups.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 7
+      },
+      "feature": "Work area, composition and layer markers, chapters and cue points",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "comp.workArea, markers.*; Timeline work area bar Verified: work area.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "CGA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 8
+      },
+      "feature": "Flowchart",
+      "grades": {
+        "ag": {
+          "evidence": "Layer-based, not node-based.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Batch is a node schematic combining 2D and 3D.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "The node view is the composition graph, with bookmarks and vertical layouts.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "comp.flowchart opens the Flowchart panel (ui.flowchart): nested comps, footage and solids, optionally layers and effects, left to right or top to bottom; double-click opens a comp, Cmd or Ctrl-click reveals; agents read it with get_comp {flowchart: true} Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Node-based compositing is the core of the Nuke family.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 9
+      },
+      "feature": "Essential Graphics templates",
+      "grades": {
+        "ag": {
+          "evidence": "External data can drive and automate changing content.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Compositions saved as macros become effects templates on DaVinci Resolve's edit and cut pages.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "essential.* and the Essential Graphics panel (Window menu): properties, comments and groups as controllers of a primary composition, renamed and reordered; each precomp layer of it gets Essential Properties that override per instance and follow the master until changed (Revert to Master); templates exported and imported as FormVFX's own .fvxtemplate (the composition, what it uses, its media and a poster frame) and browsed in the panel; the scripting calls (addToMotionGraphicsTemplate, motionGraphicsTemplateName, exportAsMotionGraphicsTemplate, essentialProperty); since 0.27.0 Media Replacement, mirrored controls, Link Property to Control, Push Override Values to Source, Solo Supported Properties and per-instance values from the command line, and .mogrt written beside .fvxtemplate and read back; an After Effects or Premiere Pro .mogrt has its name, thumbnail and controls read, and since 0.29.0 an After Effects .mogrt opens as a working template through the .aep project inside it (compositions, layers, keyframes, expressions, effects, text animators, controls linked), while Premiere Pro's .prgraphic stays closed Verified: a lower third with text, colour and opacity controllers on two instances: one overridden blue, the other following red then green, Revert to Master, rename, reorder, remove and undo reaching instances; exported with its image, imported into a fresh project with the image moved, rendered; the panel used under throttling; 0.27.0: one instance's picture swapped and box dimmed, then pushed to the master for both; a .mogrt exported and reopened in a fresh session; a hand-made .mogrt with an .aegraphic read for its three controls and refused with the reason; 0.28.0: a real After Effects .mogrt read for its name, frame size, duration, frame rate, fonts and its grouped controls with their types and slider ranges; 0.29.0: a title template made in After Effects opened, its poster frame within a few pixels of the template's thumbnail, its timing and controls changed on two instances and rendered.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Gizmos, Toolsets and Presets package node groups for other artists, not for editors.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "DPA",
+              "CGA"
+            ]
+          }
+        },
+        "n": 10
+      },
+      "feature": "Responsive Design: Time",
+      "grades": {
+        "ag": {
+          "evidence": "Responsive-design compositions place elements relative to frame size for several aspect ratios: spatial, not time.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "comp.responsiveTime",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK",
+              "CGN"
+            ]
+          }
+        },
+        "n": 11
+      },
+      "feature": "Solid, text, shape, null, adjustment, camera, light and 3D model layers",
+      "grades": {
+        "ag": {
+          "evidence": "2D and 3D assets in one timeline on OpenUSD, extruded text and shapes; lights not described.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Action combines 2D compositing and 3D; FBX scene exchange.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "A true 3D workspace with live action, 3D models, cameras and lights; text and particles in 3D.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "layer.new*, Layer > New menu, toolbar tools Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "An integrated 3D environment with USD, cameras and lights (Direct, Point and Spot in 17.1).",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 12
+      },
+      "feature": "Parenting and track mattes (any layer as the matte)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Mattes and masks extend Timeline effects; Batch routes mattes.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Masks and mattes route any image through the node graph.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "layer.setParent, layer.setTrackMatte; Timeline Parent and Track Matte columns Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Channels and merges route any image as a matte.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 13
+      },
+      "feature": "Blend modes",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.setBlendMode; Timeline Mode column",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Merging Images covers the merge operations.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL"
+            ]
+          }
+        },
+        "n": 14
+      },
+      "feature": "Layer switches (shy, solo, lock, collapse, quality, effects, frame blending, motion blur, adjustment, 3D)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Motion blur on the Type tool (2026.1).",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.setSwitch; Timeline switch columns Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL",
+              "ADF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL",
+              "FNX"
+            ]
+          }
+        },
+        "n": 15
+      },
+      "feature": "Time stretch, time remapping, frame blending, freeze frame",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Timewarp with ML frame interpolation (ML Timewarp).",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.timeStretch, layer.enableTimeRemap, layer.frameBlending, layer.freezeFrame Verified: remap.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Temporal Operations and Kronos retiming.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 16
+      },
+      "feature": "Layer styles",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.style.*; Layer > Layer Styles Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 17
+      },
+      "feature": "Sequence layers, align and distribute",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.sequence, layer.align, layer.distribute; Align panel Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "CGA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          }
+        },
+        "n": 18
+      },
+      "feature": "Keyframes with linear, Bezier, continuous, auto Bezier, hold and roving interpolation",
+      "grades": {
+        "ag": {
+          "evidence": "A dope sheet in the timeline.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "The Animation Channel Editor fine-tunes every animation channel.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "A keyframe editor (shown with audio waveforms); interpolation types not described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "prop.addKey, keys.*, set_keyframes; Timeline keyframes and context menus Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          }
+        },
+        "n": 19
+      },
+      "feature": "Graph Editor: value and speed graphs, influence handles",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Animation Channel Editor.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "A keyframe editor; speed and influence handles not described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "ui.graph samples, keys.transform, keys.setEase; keys and their influence and speed handles drag in both graphs Verified: handles.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 20
+      },
+      "feature": "Motion paths in the viewer, auto-orient",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "motion paths drawn from overlays; tangent handles drag through keys.setSpatialTangents (Alt breaks them); layer.autoOrient Verified: tangents.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 21
+      },
+      "feature": "Keyframe Assistant: easy ease, exponential scale, sequence, time-reverse, convert audio to keyframes",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "keys.easyEase*, keys.exponentialScale, keys.timeReverse, keys.audioToKeyframes Verified: easy ease.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 22
+      },
+      "feature": "Wiggler, Smoother, Motion Sketch",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Wiggler, Smoother and Motion Sketch panels over keys.wiggle, keys.smooth, motion.sketch; Motion Sketch records the pointer in the Composition viewer with capture speed and smoothing Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 23
+      },
+      "feature": "Puppet pins (position, starch, bend, advanced, overlap), recording",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Optical-flow vector warping for digital makeup and surface mapping; no puppet pins.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "puppet.*; the Puppet tool places pins, the Selection and Puppet tools drag them in the viewer (puppet.movePin) Verified: pin drag.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Warping Images; no puppet pins described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 24
+      },
+      "feature": "Animation presets: save, apply, browse",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Macros save and reapply node setups.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "anim.savePreset, anim.applyPreset; FormVFX's own .fvxpreset document; since 0.29.0 After Effects .ffx presets apply (effects, transform, text animators, keyframes from the current time, expressions), checked only on a preset assembled from a project's own chunks, so Partial until real .ffx files are checked",
+          "grade": "partial"
+        },
+        "nk": {
+          "evidence": "Presets and Toolsets.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          }
+        },
+        "n": 25
+      },
+      "feature": "Point and paragraph text, Character and Paragraph panels",
+      "grades": {
+        "ag": {
+          "evidence": "Text with many animatable properties, vertical text and Japanese.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "The Type tool with kerning, styling and font management.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Text+ and MultiText with indents and paragraph and character styling (20.1).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "layer.newText, layer.setText; Character and Paragraph panels Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          }
+        },
+        "n": 26
+      },
+      "feature": "Text animators with range, wiggly and expression selectors",
+      "grades": {
+        "ag": {
+          "evidence": "Many text properties animate; selectors not described.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Animated 2D or 3D text; animators with selectors not described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "layer.addTextAnimator, layer.addTextSelector Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          }
+        },
+        "n": 27
+      },
+      "feature": "Text on a path, per-character 3D",
+      "grades": {
+        "ag": {
+          "evidence": "One-click extruded 3D text; text on a path not described.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "3D text; text on a path not described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "text/pathOptions, layer.enablePerChar3D Verified: path.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Variable font axes, 26.2.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "n": 28
+      },
+      "feature": "OpenType features and variable font axes",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.setText OpenType keys and variations, text.animatorFontAxes",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "AW",
+        "DP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 29
+      },
+      "feature": "Text animation preset library",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "Its own text animator presets (text_anim.rs); the 169-preset library is FormVFX's.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "169 presets in 13 categories (Animate In and Out, Blurs, Fill and Stroke, Lights and Optical, Mechanical, Multi-Line, Organic, Rotation, Scale, Tracking, 3D Text, Miscellaneous) in presets/text-animators.json, applied as live text animators (text.applyLibraryPreset, text_preset), plus the engine's 8 (layer.applyTextPreset); Effects & Presets > Animation Presets, double-click or drag onto a text layer Verified: all 169 swept on rendered frames, double-click, drag.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 30
+      },
+      "feature": "Shape layers: groups, paths, fills, strokes, gradient fills",
+      "grades": {
+        "ag": {
+          "evidence": "A shape engine for complex shape animation.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Ellipses, rectangles, polygons and stars with boolean operators.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "layer.newShape, shape.newPath, layer.addShapeItem Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "RotoPaint draws shapes; no shape layers described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "CGA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD",
+              "CGF"
+            ]
+          }
+        },
+        "n": 31
+      },
+      "feature": "Shape operators: Trim Paths, Repeater, Offset, Pucker and Bloat, Twist, Zig Zag, Wiggle, Merge, Round Corners",
+      "grades": {
+        "ag": {
+          "evidence": "The Cloner and dozens of Modifiers.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Booleans, grid, jitter and offset; Shape Duplicate with style, jitter and aligned rotation.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "layer.addShapeItem {kind} Verified: trim, repeater.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 32
+      },
+      "feature": "Dashes, tapered and wavy strokes",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "shape.dashes.*, shape.stroke.taper, shape.stroke.wave",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "SVG import 26.2; paste Illustrator and SVG as shapes 26.3.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          }
+        },
+        "n": 33
+      },
+      "feature": "Shapes and masks from text and from vector layers; Illustrator and SVG paste as shapes",
+      "grades": {
+        "ag": {
+          "evidence": "SVG from Illustrator and Figma imports and animates; extruded vector shapes.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "SVG import through its vector import; paste as shape layers is FormVFX's paste.rs.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "layer.create {op}; SVG markup on the clipboard pastes as one editable shape layer (Cmd+V, clipboard.pasteSvg, shapes_from_svg) from any app that copies SVG as text: Illustrator with Include SVG Code, Figma's Copy as SVG, a code editor Verified: paste, MCP.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "AW",
+        "DP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADH"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 34
+      },
+      "feature": "Masks: modes, feather, expansion, variable feather, animated paths, interpolation",
+      "grades": {
+        "ag": {
+          "evidence": "A rotoscoping toolkit.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Masking and Rotoscoping.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Vector rotoscoping tools for masks and mattes.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "layer.addMask, mask.*, layer.mask.*; shape and pen tools draw masks Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "RotoPaint.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 35
+      },
+      "feature": "Mask tracking",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Tracking drives rotoscope points and paint strokes.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "track.mask {method}",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Tracking and Stabilizing; tracked roto not described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Roto Brush 3 runs Adobe's own model.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL",
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX"
+            ]
+          }
+        },
+        "n": 36
+      },
+      "feature": "Roto Brush and Refine Edge",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Selective node AI matte models (sky, faces, heads, bodies) and AutoMatte; custom ONNX models.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Magic Mask 2: AI mattes in one mode for people and objects.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "roto.* with the Classic model, MobileSAM propagated by optical flow, or since 0.29.0 SAM 2.1 tiny (Apache-2.0), a video segmentation model with memory across frames, at 512 pixels or full resolution, on FormVFX's own runtime Verified: 0.29.0: SAM 2 matching the PyTorch reference masks on the same frames (IoU 1.0 at full resolution), a stroke propagated through Roto Brush at 0.98 IoU to the reference at full resolution and 0.91 at 512, under a second a frame at 512.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "CopyCat trains a network on an image task; no stroke-based roto tool described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "AI Object Matte 26.2; disk cache 26.5 (Adobe only).",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX"
+            ]
+          }
+        },
+        "n": 37
+      },
+      "feature": "Object Matte (AI subject selection and tracking)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "Roto Brush on MobileSAM; one-click Object Matte (hover and select) is FormVFX's object_matte.rs.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "AutoMatte detects and isolates the hero object.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Magic Mask 2 isolates people and objects.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "the Object Matte tool (Alt+W): hovering a footage layer runs MobileSAM at the pointer and tints the object it would select, with an outline (roto.objectPreview, on FormVFX's own MobileSAM encoder and decoder in native/fvx-core, which reproduces the reference model's embeddings to within 3e-6; the frame's embedding is kept, so moving the pointer costs only the decoder); a click seeds a Roto Brush there, spans the whole layer and propagates both ways as one \"Object Matte\" step (roto.objectMatte, MCP object_matte). The model is a 40 MB download (Settings > Roto Brush) Verified: preview IoU 0.99 on a moving subject; hover and a click propagating 24 frames in the interface.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "CopyCat can be trained to isolate a subject.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "AW",
+        "DP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADH"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 38
+      },
+      "feature": "Paint, Clone Stamp and Eraser with write-on",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Painting.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Vector paint.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "paint.*; Brush, Clone and Eraser tools Verified: brush, clone, the three erase modes, write-on.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "RotoPaint.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX"
+            ]
+          }
+        },
+        "n": 39
+      },
+      "feature": "Content-Aware Fill",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Optical-flow vector warping for digital makeup.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "layer.newContentAwareFill, contentFill.*: Object, Surface and Edge Blend fills, work area or whole layer, alpha expansion, lighting correction, reference frames, a Fill layer above the source Verified: masked moving object: Object and Surface about 1.5 of 255 mean error in the hole against the clean plate; Edge Blend within 15.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "NukeX cleanup tools and the Smart Vector toolset.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 40
+      },
+      "feature": "Effect catalogue breadth (307 effects in 21 categories, including the CC set)",
+      "grades": {
+        "ag": {
+          "evidence": "Dozens of GPU-optimised Modifiers.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Matchbox and Lightbox shaders and OpenFX extend the set.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "A searchable effects catalogue by category; no count published in the sources.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "305 effects: 301 in the Effect menu and Effects and Presets across the 20 categories (effects.md), with Face Track Points, Face Measurements, Paint and Roto Brush & Refine Edge added by their tools; the 3D Channel set (3D Channel Extract, Depth Matte, Depth of Field, EXtractoR, Fog 3D, ID Matte, IDentifier, Cryptomatte) reads depth, ids, normals, UVs, coverage and Cryptomatte layers from OpenEXR footage; Camera-Shake Deblur, Rolling Shutter Repair and Pixel Motion Blur on optical flow Verified: all 300 listed applied and rendered, none failed; the 3D Channel set on an EXR with depth, ids, normals, coverage and a Cryptomatte layer (hashing checked against mmh3), the three flow effects on moving footage.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Over 200 creative nodes.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 41
+      },
+      "feature": "Keying: Keylight, Key Cleaner, Advanced Spill Suppressor",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Modular Keyer and Batch FX keyers, plus Human Face, Sky, Human Body and Salient AI keyers.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Delta, Ultra, Chroma, Luma and Differential keyers.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "fx.keying.*, fx.matte.* Verified: rendered.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "ChromaKeyer, Primatte, Keylight and Ultimatte.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF",
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL",
+              "FNK"
+            ]
+          }
+        },
+        "n": 42
+      },
+      "feature": "Colour: Lumetri Color, Curves, Levels, Hue/Saturation, OCIO transforms",
+      "grades": {
+        "ag": {
+          "evidence": "ACES and OCIO workflows.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "MasterGrade for video, log and scene-linear; OpenColorIO.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "ACES 2.0 and OpenColorIO 2.4.2; grading lives in DaVinci Resolve.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "fx.color.*, the OCIO transforms Verified: OCIO within 0.2% of OpenColorIO 2.6; Lumetri Look and Apply Color LUT.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Working with Color; OpenColorIO and ACES.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADH"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD",
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL",
+              "FNX"
+            ]
+          }
+        },
+        "n": 43
+      },
+      "feature": "Distortion: Warp Stabilizer, Liquify, Mesh Warp, Turbulent Displace",
+      "grades": {
+        "ag": {
+          "evidence": "Edge Smoother and Vector Blur Modifiers.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Stabilizing and Tracking.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Optical-flow stabilizing and vector warping.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "fx.distort.*, track.warpStabilizer, liquify.* Verified: Warp Stabilizer 0.00 px against 42.5 px raw; Liquify stroke and clear.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Warping Images, Smart Vector, Lens Distortion.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX"
+            ]
+          }
+        },
+        "n": 44
+      },
+      "feature": "Simulation: particles, Shatter, Card Dance, CC Particle World",
+      "grades": {
+        "ag": {
+          "evidence": "The Cloner.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "3D particle systems with gravity, wind and collision.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "fx.sim.* Verified: contact sheet.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "NukeX 3D Particle System.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 45
+      },
+      "feature": "Expression controls, including dropdown, layer and 3D point",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "fx.control.* (slider, point, 3D point, angle, checkbox, colour, layer, dropdown; Stereo 3D Controls since 0.27.0) Verified: slider; 0.27.0: the stereo controls driving the eyes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF",
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 46
+      },
+      "feature": "Third-party effect plug-ins",
+      "grades": {
+        "ag": {
+          "evidence": "Full OpenFX support: Red Giant, Universe, RE:Vision, Boris FX, Digital Anarchy.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "OpenFX plug-ins, Matchbox and Lightbox.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Third-party filters in Fusion Studio.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "WebAssembly effect plug-ins (effect.plugins.load, effect.plugins.list, the Plug-ins folder, Effect > Load Plug-in...) with their own parameters in the Effect menu and Effects and Presets, sandboxed (memory limit, fuel limit, no file or network access); the ABI in docs/PLUGINS.md and an example in native/plugins/radial-tint; no After Effects SDK plug-ins Verified: a Rust plug-in and a hand-written `.wat` plug-in loaded, applied, saved, reopened and rendered; an endless plug-in stopped and reported.",
+          "grade": "partial"
+        },
+        "nk": {
+          "evidence": "A C++ SDK and BlinkScript.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Curl Noise, 26.3 (June 2026).",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "n": 47
+      },
+      "feature": "Curl Noise (26.3)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "No Curl Noise: FormVFX registers its own Curl Noise Generator through EffectCraft's plug-in API.",
+          "grade": "none"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Curl Noise Generator (fx.noise.curlNoise): Input Noise Internal (Speed, Direction) or This Layer (Mirror at Edge), Transform (Scale, Uniform Scaling, Scale Width and Height, Offset, Rotation), Curl Generation (Evolution, Turbulence Speed, Noise Speed, Swirl, Density, Smoothness, Vertical Bias), Flow Options (Sample Count, Sample Radius, Flow Softness, Edge Definition, Flow Falloff), View, Contrast, Brightness, Clip HDR Results, Channel. Other Layer input is This Layer on an adjustment layer above the source Verified: rendered.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "AW",
+        "CG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF",
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "CGN",
+              "FNK"
+            ]
+          }
+        },
+        "n": 48
+      },
+      "feature": "Classic 3D and Advanced 3D renderers, cameras, lights, shadows",
+      "grades": {
+        "ag": {
+          "evidence": "Filament, a real-time physically based renderer; lights not described.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Action 3D compositing; lights and shadows not described.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Renderer3D with Shadow, Diffuse, Specular, Reflect and Refract passes; Dome Light; cameras.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "comp.renderer, layer.newCamera, layer.newLight, materialOptions; since 0.27.0 VR environments (a 2:1 equirectangular composition from six views around the active camera, view orientation, Extract Cubemap) and the Stereo 3D Rig (left, right and output compositions; anaglyph, side by side, scene depth, convergence) Verified: yes; 0.27.0: a six-walled room right at every compass point and both poles, cube faces matching the equirectangular frame; zero disparity at the convergence plane.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "ScanlineRender2, Hydra GeoRender, cameras and lights.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Parametric meshes, 26.2.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD",
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK",
+              "CGN"
+            ]
+          }
+        },
+        "n": 49
+      },
+      "feature": "3D models (glTF, GLB, OBJ), primitives, materials",
+      "grades": {
+        "ag": {
+          "evidence": "OpenUSD workspace; extruded text and shapes.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "FBX scene exchange.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "3D models in the 3D workspace; USD tools.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "layer.newModel, layer.new3dPrimitive, material.set",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "USD, Hydra and projection geometry.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "AW",
+        "DP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Substance 3D materials, 26.2 (April 2026); Digital Production dates it 26.0.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "n": 50
+      },
+      "feature": "Substance 3D materials (.sbsar)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "none"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "not supported",
+          "grade": "none"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "AW",
+        "DP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Depth of Field in Advanced 3D, 26.3.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "two",
+      "dist": false,
+      "extra": {
+        "n": 51
+      },
+      "feature": "Depth of field",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "cameraOptions/dof, focusDistance, aperture, camera.linkFocusToLayer",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "AW",
+        "CG"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          }
+        },
+        "n": 52
+      },
+      "feature": "Environment lights and image-based lighting",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Dome Light with 360 HDRI environment lighting.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Environment light, light.environmentBackground, layer.environment",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Cinema 4D renderer.",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "CGN"
+            ]
+          }
+        },
+        "n": 53
+      },
+      "feature": "Cinema 4D renderer",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "none"
+        },
+        "fl": {
+          "evidence": "Pybox hands images to external renderers.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "not Maxon's renderer: extruded and bevelled text and shape layers in the Advanced 3D renderer, Layer > Geometry Options (layer.geometryOptions: Bevel Style None, Angular, Concave or Convex, Bevel Depth, Hole Bevel Depth, Extrusion Depth, side colour or the fill), meshed by FormVFX's own builder (render/extrude.rs) and lit, shadowed and depth-tested with other 3D layers and models; After Effects' bevel material, reflections and transparency on extruded layers are not built Verified: 0.26.0: text with a convex bevel and a side colour against flat, bevel against none, zero depth matching flat, undo, Classic 3D drawing it flat; a star extruded at three angles; the extruded word in the throttled interface.",
+          "grade": "partial"
+        },
+        "nk": {
+          "evidence": "Hydra render delegates such as RenderMan and MoonRay preview in the viewer; no Cinema 4D renderer.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r053",
+      "position": 53,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 8,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "CGA",
+              "DPA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "CGN"
+            ]
+          }
+        },
+        "n": 54
+      },
+      "feature": "3D views and view gizmos",
+      "grades": {
+        "ag": {
+          "evidence": "A 3D mode for depth positioning.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "3D viewers including 360 views.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "view.set3DView, camera.orbit; 1, 2 and 4-view layouts (view.layout, each extra view's 3D view chosen in place); the 3D axis gizmo drags a layer along its own X, Y or Z Verified: 4 views, axis drag.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "The Hydra 2.0 3D viewer with AOV previews.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADH"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL",
+              "FNX"
+            ]
+          }
+        },
+        "n": 55
+      },
+      "feature": "Point, stabilize, affine and perspective trackers",
+      "grades": {
+        "ag": {
+          "evidence": "2D and planar tracking.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Stabilizing and Tracking.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Fast motion tracking for match moves.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "track.*; track points draw on footage and their feature, search and attach regions drag (track.setPoint); the Tracker panel lays the controls out as After Effects does (Track Motion, Stabilize Motion, Motion Source, Current Track, Track Type, Position / Rotation / Scale, Motion Target, Analyze both ways by frame or whole, Options, Reset, Apply, and Track Mask when a mask is selected, frontend/src/panels/tracker-controls.ts) Verified: point track, drag, Tracker panel.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Tracking and Stabilizing; Planar Tracker.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX"
+            ]
+          }
+        },
+        "n": 56
+      },
+      "feature": "Warp Stabilizer and 3D Camera Tracker",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Automatic 3D camera tracking; Camera Analysis point clouds.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "3D camera tracking (Studio) and optical-flow stabilizing.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "track.warpStabilizer, track.camera, camera.createFromSolve Verified: rendered scene: moving camera solved at 0.28 px mean error, path within 0.6% of the truth; tripod pan detected.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "NukeX 3D camera tracking.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL",
+              "ADF"
+            ]
+          }
+        },
+        "n": 57
+      },
+      "feature": "Face tracking",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "A Human Face matte model, not a face tracker.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "track.mask {method: faceOutline|faceDetailed}, track.extractFaceMeasurements, on the learned MediaPipe Face Landmarker (face detector and 478-point mesh, downloaded once and verified, face.model.*, Settings > Face Tracking) run by FormVFX's own TensorFlow Lite interpreter; the classical detector without it Verified: the interpreter matches LiteRT to 2e-4 on both networks; on MediaPipe's test portrait the 23 Face Track Points sit 1.8 px (2% of the eye distance) from MediaPipe's own expected landmarks; a face moving 126 px and turning 12 degrees is followed to within 2.2 px and 0.7 degrees.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r057",
+      "position": 57,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 9,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX"
+            ]
+          }
+        },
+        "n": 58
+      },
+      "feature": "Planar tracking (Mocha AE)",
+      "grades": {
+        "ag": {
+          "evidence": "Planar tracking.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "Perspective tracker and Corner Pin; the planar pass with reference re-alignment is FormVFX's planar.rs.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Surface Tracker for deforming planar surfaces.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "a mask around the surface is tracked with a homography from the features inside it (track.mask {method: perspective}), then every frame is re-aligned to the reference frame so error does not accumulate (native/fvx-core/src/engine/cmd/track.rs); the surface corners become a Perspective tracker and a Corner Pin (with Grow Bounds) on the insert layer, one undo step (track.planar, planar_track, Tracker panel > Planar Track) Verified: a solid pinned on a synthetic clip, Corner Pin keyed on all 30 frames.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Planar Tracker.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r058",
+      "position": 58,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 59
+      },
+      "feature": "JavaScript expressions on the After Effects object model, pick whip, expression errors",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "prop.setExpression, prop.pickWhip, expr.errors; expression rows in the Timeline; FormVFX's own interpreter with regular expressions (literals, RegExp, match, replace, split, search), sampleImage (before or after effects) and the text style API (text.sourceText.style, getStyleAt, setFontSize and the other setters, by character range too) Verified: regular expressions, `sampleImage` on a solid before and after a Fill, styles by range.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Expressions in Nuke's own language, not JavaScript on the After Effects object model.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r059",
+      "position": 59,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL",
+              "FNK"
+            ]
+          }
+        },
+        "n": 60
+      },
+      "feature": "Scripting (`app.project`, layers, properties)",
+      "grades": {
+        "ag": {
+          "evidence": "Extensible capabilities are mentioned; no scripting described.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "A Python API.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Lua and Python.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "script.run, file.runScript, File > Scripts, the run_script MCP tool: FormVFX's own interpreter with the After Effects scripting object model (app.project items and folders, CompItem, LayerCollection.add*, layer attributes and methods, properties with keys, eases and expressions, effects and shape contents by match name, TextDocument, the render queue, File, Folder, app.settings), one undo step per script Verified: 23 checks: comps, layers, keys, eases, text documents, effects, shapes, folders, render queue, files, settings, errors with line numbers.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "The Script Editor and a Python API.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r060",
+      "position": 60,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 10,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 61
+      },
+      "feature": "ScriptUI panels and extensions (CEP, UXP)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "partial"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "new Window(...) with buttons, text, edit fields, checkboxes, radio buttons, sliders, progress bars, lists, groups and panels, drawn as floating windows in the interface whose handlers run as undo steps (scriptui.event); installed ScriptUI panels in the Window menu (scriptui.openPanel); since 0.28.0 modal dialogs (new Window(\"dialog\"), show() returning 1, 2 or close(n), confirm and prompt), answered in the interface or by scriptui.get, set and click, and CEP extension panels (a CSXS/manifest.xml folder or a .zxp, opened from Window > Extensions in a sandboxed frame, CSInterface.evalScript running scripting and returning a string); UXP plug-ins (beta in After Effects) are not hosted Verified: a palette made by a script, edited and clicked in the throttled interface, its handler adding a layer; 0.28.0: a dialog answered over its scrim, the script finishing as one undo step; a CEP panel installed, opened and its button adding a layer through evalScript, under throttling.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "PySide panels.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r061",
+      "position": 61,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 62
+      },
+      "feature": "RAM preview with audio, preview resolution, loop",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "A Player with clip metadata.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Timeline audio plays back.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "/api/viewer range streaming, Preview panel, /api/audio Verified: yes.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Previews and Rendering; Audio in Nuke.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r062",
+      "position": 62,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA",
+              "DPA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF",
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNX",
+              "FNK"
+            ]
+          }
+        },
+        "n": 63
+      },
+      "feature": "GPU acceleration",
+      "grades": {
+        "ag": {
+          "evidence": "A GPU-powered engine.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "GPU GLSL shaders (Matchbox) and GPU ML upscaling.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "Metal, CUDA and OpenCL.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "FormVFX's wgpu compositor (Metal, Vulkan, DirectX 12, OpenGL) is in the default build: layer warps, 36 blend modes and the GPU effects (blurs, exposure, brightness and contrast, tint, invert, OCIO transforms); the engine probes the adapter once in a separate process and attaches it, each comp then renders on the GPU or the CPU, whichever measures faster, and a project set to Mercury Software Only stays on the CPU. Settings > Memory & CPU shows the adapter and turns it off; FORMVFX_GPU=0 too; render_frame {backend} forces either Verified: Vulkan on Mesa's software rasteriser: GPU frames match the CPU within 1 of 255 on the demo project, 36 blend modes and eight GPU effects at 8, 16 and 32 bpc; no hardware GPU here.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "GPU-accelerated tools and BlinkScript.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r063",
+      "position": 63,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 11,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "BMD",
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 64
+      },
+      "feature": "Multi-frame rendering, disk cache",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Distributed rendering on unlimited networked machines; deep-composite disk caching.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "the Render Queue renders frames in parallel batches; previews render several frames at once; Settings > Memory & CPU: Enable Multi-Frame Rendering and CPU cores reserved (engine.performance); a disk cache that survives restarts (Settings > Disk & Cache, cache.diskStats, cache.cleanDisk) Verified: the same 24 frames in order; a cached frame read back identical after a restart, missed after an edit.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Headless rendering on a farm; disk cache not described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r064",
+      "position": 64,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 65
+      },
+      "feature": "Render Queue: render settings, output modules, templates, several outputs",
+      "grades": {
+        "ag": {
+          "evidence": "One composition rendered in several formats.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Export of several clips, movies and sequences.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Network rendering; output modules not described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "renderQueue.*, render.addOutputModule; Render Queue panel; Watch Folder renders dropped projects through their own queues (file.watchFolder, file.watchFolder.poll) Verified: two output modules on one item, templates, 3:2 pulldown, Pre-render; a project dropped in a watched folder rendered with its status file.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Nuke Render headless farm renders.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r065",
+      "position": 65,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 66
+      },
+      "feature": "H.264, HEVC, AV1, ProRes, WebM, GIF, PNG, TIFF, EXR and audio output",
+      "grades": {
+        "ag": {
+          "evidence": "EXR and ProRes are named.",
+          "grade": "partial"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Export to a chosen format.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "OpenEXR (multi-layer, deep), PSD and VR 180 renders.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "renderQueue.formats Verified: AV1, ProRes 4444 with alpha, HEVC Main 10, interlaced H.264, WebM, EXR and PNG sequences, AIFF, WAV.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "OpenEXR and USD.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r066",
+      "position": 66,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A plug-in in After Effects, not built in.",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "n": 67
+      },
+      "feature": "Lottie export (a plug-in in After Effects)",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "file.exportLottie, file.importLottie Verified: drawn by rlottie within a pixel of FormVFX's own frames.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formvfx.r067",
+      "position": 67,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 12,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 68
+      },
+      "feature": "Save frame as PSD or layered EXR",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Snapshot export from the Player, Batch and Effects viewports.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "PSD and layered EXR across nodes and renders.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "comp.saveFrameAsPsd, comp.saveFrameAsExr Verified: read back by psd-tools and OpenEXR.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "OpenEXR.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r068",
+      "position": 68,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "ACES 2.0 through OpenColorIO 2.5.1, 26.5 (Adobe only).",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ag": {
+            "sources": [
+              "MXA"
+            ]
+          },
+          "fl": {
+            "sources": [
+              "CGL",
+              "ADF"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNK"
+            ]
+          }
+        },
+        "n": 69
+      },
+      "feature": "8, 16 and 32-bit projects, colour management, OCIO and ACES, HDR output",
+      "grades": {
+        "ag": {
+          "evidence": "ACES and OCIO.",
+          "grade": "full"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "OpenColorIO replaced SynColor; Dolby Vision HDR metadata.",
+          "grade": "full"
+        },
+        "fu": {
+          "evidence": "ACES 2.0 and OpenColorIO 2.4.2.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "file.projectSettings {bitDepth, colorEngine, workingSpace, outputSpace}, renderQueue.setColor Verified: 41 colour checks; PQ code values in a 16-bit PNG.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "OpenColorIO and ACES.",
+          "grade": "full"
+        }
+      },
+      "id": "formvfx.r069",
+      "position": 69,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "ADH"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 70
+      },
+      "feature": "Audio: layers, levels, effects, waveforms in the Timeline",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Audio.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "Waveforms in the keyframe editor; timeline audio playback.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "audio layers and the 13 audio effects; Audio > Waveform rows in the Timeline (LL, or twirl open Audio) for footage and nested comps, from peak summaries (/api/peaks) Verified: waveforms.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Audio in Nuke.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r070",
+      "position": 70,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fu": {
+            "sources": [
+              "BMD"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "FNL"
+            ]
+          }
+        },
+        "n": 71
+      },
+      "feature": "Workspaces, docking, customisable shortcuts",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "fu": {
+          "evidence": "Customisable toolbars and node view bookmarks.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "7 workspaces, docking, maximise and floating panels (Undock Panel, saved with the workspace); Edit > Keyboard Shortcuts: a keyboard view by modifier, search, record, presets, import and export, conflicts; since 0.25.0 background jobs listed and cancelled (jobs.*, Window > Progress), Help (F1 docs, System Compatibility Report, logging), in-app tutorials (learn.*) and settings reset Verified: workspaces, float, shortcut record; 0.25.0: a render listed and cancelled, a tutorial advanced by the commands it asks for; 0.28.0: shortcuts assigned to workspaces and to 3D views.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Configuring Nuke.",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r071",
+      "position": 71,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 13,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "fl": {
+            "sources": [
+              "CGL"
+            ]
+          },
+          "fu": {
+            "sources": [
+              "BMD",
+              "CGF"
+            ]
+          },
+          "nk": {
+            "sources": [
+              "CGN"
+            ]
+          }
+        },
+        "n": 72
+      },
+      "feature": "Viewer: guides, grids, rulers, safe zones, channels, region of interest, snapshots, multiple viewers",
+      "grades": {
+        "ag": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "c": {
+          "evidence": "EffectCraft's own command; FormVFX's default build calls it through formvfx-core. Its egui interface was not exercised.",
+          "grade": "full"
+        },
+        "fl": {
+          "evidence": "Snapshot export from viewports.",
+          "grade": "partial"
+        },
+        "fu": {
+          "evidence": "A panoramic viewer and immersive view options.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "view.* commands; guides (also dragged from the rulers), grid, rulers, safe zones, channels, region of interest, Take and Show Snapshot; extra views and a locked viewer (view.splitLockedViewer, View > New Viewer); since 0.28.0 exposure, custom channels, Fast Previews (Adaptive, Draft, Fast Draft, Wireframe), guides moved and removed by command, Share View Options, an Extended Viewer window and the Lumetri scopes as numbers (scopes.analyze) Verified: rulers, guides, snapshot, locked viewer; 0.28.0: exposure and channels changing the viewer and never the render, a known frame's scope values, the Extended Viewer drawing the frame in its own window.",
+          "grade": "full"
+        },
+        "nk": {
+          "evidence": "Viewer AOV previews and A/B Compare Versions (Studio).",
+          "grade": "partial"
+        }
+      },
+      "id": "formvfx.r072",
+      "position": 72,
+      "scored": true,
+      "sources": [
+        "AW"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "After Effects",
+      "note": "verified baseline"
+    },
+    "h1": "FormVFX, EffectCraft, Fusion, Nuke, Flame and Autograph, measured against After Effects",
+    "rows": [
+      {
+        "full": 67,
+        "key": "m",
+        "n": 72,
+        "name": "FormVFX",
+        "none": 1,
+        "partial": 4,
+        "pts": 69
+      },
+      {
+        "full": 59,
+        "key": "c",
+        "n": 72,
+        "name": "EffectCraft",
+        "none": 4,
+        "partial": 9,
+        "pts": 63.5
+      },
+      {
+        "full": 26,
+        "key": "fu",
+        "n": 72,
+        "name": "Fusion",
+        "none": 26,
+        "partial": 20,
+        "pts": 36
+      },
+      {
+        "full": 22,
+        "key": "nk",
+        "n": 72,
+        "name": "Nuke",
+        "none": 27,
+        "partial": 23,
+        "pts": 33.5
+      },
+      {
+        "full": 19,
+        "key": "fl",
+        "n": 72,
+        "name": "Flame",
+        "none": 36,
+        "partial": 17,
+        "pts": 27.5
+      },
+      {
+        "full": 10,
+        "key": "ag",
+        "n": 72,
+        "name": "Autograph",
+        "none": 45,
+        "partial": 17,
+        "pts": 18.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "The same 72 After Effects rows as before: FormVFX and EffectCraft, now with four professional competitors beside them. EffectCraft's cells are carried over from the 0.12.1 page (its command surface at rev 3af4649). FormVFX's cells are its code traces from docs/PARITY.md at 0.29.0. Fusion, Nuke, Flame and Autograph were graded from their makers' pages and documentation, cross-checked against independent trade reporting (CG Channel, Digital Production) where it exists. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds, not proof of absence.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "0.29.0, 10 October 2026, Apache-2.0, FormVFX's own Rust engine (fvx-core) under a TypeScript interface and a Python engine service, in a Tauri 2 shell",
+          "heading": "FormVFX"
+        },
+        {
+          "body": "rev 3af4649 by the ArtCraft Team, MIT OR Apache-2.0, a Rust engine with an egui desktop interface; graded on its command surface (carried over from the 0.12.1 page)",
+          "heading": "EffectCraft"
+        },
+        {
+          "body": "20.3, Blackmagic Design",
+          "heading": "Fusion Studio"
+        },
+        {
+          "body": "17.1, Foundry",
+          "heading": "Nuke, NukeX, Nuke Studio"
+        },
+        {
+          "body": "2026, Autodesk",
+          "heading": "Flame"
+        },
+        {
+          "body": "2026.0, Maxon",
+          "heading": "Autograph"
+        },
+        {
+          "body": "26.5, Adobe, the reference",
+          "heading": "After Effects"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Each row is an After Effects capability, backed by Adobe's documentation and, for seven rows, an independent report.",
+          "heading": "After Effects: the reference"
+        },
+        {
+          "body": "Traced in code at 0.29.0 on its own engine. It trails on outside formats and ecosystems (After Effects .mogrt projects, .ffx, After Effects SDK plug-ins and panels, Substance) and on the extruded layers' bevel material and reflections.",
+          "heading": "FormVFX"
+        },
+        {
+          "body": "655 commands and 307 effects with GPU compositing, expressions, scripting, tracking, roto, paint and puppet, graded on its commands at rev 3af4649; its egui interface was not exercised.",
+          "heading": "EffectCraft"
+        },
+        {
+          "body": "Strong on node compositing, 3D with a Dome Light, particles, keyers, Magic Mask, vector paint and network rendering; its sources say little about motion-graphics animation tools.",
+          "heading": "Fusion"
+        },
+        {
+          "body": "The film compositing standard: keyers, RotoPaint, tracking, deep, OCIO, USD and Hydra, Python. Motion-graphics rows (text, shapes, presets) do not appear in its sources.",
+          "heading": "Nuke"
+        },
+        {
+          "body": "Finishing on a timeline: Batch and Action, AI keyers and AutoMatte, Type tool, MasterGrade and OCIO, Python and OpenFX.",
+          "heading": "Flame"
+        },
+        {
+          "body": "The closest in kind to After Effects: layers, text, shapes, OpenUSD 3D, responsive compositions and OpenFX; its sources do not describe keying, paint or scripting.",
+          "heading": "Autograph"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "FormVFX moved from 0.28.0 to 0.29.0, the last release of the command-surface work: the effect entries (Curl Noise added; Paint, Roto Brush, Face Track Points and Face Measurements listed; Mocha shape and Screen Key declined), 683 commands and 306 effects. FormVFX now reads After Effects projects: an After Effects .mogrt opens as a working template through the .aep inside it, a bare .aep imports, and .ffx presets apply. Roto Brush gains SAM 2.1 tiny, a video segmentation model with memory across frames, run on FormVFX's own runtime and matching the reference masks. Rows 9 and 36 reach Full; row 24 stays Partial until real .ffx files are checked. FormVFX goes from 68 to 69 of 72. The competitors and the 72-row baseline are unchanged.",
+      "title": "What changed since the 0.28.0 page"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the interface to the render or export (for competitors: documented as such). Partial means present but narrower than After Effects. None means nothing was found in the code (FormVFX) or in the sources read (competitors).",
+      "title": "Parity with After Effects, line by line"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "FormVFX's rows below Full, with the trace that grades them and the competitors that already do better.",
+      "title": "Where FormVFX can improve"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "FormVFX. Each cell is the trace recorded in docs/PARITY.md at 0.29.0: the engine command, the interface that exposes it and the render or export path, with the end-to-end checks noted.\n\nCompetitors. Fusion, Nuke, Flame and Autograph were not run. Each cell rests on the cited vendor page or documentation; a release-level independent report (CG Channel, Digital Production) was read for every product to cross-check what the vendor says. A cell with a single source says so through its tag. None means not found in those sources, so competitor scores are lower bounds: these are mature tools and some None cells will be capabilities their sources do not mention.\n\nAfter Effects. Unchanged from the earlier page: Adobe's What's new and documentation, corroborated by CG Channel and Digital Production where possible.\n\nScoring. Full counts 1, Partial one half, None 0, over all 72 rows.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled 10 October 2026 from FormVFX 0.29.0 and the sources listed, against After Effects 26.5.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "Vendor feature page for Flame.",
+      "publisher": "Autodesk",
+      "tag": "ADF",
+      "title": "Flame features",
+      "url": "https://www.autodesk.com/products/flame/features"
+    },
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "The Flame 2026 help index: Painting, Masking and Rotoscoping, Chroma Keying, Stabilizing and Tracking, Text and Titling, Audio.",
+      "publisher": "Autodesk",
+      "tag": "ADH",
+      "title": "Flame 2026 Help",
+      "url": "https://help.autodesk.com/view/FLAME/2026/ENU/"
+    },
+    {
+      "date_read": "read October 8, 2026",
+      "kind": "",
+      "note": "Adobe's own record of 26.2 (April 2026), 26.3 (June 2026) and 26.5 (September 2026). Vendor evidence: what After Effects documents, not how well it works.",
+      "publisher": "Adobe",
+      "tag": "AW",
+      "title": "What's new in After Effects",
+      "url": "https://helpx.adobe.com/after-effects/desktop/what-s-new/whats-new.html"
+    },
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "Vendor page for Fusion and Fusion Studio 20.",
+      "publisher": "Blackmagic Design",
+      "tag": "BMD",
+      "title": "Fusion product page",
+      "url": "https://www.blackmagicdesign.com/products/fusion"
+    },
+    {
+      "date_read": "June 18, 2026",
+      "kind": "",
+      "note": "Independent: Depth of Field in the Advanced 3D renderer and Curl Noise in 26.3.",
+      "publisher": "CG Channel",
+      "tag": "CG",
+      "title": "Adobe releases After Effects 26.3",
+      "url": "https://www.cgchannel.com/tag/june-2026/"
+    },
+    {
+      "date_read": "15 April 2026; read 2026-10-09",
+      "kind": "",
+      "note": "Independent report on Autograph 2026.0.",
+      "publisher": "CG Channel, Jim Thacker",
+      "tag": "CGA",
+      "title": "Maxon releases Autograph 2026",
+      "url": "https://www.cgchannel.com/?p=175392"
+    },
+    {
+      "date_read": "2 December 2025; read 2026-10-09",
+      "kind": "",
+      "note": "Independent report on Fusion Studio 20.0 to 20.3.",
+      "publisher": "CG Channel, Jim Thacker",
+      "tag": "CGF",
+      "title": "Blackmagic Design releases Fusion Studio 20",
+      "url": "https://www.cgchannel.com/2025/12/blackmagic-design-releases-fusion-studio-20/"
+    },
+    {
+      "date_read": "6 November 2025; read 2026-10-09",
+      "kind": "",
+      "note": "Independent report on Flame 2026 to 2026.2.",
+      "publisher": "CG Channel, Jim Thacker",
+      "tag": "CGL",
+      "title": "Autodesk releases Flame 2026",
+      "url": "https://www.cgchannel.com/2025/11/autodesk-releases-flame-2026/"
+    },
+    {
+      "date_read": "20 August 2026; read 2026-10-09",
+      "kind": "",
+      "note": "Independent report on Nuke 17.1: Gaussian splats, USD, Hydra 2.0, Nuke Studio.",
+      "publisher": "CG Channel, Jim Thacker",
+      "tag": "CGN",
+      "title": "Foundry releases Nuke 17.1",
+      "url": "https://www.cgchannel.com/2026/08/foundry-releases-nuke-17-1/"
+    },
+    {
+      "date_read": "January 23, 2026",
+      "kind": "",
+      "note": "Independent: parametric meshes, Substance materials, variable font axes, SVG import, Unmult. Dates them 26.0 where Adobe lists them under 26.2.",
+      "publisher": "Digital Production",
+      "tag": "DP",
+      "title": "Adobe After Effects 2026 lands with 3D, text and performance boosts",
+      "url": "https://digitalproduction.com/2026/01/23/adobe-after-effects-2026-lands-with-3d-text-and-performance-boosts/"
+    },
+    {
+      "date_read": "16 April 2026; read 2026-10-09",
+      "kind": "",
+      "note": "Independent report on Autograph 2026.0.",
+      "publisher": "Digital Production",
+      "tag": "DPA",
+      "title": "Maxon Autograph 2026 is here",
+      "url": "https://digitalproduction.com/2026/04/16/maxon-autograph-2026-is-here/"
+    },
+    {
+      "date_read": "rev 3af4649",
+      "kind": "",
+      "note": "Read from source: 655 commands and 307 effects at this revision (306 its own plus FormVFX's Curl Noise in the count FormVFX reports).",
+      "publisher": "the ArtCraft Team and contributors",
+      "tag": "EC",
+      "title": "storytold/effectcraft",
+      "url": "https://github.com/storytold/effectcraft"
+    },
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "Vendor page for Nuke, NukeX and Nuke Studio.",
+      "publisher": "Foundry",
+      "tag": "FNK",
+      "title": "Nuke product page",
+      "url": "https://www.foundry.com/products/nuke-family/nuke"
+    },
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "The current Nuke user guide: 31 chapters from RotoPaint and the keyers to Audio, Expressions and Python.",
+      "publisher": "Foundry Learn",
+      "tag": "FNL",
+      "title": "Compositing with Nuke (user guide chapters)",
+      "url": "https://learn.foundry.com/nuke/Content/comp_environment/nuke/nuke_intro.html"
+    },
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "Vendor page for NukeX.",
+      "publisher": "Foundry",
+      "tag": "FNX",
+      "title": "NukeX product page",
+      "url": "https://www.foundry.com/products/nuke-family/nukex"
+    },
+    {
+      "date_read": "read 2026-10-09",
+      "kind": "",
+      "note": "Vendor page for Autograph.",
+      "publisher": "Maxon",
+      "tag": "MXA",
+      "title": "Autograph",
+      "url": "https://www.maxon.net/en/autograph"
+    }
+  ],
+  "tested_version": "0.29.0",
+  "title": "FormVFX, EffectCraft, Fusion, Nuke, Flame and Autograph against After Effects"
+}

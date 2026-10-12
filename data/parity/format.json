@@ -1,0 +1,1383 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "claude.ai",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Shell and navigation",
+      "short": "Shell"
+    },
+    {
+      "name": "Composer",
+      "short": "Composer"
+    },
+    {
+      "name": "Conversation",
+      "short": "Conversation"
+    },
+    {
+      "name": "Tools and approvals",
+      "short": "Tools"
+    },
+    {
+      "name": "Artifacts and outputs",
+      "short": "Artifacts"
+    },
+    {
+      "name": "Projects, memory and customize",
+      "short": "Projects"
+    },
+    {
+      "name": "Agentic workspace",
+      "short": "Workspace"
+    }
+  ],
+  "h1": "Format v0.12.0, measured against claude.ai",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "Format"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "both": "Anthropic's documentation and the owner's screenshots",
+      "doc": "Anthropic's own documentation",
+      "shot": "The owner's screenshots of claude.ai"
+    }
+  },
+  "legacy_id": "format",
+  "product": "format",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "Chat, Cowork and Artifacts in one interface, routed automatically.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "One window for chat, work and artifacts",
+      "grades": {
+        "m": {
+          "evidence": "Chat, artifacts, documents, sheets and decks, the chat's files and the built-in browser beside it, and real terminals, in one window (src/app.ts, src/ui/artifact-panel.ts, src/ui/doc-view.ts, src/ui/browser-pane.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Show and hide the sidebar (Cmd+B)",
+      "grades": {
+        "m": {
+          "evidence": "Mod+B folds the sidebar to a 52 px rail, remembered before first paint (src/ui/sidebar.ts, index.html).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Pinned chats and recents by day",
+      "grades": {
+        "m": {
+          "evidence": "Pinned, Today, Yesterday, Previous 7 days, Older; rename, pin and delete in place (src/ui/sidebar.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A dot on sessions with activity or waiting on the person.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Activity marker on sessions",
+      "grades": {
+        "m": {
+          "evidence": "A pulsing dot on chats whose reply is running and a steady one on chats waiting for an approval or answer, kept from events and seeded by conversation.list's activity (src/ui/sidebar.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Search chats by title and content",
+      "grades": {
+        "m": {
+          "evidence": "The palette matches titles at once and message text after three characters (conversation.list query, src/ui/palette.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Command palette with New chat first",
+      "grades": {
+        "m": {
+          "evidence": "Mod+K, first row New chat, chats and commands (src/ui/palette.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Find in page",
+      "grades": {
+        "m": {
+          "evidence": "Mod+F finds text in the open chat or page, highlights every match with the CSS Highlight API without touching the thread, steps with Enter and opens a folded tool group holding a match (src/ui/find-bar.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Keyboard shortcut list",
+      "grades": {
+        "m": {
+          "evidence": "Mod+/ and the palette open the shortcut sheet (src/app.ts shortcuts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Add files or photos, Skills, Connectors, Design system, Add plugins, Research.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "+ menu first under the box",
+      "grades": {
+        "m": {
+          "evidence": "Add files or photos, Skills, Connectors, Research and Create (Document, Spreadsheet, Slides); plugins are added in Customize (src/ui/composer.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Current model with a description, More models, ids on hover.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Model picker",
+      "grades": {
+        "m": {
+          "evidence": "Models and ids from /v1/models (backend/app/engine/cmd_settings.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Low, Medium (recommended), High, Extra, Max.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Effort levels, Low to Max",
+      "grades": {
+        "m": {
+          "evidence": "Only the levels each model lists; sent as output_config.effort (backend/app/harness/request.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "An extended-thinking switch beside effort.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Thinking control",
+      "grades": {
+        "m": {
+          "evidence": "Show thinking sends adaptive thinking with summaries and shows them above the reply.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Dictation",
+      "grades": {
+        "m": {
+          "evidence": "Browser speech recognition, or recording plus engine transcription (src/ui/dictation.ts, backend/app/engine/voice.py); engines in order ElevenLabs Scribe v2, local Whisper large-v3-turbo and OpenAI, chosen in Settings; the full path was checked against a stand-in for ElevenLabs, but neither ElevenLabs nor the model download is reachable where Format was built, so no real model has transcribed yet.",
+          "grade": "partial"
+        }
+      },
+      "id": "format.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Queue above the composer, Send now",
+      "grades": {
+        "m": {
+          "evidence": "Messages sent during a reply wait above the composer; Send now stops the reply (src/ui/composer.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "File and photo attachments",
+      "grades": {
+        "m": {
+          "evidence": "Pick, drag, drop or paste; uploaded at once and sent by kind, files of 1 MB or more once through the Files API (backend/app/harness/content.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Output picker for docs, sheets and decks",
+      "grades": {
+        "m": {
+          "evidence": "Create in the + menu sets Document, Spreadsheet or Slides for the next message; the reply carries that output's instructions and Claude answers with that artifact (src/ui/composer.ts, chat.send output, backend/app/harness/prompt.py OUTPUTS).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Edit the last message",
+      "grades": {
+        "m": {
+          "evidence": "Edit on any message the person sent; chat.edit adds a version and asks again (backend/app/engine/cmd_chat.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Editing an earlier message creates a separate branch.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Branch on edit, with its own artifacts",
+      "grades": {
+        "m": {
+          "evidence": "Edit keeps the old version as a branch and a pager switches between versions (chat.branch, src/ui/chat-view.ts); an artifact card belongs to the reply that published it and opens that version, so each branch keeps its own artifacts.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Stop and Try again",
+      "grades": {
+        "m": {
+          "evidence": "Stop while streaming, Retry on every reply (chat.stop, chat.retry).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Streaming replies with visible thinking",
+      "grades": {
+        "m": {
+          "evidence": "Markdown streamed block by block with summaries of thinking (src/ui/markdown.ts); verified against a mock of the API.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "shot",
+      "dist": false,
+      "extra": {},
+      "feature": "Scroll-to-bottom button",
+      "grades": {
+        "m": {
+          "evidence": "Round button over the composer while scrolled up (src/ui/chat-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Web search and fetch",
+      "grades": {
+        "m": {
+          "evidence": "Anthropic's web_search and web_fetch (20260318) with results as links in the step card (backend/app/engine/tools.py); verified against a mock of the API.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Code execution in a sandbox",
+      "grades": {
+        "m": {
+          "evidence": "Claude's bash runs in a sandbox by default: bubblewrap on Linux, sandbox-exec on macOS, only the chat's folder writable, home and Format's data hidden, no network unless allowed (backend/app/engine/sandbox.py); Windows runs unsandboxed and says so.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Approval cards: Always allow, Deny",
+      "grades": {
+        "m": {
+          "evidence": "Allow once, Always allow and Deny on each command or file change; a declined call is reported to Claude and the reply continues (tool.approve, src/ui/tool-cards.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Auto, Plan, Bypass and Ask.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Permission modes",
+      "grades": {
+        "m": {
+          "evidence": "Ask, Auto and Plan govern the tools: Ask waits for approval, Auto runs without asking (claude.ai's Bypass), Plan refuses changes (tools.decision_for).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Task list or progress view",
+      "grades": {
+        "m": {
+          "evidence": "Claude keeps a plan with task_list; it shows as a checklist in its step and under Progress in Outputs (src/ui/side-panel.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Multiple-choice question card",
+      "grades": {
+        "m": {
+          "evidence": "ask_user shows options as buttons or checkboxes with a field for your own answer; the reply waits and continues (tool.answer, src/ui/tool-cards.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Sub-agents",
+      "grades": {
+        "m": {
+          "evidence": "spawn_agent runs a sub-agent with the chat's folder and tools; its steps show nested under its card and its report returns to Claude; a limit and a model in Settings (backend/app/engine/chat.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Used Clock, read 8 pages, and 21 more steps, 1 failed.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "shot",
+      "dist": false,
+      "extra": {},
+      "feature": "Tool activity in one summary line",
+      "grades": {
+        "m": {
+          "evidence": "Consecutive steps fold into one line such as Searched the web, wrote hello.py, and 1 more step, with a failure count (ToolGroup, src/ui/tool-cards.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Artifact opens beside the conversation",
+      "grades": {
+        "m": {
+          "evidence": "publish_artifact puts a card in the reply; Open shows the page beside the chat in a sandboxed frame, swapped in only once loaded, with a version picker that follows new versions. It opens on click rather than by itself, so the chat never reflows unprompted (src/ui/artifact-panel.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "View code, copy, download",
+      "grades": {
+        "m": {
+          "evidence": "The artifact panel has Preview and Code (highlighted), Copy, and Download as Title-vN.html (GET /api/artifacts/{id}/v/{n}?download=1); code blocks in replies have Copy and syntax colours.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Artifacts gallery in the sidebar",
+      "grades": {
+        "m": {
+          "evidence": "The sidebar's Artifacts page lists every artifact with its chat, versions and last change; a row opens the chat and the panel, its menu goes to the chat or deletes (artifact.list, src/ui/views.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Share by link, unshare, pop out",
+      "grades": {
+        "m": {
+          "evidence": "Share makes a read-only link to the latest version (on the network while other devices are open), with Copy, Open and Stop sharing; stopped links answer 410; pop out opens the page in its own tab (backend/app/engine/devices.py artifact.share, src/ui/artifact-panel.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Docs built section by section with comments",
+      "grades": {
+        "m": {
+          "evidence": "write_document writes an outline then each section as a new version, updating in place beside the chat; Comment on a section sends Claude a note that revises it (backend/app/engine/documents.py, src/ui/doc-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Slides exported to PDF or PowerPoint",
+      "grades": {
+        "m": {
+          "evidence": "Decks show slide by slide with Present, and export to PowerPoint (python-pptx) or PDF (ReportLab); documents to Word and PDF, sheets to Excel (artifact.export, backend/app/engine/documents.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "shot",
+      "dist": false,
+      "extra": {},
+      "feature": "Outputs card with Used in this session",
+      "grades": {
+        "m": {
+          "evidence": "The floating Outputs card lists Progress, the chat's files and Used in this session: uploads, web searches and pages, commands, file changes (src/ui/side-panel.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "shot",
+      "dist": false,
+      "extra": {},
+      "feature": "File cards with Download and Download all",
+      "grades": {
+        "m": {
+          "evidence": "send_file puts a file card with Download in the reply; Outputs has Download all as a zip (GET /api/chats/{id}/outputs.zip).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "shot",
+      "dist": false,
+      "extra": {},
+      "feature": "Comment on a block in a preview",
+      "grades": {
+        "m": {
+          "evidence": "Hover a block of a Markdown preview, or select text in Markdown or code, and comment; comments join the next message as chips, show above it as cards and reach Claude with the passage quoted (chat.send comments, src/ui/files-pane.ts). Not inside HTML artifacts.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Projects with instructions and files",
+      "grades": {
+        "m": {
+          "evidence": "A Projects page; each project has instructions (in the system prompt of every chat in it), knowledge files (at the start of each chat) and its chats; New chat in this project, Move to project, a crumb in the top bar (backend/app/engine/projects.py, src/ui/projects-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Memory across chats",
+      "grades": {
+        "m": {
+          "evidence": "With memory on, Anthropic's memory tool keeps Claude's notes in a local folder that carries across chats, one for chats outside projects and one per project; read, edit and delete them in Settings (backend/app/engine/memory.py, src/ui/memory-panel.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Skills: list, add, a page per skill",
+      "grades": {
+        "m": {
+          "evidence": "Customize lists SKILL.md skills with on and off, adds them from a .zip or SKILL.md or a form, and opens each; Claude sees them and loads one through the skill tool; the + menu offers them (backend/app/engine/skills.py, src/ui/customize-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Connectors: Connect, Reconnect",
+      "grades": {
+        "m": {
+          "evidence": "Customize adds MCP servers by URL or command, connects and reconnects them and turns single tools on and off; public https servers go through Anthropic's MCP connector, others run in the engine with approvals; the + menu turns them on and off (backend/app/engine/connectors.py, src/ui/customize-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Plugins",
+      "grades": {
+        "m": {
+          "evidence": "Customize lists Claude plugins added from a .zip; their skills, commands and MCP servers install as skills and connectors, switched and removed together, with a page per plugin (backend/app/engine/plugins.py, src/ui/customize-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "shot",
+      "dist": false,
+      "extra": {},
+      "feature": "Research in the + menu",
+      "grades": {
+        "m": {
+          "evidence": "Research turns on a mode for the next messages (a pill shows it): high effort, web tools and research instructions, a cited report, and research in the reply's footer (backend/app/harness/prompt.py RESEARCH, src/ui/composer.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Scheduled tasks page",
+      "grades": {
+        "m": {
+          "evidence": "Tasks run hourly, daily, on weekdays, weekly, once or on demand, each run a chat, with run history, pause, edit and Run now (src/ui/scheduled-view.ts, backend/app/engine/schedules.py).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Terminal panel with tabs and Restart",
+      "grades": {
+        "m": {
+          "evidence": "Tabs of real login shells, Hide, Restart for a fresh shell in the same tab and folder, and agents can type and read (src/ui/terminal-dock.ts, backend/app/engine/terminal.py :: restart).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r046",
+      "position": 46,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Files pane with previews",
+      "grades": {
+        "m": {
+          "evidence": "The folder button lists the chat folder's files and previews images, PDFs, video, audio, Markdown, code and HTML beside the chat, updating a file Claude changes while it is open (files.list, files.read, src/ui/files-pane.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Built-in browser pane",
+      "grades": {
+        "m": {
+          "evidence": "A Browser pane beside the chat on the engine's own Chromium with its own sign-ins; you click, type and scroll in it, and Claude's browser tool drives the same page behind approvals (backend/app/engine/browser.py, src/ui/browser-pane.ts); optional install.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "doc",
+      "dist": false,
+      "extra": {},
+      "feature": "Background tasks panel",
+      "grades": {
+        "m": {
+          "evidence": "A top-bar badge and popover list every chat working or waiting, with its scheduled task, elapsed time and Stop (src/ui/background-panel.ts, background.list).",
+          "grade": "full"
+        }
+      },
+      "id": "format.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "AD"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Start on desktop, follow on the phone.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "both",
+      "dist": false,
+      "extra": {},
+      "feature": "Cross-device handoff",
+      "grades": {
+        "m": {
+          "evidence": "Settings, Other devices pairs a phone or computer on the network by QR code; paired devices see the same chats live both ways, unpaired ones are refused (backend/app/engine/devices.py); the phone layout opens chats with the drawer closed.",
+          "grade": "full"
+        }
+      },
+      "id": "format.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "AD",
+        "SC"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "claude.ai",
+      "note": "verified baseline"
+    },
+    "h1": "Format v0.12.0, measured against claude.ai",
+    "rows": [
+      {
+        "full": 49,
+        "key": "m",
+        "n": 50,
+        "name": "Format",
+        "none": 0,
+        "partial": 1,
+        "pts": 49.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "Fifty claude.ai capabilities, the rows of Format's own parity baseline, each graded Full, Partial or None found for the current Format build. claude.ai's rows come from Anthropic's own documentation, its desktop changelog, TechCrunch's report on the unified interface and the owner's thirteen screenshots of claude.ai taken on 11 October 2026. Format's cells come from its source tree at the current tag and the checks run for it. Full counts 1, Partial one half, None found 0. The page is regraded with every release, so the score on the tile is always the current build's.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "12 October 2026, Apache-2.0, TypeScript and Vite over a Python engine (FastAPI) with real PTY terminals, the Claude API through the official SDK",
+          "heading": "Format v0.12.0"
+        },
+        {
+          "body": "as of October 2026, Anthropic, the reference",
+          "heading": "claude.ai"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Streaming chat on the Claude API with claude.ai's shell: the sidebar and its rail, the composer with models and effort from the API, branching edits with a version pager, summaries that keep long chats going, large files through the Files API, search by message text, syntax colours and math, a context meter, dictation, keys and account settings, and a real terminal; Claude runs commands, changes files and searches the web behind approval cards, asks questions, keeps a plan, hands over files and sends work to sub-agents; pages and tools Claude publishes open beside the chat as versioned, sandboxed artifacts, gathered in a gallery; the chat's files preview beside it and take comments on a block; chats that are working or waiting show a dot; projects hold instructions, knowledge files and their chats; memory carries across chats and skills load when a task matches; MCP connectors add tools, local ones with approvals; and Format is itself an MCP server, so Claude Code, Codex and Cursor can chat, publish artifacts and run its commands once the person allows them; scheduled tasks run prompts on a schedule with their history, Background lists what is working or waiting, and Claude's commands stream into their own terminal tab. Since v0.10: find in page, Research mode and sandboxed commands; documents written section by section with comments, sheets and slides with Word, Excel, PowerPoint and PDF export; share links and pairing a phone to continue live; Claude plugins; and a built-in browser Claude and the person share. Only dictation's transcription remains unverified.",
+          "heading": "Format v0.12.0"
+        },
+        {
+          "body": "The hosted product as of October 2026: chat, Cowork and artifacts in one window, with Anthropic's tools, projects, memory, skills and connectors built in.",
+          "heading": "claude.ai"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "One row per capability. The evidence under each grade names the file it was found in.",
+      "title": "Parity with claude.ai, line by line"
+    },
+    {
+      "columns": [
+        "Area",
+        "Format",
+        "claude.ai"
+      ],
+      "id": "exceeds",
+      "rows": [
+        [
+          "Leadsbeyond the rows",
+          "Runs on the person's own computer and API key; every action is one engine command reachable from the window, the CLI and the terminal (chat.send and chat.wait drive a chat from a shell or an agent) and from coding agents through Format's own MCP server; a real login shell in the window that agents can type into and read; the family's fifteen theme profiles.",
+          "Hosted: nothing to install, works on phones, syncs across devices, and Anthropic's own tools (web search, code execution, artifacts, projects, memory, connectors) are already there."
+        ],
+        [
+          "Gapsby Format's own plan",
+          "Share links, a sandbox for code, plugins, the output picker with docs and slides, the desktop app.",
+          "No local terminal or local files without the desktop app; the person's data lives with Anthropic."
+        ]
+      ],
+      "shape": "table",
+      "title": "Where Format and claude.ai part ways"
+    },
+    {
+      "columns": [
+        "Area",
+        "Format",
+        "claude.ai"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Language",
+          "Vanilla TypeScript 7 and Vite 8 in the window; Python 3.12 and FastAPI in the engine; a Rust crate on wgpu (opt-in) that draws terminal screens on the GPU for terminal.snapshot and a native window, used where measured to help; a Tauri 2 desktop app for macOS, Windows and Linux runs the engine frozen by PyInstaller as its sidecar.",
+          "Not public."
+        ],
+        [
+          "Model access",
+          "The Claude API with the person's key (saved in Format or in backend/.env), through the official Python SDK; models and their effort levels read from /v1/models; OpenAI and Cursor planned behind the same adapter.",
+          "A Claude subscription."
+        ],
+        [
+          "Agents",
+          "95 engine commands shared by the window, REST, the CLI and an MCP server (Streamable HTTP at /mcp, stdio through ./format mcp) for Claude Code, Codex and Cursor, behind a consent prompt in the window; tools named and described for agents, and two skills in the repo (format-driving to use Format, format-harness to build it), mirrored for Codex.",
+          "Connectors (MCP) inside the product."
+        ],
+        [
+          "Licence",
+          "Apache-2.0.",
+          "Proprietary service."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "items": [
+        {
+          "body": "True of the request and stream handling, which were exercised end to end against a local mock of the streaming API that follows the documented event sequence. No real Anthropic key was available where Format was built, so the first real conversation is still to be run.",
+          "heading": "\"Chats with Claude\"",
+          "meta": "Grade the chat rows again after a run with a real key."
+        },
+        {
+          "body": "The microphone records and the browser path uses built-in speech recognition. From v0.10.5 the engine transcribes with ElevenLabs Scribe v2, local Whisper large-v3-turbo or OpenAI. The microphone, recording, request and insertion were verified end to end against a local stand-in for the ElevenLabs endpoint, but the build workspace's network refuses both api.elevenlabs.io and the Hugging Face download of large-v3-turbo, so no real model has transcribed speech; graded Partial until one does.",
+          "heading": "Dictation"
+        },
+        {
+          "body": "Fifteen claude.ai rows rest on Anthropic's changelog alone (no screenshot or independent report): the palette, find in page, the shortcut list, the thinking switch, the queue, edit, approvals, permission modes, the task list, the question card, sub-agents and the terminal, files, browser and background panes.",
+          "heading": "Single-source baseline rows"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that need care"
+    },
+    {
+      "id": "improve",
+      "items": [
+        {
+          "body": "Artifact cards, the panel beside the chat with versions, code, copy, download and pop out, the gallery, the files pane with previews, comments on a block, and activity dots on chats: eight rows moved up. Share links followed in v0.10.2.",
+          "heading": "Artifacts and outputs (v0.5.0, v0.5.1)",
+          "meta": "Done"
+        },
+        {
+          "body": "Restart on terminal tabs and the MCP server for coding agents in v0.7.0; scheduled tasks with their history, the Background panel and Claude's commands in a terminal tab in v0.7.1: three rows moved up. Phase 6 (projects, memory, skills, connectors) landed in v0.6.0 to v0.6.2.",
+          "heading": "The agentic workspace (v0.7.0, v0.7.1)",
+          "meta": "Done"
+        },
+        {
+          "body": "Find in page, Research, the sandbox, the output picker, documents with section comments, slides and exports, share links, cross-device handoff, plugins and the built-in browser: eleven rows moved to Full, and the manual and wiki landed in v0.10.4.",
+          "heading": "Closing the gaps (v0.10.0 to v0.10.3)",
+          "meta": "Done"
+        },
+        {
+          "body": "Scribe v2 and Whisper large-v3-turbo are wired in (v0.10.5); one transcription by either, with an ElevenLabs key or the model downloaded, moves the last Partial row.",
+          "heading": "A dictation run",
+          "meta": "Medium"
+        },
+        {
+          "body": "Replace the mock-based verification of the chat rows with a recorded run on the Claude API.",
+          "heading": "A real-key run",
+          "meta": "Low"
+        }
+      ],
+      "shape": "list",
+      "title": "Where Format can improve next"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "claude.ai. Anthropic, Claude Desktop changelog (claude.com/docs/cowork/changelog); Anthropic, \"Redesigning Claude Code on desktop\", 14 April 2026; Anthropic Help Center, \"What are artifacts and how do I use them\"; TechCrunch, \"Anthropic merges Claude chat and Cowork in one interface\", 16 September 2026; the owner's thirteen screenshots of claude.ai, 11 October 2026. Rows and their sources are listed in the planning sidecar's PARITY_BASELINE.md.\n\nFormat. The repository at tag v0.12.0, its commit messages, and the checks recorded in BUILD_NOTES.md.\n\nScoring. Full 1, Partial 0.5, None found 0, over 50 rows; the percentage is points over rows. A capability that exists only as a placeholder page or an unused control is None found.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Format comparison · 11 October 2026 · grades are evidence-based and change with each release.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "",
+      "kind": "vendor",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "AD",
+      "title": "Anthropic's own documentation",
+      "url": ""
+    },
+    {
+      "date_read": "",
+      "kind": "screenshot",
+      "note": "",
+      "publisher": "",
+      "tag": "SC",
+      "title": "The owner's screenshots of claude.ai",
+      "url": ""
+    }
+  ],
+  "tested_version": "0.12.0",
+  "title": "Format vs claude.ai"
+}

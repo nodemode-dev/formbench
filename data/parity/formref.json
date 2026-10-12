@@ -1,0 +1,3091 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Sources",
+    "note": "provenance tier"
+  },
+  "categories": [
+    {
+      "name": "Canvas and navigation",
+      "short": "Canvas"
+    },
+    {
+      "name": "Import and capture",
+      "short": "Import"
+    },
+    {
+      "name": "Image adjustments",
+      "short": "Image"
+    },
+    {
+      "name": "Arrange and layout",
+      "short": "Arrange"
+    },
+    {
+      "name": "Cards, notes and drawing",
+      "short": "Cards"
+    },
+    {
+      "name": "Boards and organization",
+      "short": "Boards"
+    },
+    {
+      "name": "Save, export and files",
+      "short": "Files"
+    },
+    {
+      "name": "Platform, agents and sharing",
+      "short": "Platform"
+    }
+  ],
+  "h1": "FormRef and BeeRef, measured against PureRef and Milanote",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "FormRef"
+    },
+    {
+      "key": "c",
+      "kind": "rival",
+      "name": "BeeRef"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "single": "One independent source only",
+      "two": "An independent review agrees",
+      "vendor": "Vendor's own documentation only"
+    },
+    "ref_names": {
+      "mn": "Milanote",
+      "pr": "PureRef"
+    }
+  },
+  "legacy_id": "ref",
+  "product": "formref",
+  "refs": [],
+  "revision": "v3.1",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Pan with Alt+left mouse or middle mouse; zoom with the scroll wheel or Z plus left drag; trackpad gestures and touch pinch are supported. Fit: Resize to selection (or all images) resizes the window, and Focus canvas shows the whole canvas; Reset zoom returns to 100%. Milanote: Hold Space and drag to pan, Z or Cmd/Ctrl plus and minus to zoom, Z to zoom to fit.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Pan, zoom and fit the canvas",
+      "grades": {
+        "c": {
+          "evidence": "Release 0.3.3 added scroll-wheel panning (Shift for horizontal, Shift+Ctrl for vertical). Zoom and fit-to-view are not described in the pages read.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Pointer and Space pan, cursor-centred zoom, fit all or selection.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "PR-005",
+        "PR-004",
+        "PR-010",
+        "MN-001",
+        "MN-KEYS",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: G toggles a classic line grid or dotted grid with snapping (added 2.1.0). Items can snap to the grid even with grid display off. Axis-snapped and neighbor-snapped move are also listed. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Grid, snapping and grid size",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Visible grid, size and snap settings stored per board.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "PR-004",
+        "PR-007",
+        "PR-002"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": false
+        }
+      },
+      "feature": "Navigator minimap",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Overview map with the viewport rectangle.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r003",
+      "position": 3,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Space or double-click zooms to the selected images and arrow keys step through them. Alt+S starts a slideshow (10 seconds per image by default) with ordered, shuffle or random step order and a play/pause toolbar. Order follows the Hierarchy. Milanote: Presentation mode is full-screen with editing hidden, and tapping an element focuses on it. There is no documented slide-by-slide slideshow or timer.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Focus and slideshow with speed and transition",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Focus mode (Tab) and a slideshow (Shift+S) over selected or all images, with a seconds-per-image setting and a fade or no transition; the next image decodes before it shows (frontend/src/ui/reference-view.ts).",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-001",
+        "PR-007",
+        "MN-018"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Slideshow is the only presentation-type feature documented: timed playback of selected images, with shuffle and UI fade options. No separate presentation mode was found. Milanote: Present from the View menu for a full-screen view with editing tools hidden, optional locked editing and click-to-enlarge cards.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Presentation",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Present (P): the board full screen with every panel and tool hidden and editing locked; click a card to enlarge it (original image or large text) and step through cards in reading order with the arrow keys; leaving restores the camera and never changes the board's saved view (frontend/src/app/present.ts). Edit, beside Exit Presentation, turns editing on while presenting, as Milanote allows: move, resize, edit text in place and undo with the panels still hidden. Driven in a throttled browser: read-only drags and Delete held; with Edit a drag moved a note, an inline edit saved and undo reverted it; Edit off locked it again; the saved view was unchanged.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "MN-018"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": false
+        }
+      },
+      "feature": "Right-click context menu with every command",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "iStack's right-click menu in its order and labels (File, Edit, Canvas with Snap Grid, Organize, Images, Layer, Lock, Add Note, Draw Mode, Slideshow, Delete), plus an Insert submenu and Ask Agent; keyboard navigable, submenus flip at screen edges (frontend/src/app/menu.ts, frontend/src/ui/context-menu.ts). Rotate 90 and Sort by Similarity run from it changed the engine board in a throttled browser. v0.4.9 to v0.5.1 had a bug that kept the menu from opening unless an image was selected; v0.5.2 fixes it, and a failing command check now reads as disabled instead of stopping the menu. Re-driven in a throttled browser: right-click on empty canvas after switching panels opened the full menu.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r006",
+      "position": 6,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Images can be opened with Ctrl+I, dragged from the computer, or pasted from the clipboard with Ctrl+V. Milanote: Drag an image onto a board or use Add Image to upload several at once. Many raster, RAW and SVG formats are accepted; free plan images up to 10MB, Pro up to 100MB.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Import images by file, drop and paste",
+      "grades": {
+        "c": {
+          "evidence": "Release notes mention importing images, pasting from the clipboard (with a notice when the clipboard is empty) and drag and drop. No page lists the import methods in one place.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Multi-file picker and drop; originals kept content-addressed.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "MN-002",
+        "MN-015",
+        "BEE-003",
+        "BEE-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Images can be dragged from a web browser, and pasting or dragging a URL opens every image PureRef can find on that page. Remote URL images are always embedded. Changelog entries 2.0.3 and 2.1.3 mention fixes to browser drag and drop. Milanote: The images page says images can be saved with the web clipper, and a free Pexels image library can be searched from the board.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Capture images from the web",
+      "grades": {
+        "c": {
+          "evidence": "The only mention is a 0.3.3 fix: drag and drop from a Pinterest feed works again. URL import is not documented.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Drag an image from a browser, paste an image or page address, or Add Images from the Web: images are downloaded into the board; a page opens a picker of its img, srcset and og:image images. Only public http(s) addresses are fetched, and the connection goes to the address that was checked (backend/app/core/capture.py, frontend/src/app/capture.ts). Drop, paste and the page picker were driven in a throttled browser against a local test site; the public web was not reachable from the build workspace.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-012",
+        "PR-007",
+        "MN-002",
+        "MN-004",
+        "BEE-003",
+        "BEE-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Free Chrome, Safari and Firefox extensions save images and text from web pages to a board.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Browser clipper extension",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "FormRef Clipper, a Chrome and Firefox extension (clipper/), saves a right-clicked image, selected text, link or page to the board open in FormRef or a chosen one, keeping the page it came from; it pairs with a token from Preferences so web pages cannot write to the board (backend/app/core/clipper.py). Loaded unpacked in Chromium: it paired from its options page and every clip kind landed, including an image FormRef could not fetch, which the browser downloaded instead; a wrong token was refused. Partial because it loads unpacked rather than from a store, has no Safari build, and was not run in Firefox; Mozilla's add-on linter reports no errors for it (Firefox 128 or later).",
+          "grade": "partial"
+        }
+      },
+      "id": "formref.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "MN-CLIP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: GIF playback was added in 2.0.0 with play/pause, a frame timeline, speed control and frame stepping; single frames can be copied or dragged out as images. No video support was found in the pages read. Milanote: GIF is a listed upload type and uploaded videos can autoplay or loop. A timed or gesture-style reference player is not documented.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Animated references (GIF, video)",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "GIFs play on the board and, in the reference view, get PureRef-style frame controls: pause, step, scrub, speed and Keep frame to put a frame on the board as an image (frontend/src/ui/gif-player.ts); video cards play, seek, autoplay and loop. Sampling and board exports still use a GIF's first frame. Frame controls need ImageDecoder (Chrome, Edge). Paused, stepped, scrubbed and kept a frame in a throttled browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "PR-007",
+        "MN-015",
+        "MN-011"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Click, rectangle, Shift-click and Ctrl+A selection; rotate with the gizmo, snap rotation to 45 degrees with Shift; scale with Ctrl+Alt+drag, described as non-destructive; reset transform with Ctrl+Shift+T. Milanote: Images are resized by dragging the lower-right corner and the image editor offers rotation. Multi-select is mentioned only for grouping into a column.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Move, scale and rotate",
+      "grades": {
+        "c": {
+          "evidence": "README and landing page list move, scale and rotate. Release notes also mention rubberband selection and Select All.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Handles for move, resize and free rotation; Rotate 90 (R) turns each item about its own centre, run from the context menu in a browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "MN-002",
+        "MN-006",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Crop mode and hold-C rectangle crop are described as non-destructive (added in 2.0.0), with pan and zoom inside the crop and a reset command. Cropped pixels are discarded only if you run Optimize in Manage images with that option. Milanote: Double-clicking an image opens an editor with a crop option. The page does not say whether the crop is reversible, though the original can be downloaded.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Non-destructive crop",
+      "grades": {
+        "c": {
+          "evidence": "Crop was added in 0.3.0 (Transform > Crop, Shift+C) and is listed as a feature. The pages read do not say whether the crop can be undone or adjusted later.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Crop stored as a normalised rectangle checked to fit the source; a crop command sets or resets it in one step.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-007",
+        "MN-002",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Flip horizontally with Alt+Shift+H, vertically with Alt+Shift+V, or by holding Alt+Shift and dragging. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Flip horizontal and vertical",
+      "grades": {
+        "c": {
+          "evidence": "Flip is listed on the landing page and README. A 0.3.2 note refers to horizontally flipped images.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Per-image flip flags.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "MN-002",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Alt+G toggles grayscale on selected images; Ctrl+Alt+G converts the whole canvas. Formula given is (r*11+g*16+b*5)/32. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Grayscale image and canvas",
+      "grades": {
+        "c": {
+          "evidence": "A grayscale display option was added in 0.3.2 (Images > Grayscale), with a checkmark fix in 0.3.3.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Per-image grayscale toggled as one step through the image command, and whole-canvas grayscale in settings.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-004",
+        "PR-001",
+        "MN-002",
+        "BEE-003",
+        "BEE-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Hold Ctrl+Alt+Shift and drag left or right to change image opacity. Drawings and notes also have adjustable opacity (2.1.0). A separate Application opacity setting changes the whole window in 10% steps. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Opacity",
+      "grades": {
+        "c": {
+          "evidence": "Adjustable image opacity was added in 0.3.2 (Images > Change Opacity).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Inspector opacity per item, and an opacity command over a selection; out-of-range values are refused.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-007",
+        "PR-012",
+        "MN-002",
+        "MN-003",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Alt+T toggles an image between bilinear and nearest neighbor sampling; a Default image sampling setting (default Bilinear) applies to new images. Docs say nearest neighbor suits pixel art. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Pixel-art (nearest-neighbour) display",
+      "grades": {
+        "c": {
+          "evidence": "0.3.1 added smoothing with an exemption at large zoom levels so pixel art and icons stay sharp. A nearest-neighbour setting is not named.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Smooth or nearest sampling per image, now validated by the engine to those two values and settable through MCP adjust_items.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-012",
+        "MN-010",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Hold left mouse and S to pick a colour; RGB, HSV and HEX appear in an info window and can be copied. It can pick from other applications by dragging outside the window. Image opacity is ignored when picking. Milanote: Swatch cards can be dragged out with a default color matched to the board images, edited with sliders, a pasted HEX value or the eye-dropper.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Colour picker and swatches",
+      "grades": {
+        "c": {
+          "evidence": "0.3.3 added a color sampler (Images > Sample Color) that copies a hex code from an image to the clipboard.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Samples original pixels; swatch cards with HEX, RGB and HSV.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "MN-010",
+        "BEE-003",
+        "BEE-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: One-click Remove background in the image preview keeps the original so it can be restored. Monthly limits: Free 20 images, Pro 100. The page does not say how it works.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Remove image backgrounds",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Remove Background in the Images menu and the inspector, with FormCut's models: Object (U2Net small, built in and offline), Person (U2Net), Sharp edges (IS-Net), Subject (Auto) and Click to select (SAM 2.1, points picked on the image), each downloaded on request and checked against its published SHA-256, beside the model-free plain-background cut; the original is kept, so Restore Background puts it back, in one undo step and with no monthly limit (backend/app/core/models.py, segment.py, cutout.py). Probed: the built-in model and two downloaded ones cut four real photographs (a portrait, a cat, a coffee cup, a rocket launch) in 0.4 to 2.4 seconds on a CPU. SAM 2.1 is ported from FormCut's working code but could not be downloaded in the build workspace (Hugging Face blocked), so it was run only up to its refusal.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "MN-020"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Arrange > Optimal (Ctrl+P) tries to pack everything to fit the current window size. Arrange by Name, Addition, Order, Path or Randomly also exists; Ctrl+Alt+P packs and optimizes the canvas together. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Pack and auto-arrange",
+      "grades": {
+        "c": {
+          "evidence": "Images can be arranged vertically, horizontally or to use space efficiently. 0.3.2 added a configurable gap between images.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Pack with a chosen gap; a Claude Code turn packed a board through MCP in this edition.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "PR-003",
+        "PR-004",
+        "MN-006",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Arrange by Name, Addition, Order (hierarchy), Path and Randomly. Sorting by size or colour is not listed.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Sort by name, aspect and similarity",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Sort by Filename, Aspect Ratio and Similarity in the context menu, inspector and palette over the engine command; similarity from colour and layout vectors of the original pixels. Run from the menu in a browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "PR-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Images > Normalize matches selected images to a common Height, Width, Size, Area (added 2.1.0) or Scale, using the first selected image or the average as reference. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Normalize image sizes",
+      "grades": {
+        "c": {
+          "evidence": "Multiple images can be scaled to the same width, height or size.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "By width, height or area.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "PR-003",
+        "BEE-001",
+        "BEE-002"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Align left, right, top or bottom with Ctrl+Arrow, with an Alignment padding setting; Distribute horizontally or vertically places selected images in a row or column. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Align and distribute",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Six alignments, distribute on x or y.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "PR-003",
+        "MN-006"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Send to Back and Send to Front move selections to the bottom or top, and Stack piles images in existing layer order. A setting controls whether selecting an image brings it to the front. Milanote: Send back and forward are Cmd/Ctrl+Shift+Down and Up.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Layer order (front, forward, backward, back)",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Bring to Front, Bring Forward, Send Backward and Send to Back in the Layer menu, with Shift+Up and Shift+Down.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "PR-003",
+        "MN-KEYS",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Ctrl+G groups selected items with a customizable background that moves as one unit; groups resize to fit content and can be locked so a child click selects the group. Added in 2.0.0. Milanote: Selected items can be grouped into a Column by right-clicking. No general group object is documented.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Groups",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Group and ungroup; selection expands to the group.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "PR-007",
+        "MN-006"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Alt+L locks items so they cannot be selected in the view (still selectable via hierarchy); Ctrl+R locks all canvas items.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Lock items",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Locked items refuse edits.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Ctrl+D duplicates the current selection; the Duplicate command is listed as new in 2.1.0.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Duplicate",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Duplicate selection.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-011",
+        "PR-007"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Notes (Ctrl+N) are text items that move, rotate and resize like images. Since 2.0 they have rich text (fonts, alignment, links, checklists); links can point to local paths. Notes can be parented to images or groups. Milanote: Note cards support headings, bulleted and numbered lists, text color and highlight, code and quote blocks, links, and card background colors. The page calls the options deliberately minimal and does not mention Markdown.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Text notes",
+      "grades": {
+        "c": {
+          "evidence": "Text notes can be added to the canvas. 0.3.1 made text edits undoable, cancellable with Escape, and removed empty text items.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Note cards with plain or Markdown text and a choice of bundled note fonts in the inspector. Fonts applied in a browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "MN-003",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Document cards are text-only long-form pages with note formatting, exportable to PDF, Word, Markdown or plain text. One editor at a time.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Long documents",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Document cards with headings, lists, bold, italics and links in a focused editor, each exportable on its own as PDF, Word (.docx), Markdown or plain text (backend/app/core/doc_export.py). A long document exported to all four; the PDF read back as 5 pages and the .docx opened in LibreOffice; PDF and Word downloads ran from the editor in a throttled browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "MN-013"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Draw mode (Ctrl+Shift+D, added 2.0.0) has a freehand pen and an eraser, with colour, thickness and line style options. Drawings are hierarchy items under the selected item and can be edited later by double-click. Milanote: A Draw tool scribbles anywhere on a board with mouse, stylus or Apple Pencil, and Sketch cards and drawing on images are available.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Freehand drawing",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Pen strokes as board items in Draw Mode (D), with an eraser (E) that removes whole strokes it crosses as one undo step. Drawn, erased and undone in a browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r029",
+      "position": 29,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "PR-007",
+        "MN-009"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Draw mode includes rectangle, circle and straight line tools; 2.1.0 added straight lines and shapes. Shift snaps lines to angles and makes perfect circles and squares. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Shapes and lines",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Rectangle, circle and line tools (Shift+R, Shift+O, Shift+I) plus fill and stroke width in the inspector.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r030",
+      "position": 30,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "PR-007",
+        "MN-009",
+        "MN-005"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Link cards fetch a preview image and description, and embed YouTube, Vimeo, SoundCloud, Google Maps, Instagram and others.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Link cards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Link cards with title and URL.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r031",
+      "position": 31,
+      "scored": true,
+      "sources": [
+        "MN-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Lines connect cards or anchor to the canvas, can be curved, labeled, recolored and weighted, with Shift for straight lines.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Connectors between cards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Click two references to connect them.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r032",
+      "position": 32,
+      "scored": true,
+      "sources": [
+        "MN-005"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: To-do lists have tasks with due dates and reminders and assignment to people. Tasks cannot sync across boards.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Task cards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Checklist cards.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r033",
+      "position": 33,
+      "scored": true,
+      "sources": [
+        "MN-007"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Columns hold and reorder cards, can be collapsed, resized and duplicated. A column cannot sit inside another column.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Columns",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Column containers that hold cards.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r034",
+      "position": 34,
+      "scored": true,
+      "sources": [
+        "MN-006"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Alt+C reads or edits a comment on the selected item, using the same rich text editor as notes. Added in 2.0.0. Milanote: Comment cards can be dragged onto a board, with @mentions that notify people and replies from other editors.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Comments on items",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A comment thread on any item in the inspector: add, resolve or reopen, delete, each one undo step, with an open-count badge on the item; agents comment through MCP signed Agent. The engine validates every thread (native/formref-core/src/model.rs, backend/app/routers/boards.py, frontend/src/app/comments.ts). Added, resolved, reopened by undo and deleted in a throttled browser, and added and resolved over MCP.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r035",
+      "position": 35,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-011",
+        "MN-016",
+        "MN-017"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Table cards hold text, numbers and checkboxes with typed cells (currency, percentage, date and others), but not images or boards. Not editable in the mobile apps yet.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Tables and formulas",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Table cards with typed columns (text, number, currency, percent, date, checkbox), cells edited in place, and formulas over cells and ranges with SUM, AVERAGE, MIN, MAX, COUNT, ROUND and ABS; rows, columns and types from the inspector; the engine validates every table and exports write Markdown tables (frontend/src/lib/table.ts, frontend/src/ui/table-view.ts, native/formref-core/src/model.rs). Typed, summed, formatted as currency, checked, broken and undone in a throttled browser; created over MCP.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r036",
+      "position": 36,
+      "scored": true,
+      "sources": [
+        "MN-019"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: A Google Maps share link becomes a zoomable, pannable map card; Google Maps is the only service.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Map cards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Google Maps links (a place, a search or an @latitude,longitude view) and OpenStreetMap links become pannable, zoomable map cards (frontend/src/lib/media.ts). The card and its embed address were checked in a throttled browser; the map tiles need the public web, which the build workspace does not have.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r037",
+      "position": 37,
+      "scored": true,
+      "sources": [
+        "MN-MAP"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Video cards take uploads or YouTube and Vimeo links, with autoplay and loop for uploads. Audio cards take uploads (mp3, m4a, wav and others) or links from Spotify, SoundCloud and similar services.",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Video and audio cards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Uploaded video and audio play on the board (mp4, webm, mov, mp3, m4a, wav, ogg, flac; a type is only given when the file's bytes match), with Play automatically (muted) and Loop in the inspector and seeking over byte ranges; YouTube, Vimeo, Spotify and SoundCloud links become embedded players (frontend/src/lib/media.ts, backend/app/core/store.py). A webm played, seeked and looped and a wav loaded in a throttled browser; embedded players need the public web and were not run here.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r038",
+      "position": 38,
+      "scored": true,
+      "sources": [
+        "MN-011",
+        "MN-012"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Multiple scenes are handled by separate windows (New window, Open files in setting) and New scene. No tabs are mentioned in the settings page or changelog pages read. Milanote: Boards nest inside boards, a private Home board acts like a desktop, and a board URL pasted in a link card becomes a shortcut.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Several boards open as tabs",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Boards open as tabs in the top bar: Ctrl+N new tab, Alt+W close, click to switch; each tab keeps its own board, history and camera (frontend/src/app/tabs.ts). Opened, switched and closed in a throttled browser with no layout shift.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r039",
+      "position": 39,
+      "scored": true,
+      "sources": [
+        "PR-011",
+        "PR-012",
+        "PR-005",
+        "PR-007",
+        "MN-008",
+        "MN-004",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: A tree view (Ctrl+J) of all scene items supports drag-and-drop reordering and reparenting; children move with their parent and draw above it. Notes and drawings can be parented to images or groups. Milanote: Boards can be placed inside other boards like folders, with breadcrumb navigation and drag-to-move up the hierarchy.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Nested boards",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Board cards open child boards.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r040",
+      "position": 40,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "MN-008"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: A search bar in the Settings dialog was added in 2.0.0, and the changelog mentions typing to search in the hierarchy (a hang fix in 2.1.0). No search over image content or metadata is documented in the pages read. Milanote: Search covers the current board and every other board you created, sortable by last viewed or last modified, with Cmd/Ctrl F.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Search and filter",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Text search and kind filter over titles, text, URLs and tags.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r041",
+      "position": 41,
+      "scored": true,
+      "sources": [
+        "PR-007",
+        "MN-021"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Selected items get coloured labels from the toolbar; labels become visible to others on shared boards and rename everywhere at once.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Labels and tags",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Coloured labels defined once per board and put on any item from the inspector; renaming or recolouring changes every item, deleting removes it everywhere in one step; pills on each item and Find matches label names. Free-text tags remain (native/formref-core/src/model.rs, frontend/src/app/labels.ts). Defined, applied to two items, renamed and deleted in a throttled browser; defined and applied over MCP.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r042",
+      "position": 42,
+      "scored": true,
+      "sources": [
+        "MN-LABELS"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Any board can be saved as a template and reused, shared for editing or as a read-only copy others can duplicate.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Templates",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "New from template with four starters (moodboard, character sheet, storyboard, project plan) and your own boards saved with Save as Template; every use gets fresh ids (backend/app/core/templates.py, frontend/src/app/templates.ts). Saved a template and opened a starter in a throttled browser; listed and used over MCP.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r043",
+      "position": 43,
+      "scored": true,
+      "sources": [
+        "MN-TEMPLATES"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Deleted content is kept in the trash for 3 months and can be dragged back. Mobile apps cannot browse or restore the trash.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Trash and recovery",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A Trash for deleted boards and for every group of removed items, whoever removed them (you, the Agent panel or an outside MCP client): Restore puts items back as one undoable step or returns a board to the list; Delete and Empty Trash remove for good (backend/app/core/store.py, frontend/src/app/trash.ts). A removed card and a deleted board were both restored in a throttled browser, and the same round trip ran over MCP.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r044",
+      "position": 44,
+      "scored": true,
+      "sources": [
+        "MN-022"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: A duplicated note card can stay in sync with its copies; only note cards, and deleting one breaks the link.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Synced notes",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Synced Copy makes linked copies of a note or document: a change to the title, text, colour, format or font of one reaches every unlocked copy in the same undo step, done in the Rust engine so REST, MCP and agents keep copies in step; Stop Syncing unlinks one, and a plain Duplicate is always independent (native/formref-core/src/commands.rs). Like Milanote, only notes and documents sync; copies sync within one board. Made, edited, undone and unlinked in a throttled browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r045",
+      "position": 45,
+      "scored": true,
+      "sources": [
+        "MN-SYNC"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": false
+        }
+      },
+      "feature": "Session restore of open boards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The open tabs and the active one are saved through PUT /api/session and reopened on launch, all tabs created before the active board loads so the strip does not shift. Reloaded in a throttled browser and every tab came back.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r046",
+      "position": 46,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Undo is Ctrl+Z and Redo is Ctrl+Shift+Z. The Undo history size setting defaults to 200 states. Milanote: Undo is Cmd/Ctrl+Z; no redo key is listed, only a three-finger swipe on iPad.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Undo and redo",
+      "grades": {
+        "c": {
+          "evidence": "Only text item edits are described as undoable (0.3.1). General undo and redo are not described in the pages read.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Bounded engine history shared by UI, REST, MCP and the agent; Undo This Turn steps back to the board as it was before an agent turn.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r047",
+      "position": 47,
+      "scored": true,
+      "sources": [
+        "PR-011",
+        "PR-012",
+        "MN-KEYS",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Scenes save as .pur files; since 2.0 the format stores images in their original format. A Legacy PureRef scene type exists, but saving 2.0+ scenes as legacy drops drawings and groups and converts images to PNG. Periodic saving is off by default (5 minute default interval when on). Milanote: Deleted content stays in the trash for 3 months and boards are shared and synced between users, which implies cloud storage. No page read states saving behavior directly.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Scene file save and open",
+      "grades": {
+        "c": {
+          "evidence": "Projects save to .bee files, which are SQLite databases with images in an sqlar table. A recent files list is shown on the welcome screen.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Atomic JSON boards with content-addressed assets. Opt-in Google Drive and Dropbox storage, ported from FormCut, saves a board (as a FormRef archive, PNG or Markdown) and opens one back, with the person's own app credentials; checked against a local stand-in for both services.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r048",
+      "position": 48,
+      "scored": true,
+      "sources": [
+        "PR-006",
+        "PR-012",
+        "MN-022",
+        "MN-016",
+        "BEE-001",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Images are embedded in the save file by default; a setting switches to links for local images (remote and screenshot images always embed). Manage images can downscale, convert to JPG/PNG/BMP, or discard cropped pixels; Auto optimize on import was added in 2.1.0. Optimize cannot be undone. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Embedded or linked image data",
+      "grades": {
+        "c": {
+          "evidence": "Images are embedded in the .bee file as PNG or JPG (small or alpha images default to PNG), with a setting to force one format. Deleted image data is removed from the file.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Originals stored once by hash; portable export embeds them.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r049",
+      "position": 49,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-012",
+        "PR-007",
+        "MN-015",
+        "MN-014",
+        "BEE-001",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Ctrl+Shift+O opens the original local or web location of an image, and hierarchy tooltips show source and size. Hold left mouse plus D shows the image name, origin and source. Milanote: not described in the help centre pages read.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Keep image source and relink",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Source names kept; missing sources visible and relinkable.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r050",
+      "position": 50,
+      "scored": true,
+      "sources": [
+        "PR-002",
+        "PR-001",
+        "MN-002",
+        "MN-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Export > Scene (Ctrl+E) exports the canvas as a single image; Export selected as scene does the same for the selection. The command line exportScene accepts width, height and toggles for background, borders and child items. Milanote: A board exports as PDF (Standard or Large), PNG, Word, Markdown or plain text. PDF and PNG are limited to one page and Home boards cannot be exported.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Export the board as an image",
+      "grades": {
+        "c": {
+          "evidence": "File > Export Scene exports a single image (0.3.1) and SVG export was added in 0.3.2.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "PNG and SVG export.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r051",
+      "position": 51,
+      "scored": true,
+      "sources": [
+        "PR-006",
+        "PR-011",
+        "PR-013",
+        "MN-014",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Export all images or selected images writes separate files as JPG, PNG, BMP or original format, with optional export of cropping and a filename template. Since 2.1.3 child notes and drawings can be included. Milanote: Generate ZIP packages all images and files on a board, and the image editor can download the original.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Export images out of the board",
+      "grades": {
+        "c": {
+          "evidence": "Landing page says exporting images from within BeeRef is planned. Images can be extracted from a .bee file with the sqlite3 command-line tool.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Export All Images, Export Selected and Save Image As download the original files; the portable archive and PNG and SVG exports remain.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r052",
+      "position": 52,
+      "scored": true,
+      "sources": [
+        "PR-006",
+        "PR-007",
+        "MN-014",
+        "MN-002",
+        "BEE-001"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "",
+      "beyond": true,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": false
+        }
+      },
+      "feature": "Import iStack boards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Reads .istack files and keeps their images, positions and notes; iStack eraser strokes are reported as unsupported rather than dropped silently. A real iStack board imported in a browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r053",
+      "position": 53,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Always on top, Always on top of one chosen application (2.0.0), Always on bottom, Lock window, and Application opacity are documented. Overlay mode removes the background. A Glass theme gives a transparent canvas. A frameless window is not named as such in the pages read.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Desktop window modes (on top, frameless, transparent)",
+      "grades": {
+        "c": {
+          "evidence": "Always-on-top and a hidden title bar are documented, with a Move Window mode (M) added in 0.3.1. Window transparency is not documented; opacity applies to images.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "The desktop shell (./formref desktop) offers always on top, always on bottom (each switches the other off), frameless, fullscreen and a transparent window with a window opacity slider from 20 to 100 percent, set from the Window controls (src-tauri/src/main.rs, frontend/src/app/bindings.ts). The shell was compiled and run on Linux; stacking and opacity need a window manager and compositor, which the build workspace lacks, so they were set but not seen. PureRef's on top of one chosen application is not offered.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r054",
+      "position": 54,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "PR-012",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Transparent to mouse (Ctrl+T) lets clicks pass to the application below, for tracing. Overlay mode (Ctrl+Y) gives each image its own window. A setting can start in either mode.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": true
+        }
+      },
+      "feature": "Click-through overlay",
+      "grades": {
+        "c": {
+          "evidence": "Not described on BeeRef's site, README or release notes.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Click-through lets clicks pass to the application below; turn it on from the Window controls and back off from anywhere with Ctrl+Alt+K (Cmd+Alt+K on macOS), a global shortcut (src-tauri/src/main.rs). Probed in the compiled Linux shell: the window's input region went from the full window to empty and back after the shortcut twice. PureRef's per-image overlay windows are not offered.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r055",
+      "position": 55,
+      "scored": true,
+      "sources": [
+        "PR-001",
+        "PR-012"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Shortcuts can be rebound, including mouse buttons and extra buttons; trigger actions can be system-global. SpaceMouse, trackpad gestures, pen and limited touch are supported, and a command palette exists (Ctrl+Shift+P). Milanote: Shortcuts are documented for zoom, search, heading and list formatting, column duplicate, and Shift for straight lines. A full shortcuts page was not fetched.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Configurable shortcuts and shortcut sheet",
+      "grades": {
+        "c": {
+          "evidence": "Keyboard shortcuts are editable in Settings (0.3.2) and mouse and wheel controls are configurable under Settings > Keyboard & Mouse (0.3.3).",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "The shortcut sheet (?) is generated from the one command table and every key in it can be changed: click, press new keys, a key already in use moves over with a note, browser keys are refused, Reset All restores defaults; changes persist in the data folder (frontend/src/app/bindings.ts, /api/preferences). Reassigned, refused, stolen, reloaded and reset in a throttled browser.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r056",
+      "position": 56,
+      "scored": true,
+      "sources": [
+        "PR-010",
+        "PR-005",
+        "PR-007",
+        "MN-001",
+        "MN-021",
+        "MN-003",
+        "MN-006",
+        "MN-005",
+        "BEE-003",
+        "BEE-004"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: not described in the help centre pages read.",
+      "beyond": true,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": false
+        }
+      },
+      "feature": "Embedded AI agent",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A right-dock Agent panel: runner picker (Claude Code, Codex, Cursor, Ollama) showing what is installed, tool calls as cards, Stop, Undo This Turn, a Confirm card before the agent removes items or moves 10 or more at once, a board picture for vision models, and a prompt the first time an outside agent is refused (frontend/src/ui/panels/agent.ts, backend/app/agent). Real Claude Code turns: a declined removal left the board untouched and the agent did not retry; an allowed pack went through and the agent described the board from get_board_image. Partial until Codex, Cursor and Ollama are run; they were not installed here.",
+          "grade": "partial"
+        }
+      },
+      "id": "formref.r057",
+      "position": 57,
+      "scored": false,
+      "sources": [
+        "MN-020"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: not described in the help centre pages read.",
+      "beyond": true,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": false,
+          "pr": false
+        }
+      },
+      "feature": "MCP server for outside agents",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Official SDK server with 32 tools over the same engine, including get_board_image, create_table, capture_from_web, labels, comments, templates and the trash; outside agents are refused with 403 until allowed, and the first refusal opens a prompt in FormRef (backend/app/main.py, backend/app/mcp_server.py). Discovered over the SDK client and used to create a table with a formula.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r058",
+      "position": 58,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Multiple people can work on the same board at once, and free-plan users can collaborate. Cursor display and conflict handling are not stated.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Real-time collaboration",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Local single user.",
+          "grade": "none"
+        }
+      },
+      "id": "formref.r059",
+      "position": 59,
+      "scored": true,
+      "sources": [
+        "MN-016"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Milanote: Boards share by email invite, editor link, comment link or read-only link (no login needed). Sub-boards are shared with their parent.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": false
+        }
+      },
+      "feature": "Share and password-protect boards",
+      "grades": {
+        "c": {
+          "evidence": "Outside BeeRef's scope as documented.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No sharing.",
+          "grade": "none"
+        }
+      },
+      "id": "formref.r060",
+      "position": 60,
+      "scored": true,
+      "sources": [
+        "MN-017",
+        "MN-008"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Windows 10 or later (installer or portable, 64 or 32 bit), macOS 10.14 or later (.dmg, universal binary with Apple silicon since 2.1.2), Linux tested on Ubuntu 20.04 (.deb, .rpm, portable). Milanote: Help pages refer to mobile apps and iPad with Apple Pencil, and to a desktop version of board navigation. Offline use is not documented in the pages read.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "corr": [],
+        "mvm": true,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Platforms",
+      "grades": {
+        "c": {
+          "evidence": "Windows, Linux (builds for Ubuntu versions, AppImage planned) and macOS. Built with Python and PyQt6.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Browser app on Linux, macOS and Windows. The Tauri desktop shell compiles and runs on Linux; signed macOS and Windows installers are not built.",
+          "grade": "partial"
+        }
+      },
+      "id": "formref.r061",
+      "position": 61,
+      "scored": false,
+      "sources": [
+        "PR-008",
+        "PR-007",
+        "MN-019",
+        "MN-022",
+        "MN-009",
+        "MN-008",
+        "BEE-001",
+        "BEE-002",
+        "BEE-003",
+        "BEE-005"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "PureRef: Download page lists a $49 one-time payment (free 2.x updates), $8 per seat per month billed annually, or $10 monthly. Personal use is single user, small business is max 3 seats per studio, and $7/$15/custom contributions are also offered. The page does not describe a free tier or trial. Milanote: The pricing page failed to load twice. Help pages show a Free plan (about 100 cards, 10 uploaded files) and a Pro plan with unlimited uploads and larger limits; no price amounts were read.",
+      "beyond": false,
+      "cat": 7,
+      "confidence": "vendor",
+      "dist": true,
+      "extra": {
+        "corr": [],
+        "mvm": false,
+        "refs": {
+          "mn": true,
+          "pr": true
+        }
+      },
+      "feature": "Price and licence",
+      "grades": {
+        "c": {
+          "evidence": "Licensed GPL-3.0 (landing page: GNU General Public License v3.0). Neither page states a price.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Free and open source, Apache-2.0.",
+          "grade": "full"
+        }
+      },
+      "id": "formref.r062",
+      "position": 62,
+      "scored": false,
+      "sources": [
+        "PR-008",
+        "MN-017",
+        "MN-015",
+        "MN-011",
+        "BEE-001",
+        "BEE-002"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "extra": [
+        "PureRef",
+        "Milanote"
+      ],
+      "name": "Sources",
+      "note": "provenance tier"
+    },
+    "h1": "FormRef and BeeRef, measured against PureRef and Milanote",
+    "rows": [
+      {
+        "full": 51,
+        "key": "m",
+        "n": 54,
+        "name": "FormRef",
+        "none": 2,
+        "partial": 1,
+        "pts": 51.5
+      },
+      {
+        "full": 12,
+        "key": "c",
+        "n": 54,
+        "name": "BeeRef",
+        "none": 34,
+        "partial": 8,
+        "pts": 16
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "Every FormRef cell was graded from its code at v0.5.3: the Rust engine, the FastAPI service, the TypeScript shell, the Tauri desktop shell and the clipper extension. This edition brought FormCut's background models and its opt-in cloud storage into FormRef, ran the models on real photographs, drove the Google Drive and Dropbox flows against a local stand-in that checks PKCE, and re-ran every earlier probe. Rows exercised that way are marked probed. BeeRef was graded from its own site, README and release notes, not its code, because it is GPL-3.0. PureRef and Milanote come from their own documentation, fetched on October 11, 2026 under a no-memory rule.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "v0.5.3 of 11 October 2026, Apache-2.0, a Rust engine under a Python FastAPI service and a vanilla TypeScript and Vite canvas in the Form family shell, with ONNX Runtime background models, opt-in Google Drive and Dropbox storage, a Tauri 2 desktop shell compiled on Linux and a Chrome and Firefox clipper extension; runs in the browser on loopback or in the desktop window",
+          "heading": "FormRef"
+        },
+        {
+          "body": "v0.3.3 of 5 May 2024, GPL-3.0, a Python and PyQt6 desktop app for Windows, Linux and macOS that saves scenes as SQLite .bee files with images embedded; read from its site, README and release notes only",
+          "heading": "BeeRef"
+        },
+        {
+          "body": "PureRef 2.x (handbook and changelog to 2.1.3), proprietary, pay-what-you-want for personal use; Milanote (help centre, October 2026), proprietary web and app service with a limited free plan",
+          "heading": "References"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "PureRef documents 38 of them and Milanote 38. 0 rows carry an independent source beside the vendor's page (CG Channel's PureRef 2.0 and 2.1 coverage); the rest rest on vendor documentation alone.",
+          "heading": "The baseline: two references, 54 capabilities"
+        },
+        {
+          "body": "Of the 54 capabilities, FormRef is full on 51, partial on 1 and has nothing for 2. The board core is there: crop, flip, grayscale, opacity, pixel-art display, colour sampling, background removal with FormCut's models, pack, sort, normalize, align, groups, layer order, nested boards, notes with synced copies, links, tasks, columns, tables with formulas, video, audio and map cards, shapes, drawing with an eraser and connectors, all through one Rust undo history, behind iStack's right-click menu, with board tabs, a presenter view, coloured labels, comments, templates, web image capture, a browser clipper, a Trash, your own shortcuts, an agent that asks before big changes, and a desktop window that stays on top, fades and lets clicks through. Missing are sharing, real-time collaboration, store-signed clipper and Safari builds, and signed macOS and Windows installers; Google Drive and Dropbox storage is opt-in.",
+          "heading": "FormRef: PureRef's core, Milanote's cards and iStack's menu"
+        },
+        {
+          "body": "On the same 54 rows BeeRef is full on 12, partial on 8 and shows nothing for 34. It covers the image-board core (crop, flip, grayscale, opacity, normalize, arrange, colour picker, embedded images, editable shortcuts) and documents none of Milanote's cards, columns, tasks or sharing. Rows its pages do not describe are graded none found, which is weaker than a statement that the feature is absent.",
+          "heading": "BeeRef: the open-source PureRef"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "overview-3",
+      "shape": "text",
+      "text": "On what each can do, FormRef covers 95 percent of the baseline traced here and BeeRef 30 percent, over 54 scored rows. FormRef leads BeeRef on 40 rows and trails on 0. Neither has 2 of the references' capabilities.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "changes",
+      "shape": "text",
+      "text": "Each edition lists what moved since the one before. v0.5.3 brought FormCut's background models (U2Net built in, Person, IS-Net, Auto and SAM 2.1) and its opt-in Google Drive and Dropbox storage into FormRef, and made the command palette run on Enter.",
+      "title": "What changed in this edition"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and reachable from the interface through to the engine, files or output. Partial means present but narrower than the references', or not reachable from the interface. None means nothing was found. FormRef paths are under native/formref-core/src, backend/app or frontend/src. Platform and price rows, and rows neither reference documents (the iStack menu, iStack import, session restore, the embedded agent, MCP), are shown but not scored. Rows marked probed were checked by running FormRef in this edition, not only by reading it; 33 are probed.",
+      "title": "Parity with the two references, line by line"
+    },
+    {
+      "id": "exceeds",
+      "shape": "text",
+      "text": "On the scored rows FormRef is ahead of BeeRef on 40 capabilities and BeeRef is ahead on 0.",
+      "title": "Where the builds part ways"
+    },
+    {
+      "columns": [
+        "Area",
+        "FormRef",
+        "BeeRef"
+      ],
+      "id": "merit",
+      "rows": [
+        [
+          "Who owns a change",
+          "The Rust engine applies every command and keeps the undo history; the canvas, REST and MCP all submit to it, so one undo covers all of them (native/formref-core/src/commands.rs).",
+          "The desktop app's own scene; BeeRef's pages do not describe its internals and its source was not read."
+        ]
+      ],
+      "shape": "table",
+      "title": "Engine and platform"
+    },
+    {
+      "id": "claims",
+      "shape": "text",
+      "text": "Claims from FormRef's own plan, notes and earlier comparison, checked against its code and the files it shipped.",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "claims-facts",
+      "items": [
+        {
+          "body": "The v0.3.0 notes say the embedded FormRef comparison equals the standalone one and that the other 13 pages were unchanged. The consolidated file supplied for this edition has no FormRef entry in its product list, scores or pages.",
+          "heading": "The consolidated matrix did not contain FormRef",
+          "meta": "v0.3.0 BUILD_NOTES; FormAI-Parity-Matrix-consolidated.html (META, SCORES, PAGES)"
+        },
+        {
+          "body": "The v0.3.0 plan marks the editor complete with iStack as a reference, but frontend/src has no context-menu handler, so iStack's right-click menu (File, Edit, Canvas, Organize, Images, Layer) is gone.",
+          "heading": "The editor phase was ticked without iStack's menu",
+          "meta": "v0.3.0 DEV_PLAN; frontend/src/main.ts"
+        },
+        {
+          "body": "Icons are inline currentColor SVG as claimed, but one arrow glyph is used on six different buttons and one close glyph on eight, and an unknown icon name silently draws the board glyph.",
+          "heading": "Icons that do not say what they do",
+          "meta": "frontend/index.html; frontend/src/ui/icons.ts"
+        },
+        {
+          "body": "The v0.3.0 plan says planning state belongs in the sidecar, yet 17 planning and evidence files were committed under docs/ and research/. They were removed from history in v0.3.1.",
+          "heading": "Planning state was not kept out of the repository",
+          "meta": "git history before v0.3.1"
+        }
+      ],
+      "shape": "cards",
+      "title": "Claims that did not hold up"
+    },
+    {
+      "id": "photoshop",
+      "items": [
+        {
+          "body": "Milanote: Multiple people can work on the same board at once, and free-plan users can collaborate. Cursor display and conflict handling are not stated.",
+          "heading": "Real-time collaboration",
+          "meta": "Sources: MN-016"
+        },
+        {
+          "body": "Milanote: Boards share by email invite, editor link, comment link or read-only link (no login needed). Sub-boards are shared with their parent.",
+          "heading": "Share and password-protect boards",
+          "meta": "Sources: MN-017, MN-008"
+        }
+      ],
+      "shape": "cards",
+      "title": "What the references still have that neither build does"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "Scored for FormRef v0.5.3 against PureRef and Milanote, and BeeRef v0.3.3. High means a gap the owner named as required, or one that stops FormRef standing in for PureRef; medium, a capability someone would look for within a week; low, a declared non-goal kept visible. Each item names the plan phase or the place in the tree where it starts.",
+      "title": "Where FormRef can improve"
+    },
+    {
+      "id": "improve-imp-done",
+      "items": [
+        {
+          "body": "U2Net small built in, Person, IS-Net, Auto and SAM 2.1 with pinned downloads and import; opt-in Google Drive and Dropbox with PKCE and agent refusal; palette runs on Enter.",
+          "heading": "FormCut's background models and cloud storage",
+          "meta": "Closed · backend/app/core/models.py, segment.py, cloud.py, frontend/src/app/cutout.ts, cloud.ts (v0.5.3)"
+        },
+        {
+          "body": "Every earlier probe re-run; the right-click menu fixed for boards with no image selected; enabled checks can no longer stop a menu; clipper passes the Firefox add-on linter.",
+          "heading": "Regression sweep",
+          "meta": "Closed · frontend/src/app/commands.ts, frontend/src/app/menu.ts, clipper/manifest.json (v0.5.2)"
+        },
+        {
+          "body": "Edit button while presenting; the presenter no longer saves its camera; always on bottom in the desktop shell; ./formref clipper prints the pairing token.",
+          "heading": "Editing while presenting, always on bottom",
+          "meta": "Closed · frontend/src/app/present.ts, src-tauri/src/main.rs, backend/app/core/clipper.py, formref (v0.5.1)"
+        },
+        {
+          "body": "Chrome and Firefox extension that saves images, text, links and pages, paired by a token; link card footer arrow fixed.",
+          "heading": "Browser clipper",
+          "meta": "Closed · clipper/, backend/app/core/clipper.py, backend/app/routers/clip.py, frontend/src/app/commands.ts (v0.4.10)"
+        },
+        {
+          "body": "Model-free cut-out with soft edges and tolerance, original kept for restore, unsuitable photos refused with a reason; MCP remove_background; toast no longer slides.",
+          "heading": "Background removal for plain backgrounds",
+          "meta": "Closed · backend/app/core/cutout.py, frontend/src/app/commands.ts, frontend/src/styles/main.css (v0.4.9)"
+        },
+        {
+          "body": "First compiled run of the desktop shell; window opacity, click-through and a global shortcut to leave it; WebKit panel icons fixed.",
+          "heading": "Desktop window opacity and click-through",
+          "meta": "Closed · src-tauri/src/main.rs, frontend/src/app/bindings.ts, frontend/src/styles/shell.css (v0.4.8)"
+        },
+        {
+          "body": "Linked note copies kept in step by the engine; map links as map cards; inline note edits no longer lost.",
+          "heading": "Synced notes and map cards",
+          "meta": "Closed · native/formref-core/src/commands.rs, frontend/src/lib/media.ts, frontend/src/app/gestures.ts (v0.4.7)"
+        },
+        {
+          "body": "PureRef-style GIF controls in the reference view; documents export on their own.",
+          "heading": "GIF frame controls and document export",
+          "meta": "Closed · frontend/src/ui/gif-player.ts, backend/app/core/doc_export.py (v0.4.6)"
+        },
+        {
+          "body": "Media plays in place with autoplay and loop; tables with typed columns and formulas.",
+          "heading": "Video, audio and table cards",
+          "meta": "Closed · frontend/src/lib/media.ts, frontend/src/lib/table.ts, frontend/src/ui/table-view.ts (v0.4.5)"
+        },
+        {
+          "body": "Full-screen read-only presenting with enlarged cards; web capture connects only to the checked address.",
+          "heading": "Presenter view and pinned capture",
+          "meta": "Closed · frontend/src/app/present.ts, backend/app/core/capture.py (v0.4.4)"
+        },
+        {
+          "body": "Board labels on any item, and images from browser drags, pasted addresses and page pickers.",
+          "heading": "Coloured labels and web capture",
+          "meta": "Closed · frontend/src/app/labels.ts, backend/app/core/capture.py (v0.4.3)"
+        },
+        {
+          "body": "Comment threads on items and New from Template with starters and saved templates.",
+          "heading": "Comments and templates",
+          "meta": "Closed · backend/app/core/templates.py, frontend/src/app/comments.ts, frontend/src/app/templates.ts (v0.4.2)"
+        },
+        {
+          "body": "Deleted boards and removed items wait in the Trash; restore is one undo step.",
+          "heading": "Trash and recovery",
+          "meta": "Closed · backend/app/core/store.py, frontend/src/app/trash.ts (v0.4.1)"
+        },
+        {
+          "body": "Click a key in the shortcut sheet and press new keys; saved per data folder.",
+          "heading": "Reassignable shortcuts",
+          "meta": "Closed · frontend/src/app/bindings.ts, src/app/commands.ts (v0.4.1)"
+        },
+        {
+          "body": "Removals, board deletion and moves of 10 or more items wait for Allow, Allow all or Decline in the Agent panel.",
+          "heading": "Confirm before an agent deletes or moves many items",
+          "meta": "Closed · backend/app/agent/service.py, backend/app/main.py, frontend/src/ui/panels/agent.ts (v0.4.0)"
+        },
+        {
+          "body": "get_board_image returns the board as a picture plus the world rectangle it covers.",
+          "heading": "Board image for vision models",
+          "meta": "Closed · backend/app/mcp_server.py (v0.4.0)"
+        },
+        {
+          "body": "The count beside each board follows every change.",
+          "heading": "Board list counts go stale",
+          "meta": "Closed · frontend/src/app/editor.ts (v0.4.0)"
+        },
+        {
+          "body": "Several boards open at once and come back on launch without the tab strip shifting.",
+          "heading": "Board tabs with session restore",
+          "meta": "Closed · frontend/src/app/tabs.ts, backend/app/routers/agent.py :: /api/session (v0.3.4)"
+        },
+        {
+          "body": "iStack's drawing and presentation controls brought across.",
+          "heading": "Eraser, note fonts, slideshow speed and fade",
+          "meta": "Closed · frontend/src/app/gestures.ts, src/ui/scene.ts, src/ui/reference-view.ts (v0.3.4)"
+        },
+        {
+          "body": "The first refused MCP request asks you in FormRef instead of failing silently.",
+          "heading": "Outside-agent prompt",
+          "meta": "Closed · backend/app/main.py, routers/boards.py, frontend/src/main.ts (v0.3.4)"
+        },
+        {
+          "body": "Eight-specialist harness mirrored for Codex and Cursor; wiki has Engine contract, Shell and Agent pages and no pointers to removed files.",
+          "heading": "Repoint the harness and docs",
+          "meta": "Closed · .claude/skills/formref-harness, .docs/wiki (v0.3.4)"
+        },
+        {
+          "body": "Both full-height panels fold to rails, restored before first paint; zero layout shift on cold load and on reload under throttling.",
+          "heading": "Form family shell with collapsible docks",
+          "meta": "Closed · frontend/src/ui/dock.ts, src/styles/shell.css (v0.3.3)"
+        },
+        {
+          "body": "Menu, palette, keyboard and shortcut sheet all read one table, so labels and keys cannot drift.",
+          "heading": "iStack's right-click menu and one command table",
+          "meta": "Closed · frontend/src/app/commands.ts, src/app/menu.ts (v0.3.3)"
+        },
+        {
+          "body": "Every action has its own glyph and an unknown icon name fails instead of drawing a board.",
+          "heading": "One meaning per icon",
+          "meta": "Closed · frontend/src/ui/icons.ts (v0.3.3)"
+        },
+        {
+          "body": "Editor core, commands, menu, gestures and bindings in their own files; index.html readable.",
+          "heading": "Monolithic frontend split into modules",
+          "meta": "Closed · frontend/src/app/ (v0.3.3)"
+        },
+        {
+          "body": "Runner picker, tool cards, Stop, Undo This Turn and the outside-agent switch.",
+          "heading": "Agent panel",
+          "meta": "Closed · frontend/src/ui/panels/agent.ts (v0.3.3)"
+        },
+        {
+          "body": "Rotate, opacity, image flags, crop and sort by filename, aspect or similarity, each one undoable step.",
+          "heading": "Engine commands for iStack's Images and Organize menus",
+          "meta": "Closed · native/formref-core/src/commands/ (v0.3.2)"
+        },
+        {
+          "body": "Claude Code, Codex, Cursor and Ollama runners over FormRef's own MCP tools, Undo This Turn, and refusal of outside agents until allowed.",
+          "heading": "Agent service and outside-agent consent",
+          "meta": "Closed · backend/app/agent/ (v0.3.2)"
+        },
+        {
+          "body": "Removed from every commit with the tags re-pointed; the sidecar holds them.",
+          "heading": "Planning documents out of the repository",
+          "meta": "Closed · v0.3.1"
+        },
+        {
+          "body": "NOTICE.md at the root and licence texts under licenses/, as in FormVis.",
+          "heading": "Notices in the family layout",
+          "meta": "Closed · NOTICE.md; licenses/"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormRef can improve · Closed"
+    },
+    {
+      "id": "improve-imp-ch",
+      "items": [
+        {
+          "body": "The three runners are built from their vendors' documented flags but were not installed on the build machine; a real turn on each would move the agent row to full.",
+          "heading": "Run Codex, Cursor and Ollama turns",
+          "meta": "Medium · backend/app/agent/runners.py"
+        },
+        {
+          "body": "Click to select is ported from FormCut's working SAM 2.1 code and pinned to the same files, but the build workspace could not reach Hugging Face; one run with real points would confirm it.",
+          "heading": "Run SAM 2.1 on a connected machine",
+          "meta": "Medium · backend/app/core/segment.py"
+        },
+        {
+          "body": "The shell compiles on Linux; building, signing and running it on macOS and Windows, and seeing always on top and opacity under a real compositor, would move Platforms to full.",
+          "heading": "Signed macOS and Windows desktop builds",
+          "meta": "Low · src-tauri/"
+        },
+        {
+          "body": "Publishing to the Chrome Web Store and Firefox Add-ons, and a Safari build made with Xcode, would move the clipper row to full; a Firefox run is also still to do.",
+          "heading": "Signed clipper builds",
+          "meta": "Low · clipper/"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormRef can improve · Should change"
+    },
+    {
+      "id": "improve-imp-ref",
+      "items": [
+        {
+          "body": "FormRef Clipper, a Chrome and Firefox extension (clipper/), saves a right-clicked image, selected text, link or page to the board open in FormRef or a chosen one, keeping the page it came from; it pairs with a token from Preferences so web pages cannot write to the board (backend/app/core/clipper.py). Loaded unpacked in Chromium: it paired from its options page and every clip kind landed, including an image FormRef could not fetch, which the browser downloaded instead; a wrong token was refused. Partial because it loads unpacked rather than from a store, has no Safari build, and was not run in Firefox; Mozilla's add-on linter reports no errors for it (Firefox 128 or later). Declared out of scope for v0.4.0.",
+          "heading": "Browser clipper extension",
+          "meta": "Low · DEV_PLAN non-goals"
+        },
+        {
+          "body": "Local single user. Declared out of scope for v0.4.0.",
+          "heading": "Real-time collaboration",
+          "meta": "Low · DEV_PLAN non-goals"
+        },
+        {
+          "body": "No sharing. Declared out of scope for v0.4.0.",
+          "heading": "Share and password-protect boards",
+          "meta": "Low · DEV_PLAN non-goals"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormRef can improve · Missing against the references"
+    },
+    {
+      "id": "improve-imp-add",
+      "items": [
+        {
+          "body": "A right-dock Agent panel: runner picker (Claude Code, Codex, Cursor, Ollama) showing what is installed, tool calls as cards, Stop, Undo This Turn, a Confirm card before the agent removes items or moves 10 or more at once, a board picture for vision models, and a prompt the first time an outside agent is refused (frontend/src/ui/panels/agent.ts, backend/app/agent). Real Claude Code turns: a declined removal left the board untouched and the agent did not retry; an allowed pack went through and the agent described the board from get_board_image. Partial until Codex, Cursor and Ollama are run; they were not installed here.",
+          "heading": "Embedded AI agent",
+          "meta": "High · Phase 6"
+        }
+      ],
+      "shape": "list",
+      "title": "Where FormRef can improve · Should be added"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "Code tracing. FormRef v0.5.3 was read from its repository: native/formref-core/src, backend/app, frontend/src, src-tauri/src and clipper, beside FormCut v2.8.8, from which the models and cloud code were ported. Over HTTP: the built-in U2Net small, then Person cutout and IS-Net downloaded from GitHub and matched to FormCut's pinned SHA-256, run on four real photographs; SAM 2.1's download failed (Hugging Face blocked) and its import refused a file that missed its pin. The cloud flows ran against a local stand-in for Google and Dropbox that checks PKCE: sign-in, a replayed callback, the token file's permissions, saves, listing, opening as a board and onto a board, a pasted Dropbox code, a token refresh, agent requests and disconnect. In Chromium at 4x CPU slowdown, 150 ms latency and 400 kbit/s: methods chosen by keyboard, Person and IS-Net cutouts, SAM points picked and sent, the Google sign-in tab, Save Board to Cloud from the palette and Open from Cloud, with layout shifts and console errors recorded. Every earlier probe was re-run.\n\nSourcing. Each reference mark comes from a fetched page: the PureRef handbook, shortcut and settings pages, download page and changelog (2.1.3 back to 2.0.0), the Milanote help centre, and BeeRef's site, README and GitHub release notes. CG Channel's PureRef 2.0 and 2.1 articles corroborate several PureRef rows. Wikipedia and other wikis, forums, AI summaries, personal blogs and sponsored listicles were excluded. BeeRef is GPL-3.0, so no BeeRef source file was opened; its grades describe what its own pages say. Milanote's pricing page did not load, so its plan limits come from help pages. Absences are inferred from documentation not describing a feature, which is weaker evidence than a page that says so.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 54 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform and price rows and the rows no reference offers are shown but not scored, so FormRef's agent and MCP server do not lift its score.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled October 11, 2026 from FormRef v0.5.3 and BeeRef v0.3.3 documentation, against PureRef 2.x and Milanote.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Feature list, platforms, bee format, licence, links to v0.3.3",
+      "publisher": "BeeRef project (Rebecca Breu)",
+      "tag": "BEE-001",
+      "title": "BeeRef landing page",
+      "url": "https://beeref.org"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "README feature list, GPL-3.0 licence, install notes, Python and PyQt6",
+      "publisher": "BeeRef project (Rebecca Breu)",
+      "tag": "BEE-002",
+      "title": "GitHub repository front page README (rbreu/beeref)",
+      "url": "https://github.com/rbreu/beeref"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Release notes for 0.3.0 to 0.3.3 and an alpha AppImage pre-release",
+      "publisher": "BeeRef project (Rebecca Breu)",
+      "tag": "BEE-003",
+      "title": "GitHub releases list",
+      "url": "https://github.com/rbreu/beeref/releases"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Notes for v0.3.3, dated 2024-05-05",
+      "publisher": "BeeRef project (Rebecca Breu)",
+      "tag": "BEE-004",
+      "title": "Release v0.3.3",
+      "url": "https://github.com/rbreu/beeref/releases/tag/v0.3.3"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "macOS first-run steps for an unidentified developer warning",
+      "publisher": "BeeRef project (Rebecca Breu)",
+      "tag": "BEE-005",
+      "title": "How to run on Mac OS X",
+      "url": "https://beeref.org/macosx-run.html"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Zoom controls, shortcuts, mouse and trackpad zoom, zoom to fit",
+      "publisher": "Milanote",
+      "tag": "MN-001",
+      "title": "Zoom in & out",
+      "url": "https://help.milanote.com/en/articles/1721940-zoom-in-out"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Image upload, crop, resize, rotate, caption, download, ZIP export",
+      "publisher": "Milanote",
+      "tag": "MN-002",
+      "title": "Images",
+      "url": "https://help.milanote.com/en/articles/359381-images"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Note card formatting",
+      "publisher": "Milanote",
+      "tag": "MN-003",
+      "title": "Text formatting",
+      "url": "https://help.milanote.com/en/articles/4675110-text-formatting"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Link cards, previews, embeds, web clipper mention",
+      "publisher": "Milanote",
+      "tag": "MN-004",
+      "title": "Links",
+      "url": "https://help.milanote.com/en/articles/1722065-links"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Connector lines between cards",
+      "publisher": "Milanote",
+      "tag": "MN-005",
+      "title": "Lines",
+      "url": "https://help.milanote.com/en/articles/111391-lines"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Column containers and grouping",
+      "publisher": "Milanote",
+      "tag": "MN-006",
+      "title": "Columns",
+      "url": "https://help.milanote.com/en/articles/10478526-columns"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Tasks, due dates, assignment",
+      "publisher": "Milanote",
+      "tag": "MN-007",
+      "title": "To-do lists",
+      "url": "https://help.milanote.com/en/articles/10486983-to-do-lists"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Boards inside boards, navigation, sharing inheritance",
+      "publisher": "Milanote",
+      "tag": "MN-008",
+      "title": "Nesting boards",
+      "url": "https://help.milanote.com/en/articles/9860073-nesting-boards"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Freehand drawing, sketch cards, drawing on images",
+      "publisher": "Milanote",
+      "tag": "MN-009",
+      "title": "Drawing",
+      "url": "https://help.milanote.com/en/articles/5537688-drawing"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Swatches, eye-dropper from board images",
+      "publisher": "Milanote",
+      "tag": "MN-010",
+      "title": "Color swatches",
+      "url": "https://help.milanote.com/en/articles/2497222-color-swatches"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Video upload and embeds, free and Pro limits",
+      "publisher": "Milanote",
+      "tag": "MN-011",
+      "title": "Videos",
+      "url": "https://help.milanote.com/en/articles/10478926-videos"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Audio cards, uploads, supported services",
+      "publisher": "Milanote",
+      "tag": "MN-012",
+      "title": "Audio",
+      "url": "https://help.milanote.com/en/articles/10684339-audio"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Long-form document cards and their export",
+      "publisher": "Milanote",
+      "tag": "MN-013",
+      "title": "Documents",
+      "url": "https://help.milanote.com/en/articles/10458661-documents"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Board export formats and ZIP of files",
+      "publisher": "Milanote",
+      "tag": "MN-014",
+      "title": "Exporting your work",
+      "url": "https://help.milanote.com/en/articles/111395-exporting-your-work"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Supported upload types and free/Pro limits",
+      "publisher": "Milanote",
+      "tag": "MN-015",
+      "title": "What kind of files can I upload",
+      "url": "https://help.milanote.com/en/articles/1159010-what-kind-of-files-can-i-upload"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Live co-editing, invites, comment cards",
+      "publisher": "Milanote",
+      "tag": "MN-016",
+      "title": "Collaborating in real-time",
+      "url": "https://help.milanote.com/en/articles/425042-collaborating-in-real-time"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Editor, comment and read-only links, password option, free plan 100 cards",
+      "publisher": "Milanote",
+      "tag": "MN-017",
+      "title": "Sharing a board",
+      "url": "https://help.milanote.com/en/articles/4324593-sharing-a-board"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Full-screen present and focus on an element",
+      "publisher": "Milanote",
+      "tag": "MN-018",
+      "title": "Presentation mode",
+      "url": "https://help.milanote.com/en/articles/6815489-presentation-mode"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Table cards, cell types, formula button, mobile limitation",
+      "publisher": "Milanote",
+      "tag": "MN-019",
+      "title": "Tables",
+      "url": "https://help.milanote.com/en/articles/8584584-tables"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "One-click background removal, monthly limits",
+      "publisher": "Milanote",
+      "tag": "MN-020",
+      "title": "Remove backgrounds from images",
+      "url": "https://help.milanote.com/en/articles/16591227-remove-backgrounds-from-images"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Search across current and all your boards",
+      "publisher": "Milanote",
+      "tag": "MN-021",
+      "title": "Search",
+      "url": "https://help.milanote.com/en/articles/1116205-search"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Restore deleted content for 3 months",
+      "publisher": "Milanote",
+      "tag": "MN-022",
+      "title": "The trash",
+      "url": "https://help.milanote.com/en/articles/10583739-the-trash"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Browser extension saving images and text from web pages; separate Safari and Firefox clippers.",
+      "publisher": "Milanote",
+      "tag": "MN-CLIP",
+      "title": "Milanote Web Clipper for Chrome",
+      "url": "https://help.milanote.com/en/articles/1015930-milanote-web-clipper-for-chrome"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Space-drag pan, Z zoom, Cmd/Ctrl+Z undo (no redo key listed), send back/forward, drawing keys.",
+      "publisher": "Milanote",
+      "tag": "MN-KEYS",
+      "title": "Keyboard shortcuts",
+      "url": "https://help.milanote.com/en/articles/111393-keyboard-shortcuts"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Coloured labels on items, shared on shared boards, renamed everywhere at once.",
+      "publisher": "Milanote",
+      "tag": "MN-LABELS",
+      "title": "Labels",
+      "url": "https://help.milanote.com/en/articles/15442078-labels"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Embedded Google Maps from a share link; Google Maps only.",
+      "publisher": "Milanote",
+      "tag": "MN-MAP",
+      "title": "Map Cards",
+      "url": "https://help.milanote.com/en/articles/10684375-map-cards"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Duplicated note cards kept in sync; notes only.",
+      "publisher": "Milanote",
+      "tag": "MN-SYNC",
+      "title": "Synced notes",
+      "url": "https://help.milanote.com/en/articles/5147264-synced-notes"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Save a board as a reusable template, share it for editing or as a read-only copy.",
+      "publisher": "Milanote",
+      "tag": "MN-TEMPLATES",
+      "title": "Custom templates",
+      "url": "https://help.milanote.com/en/articles/1945249-custom-templates"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Window modes, GIF playback, drawing, notes, groups, hierarchy, slideshow, grayscale, color picking",
+      "publisher": "PureRef",
+      "tag": "PR-001",
+      "title": "PureRef 2.1 Features (handbook)",
+      "url": "https://www.pureref.com/handbook/features/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Import, selection, transform, crop, flip, grayscale, opacity, sampling, focus, source/relink, manage images, lock, comments, duplicate",
+      "publisher": "PureRef",
+      "tag": "PR-002",
+      "title": "Images (handbook)",
+      "url": "https://www.pureref.com/handbook/images/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Align, distribute, pack, sort, normalize, stack, layering",
+      "publisher": "PureRef",
+      "tag": "PR-003",
+      "title": "Organize images (handbook)",
+      "url": "https://www.pureref.com/handbook/images/organize/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Grid and snapping, optimize canvas, focus canvas, lock canvas, grayscale canvas",
+      "publisher": "PureRef",
+      "tag": "PR-004",
+      "title": "Canvas (handbook)",
+      "url": "https://www.pureref.com/handbook/canvas/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Pan, zoom, fit, navigation hotkeys",
+      "publisher": "PureRef",
+      "tag": "PR-005",
+      "title": "Navigation (handbook)",
+      "url": "https://www.pureref.com/handbook/navigation/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": ".pur format, legacy format, scene export, image export, periodic saving",
+      "publisher": "PureRef",
+      "tag": "PR-006",
+      "title": "Save, load & export (handbook)",
+      "url": "https://www.pureref.com/handbook/saveload/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Version history; only characters 0-100000 of about 120000 were read (versions 2.1.3 back to 2.0.0 seen)",
+      "publisher": "PureRef",
+      "tag": "PR-007",
+      "title": "Changelog",
+      "url": "https://www.pureref.com/changelog.php"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Prices, licence tiers, platforms",
+      "publisher": "PureRef",
+      "tag": "PR-008",
+      "title": "Download and pricing page",
+      "url": "https://www.pureref.com/download.php"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "List of handbook sections; intro describes app as a digital reference and mood board",
+      "publisher": "PureRef",
+      "tag": "PR-009",
+      "title": "Handbook index",
+      "url": "https://www.pureref.com/handbook/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Rebinding, trigger vs continuous actions, system global shortcuts, SpaceMouse, trackpad, pen, touch",
+      "publisher": "PureRef",
+      "tag": "PR-010",
+      "title": "Keyboard shortcuts (handbook)",
+      "url": "https://www.pureref.com/handbook/shortcuts/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Undo, redo, new window, duplicate, comment, export shortcuts; categories listed",
+      "publisher": "PureRef",
+      "tag": "PR-011",
+      "title": "Default shortcuts (handbook)",
+      "url": "https://www.pureref.com/handbook/shortcuts/all-shortcuts/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Undo history, embed vs link, sampling, opacity, window mode, multiple windows, image optimization",
+      "publisher": "PureRef",
+      "tag": "PR-012",
+      "title": "Settings (handbook)",
+      "url": "https://www.pureref.com/handbook/settings/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Command-line commands and silent install",
+      "publisher": "PureRef",
+      "tag": "PR-013",
+      "title": "Automation (handbook)",
+      "url": "https://www.pureref.com/handbook/automation/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Press report of 2.0 features, platforms and pricing",
+      "publisher": "CG Channel",
+      "tag": "PR-101",
+      "title": "PureRef 2.0 is out",
+      "url": "https://www.cgchannel.com/2024/05/pureref-2-0-is-out/"
+    },
+    {
+      "date_read": "read October 11, 2026",
+      "kind": "",
+      "note": "Press report of 2.1 features, platforms and pricing",
+      "publisher": "CG Channel",
+      "tag": "PR-102",
+      "title": "PureRef 2.1 is out",
+      "url": "https://www.cgchannel.com/2026/02/pureref-2-1-is-out/"
+    }
+  ],
+  "tested_version": "0.5.3",
+  "title": "FormRef Parity Comparison"
+}

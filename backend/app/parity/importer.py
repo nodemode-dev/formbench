@@ -1,0 +1,223 @@
+import json
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.core import config
+from app.models.parity import POINTS, Comparison, Product, Row, Source
+from app.parity import pages, sections, tracker
+
+ADDITIONS = {
+    "formpdf": {"name": "FormPDF", "alt_of": "Acrobat", "kind": "pdf", "summary": "PDF reading, editing, forms and signing on your own machine."},
+    "formref": {"name": "FormRef", "alt_of": "PureRef", "kind": "reference", "summary": "Reference boards for artists: collect, arrange and view images."},
+    "formsculptor": {"name": "FormSculptor", "alt_of": "ZBrush", "kind": "sculpt", "summary": "Digital sculpting and 3D modelling."},
+    "format": {"name": "Format", "alt_of": "", "kind": "format", "summary": "The shared file formats behind the Form apps."},
+    "formranker": {"name": "FormRanker", "alt_of": "", "kind": "ranker", "summary": "Open parity tracking for the Form apps, graded by testers."},
+}
+GROUP_TITLES = {"adobe": "Adobe alts", "other": "Other alts", "active": "Active development"}
+
+
+def registry_path() -> Path:
+    return config.REPO_DATA_DIR / "registry.json"
+
+
+def parity_dir() -> Path:
+    return config.REPO_DATA_DIR / "parity"
+
+
+def dumps(value: Any) -> str:
+    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def lane_score(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
+    full = partial = none = 0
+    for r in rows:
+        if not r.get("scored", True):
+            continue
+        cell = (r.get("grades") or {}).get(key)
+        if cell is None:
+            continue
+        grade = cell.get("grade")
+        if grade == "full":
+            full += 1
+        elif grade == "partial":
+            partial += 1
+        else:
+            none += 1
+    n = full + partial + none
+    pts = full * POINTS["full"] + partial * POINTS["partial"]
+    return {"pts": pts, "n": n, "full": full, "partial": partial, "none": none, "pct": round(pts / n * 100, 1) if n else 0.0}
+
+
+def build_registry(t: tracker.Tracker) -> dict[str, Any]:
+    base = json.loads((config.REPO_DATA_DIR / "legacy" / "formai-products.json").read_text(encoding="utf-8"))
+    by_id = {p["id"]: p for p in base["products"]}
+    commits = {c[0]: c for c in t.commits}
+    products: dict[str, dict[str, Any]] = {}
+    sort = 0
+    for item in t.items():
+        pid = tracker.LEGACY_TO_ID.get(item["id"], item["id"])
+        src = by_id.get(pid) or ADDITIONS.get(pid) or {}
+        sort += 10
+        built = bool(item.get("built"))
+        counted = commits.get(item["name"])
+        products[pid] = {
+            "id": pid,
+            "name": item["name"],
+            "kind": src.get("kind", ""),
+            "summary": src.get("summary") or item.get("desc", ""),
+            "alt_of": src.get("alt_of") or item.get("base", ""),
+            "family_group": src.get("group", ""),
+            "ranker_group": item["group"],
+            "status": src.get("status") or ("available" if built else "in-development"),
+            "repository": src.get("repository", ""),
+            "identifier": src.get("identifier", ""),
+            "licence": src.get("licence", "Apache-2.0"),
+            "hue": None,
+            "sort": sort,
+            "legacy_id": item["id"],
+            "release_version": counted[1] if counted else None,
+            "release_date": None,
+            "release_url": None,
+            "commits": counted[2] if counted else None,
+            "commits_counted_at": tracker.REVISION if counted else None,
+            "registry_note": item.get("status", ""),
+        }
+    for pid, p in by_id.items():
+        if pid in products:
+            continue
+        sort += 10
+        products[pid] = {
+            "id": pid, "name": p["name"], "kind": p.get("kind", ""), "summary": p.get("summary", ""), "alt_of": p.get("alt_of", ""),
+            "family_group": p.get("group", ""), "ranker_group": "active", "status": p.get("status", "in-development"),
+            "repository": p.get("repository", ""), "identifier": p.get("identifier", ""), "licence": p.get("licence", "Apache-2.0"),
+            "hue": None, "sort": sort, "legacy_id": None, "release_version": None, "release_date": None, "release_url": None,
+            "commits": None, "commits_counted_at": None, "registry_note": "",
+        }
+    for pid, p in ADDITIONS.items():
+        if pid in products:
+            continue
+        sort += 10
+        products[pid] = {
+            "id": pid, "name": p["name"], "kind": p["kind"], "summary": p["summary"], "alt_of": p["alt_of"], "family_group": "",
+            "ranker_group": "active", "status": "available", "repository": "", "identifier": "", "licence": "Apache-2.0",
+            "hue": None, "sort": sort, "legacy_id": None, "release_version": None, "release_date": None, "release_url": None,
+            "commits": None, "commits_counted_at": None, "registry_note": "",
+        }
+    return {"format": "formranker-registry", "format_version": 1, "revision": tracker.REVISION,
+            "groups": [{"id": g, "label": GROUP_TITLES[g]} for g in tracker.GROUP_ORDER],
+            "products": sorted(products.values(), key=lambda p: p["sort"])}
+
+
+def build_comparison(t: tracker.Tracker, legacy_id: str, product: dict[str, Any]) -> dict[str, Any]:
+    scores = t.scores[legacy_id]
+    page = pages.adapt(legacy_id, product["id"], product["name"], t.pages[legacy_id], scores)
+    baseline = str(scores.get("baseline", {}).get("name") or product["alt_of"])
+    rows = []
+    for i, r in enumerate(page.rows, 1):
+        rows.append({"id": f"{product['id']}.r{i:03d}", "position": i, **r})
+    check_rows = []
+    for s in scores.get("rows", []):
+        key = next((lane["key"] for lane in page.lanes if pages.canon_key(lane["name"]) == pages.canon_key(s["name"])), None)
+        check_rows.append({"key": key, **{k: s[k] for k in ("name", "pts", "n", "full", "partial", "none") if k in s}})
+    refsc = scores.get("refsc") or {}
+    refs = [{"ref": k, "pct": v} for k, v in refsc.items() if isinstance(v, (int, float))] if isinstance(refsc, dict) else []
+    return {
+        "product": product["id"],
+        "legacy_id": legacy_id,
+        "title": page.title,
+        "h1": str(scores.get("h1") or ""),
+        "baseline": {"name": baseline, "note": str(scores.get("baseline", {}).get("note") or ""), "extra": []},
+        "revision": tracker.REVISION,
+        "tested_version": page.tested_version,
+        "lanes": page.lanes,
+        "categories": page.categories,
+        "sections": sections.build(page, baseline),
+        "refs": refs,
+        "legacy": page.legacy,
+        "score_check": {"h1": scores.get("h1"), "baseline": scores.get("baseline"), "rows": check_rows},
+        "sources": sorted(page.sources.values(), key=lambda s: s["tag"]),
+        "rows": rows,
+    }
+
+
+def build_all(t: tracker.Tracker) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    registry = build_registry(t)
+    by_id = {p["id"]: p for p in registry["products"]}
+    comparisons = {}
+    for legacy_id in sorted(t.pages):
+        pid = tracker.LEGACY_TO_ID[legacy_id]
+        comparisons[pid] = build_comparison(t, legacy_id, by_id[pid])
+    return registry, comparisons
+
+
+def write_json(registry: dict[str, Any], comparisons: dict[str, dict[str, Any]]) -> list[str]:
+    parity_dir().mkdir(parents=True, exist_ok=True)
+    out = [registry_path()]
+    registry_path().write_text(dumps(registry), encoding="utf-8")
+    for pid, comp in comparisons.items():
+        path = parity_dir() / f"{pid}.json"
+        path.write_text(dumps(comp), encoding="utf-8")
+        out.append(path)
+    return [str(p) for p in out]
+
+
+def read_files(only: str | None = None) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    registry = json.loads(registry_path().read_text(encoding="utf-8"))
+    comparisons = {}
+    for path in sorted(parity_dir().glob("*.json")):
+        if only and path.stem != only:
+            continue
+        comparisons[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+    return registry, comparisons
+
+
+def upsert(db: Session, registry: dict[str, Any], comparisons: dict[str, dict[str, Any]], only: str | None = None) -> dict[str, int]:
+    counts = {"products": 0, "comparisons": 0, "rows": 0, "sources": 0}
+    for p in registry["products"]:
+        if only and p["id"] != only:
+            continue
+        existing = db.get(Product, p["id"])
+        if existing is None:
+            db.add(Product(**p))
+        else:
+            for k, v in p.items():
+                setattr(existing, k, v)
+        counts["products"] += 1
+    db.flush()
+    for pid, c in comparisons.items():
+        if only and pid != only:
+            continue
+        comp = db.scalar(select(Comparison).where(Comparison.product_id == pid))
+        fields = {k: c[k] for k in ("title", "h1", "revision", "tested_version", "lanes", "categories", "sections", "refs", "legacy", "score_check")}
+        fields.update(baseline_name=c["baseline"]["name"], baseline_note=c["baseline"]["note"], baseline_extra=c["baseline"]["extra"])
+        if comp is None:
+            comp = Comparison(product_id=pid, **fields)
+            db.add(comp)
+            db.flush()
+        else:
+            for k, v in fields.items():
+                setattr(comp, k, v)
+        counts["comparisons"] += 1
+        db.execute(delete(Source).where(Source.comparison_id == comp.id))
+        for s in c["sources"]:
+            db.add(Source(comparison_id=comp.id, **s))
+            counts["sources"] += 1
+        old = {r.id: r for r in db.scalars(select(Row).where(Row.comparison_id == comp.id))}
+        keep = set()
+        for r in c["rows"]:
+            keep.add(r["id"])
+            values = {k: r[k] for k in ("position", "cat", "feature", "baseline_note", "sources", "confidence", "scored", "beyond", "dist", "added_in", "grades", "extra")}
+            if r["id"] in old:
+                for k, v in values.items():
+                    setattr(old[r["id"]], k, v)
+            else:
+                db.add(Row(id=r["id"], comparison_id=comp.id, product_id=pid, **values))
+            counts["rows"] += 1
+        for rid, row in old.items():
+            if rid not in keep:
+                db.delete(row)
+    db.flush()
+    return counts
