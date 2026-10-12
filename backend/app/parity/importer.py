@@ -51,6 +51,9 @@ def lane_score(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
     return {"pts": pts, "n": n, "full": full, "partial": partial, "none": none, "pct": round(pts / n * 100, 1) if n else 0.0}
 
 
+SHELVED = frozenset({"formsim", "formui", "formapp"})
+
+
 def build_registry(t: tracker.Tracker) -> dict[str, Any]:
     base = json.loads((config.REPO_DATA_DIR / "legacy" / "formai-products.json").read_text(encoding="utf-8"))
     by_id = {p["id"]: p for p in base["products"]}
@@ -86,7 +89,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "registry_note": item.get("status", ""),
         }
     for pid, p in by_id.items():
-        if pid in products:
+        if pid in products or pid in SHELVED:
             continue
         sort += 10
         products[pid] = {
@@ -97,7 +100,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "commits": None, "commits_counted_at": None, "registry_note": "",
         }
     for pid, p in ADDITIONS.items():
-        if pid in products:
+        if pid in products or pid == "formranker":
             continue
         sort += 10
         products[pid] = {
@@ -111,10 +114,15 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "products": sorted(products.values(), key=lambda p: p["sort"])}
 
 
+def t_base(t: tracker.Tracker, legacy_id: str) -> str:
+    return next((str(i.get("base") or "") for i in t.items() if i["id"] == legacy_id), "")
+
+
 def build_comparison(t: tracker.Tracker, legacy_id: str, product: dict[str, Any]) -> dict[str, Any]:
     scores = t.scores[legacy_id]
     page = pages.adapt(legacy_id, product["id"], product["name"], t.pages[legacy_id], scores)
-    baseline = str(scores.get("baseline", {}).get("name") or product["alt_of"])
+    named = str(scores.get("baseline", {}).get("name") or "")
+    baseline = named if named and named.lower() != "sources" else str(t_base(t, legacy_id) or product["alt_of"])
     rows = []
     for i, r in enumerate(page.rows, 1):
         rows.append({"id": f"{product['id']}.r{i:03d}", "position": i, **r})
