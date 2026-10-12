@@ -1,0 +1,399 @@
+import hashlib
+from typing import Any
+
+from sqlalchemy import func, select
+
+from app.core.db import now
+from app.engine import activity, hooks
+from app.engine.commands import CommandError, Ctx, command
+from app.engine.dto import accounts_by_ids, clamp
+from app.models.account import Account
+from app.models.core import Attachment
+from app.models.parity import GRADES, Comparison, Product, Row
+from app.models.testing import MODES, OBSERVED, OBSERVED_POINTS, Result, TestSession
+from app.testing import dto, scores, verify
+from app.testing.releases import flag_reverify
+from app.testing.signals import relay
+
+HOOKS = {"release.published": flag_reverify}
+TRANSCRIPT_CAP = 200 * 1024
+ENVIRONMENT = {"os": 40, "os_version": 60, "hardware": 160, "notes": 1000}
+STATUSES = ("open", "finished", "abandoned")
+OUTCOMES = list(OBSERVED_POINTS)
+
+
+def _plain(value: str | None, prefix: str) -> str:
+    text = (value or "").strip()
+    return text[len(prefix):] if text.startswith(prefix) else text
+
+
+def _release(value: str | None) -> str | None:
+    text = (value or "").strip()
+    if len(text) > 1 and text[0] in "vV" and text[1].isdigit():
+        text = text[1:]
+    return text or None
+
+
+def _product(ctx: Ctx, ref: str) -> Product:
+    pid = _plain(ref, "product:")
+    item = ctx.db.get(Product, pid)
+    if item is None:
+        raise CommandError(f"There is no app called {pid}", 404)
+    return item
+
+
+def _row(ctx: Ctx, ref: str) -> Row:
+    rid = _plain(ref, "row:")
+    item = ctx.db.get(Row, rid)
+    if item is None:
+        raise CommandError(f"Capability {rid} was not found", 404)
+    return item
+
+
+def _session(ctx: Ctx, session_id: int) -> TestSession:
+    item = ctx.db.get(TestSession, session_id)
+    if item is None:
+        raise CommandError(f"Test session {session_id} was not found", 404)
+    return item
+
+
+def _own_open(ctx: Ctx, session_id: int) -> tuple[Account, TestSession]:
+    account = ctx.require("tester")
+    item = _session(ctx, session_id)
+    if item.account_id != account.id:
+        raise CommandError("Only the person who started this session can change it", 403)
+    if item.status != "open":
+        raise CommandError(f"This session is {item.status}; start a new session to record more", 409)
+    return account, item
+
+
+def _environment(raw: dict | None) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for key, cap in ENVIRONMENT.items():
+        value = (raw or {}).get(key)
+        if isinstance(value, (str, int, float)) and not isinstance(value, bool) and str(value).strip():
+            out[key] = str(value).strip()[:cap]
+    return out
+
+
+def _agent(ctx: Ctx, raw: dict | None) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for key in ("client", "model"):
+        value = (raw or {}).get(key)
+        if isinstance(value, str) and value.strip():
+            out[key] = value.strip()[:80]
+    if "client" not in out and ctx.client and ctx.client != "window":
+        out["client"] = ctx.client[:80]
+    return out
+
+
+def _category(item: Any, names: list[dict[str, str]], valid: set[int]) -> int | None:
+    if isinstance(item, int) and not isinstance(item, bool):
+        return item if item in valid else None
+    text = str(item).strip()
+    if text.isdigit():
+        return int(text) if int(text) in valid else None
+    wanted = text.casefold()
+    for index, cat in enumerate(names):
+        if wanted in (cat["name"].casefold(), cat["short"].casefold()):
+            return index
+    return None
+
+
+def _scope(ctx: Ctx, product: Product, comparison: Comparison, rows: list | None, categories: list | None) -> list[Row]:
+    every = ctx.db.scalars(select(Row).where(Row.product_id == product.id).order_by(Row.position, Row.id)).all()
+    if rows:
+        wanted = {_plain(str(value), "row:") for value in rows}
+        found = [row for row in every if row.id in wanted]
+        missing = sorted(wanted - {row.id for row in found})
+        if missing:
+            raise CommandError(f"{product.name} has no capability {', '.join(missing)}", 422)
+        return found
+    if categories:
+        names = scores.categories(comparison)
+        valid = set(range(len(names))) | {row.cat for row in every}
+        chosen: set[int] = set()
+        unknown: list[str] = []
+        for value in categories:
+            index = _category(value, names, valid)
+            if index is None:
+                unknown.append(str(value))
+            else:
+                chosen.add(index)
+        if unknown:
+            raise CommandError(f"{product.name} has no category {', '.join(unknown)}", 422)
+        return [row for row in every if row.scored and row.cat in chosen]
+    return [row for row in every if row.scored]
+
+
+def _rows_done(ctx: Ctx, session_id: int) -> int:
+    return int(ctx.db.scalar(select(func.count(Result.id)).where(Result.session_id == session_id, Result.observed != "skip")) or 0)
+
+
+def _attachments(ctx: Ctx, account: Account, ids: list) -> list[int]:
+    clean: list[int] = []
+    for value in ids:
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise CommandError("attachments takes attachment ids returned by POST /api/attachments", 422)
+        if value not in clean:
+            clean.append(value)
+    if len(clean) > 10:
+        raise CommandError("Attach at most 10 files to one result", 422)
+    if clean:
+        owned = set(ctx.db.scalars(select(Attachment.id).where(Attachment.id.in_(clean), Attachment.account_id == account.id)).all())
+        foreign = [value for value in clean if value not in owned]
+        if foreign:
+            raise CommandError(f"Attachment {foreign[0]} is not one of your uploads", 422)
+    return clean
+
+
+def _cap(text: str) -> str:
+    raw = text.encode("utf-8")
+    return text if len(raw) <= TRANSCRIPT_CAP else raw[:TRANSCRIPT_CAP].decode("utf-8", errors="ignore")
+
+
+@command("sessions.start", "Start testing an app release",
+         {"product": {"type": "string", "required": True, "maxLength": 40, "description": "App id, for example formvis"},
+          "release": {"type": "string", "maxLength": 40, "description": "The installed version; defaults to the app's current release"},
+          "environment": {"type": "object", "description": "{os, os_version, hardware, notes} describing the machine you test on"},
+          "mode": {"type": "string", "enum": list(MODES), "description": "manual for a person, agent for a coding agent run"},
+          "agent": {"type": "object", "description": "{client, model} of the agent doing the run"},
+          "rows": {"type": "array", "items": {"type": "string"}, "description": "Only these capability row ids"},
+          "categories": {"type": "array", "items": {"type": "string"}, "description": "Only scored capabilities in these categories, by name or index"}},
+         role="tester", scope="test", tool="start_test_session", rate="20/hour",
+         when="Use before you test an app release to open a session listing the capabilities to check; it resumes your open session for the same release instead of starting another.")
+def sessions_start(ctx: Ctx, product: str, release: str | None = None, environment: dict | None = None, mode: str | None = None,
+                   agent: dict | None = None, rows: list | None = None, categories: list | None = None) -> dict:
+    account = ctx.require("tester")
+    item = _product(ctx, product)
+    comparison = scores.comparison_of(ctx.db, item.id)
+    if comparison is None:
+        raise CommandError(f"{item.name} has no comparison yet, so there is nothing to test", 422)
+    version = _release(release) or _release(item.release_version) or _release(comparison.tested_version)
+    if version is None:
+        raise CommandError(f"Name the {item.name} release you have installed", 422)
+    chosen = mode or ("agent" if ctx.via == "mcp" else "manual")
+    existing = ctx.db.scalars(select(TestSession).where(
+        TestSession.account_id == account.id, TestSession.product_id == item.id, TestSession.release == version,
+        TestSession.status == "open").order_by(TestSession.id.desc())).first()
+    if existing is not None:
+        if existing.mode != chosen:
+            raise CommandError(f"You already have an open {existing.mode} session ({existing.id}) for {item.name} {version}; finish or abandon it first", 409)
+        return dto.session_detail(ctx.db, existing)
+    scope = _scope(ctx, item, comparison, rows, categories)
+    if not scope:
+        raise CommandError(f"No {item.name} capabilities match that scope", 422)
+    session = TestSession(account_id=account.id, product_id=item.id, release=version, environment=_environment(environment), mode=chosen,
+                          agent=_agent(ctx, agent) if chosen == "agent" else {}, status="open", scope=[row.id for row in scope],
+                          rows_total=len(scope), rows_done=0)
+    ctx.db.add(session)
+    ctx.db.flush()
+    ctx.emit("session", id=session.id, product=item.id, action="started", rows_done=0)
+    return dto.session_detail(ctx.db, session)
+
+
+@command("sessions.get", "Show a test session", {"session": {"type": "integer", "required": True, "description": "Session id"}},
+         mutates=False, tool="get_test_session",
+         when="Use to see a test session's capabilities, what has been recorded so far and which capabilities are still untested.")
+def sessions_get(ctx: Ctx, session: int) -> dict:
+    return dto.session_detail(ctx.db, _session(ctx, session))
+
+
+@command("sessions.list", "List test sessions",
+         {"product": {"type": "string", "maxLength": 40, "description": "Only sessions for this app"},
+          "account": {"type": "string", "maxLength": 40, "description": "Only sessions by this handle"},
+          "mine": {"type": "boolean", "description": "Only your own sessions"},
+          "status": {"type": "string", "enum": list(STATUSES)},
+          "cursor": {"type": "integer", "description": "The next value from the previous page"},
+          "limit": {"type": "integer", "description": "Page size, 1 to 100"}},
+         mutates=False, tool="list_test_sessions",
+         when="Use to find your open sessions to resume (mine true) or to see who tested an app or release recently.")
+def sessions_list(ctx: Ctx, product: str | None = None, account: str | None = None, mine: bool | None = None, status: str | None = None,
+                  cursor: int | None = None, limit: int | None = None) -> dict:
+    query = select(TestSession)
+    if mine:
+        if ctx.account is None:
+            return {"items": [], "next": None, "total": 0}
+        query = query.where(TestSession.account_id == ctx.account.id)
+    if account:
+        handle = _plain(account, "@").lower()
+        who = ctx.db.scalars(select(Account).where(func.lower(Account.handle) == handle)).one_or_none()
+        if who is None:
+            raise CommandError(f"There is no account called {handle}", 404)
+        query = query.where(TestSession.account_id == who.id)
+    if product:
+        query = query.where(TestSession.product_id == _plain(product, "product:"))
+    if status:
+        query = query.where(TestSession.status == status)
+    total = int(ctx.db.scalar(select(func.count()).select_from(query.subquery())) or 0)
+    size = clamp(limit, 1, 100, 20)
+    if cursor:
+        query = query.where(TestSession.id < cursor)
+    items = list(ctx.db.scalars(query.order_by(TestSession.id.desc()).limit(size + 1)).all())
+    more = len(items) > size
+    items = items[:size]
+    return {"items": dto.sessions(ctx.db, items), "next": items[-1].id if more and items else None, "total": total}
+
+
+@command("sessions.record", "Record what you observed for one capability",
+         {"session": {"type": "integer", "required": True, "description": "Session id from start_test_session"},
+          "row": {"type": "string", "required": True, "maxLength": 60, "description": "Capability row id from the session, for example formvis.r001"},
+          "observed": {"type": "string", "required": True, "enum": list(OBSERVED),
+                       "description": "works, partial, broken, missing, or skip when you could not test it"},
+          "note": {"type": "string", "maxLength": 4000, "description": "Concrete evidence: what you did and what happened"},
+          "attachments": {"type": "array", "items": {"type": "integer"}, "description": "Ids of files you uploaded with POST /api/attachments"}},
+         role="tester", scope="test", tool="record_result", rate="1200/hour",
+         when="Use after you exercised one capability in the app and observed whether it works, partly works, is broken or is missing; put the concrete evidence in note.")
+def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str | None = None, attachments: list | None = None) -> dict:
+    account, item = _own_open(ctx, session)
+    row_id = _plain(row, "row:")
+    if row_id not in (item.scope or []):
+        raise CommandError("That capability is not part of this session", 422)
+    _row(ctx, row_id)
+    files = _attachments(ctx, account, attachments) if attachments is not None else None
+    result = ctx.db.scalars(select(Result).where(Result.session_id == item.id, Result.row_id == row_id)).one_or_none()
+    if result is None:
+        result = Result(session_id=item.id, row_id=row_id, product_id=item.product_id, release=item.release, account_id=account.id,
+                        observed=observed, note=(note or "").strip(), attachments=files or [], created_at=now(), updated_at=now())
+        ctx.db.add(result)
+    else:
+        result.observed = observed
+        if note is not None:
+            result.note = note.strip()
+        if files is not None:
+            result.attachments = files
+        result.updated_at = now()
+    ctx.db.flush()
+    item.rows_done = _rows_done(ctx, item.id)
+    hooks.fire("result.recorded", ctx, result=result)
+    verification = verify.refresh(ctx, row_id, item.release)
+    ctx.emit("session", id=item.id, product=item.product_id, action="recorded", rows_done=item.rows_done)
+    accounts = accounts_by_ids(ctx.db, {account.id})
+    return {"result": dto.result_dto(result, accounts), "verification": dto.verification_dto(verification), "session": dto.session_dto(item, accounts)}
+
+
+@command("sessions.finish", "Finish a test session",
+         {"session": {"type": "integer", "required": True, "description": "Session id"},
+          "transcript": {"type": "string", "description": "Agents: the full log of the run (kept up to 200 KB); agent results count only with it"},
+          "summary": {"type": "string", "maxLength": 2000, "description": "A few sentences on how the run went"}},
+         role="tester", scope="test", tool="finish_test_session",
+         when="Use when you have recorded every capability you could test; agents must attach the transcript of the run so their results can count.")
+def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summary: str | None = None) -> dict:
+    account, item = _own_open(ctx, session)
+    text = _cap(transcript or "")
+    item.transcript = text
+    item.transcript_sha256 = hashlib.sha256(text.encode("utf-8")).hexdigest() if text.strip() else None
+    item.summary = (summary or "").strip()
+    item.status = "finished"
+    item.finished_at = now()
+    ctx.db.flush()
+    results = list(ctx.db.scalars(select(Result).where(Result.session_id == item.id)).all())
+    rows = {row.id: row for row in ctx.db.scalars(select(Row).where(Row.id.in_([r.row_id for r in results])))} if results else {}
+    results.sort(key=lambda r: (rows[r.row_id].position if r.row_id in rows else 0, r.row_id))
+    key = scores.form_key(scores.comparison_of(ctx.db, item.product_id))
+    verified: list[str] = []
+    mismatches: list[dict[str, str]] = []
+    for result in results:
+        found = verify.refresh(ctx, result.row_id, item.release)
+        if found is not None and result.id in (found.supporting or []):
+            verified.append(result.row_id)
+        row = rows.get(result.row_id)
+        if row is None or result.observed not in scores.GRADE_FOR:
+            continue
+        official = scores.grade_of(row, key)
+        if official in GRADES and scores.GRADE_FOR[result.observed] != official:
+            mismatches.append({"row": row.id, "feature": row.feature, "observed": result.observed, "official": official})
+    item.rows_done = _rows_done(ctx, item.id)
+    activity.record(relay(ctx), "session.finished", target=f"session:{item.id}", product=item.product_id,
+                    data={"rows": item.rows_done, "verified": len(verified), "release": item.release, "mode": item.mode})
+    hooks.fire("session.finished", ctx, session=item)
+    ctx.emit("session", id=item.id, product=item.product_id, action="finished", rows_done=item.rows_done)
+    return {"session": dto.session_dto(item, accounts_by_ids(ctx.db, {account.id})), "verified_rows": verified, "mismatches": mismatches}
+
+
+@command("sessions.abandon", "Abandon a test session", {"session": {"type": "integer", "required": True, "description": "Session id"}},
+         role="tester", scope="test", tool="abandon_test_session",
+         when="Use when a session was started by mistake or cannot be completed, so it stops showing as open; recorded manual results still count.")
+def sessions_abandon(ctx: Ctx, session: int) -> dict:
+    account, item = _own_open(ctx, session)
+    item.status = "abandoned"
+    item.finished_at = now()
+    ctx.emit("session", id=item.id, product=item.product_id, action="abandoned", rows_done=item.rows_done)
+    return dto.session_dto(item, accounts_by_ids(ctx.db, {account.id}))
+
+
+@command("results.for_row", "Show test results for a capability",
+         {"row": {"type": "string", "required": True, "maxLength": 60, "description": "Capability row id"},
+          "release": {"type": "string", "maxLength": 40, "description": "Defaults to the app's current release"}},
+         mutates=False, tool="get_row_results",
+         when="Use to see what testers observed for one capability on a release and whether its outcome is verified.")
+def results_for_row(ctx: Ctx, row: str, release: str | None = None) -> dict:
+    target = _row(ctx, row)
+    owner = ctx.db.get(Product, target.product_id)
+    version = _release(release) or _release(owner.release_version if owner is not None else None)
+    query = select(Result).where(Result.row_id == target.id, Result.observed != "skip")
+    if version:
+        query = query.where(Result.release == version)
+    items = list(ctx.db.scalars(query.order_by(Result.updated_at.desc(), Result.id.desc())).all())
+    latest: dict[int, Result] = {}
+    for item in items:
+        latest.setdefault(item.account_id, item)
+    tally: dict[str, int] = {}
+    for item in latest.values():
+        tally[item.observed] = tally.get(item.observed, 0) + 1
+    shown = items[:50]
+    accounts = accounts_by_ids(ctx.db, {item.account_id for item in shown})
+    found = verify.current(ctx.db, target.id, version) if version else None
+    return {"release": version, "results": [dto.result_dto(item, accounts) for item in shown], "verification": dto.verification_dto(found), "tally": tally}
+
+
+@command("verification.status", "Show community verification for an app",
+         {"product": {"type": "string", "required": True, "maxLength": 40, "description": "App id"},
+          "release": {"type": "string", "maxLength": 40, "description": "Defaults to the app's current release"}},
+         mutates=False, tool="get_verification_status",
+         when="Use to read which capabilities of an app are community-verified on a release and the resulting community parity score.")
+def verification_status(ctx: Ctx, product: str, release: str | None = None) -> dict:
+    item = _product(ctx, product)
+    version = _release(release) or _release(item.release_version)
+    rows = list(ctx.db.scalars(select(Row).where(Row.product_id == item.id)).all())
+    found = scores.verifications_for(ctx.db, item.id, version)
+    return {"product": item.id, "release": version, "rows": {rid: dto.verification_dto(v) for rid, v in sorted(found.items())},
+            "community": scores.community(rows, found)}
+
+
+@command("verification.set", "Set the verified outcome for a capability",
+         {"row": {"type": "string", "required": True, "maxLength": 60, "description": "Capability row id"},
+          "observed": {"type": "string", "required": True, "enum": OUTCOMES + ["clear"],
+                       "description": "The outcome to record as verified, or clear to remove a maintainer override"},
+          "release": {"type": "string", "maxLength": 40, "description": "Defaults to the app's current release"}},
+         role="maintainer", scope="maintain", tool="set_row_verification",
+         when="Use only as a maintainer to settle a capability's verified outcome for a release over community results, or pass clear to undo that.")
+def verification_set(ctx: Ctx, row: str, observed: str, release: str | None = None) -> dict | None:
+    ctx.require("maintainer")
+    target = _row(ctx, row)
+    owner = ctx.db.get(Product, target.product_id)
+    version = _release(release) or _release(owner.release_version if owner is not None else None)
+    if version is None:
+        raise CommandError("This app has no current release; pass the release to verify", 422)
+    return dto.verification_dto(verify.override(ctx, target, version, observed))
+
+
+@command("rankings.get", "Rank the Form apps", {"by": {"type": "string", "enum": list(scores.SORTS), "description": "Sort order, official by default"}},
+         mutates=False, tool="get_rankings",
+         when="Use to compare every Form app by official parity, community-verified parity, satisfaction, momentum or open bugs.")
+def rankings_get(ctx: Ctx, by: str | None = None) -> dict:
+    order = by or "official"
+    return {"by": order, "items": scores.rankings(ctx.db, order)}
+
+
+@command("leaderboards.rows", "List capability leaderboards",
+         {"kind": {"type": "string", "required": True, "enum": ["gaps", "broken"],
+                   "description": "gaps: missing or partial capabilities people want most; broken: capabilities most seen broken on current releases"},
+          "product": {"type": "string", "maxLength": 40, "description": "Only this app"},
+          "limit": {"type": "integer", "description": "1 to 50, 10 by default"}},
+         mutates=False, tool="get_row_leaderboard",
+         when="Use to find the most wanted missing capabilities or the capabilities most often seen broken on current releases.")
+def leaderboards_rows(ctx: Ctx, kind: str, product: str | None = None, limit: int | None = None) -> list:
+    size = clamp(limit, 1, 50, 10)
+    pid = _plain(product, "product:") or None
+    return scores.gap_rows(ctx.db, pid, size) if kind == "gaps" else scores.broken_rows(ctx.db, pid, size)
