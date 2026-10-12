@@ -1,15 +1,16 @@
 import { registerView } from '../../app/registry';
 import { events } from '../../engine/client';
-import type { OverviewDTO, ProductDTO, RankingDTO } from '../../engine/types';
+import type { ActivityDTO, OverviewDTO, PollDTO, ProductDTO, RankingDTO } from '../../engine/types';
+import { avatar } from '../../ui/badges';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { segmented } from '../../ui/fields';
-import { joinAnd, num, pct, plural, pts } from '../../ui/format';
+import { joinAnd, num, pct, plural, pts, relTime } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { markdown } from '../../ui/markdown';
 import { attachTip, chartTrack, hideTip, hue, makeTile, pendingChip, revealGate, TileFiller, tileOf, updatePendingChip, waitIndicator, type TipContent, type Track } from './bits';
 import { baselineOf, debounce, isBuilt, loadConfig, loadOverview, onComparisonChange, onOverview, optional, pendingLabel, reducedMotion, scorePct, setting } from './data';
 
-const LEDE = 'Every comparison grades its Form app row by row against the software it replaces: Full counts 1, Partial one half, None 0. The figures below are read from each comparison as published, and testers check them again on every release.';
+const LEDE = 'Every comparison grades its Form product row by row against its own baseline: Full counts 1, Partial one half, None 0. The figures below are read from each comparison as published.';
 
 type Mode = 'list' | 'rank';
 type PlotItem = { kind: 'group'; key: string; label: string; visible: boolean } | { kind: 'product'; key: string; p: ProductDTO };
@@ -72,11 +73,113 @@ function fig(): Fig {
   };
 }
 
+function hookCard(kicker: string, title: string, href: string, cta: string): { el: HTMLElement; body: HTMLElement; empty: HTMLElement } {
+  const body = h('div', { class: 'pv-hook-body' });
+  const empty = h('p', { class: 'pv-hook-empty', text: 'Nothing here yet. Be the first.', hidden: true });
+  const el = h('section', { class: 'card pv-hook' },
+    h('div', { class: 'pv-hook-head' }, h('p', { class: 'eyebrow', text: kicker }), h('h2', { class: 'section-title', text: title })),
+    body, empty,
+    h('a', { class: 'pv-hook-link', href }, cta, icon('arrow-right', 's')));
+  return { el, body, empty };
+}
+
+function mountHooks(): { el: HTMLElement; load: () => void } {
+  const top = hookCard('Leaderboard', 'Top of the rankings', '/rankings', 'Full rankings');
+  const pods = [2, 1, 3].map((place) => {
+    const name = h('span', { class: 'pv-pod-name' });
+    const score = h('span', { class: 'pv-pod-score' });
+    const sub = h('span', { class: 'pv-pod-sub' });
+    const el = h('a', { class: 'pv-pod', 'data-place': String(place), hidden: true }, h('span', { class: 'pv-pod-rank', text: String(place) }), name, score, sub);
+    return { place, el, name, score, sub };
+  });
+  const podium = h('div', { class: 'pv-podium' }, ...pods.map((p) => p.el));
+  top.body.appendChild(podium);
+
+  const feed = hookCard('Community', 'Happening now', '/pulse', 'See the pulse');
+  const feedList = h('div', { class: 'pv-feed' });
+  feed.body.appendChild(feedList);
+
+  const polls = hookCard('Polls', 'Open polls', '/polls', 'All polls');
+  const pollList = h('div', { class: 'pv-polls' });
+  polls.body.appendChild(pollList);
+
+  const el = h('section', { class: 'pv-hooks', 'aria-label': 'Community' }, top.el, feed.el, polls.el);
+
+  const loadTop = () => {
+    void optional<{ items: RankingDTO[] }>('rankings.get').then((res) => {
+      const list = (res && Array.isArray(res.items) ? res.items : []).filter((r) => r.official).sort((a, b) => a.rank - b.rank).slice(0, 3);
+      pods.forEach((pod, i) => {
+        const r = [list[1], list[0], list[2]][i];
+        show(pod.el, Boolean(r));
+        if (!r) return;
+        setAttr(pod.el, 'href', `/compare/${r.product.id}`);
+        setText(pod.name, r.product.name);
+        setText(pod.score, r.official ? `${scorePct(r.official)}%` : '');
+        setText(pod.sub, `vs ${baselineOf(r.product)}`);
+      });
+      show(top.empty, list.length === 0);
+      show(podium, list.length > 0);
+    });
+  };
+  const loadFeed = () => {
+    void optional<{ items: ActivityDTO[] }>('feed.list', { limit: 6 }).then((res) => {
+      const items = res && Array.isArray(res.items) ? res.items.slice(0, 6) : [];
+      keyed(feedList, items, {
+        key: (a) => String(a.id),
+        create: (a) => h('a', { class: 'pv-feed-item', href: a.target_url || '/pulse' }, avatar(a.actor, 'm'),
+          h('span', { class: 'pv-feed-body' }, h('span', { class: 'pv-feed-text' }), h('small', { class: 'pv-feed-time' }))),
+        update: (item, a) => {
+          setAttr(item, 'href', a.target_url || '/pulse');
+          const body = item.querySelector('.pv-feed-body');
+          setText(body?.firstElementChild, a.text);
+          setText(body?.lastElementChild, relTime(a.created_at));
+        },
+      });
+      for (const item of Array.from(feedList.children) as HTMLElement[]) {
+        const a = items.find((x) => String(x.id) === item.dataset.key);
+        const body = item.querySelector('.pv-feed-body');
+        if (a && body && !body.firstElementChild?.textContent) {
+          setText(body.firstElementChild, a.text);
+          setText(body.lastElementChild, relTime(a.created_at));
+        }
+      }
+      show(feed.empty, items.length === 0);
+    });
+  };
+  const loadPolls = () => {
+    void optional<{ items: PollDTO[] }>('polls.list', { status: 'open', limit: 2 }).then((res) => {
+      const items = res && Array.isArray(res.items) ? res.items.slice(0, 2) : [];
+      keyed(pollList, items, {
+        key: (p) => String(p.id),
+        create: (p) => h('a', { class: 'pv-poll', href: `/polls/${p.id}` }, h('span', { class: 'pv-poll-q' }), h('small', { class: 'pv-poll-meta' })),
+        update: (item, p) => {
+          setAttr(item, 'href', `/polls/${p.id}`);
+          setText(item.firstElementChild, p.question);
+          setText(item.lastElementChild, `${plural(p.ballots, 'vote')} · ${plural(p.options.length, 'choice')}`);
+        },
+      });
+      for (const item of Array.from(pollList.children) as HTMLElement[]) {
+        const p = items.find((x) => String(x.id) === item.dataset.key);
+        if (p && !item.firstElementChild?.textContent) {
+          setText(item.firstElementChild, p.question);
+          setText(item.lastElementChild, `${plural(p.ballots, 'vote')} · ${plural(p.options.length, 'choice')}`);
+        }
+      }
+      show(polls.empty, items.length === 0);
+    });
+  };
+  return { el, load: () => { loadTop(); loadFeed(); loadPolls(); } };
+}
+
 function mountOverview(root: HTMLElement): void {
-  const eyebrow = h('p', { class: 'eyebrow pv-eyebrow', text: 'Parity tracker' });
-  const head = h('header', { class: 'page-head pv-ov-head' }, eyebrow,
-    h('h1', { class: 'page-title pv-ov-title', text: 'How close each Form app is to the software it replaces' }),
-    h('p', { class: 'lede', text: LEDE }));
+  const eyebrow = h('p', { class: 'eyebrow pv-eyebrow', text: 'Parity tracker · 19 of 21 comparisons built' });
+  const head = h('header', { class: 'page-head pv-ov-head pv-hero' }, eyebrow,
+    h('h1', { class: 'page-title pv-ov-title', text: 'How close each Form product is to the software it aims to replace' }),
+    h('p', { class: 'lede', text: LEDE }),
+    h('div', { class: 'pv-cta' },
+      h('a', { class: 'btn btn-primary pv-cta-btn', href: '/test' }, 'Start testing', icon('arrow-right', 's')),
+      h('a', { class: 'btn btn-ghost pv-cta-btn', href: '/pulse' }, 'Join the community')));
+  const hooks = mountHooks();
 
   const announceBody = h('div', { class: 'pv-announce-body' });
   const announce = h('aside', { class: 'pv-announce', hidden: true, 'aria-label': 'Announcement' }, icon('info', 's'), announceBody);
@@ -250,9 +353,10 @@ function mountOverview(root: HTMLElement): void {
   const failText = h('p', { text: 'The overview could not be loaded.' });
   const retry = h('button', { class: 'btn btn-small', type: 'button', text: 'Try again' });
   const failed = h('div', { class: 'empty pv-failed', hidden: true }, failText, retry);
-  const body = h('div', { class: 'pv-ov-body pv-await', style: `--pv-expect: ${21 * 38 + 3 * 34 + 2200}px` }, announce, chart, figWrap, commits, tilesSec, pendingSec, community, failed);
+  const body = h('div', { class: 'pv-ov-body pv-await', style: `--pv-expect: ${21 * 38 + 3 * 34 + 2600}px` }, announce, chart, figWrap, hooks.el, tilesSec, commits, pendingSec, community, failed);
   const wait = waitIndicator('Loading the comparisons');
   root.appendChild(h('div', { class: 'page page-wide pv-ov' }, head, h('div', { class: 'pv-ov-stage' }, wait, body)));
+  hooks.load();
 
   const apply = (o: OverviewDTO) => {
     data = o;

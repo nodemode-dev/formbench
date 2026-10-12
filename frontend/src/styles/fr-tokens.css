@@ -1,37 +1,101 @@
+/* FormRanker palette: the owner's v3.1 tracker, mapped onto the vendored token names.
+   Dark is the base state (system dark or data-theme dark); light is :root[data-theme="light"]. */
 :root {
+  --font-ui: "Instrument Sans Variable", "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --weight-body: 400;
+  --weight-strong: 600;
+  --weight-display: 800;
+  --track-display: -0.01em;
+  --track-tight: -0.01em;
+  --track-eyebrow: 0.08em;
+
+  --ground: #121110;
+  --inset: #0e0d0c;
+  --pane: #1b1917;
+  --float: #221f1c;
+  --control: #26231f;
+  --control-hover: #302c27;
+  --control-press: #3a352f;
+  --edge: #2f2b27;
+  --edge-strong: #4a443d;
+  --grid: #2a2623;
+  --ink: #eee9e2;
+  --ink-soft: #a39a8e;
+  --ink-faint: #8a8176;
+  --on-ink: #121110;
+  --accent: #f07a2e;
+  --on-accent: #ffffff;
+  --focus: #f07a2e;
+  --fault: #f08a7c;
+  --veil: rgb(10 9 8 / 0.62);
+  --bar-veil: rgb(18 17 16 / 0.92);
+  --shadow-lift: 0 10px 26px -12px rgb(0 0 0 / 0.7);
+
   --fr-full: #6fd29b;
   --fr-part: #e7b553;
   --fr-none: #f08a7c;
-  --fr-rival: #7fa6ea;
-  --fr-gold: #f7e07a;
-  --fr-full-wash: color-mix(in srgb, var(--fr-full) 16%, transparent);
-  --fr-part-wash: color-mix(in srgb, var(--fr-part) 16%, transparent);
-  --fr-none-wash: color-mix(in srgb, var(--fr-none) 16%, transparent);
-  --fr-rival-wash: color-mix(in srgb, var(--fr-rival) 16%, transparent);
-  --fr-bar: var(--fr-gold);
-  --fr-bar-part: color-mix(in srgb, var(--fr-gold) 45%, var(--pane));
-  --fr-track: color-mix(in srgb, var(--ink) 7%, transparent);
+  --fr-rival: #6f9be0;
+  --fr-gold: var(--accent);
+  --fr-bar: #e46f26;
+  --fr-bar-part: #8a4a22;
+  --fr-full-wash: #17301f;
+  --fr-part-wash: #352a12;
+  --fr-none-wash: #3a1c18;
+  --fr-rival-wash: #1b2a42;
+  --fr-track: var(--grid);
 
-  --side-w: 232px;
-  --top-h: 56px;
+  --top-h: 60px;
   --drawer-w: min(560px, 100vw);
   --matrix-feature-w: minmax(14rem, 2.4fr);
   --matrix-lane-w: minmax(5.5rem, 1fr);
   --row-gap: var(--sp-2);
   --indent-1: calc(var(--sp-3) * 2);
+  --page-max: 1180px;
+  --shell-max: 1240px;
 }
 
 :root[data-theme="light"] {
+  --ground: #f6f4f1;
+  --inset: #efebe5;
+  --pane: #fffdfa;
+  --float: #fffdfa;
+  --control: #efe9e0;
+  --control-hover: #e6dfd4;
+  --control-press: #ddd4c7;
+  --edge: #e3ddd4;
+  --edge-strong: #c9bfb0;
+  --grid: #ebe5dc;
+  --ink: #1d1a16;
+  --ink-soft: #6f675d;
+  --ink-faint: #81796d;
+  --on-ink: #fffdfa;
+  --accent: #d9590f;
+  --focus: #d9590f;
+  --fault: #9a3b31;
+  --veil: rgb(29 26 22 / 0.4);
+  --bar-veil: rgb(246 244 241 / 0.92);
+  --shadow-lift: 0 10px 26px -14px rgb(60 40 20 / 0.35);
+
   --fr-full: #1f7a4d;
-  --fr-part: #93630a;
-  --fr-none: #b3261e;
+  --fr-part: #b07a10;
+  --fr-none: #9a3b31;
   --fr-rival: #2f5d9e;
-  --fr-gold: #a17c00;
-  --fr-bar-part: color-mix(in srgb, var(--fr-gold) 35%, var(--pane));
+  --fr-bar: #d9590f;
+  --fr-bar-part: #eda57a;
+  --fr-full-wash: #dcefe3;
+  --fr-part-wash: #f8eed6;
+  --fr-none-wash: #f6e1dd;
+  --fr-rival-wash: #dfe8f5;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { color-scheme: light; }
 }
 
 [data-product="formpdf"] { --hue: color-mix(in oklab, #ff5f8f calc(100% - var(--hue-depth)), #000); }
 [data-product="formref"] { --hue: color-mix(in oklab, #9ad1ff calc(100% - var(--hue-depth)), #000); }
 [data-product="formsculptor"] { --hue: color-mix(in oklab, #d9b38c calc(100% - var(--hue-depth)), #000); }
 [data-product="format"] { --hue: color-mix(in oklab, #f97316 calc(100% - var(--hue-depth)), #000); }
-[data-product="formranker"] { --hue: color-mix(in oklab, #f7e07a calc(100% - var(--hue-depth)), #000); }
+[data-product="formranker"] { --hue: var(--accent); }

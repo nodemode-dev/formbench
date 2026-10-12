@@ -208,8 +208,11 @@ function mountCompare(root: HTMLElement): (ctx: RouteContext) => void {
     const lanes = orderLanes(c);
     const form = formLane(lanes);
     const s = form ? c.scores[form.key] ?? c.product.official : c.product.official;
+    const against = c.baseline.name || baselineOf(c.product);
     setText(title, c.product.name);
-    setText(eyebrow, `${c.product.name} vs ${baselineOf(c.product) || c.baseline.name}`);
+    setText(document.getElementById('fr-title'), c.product.name);
+    document.title = `${c.product.name} · FormRanker`;
+    setText(eyebrow, against ? `Comparison · vs ${against}` : 'Comparison');
     setText(scorePctEl, s ? `${scorePct(s)}%` : '');
     setText(scoreSub, s ? `official, ${pts(s.pts)} of ${s.n} rows` : '');
     m.set(s ?? null);
@@ -328,7 +331,7 @@ export function registerCompare(): void {
     id: 'compare',
     path: '/compare/:product',
     nav: 'compare',
-    title: (ctx) => `Compare ${ctx.params.product ?? ''}`.trim(),
+    title: () => 'Comparison',
     mount: (root) => {
       enter = mountCompare(root);
     },

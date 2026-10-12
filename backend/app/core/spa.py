@@ -45,7 +45,7 @@ def _meta_for(route: str) -> dict[str, str]:
             found = None
         if found:
             return found
-    return {"title": "FormRanker", "description": "How close each Form app is to the software it replaces, tested and ranked by the people who use them.",
+    return {"title": "FormRanker", "description": "How close each Form product is to the software it aims to replace, tested and ranked by the people who use them.",
             "url": config.PUBLIC_URL + route}
 
 
