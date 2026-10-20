@@ -108,3 +108,12 @@ Modules never import each other. A shared widget (comments, votes, follow, ticke
 - logged: v0.1.0 · 2026-10-12
 
 The selector carries `.icon-btn` on purpose: `.icon-btn` sets `display: inline-grid` later in the file, and a bare `.nav-toggle` rule lost to it, showing the phone-only buttons on desktop.
+
+## public/favicon.svg {#public-favicon}
+
+### public/favicon.svg · the ranking mark as a podium of Form apps
+- refers-to: public/favicon.svg; ../assets/formranker_icon.png, formranker_icon_macos.png; ../assets/icon_src/
+- kind: rationale
+- logged: v0.6.1 · 2026-10-20
+
+The three flat bars become a ranking in the redrawn Form family construction, at the owner's direction: three rounded capsule bars rising like a chart, with one family gradient (blue, violet, pink, amber) travelling diagonally across the group, bounded to the capsules so the whole spectrum runs from the left capsule to the right, the family's extruded edge, a faint, heavily blurred highlight on each and light numerals 1, 2 and 3, and real Form app icons standing on them: formvis first on the tallest centre bar, format second on the left and form.md third on the right, with a warm spotlight behind the winner. Earlier drafts (podium steps with faked top faces, flat glass steps, CSS 3D blocks, and capsules each with their own vertical spectrum and a hard highlight) were rejected as off in perspective, too flat, or too hard-edged; the capsules keep every edge round. All three icons go through one antialiased squircle mask so their edges match; form.md's edge pixels were cleared first, because its source carried a light fringe from the page it was cut from. Family tile with bloom, rim and drop shadow; the group is centred from a measured render. FormRanker has no desktop build, so the favicon is the only shipped icon; because the mark contains the other apps' raster icons it wraps a 192 px PNG of the render, and assets/ keeps 1024 px full-bleed and macOS (824 px tile, 100 px margin) PNGs for a future desktop build. The ranking order and the three source icons live in assets/icon_src/ranker.py (RANK) and assets/icon_src/sources/; formvis was upscaled 4x from the FormAI launcher's 256 px copy.
