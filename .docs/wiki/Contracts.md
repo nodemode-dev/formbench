@@ -13,6 +13,7 @@ The seams every FormRanker module builds against. Backend modules register comma
 - **No self-authored tests.** No test files, harnesses or runners in the repo. Verification is done by running the app; scratch scripts live outside the repo.
 - **Tokens only.** Colours, spacing, radii and type come from `design/tokens.css` (vendored unchanged from formai_dev) and `frontend/src/styles/fr-tokens.css`.
 - **Versions** are `v*.*.*` with dots. Dependencies are pinned and license-cleared; do not add one without the orchestrator.
+- **CI.** GitHub Actions runs checks (frontend typecheck and build, backend compile and boot probe, shell syntax, an em dash and emoji scan) on main, on pull requests and on `compile_v*` branches.
 
 ## Backend
 
