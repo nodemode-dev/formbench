@@ -50,12 +50,12 @@
       "short": "Platform"
     }
   ],
-  "h1": "FormSculptor and Nomad Sculpt, measured against ZBrush",
+  "h1": "FormSculpt and Nomad Sculpt, measured against ZBrush",
   "lanes": [
     {
       "key": "m",
       "kind": "form",
-      "name": "FormSculptor"
+      "name": "FormSculpt"
     },
     {
       "key": "s",
@@ -103,7 +103,7 @@
     }
   },
   "legacy_id": "sculptor",
-  "product": "formsculptor",
+  "product": "formsculpt",
   "refs": [],
   "revision": "v3.1",
   "rows": [
@@ -128,7 +128,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r001",
+      "id": "formsculpt.r001",
       "position": 1,
       "scored": true,
       "sources": [
@@ -156,7 +156,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r002",
+      "id": "formsculpt.r002",
       "position": 2,
       "scored": true,
       "sources": []
@@ -182,7 +182,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r003",
+      "id": "formsculpt.r003",
       "position": 3,
       "scored": true,
       "sources": [
@@ -210,7 +210,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r004",
+      "id": "formsculpt.r004",
       "position": 4,
       "scored": true,
       "sources": []
@@ -236,7 +236,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r005",
+      "id": "formsculpt.r005",
       "position": 5,
       "scored": true,
       "sources": []
@@ -262,7 +262,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r006",
+      "id": "formsculpt.r006",
       "position": 6,
       "scored": true,
       "sources": [
@@ -290,7 +290,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r007",
+      "id": "formsculpt.r007",
       "position": 7,
       "scored": true,
       "sources": [
@@ -318,7 +318,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r008",
+      "id": "formsculpt.r008",
       "position": 8,
       "scored": true,
       "sources": [
@@ -347,7 +347,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r009",
+      "id": "formsculpt.r009",
       "position": 9,
       "scored": true,
       "sources": [
@@ -375,7 +375,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r010",
+      "id": "formsculpt.r010",
       "position": 10,
       "scored": true,
       "sources": [
@@ -403,7 +403,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r011",
+      "id": "formsculpt.r011",
       "position": 11,
       "scored": true,
       "sources": []
@@ -429,7 +429,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r012",
+      "id": "formsculpt.r012",
       "position": 12,
       "scored": true,
       "sources": [
@@ -457,7 +457,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r013",
+      "id": "formsculpt.r013",
       "position": 13,
       "scored": true,
       "sources": []
@@ -483,7 +483,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r014",
+      "id": "formsculpt.r014",
       "position": 14,
       "scored": true,
       "sources": [
@@ -511,7 +511,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r015",
+      "id": "formsculpt.r015",
       "position": 15,
       "scored": true,
       "sources": [
@@ -539,7 +539,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r016",
+      "id": "formsculpt.r016",
       "position": 16,
       "scored": true,
       "sources": [
@@ -567,7 +567,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r017",
+      "id": "formsculpt.r017",
       "position": 17,
       "scored": true,
       "sources": [
@@ -595,7 +595,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r018",
+      "id": "formsculpt.r018",
       "position": 18,
       "scored": true,
       "sources": []
@@ -621,7 +621,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r019",
+      "id": "formsculpt.r019",
       "position": 19,
       "scored": true,
       "sources": [
@@ -649,7 +649,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r020",
+      "id": "formsculpt.r020",
       "position": 20,
       "scored": true,
       "sources": []
@@ -675,7 +675,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r021",
+      "id": "formsculpt.r021",
       "position": 21,
       "scored": true,
       "sources": [
@@ -704,7 +704,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r022",
+      "id": "formsculpt.r022",
       "position": 22,
       "scored": true,
       "sources": [
@@ -732,7 +732,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r023",
+      "id": "formsculpt.r023",
       "position": 23,
       "scored": true,
       "sources": [
@@ -760,7 +760,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r024",
+      "id": "formsculpt.r024",
       "position": 24,
       "scored": true,
       "sources": [
@@ -788,7 +788,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r025",
+      "id": "formsculpt.r025",
       "position": 25,
       "scored": true,
       "sources": [
@@ -816,7 +816,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r026",
+      "id": "formsculpt.r026",
       "position": 26,
       "scored": true,
       "sources": [
@@ -844,7 +844,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r027",
+      "id": "formsculpt.r027",
       "position": 27,
       "scored": true,
       "sources": []
@@ -870,7 +870,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r028",
+      "id": "formsculpt.r028",
       "position": 28,
       "scored": true,
       "sources": [
@@ -898,7 +898,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r029",
+      "id": "formsculpt.r029",
       "position": 29,
       "scored": true,
       "sources": [
@@ -926,7 +926,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r030",
+      "id": "formsculpt.r030",
       "position": 30,
       "scored": true,
       "sources": [
@@ -954,7 +954,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r031",
+      "id": "formsculpt.r031",
       "position": 31,
       "scored": true,
       "sources": [
@@ -982,7 +982,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r032",
+      "id": "formsculpt.r032",
       "position": 32,
       "scored": true,
       "sources": [
@@ -1010,7 +1010,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r033",
+      "id": "formsculpt.r033",
       "position": 33,
       "scored": true,
       "sources": [
@@ -1038,7 +1038,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r034",
+      "id": "formsculpt.r034",
       "position": 34,
       "scored": true,
       "sources": [
@@ -1066,7 +1066,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r035",
+      "id": "formsculpt.r035",
       "position": 35,
       "scored": true,
       "sources": []
@@ -1092,7 +1092,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r036",
+      "id": "formsculpt.r036",
       "position": 36,
       "scored": true,
       "sources": [
@@ -1120,7 +1120,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r037",
+      "id": "formsculpt.r037",
       "position": 37,
       "scored": true,
       "sources": [
@@ -1148,7 +1148,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r038",
+      "id": "formsculpt.r038",
       "position": 38,
       "scored": true,
       "sources": [
@@ -1176,7 +1176,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r039",
+      "id": "formsculpt.r039",
       "position": 39,
       "scored": true,
       "sources": []
@@ -1202,7 +1202,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r040",
+      "id": "formsculpt.r040",
       "position": 40,
       "scored": true,
       "sources": [
@@ -1230,7 +1230,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r041",
+      "id": "formsculpt.r041",
       "position": 41,
       "scored": true,
       "sources": [
@@ -1258,7 +1258,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r042",
+      "id": "formsculpt.r042",
       "position": 42,
       "scored": true,
       "sources": [
@@ -1286,7 +1286,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r043",
+      "id": "formsculpt.r043",
       "position": 43,
       "scored": true,
       "sources": [
@@ -1314,7 +1314,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r044",
+      "id": "formsculpt.r044",
       "position": 44,
       "scored": true,
       "sources": [
@@ -1342,7 +1342,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r045",
+      "id": "formsculpt.r045",
       "position": 45,
       "scored": true,
       "sources": [
@@ -1370,7 +1370,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r046",
+      "id": "formsculpt.r046",
       "position": 46,
       "scored": true,
       "sources": [
@@ -1399,7 +1399,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r047",
+      "id": "formsculpt.r047",
       "position": 47,
       "scored": true,
       "sources": [
@@ -1427,7 +1427,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r048",
+      "id": "formsculpt.r048",
       "position": 48,
       "scored": true,
       "sources": [
@@ -1455,7 +1455,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r049",
+      "id": "formsculpt.r049",
       "position": 49,
       "scored": true,
       "sources": [
@@ -1483,7 +1483,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r050",
+      "id": "formsculpt.r050",
       "position": 50,
       "scored": true,
       "sources": [
@@ -1511,7 +1511,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r051",
+      "id": "formsculpt.r051",
       "position": 51,
       "scored": true,
       "sources": [
@@ -1539,7 +1539,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r052",
+      "id": "formsculpt.r052",
       "position": 52,
       "scored": true,
       "sources": [
@@ -1568,7 +1568,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r053",
+      "id": "formsculpt.r053",
       "position": 53,
       "scored": true,
       "sources": [
@@ -1596,7 +1596,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r054",
+      "id": "formsculpt.r054",
       "position": 54,
       "scored": true,
       "sources": [
@@ -1624,7 +1624,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r055",
+      "id": "formsculpt.r055",
       "position": 55,
       "scored": true,
       "sources": [
@@ -1652,7 +1652,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r056",
+      "id": "formsculpt.r056",
       "position": 56,
       "scored": true,
       "sources": [
@@ -1680,7 +1680,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r057",
+      "id": "formsculpt.r057",
       "position": 57,
       "scored": true,
       "sources": []
@@ -1706,7 +1706,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r058",
+      "id": "formsculpt.r058",
       "position": 58,
       "scored": true,
       "sources": [
@@ -1735,7 +1735,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r059",
+      "id": "formsculpt.r059",
       "position": 59,
       "scored": true,
       "sources": [
@@ -1764,7 +1764,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r060",
+      "id": "formsculpt.r060",
       "position": 60,
       "scored": true,
       "sources": [
@@ -1793,7 +1793,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r061",
+      "id": "formsculpt.r061",
       "position": 61,
       "scored": true,
       "sources": [
@@ -1821,7 +1821,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r062",
+      "id": "formsculpt.r062",
       "position": 62,
       "scored": true,
       "sources": [
@@ -1849,7 +1849,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r063",
+      "id": "formsculpt.r063",
       "position": 63,
       "scored": true,
       "sources": [
@@ -1877,7 +1877,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r064",
+      "id": "formsculpt.r064",
       "position": 64,
       "scored": true,
       "sources": [
@@ -1905,7 +1905,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r065",
+      "id": "formsculpt.r065",
       "position": 65,
       "scored": true,
       "sources": [
@@ -1933,7 +1933,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r066",
+      "id": "formsculpt.r066",
       "position": 66,
       "scored": true,
       "sources": [
@@ -1962,7 +1962,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r067",
+      "id": "formsculpt.r067",
       "position": 67,
       "scored": true,
       "sources": [
@@ -1990,7 +1990,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r068",
+      "id": "formsculpt.r068",
       "position": 68,
       "scored": true,
       "sources": []
@@ -2016,7 +2016,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r069",
+      "id": "formsculpt.r069",
       "position": 69,
       "scored": true,
       "sources": [
@@ -2044,7 +2044,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r070",
+      "id": "formsculpt.r070",
       "position": 70,
       "scored": true,
       "sources": []
@@ -2070,7 +2070,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r071",
+      "id": "formsculpt.r071",
       "position": 71,
       "scored": true,
       "sources": [
@@ -2099,7 +2099,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r072",
+      "id": "formsculpt.r072",
       "position": 72,
       "scored": true,
       "sources": [
@@ -2127,7 +2127,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r073",
+      "id": "formsculpt.r073",
       "position": 73,
       "scored": true,
       "sources": [
@@ -2155,7 +2155,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r074",
+      "id": "formsculpt.r074",
       "position": 74,
       "scored": true,
       "sources": [
@@ -2184,7 +2184,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r075",
+      "id": "formsculpt.r075",
       "position": 75,
       "scored": true,
       "sources": [
@@ -2213,7 +2213,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r076",
+      "id": "formsculpt.r076",
       "position": 76,
       "scored": true,
       "sources": [
@@ -2241,7 +2241,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r077",
+      "id": "formsculpt.r077",
       "position": 77,
       "scored": true,
       "sources": []
@@ -2267,7 +2267,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r078",
+      "id": "formsculpt.r078",
       "position": 78,
       "scored": true,
       "sources": [
@@ -2295,7 +2295,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r079",
+      "id": "formsculpt.r079",
       "position": 79,
       "scored": true,
       "sources": [
@@ -2324,7 +2324,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r080",
+      "id": "formsculpt.r080",
       "position": 80,
       "scored": true,
       "sources": [
@@ -2352,7 +2352,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r081",
+      "id": "formsculpt.r081",
       "position": 81,
       "scored": true,
       "sources": [
@@ -2380,7 +2380,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r082",
+      "id": "formsculpt.r082",
       "position": 82,
       "scored": true,
       "sources": [
@@ -2408,7 +2408,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r083",
+      "id": "formsculpt.r083",
       "position": 83,
       "scored": true,
       "sources": [
@@ -2429,7 +2429,7 @@
       "feature": "OBJ",
       "grades": {
         "m": {
-          "evidence": "Import (objects split on o and g, polygons triangulated) and export from the panel and import_mesh and export_mesh; geometry only, as formsculptor has no UVs or groups yet (fsc-io formats.rs).",
+          "evidence": "Import (objects split on o and g, polygons triangulated) and export from the panel and import_mesh and export_mesh; geometry only, as formsculpt has no UVs or groups yet (fsc-io formats.rs).",
           "grade": "full"
         },
         "s": {
@@ -2437,7 +2437,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r084",
+      "id": "formsculpt.r084",
       "position": 84,
       "scored": true,
       "sources": [
@@ -2465,7 +2465,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r085",
+      "id": "formsculpt.r085",
       "position": 85,
       "scored": true,
       "sources": [
@@ -2494,7 +2494,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r086",
+      "id": "formsculpt.r086",
       "position": 86,
       "scored": true,
       "sources": [
@@ -2522,7 +2522,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r087",
+      "id": "formsculpt.r087",
       "position": 87,
       "scored": true,
       "sources": [
@@ -2550,7 +2550,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r088",
+      "id": "formsculpt.r088",
       "position": 88,
       "scored": true,
       "sources": [
@@ -2578,7 +2578,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r089",
+      "id": "formsculpt.r089",
       "position": 89,
       "scored": true,
       "sources": [
@@ -2606,7 +2606,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r090",
+      "id": "formsculpt.r090",
       "position": 90,
       "scored": true,
       "sources": [
@@ -2635,7 +2635,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r091",
+      "id": "formsculpt.r091",
       "position": 91,
       "scored": true,
       "sources": [
@@ -2663,7 +2663,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r092",
+      "id": "formsculpt.r092",
       "position": 92,
       "scored": true,
       "sources": [
@@ -2685,7 +2685,7 @@
       "feature": "Scripting",
       "grades": {
         "m": {
-          "evidence": "Python scripting: ./formsculptor script runs a file with fsc.call(command, **args) over every registry command, on the running engine (the window follows) or its own; the same 84 commands are MCP tools for Claude Code, Codex and Cursor (setup/run_script.py, backend scripting.py).",
+          "evidence": "Python scripting: ./formsculpt script runs a file with fsc.call(command, **args) over every registry command, on the running engine (the window follows) or its own; the same 84 commands are MCP tools for Claude Code, Codex and Cursor (setup/run_script.py, backend scripting.py).",
           "grade": "full"
         },
         "s": {
@@ -2693,7 +2693,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r093",
+      "id": "formsculpt.r093",
       "position": 93,
       "scored": true,
       "sources": [
@@ -2714,7 +2714,7 @@
       "feature": "Plugin system",
       "grades": {
         "m": {
-          "evidence": "Python plugins in plugins/ or ~/.formsculptor/plugins with run(fsc, args), listed and run from the window or the service; they declare fields the window draws (PARAMS) and can be surface tools that get the clicked point (CLICK), and drive every registry command (backend scripting.py, routers/plugins.py).",
+          "evidence": "Python plugins in plugins/ or ~/.formsculpt/plugins with run(fsc, args), listed and run from the window or the service; they declare fields the window draws (PARAMS) and can be surface tools that get the clicked point (CLICK), and drive every registry command (backend scripting.py, routers/plugins.py).",
           "grade": "full"
         },
         "s": {
@@ -2722,7 +2722,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r094",
+      "id": "formsculpt.r094",
       "position": 94,
       "scored": true,
       "sources": [
@@ -2750,7 +2750,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r095",
+      "id": "formsculpt.r095",
       "position": 95,
       "scored": true,
       "sources": [
@@ -2779,7 +2779,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r096",
+      "id": "formsculpt.r096",
       "position": 96,
       "scored": true,
       "sources": [
@@ -2807,7 +2807,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r097",
+      "id": "formsculpt.r097",
       "position": 97,
       "scored": true,
       "sources": [
@@ -2836,7 +2836,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r098",
+      "id": "formsculpt.r098",
       "position": 98,
       "scored": false,
       "sources": [
@@ -2864,7 +2864,7 @@
           "grade": "none"
         }
       },
-      "id": "formsculptor.r099",
+      "id": "formsculpt.r099",
       "position": 99,
       "scored": false,
       "sources": [
@@ -2893,7 +2893,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r100",
+      "id": "formsculpt.r100",
       "position": 100,
       "scored": false,
       "sources": [
@@ -2921,7 +2921,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r101",
+      "id": "formsculpt.r101",
       "position": 101,
       "scored": false,
       "sources": [
@@ -2949,7 +2949,7 @@
           "grade": "full"
         }
       },
-      "id": "formsculptor.r102",
+      "id": "formsculpt.r102",
       "position": 102,
       "scored": false,
       "sources": [
@@ -2977,7 +2977,7 @@
           "grade": "partial"
         }
       },
-      "id": "formsculptor.r103",
+      "id": "formsculpt.r103",
       "position": 103,
       "scored": false,
       "sources": [
@@ -2991,13 +2991,13 @@
       "name": "ZBrush",
       "note": "verified baseline"
     },
-    "h1": "FormSculptor and Nomad Sculpt, measured against ZBrush",
+    "h1": "FormSculpt and Nomad Sculpt, measured against ZBrush",
     "rows": [
       {
         "full": 90,
         "key": "m",
         "n": 97,
-        "name": "FormSculptor",
+        "name": "FormSculpt",
         "none": 0,
         "partial": 7,
         "pts": 93.5
@@ -3017,7 +3017,7 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "FormSculptor is graded at every release, so its column is honest about how far it has to go. FormSculptor was traced in its own tree at 0.31.0, which adds posing by the skeleton with automatic weights and fiber grooming, and rebuilt desktop bundles; 0.30.0 added a guided quad remesh, a chamfer or round bevel on chosen edges, planar clips and slices, ZSphere-style joint editing, single UV point moves, the Substance round trip, and lights, depth of field and passes in the path render. ZBrush and Nomad Sculpt are closed, so their sides come from Maxon's own pages and help navigation, the Nomad Sculpt manual, store listings and named-editor trade press, all fetched on October 11, 2026 under a no-memory rule. Maxon's help pages returned their navigation but not their body text, so many ZBrush rows rest on a page title alone and are marked so. Prices, downloads and user counts play no part in any grade.",
+      "text": "FormSculpt is graded at every release, so its column is honest about how far it has to go. FormSculpt was traced in its own tree at 0.31.0, which adds posing by the skeleton with automatic weights and fiber grooming, and rebuilt desktop bundles; 0.30.0 added a guided quad remesh, a chamfer or round bevel on chosen edges, planar clips and slices, ZSphere-style joint editing, single UV point moves, the Substance round trip, and lights, depth of field and passes in the path render. ZBrush and Nomad Sculpt are closed, so their sides come from Maxon's own pages and help navigation, the Nomad Sculpt manual, store listings and named-editor trade press, all fetched on October 11, 2026 under a no-memory rule. Maxon's help pages returned their navigation but not their body text, so many ZBrush rows rest on a page title alone and are marked so. Prices, downloads and user counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
@@ -3025,7 +3025,7 @@
       "items": [
         {
           "body": "v0.31.0 at f9ea5ed, 12 October 2026, Apache-2.0, a Rust engine workspace, a vanilla TypeScript client and a FastAPI service in a Tauri 2 shell",
-          "heading": "FormSculptor"
+          "heading": "FormSculpt"
         },
         {
           "body": "2.9.24, August 2026, closed source, one-time purchase per platform, Windows, macOS, iPhone, iPad and Android",
@@ -3044,7 +3044,7 @@
       "items": [
         {
           "body": "0.31.0 adds a rig from the skeleton and fiber grooming, 93.5 of 97, and rebuilds the Linux desktop bundles now the 95 percent line is passed. 0.30.0 closed the partials it could close in one pass: guided quads, a bevel on chosen edges, planar clips, joint editing, UV point moves, the Substance round trip and a fuller renderer, reaching 92.5 of 97. 0.29.0 took on the former non-goals: cloth draping, posing, grown fibers and a path-traced render, with manual retopology, edge loops and bridges and a Substance Painter package. 0.28.0 made booleans exact, with a Live boolean preview in the window. 0.27.0 built the engine to WebAssembly, so the window sculpts, paints, remeshes and saves with no service behind it, and reads and writes USD as text. 0.26.0 added opacity and emissive paint channels through the viewport, GLB and bakes, and UV editing: seams along face groups, a layout view, and islands moved, turned, scaled and packed. 0.25.0 added ZBrush-style dynamic subdivision as a smooth preview and a conformal unwrap. 0.24.0 added binary FBX import and export checked against assimp, subsurface scattering with real thickness and refractive transmission, and a 3D mouse. 0.23.0 closed rows toward the owner's bar of 95 percent before compiled apps: a volumetric bevel for convex and concave edges, editable tubes and lathes, a two-way file bridge, and plugin fields and tools. 0.22.0 opened the phase that follows parity: the Linux AppImage, deb and rpm rebuilt and launched on their own bundled engine, and 41 tests (21 engine, 10 service, 10 window checks) that hold the behaviour the grades rest on. 0.21.0 passed the 80 percent mark with an insert brush that strings copies along a stroke, face groups by paint and UV and a group brush, a keyframed timeline of camera moves and layer morphs, an undo history movie, and glTF read and written with its .bin beside it. 0.20.0 added vector displacement stamps that overhang (built in or captured from a sculpted plane), solid 3D text and extruded vector outlines, booleans with a filleted seam that fuse parts, and lasso cuts and trims straight through an object; it also fixes cube and plane primitives that had been wound inward. 0.19.0 added shadow-box solids from front, side and top outlines, mirror and curve arrays, linked copies, and a panel that folds, moves and pins any button to the tool rail; 0.18.0 images projected from the view or tiled triplanar into paint, reference image planes, Python scripting and plugins; 0.17.0 a movable key light casting soft shadows with up to three added lights, a ground shadow catcher, a noise editor (value, ridged, turbulence, cells and tiled alpha noise) and primitives that stay editable until changed; 0.16.0 an on-canvas transform gizmo, lattice deformation, two-finger pan and pinch zoom, and pen tilt turning the brush alpha; 0.15.0 image-based lighting from four built-in environments or a loaded .hdr, with rotation, exposure, tone mapping and an optional background, and post effects (ambient occlusion, bloom, depth of field, vignette, grain); 0.14.0 paint layers over a base, each with a blend mode, opacity and visibility, painted by brush, fill and smudge, reordered, merged down or flattened and saved in projects; 0.13.0 curve strokes drawn on the surface with handles to drag before any brush runs along them, spray strokes, drag dot, a drawn falloff curve and a pen pressure curve for strength or size; 0.12.0 alphas on every brush (seven built in, any PNG loaded) upright, turned or rolled along the stroke, a drag stamp, a smudge brush for paint, image matcaps with shading per object, and custom hotkeys over the registry keys; 0.11.0 face groups (automatic by angle or parts, from the mask) shown in colour and used to mask and to hide faces, hidden faces that strokes and picks pass through, arrays, insert mesh, one-level folders, trackball rotation, a see-through reference image, sharp-border subdivision and turntable recording; 0.10.0 five brushes, masks by shape, topology, cavity and colour, hide and isolate, align and distribute, view controls and an undo history list; 0.9.0 the desktop build, Send to NodeMode and get_view; earlier, the skeleton tool, quad remesh, UVs and bakes, vertex paint, file formats, booleans, layers, multiresolution, dynamic topology and an MCP server whose 116 tools work with or without the window. Still missing: edge loops, bevels on chosen edges and HD geometry.",
-          "heading": "FormSculptor: brushes, topology and agents"
+          "heading": "FormSculpt: brushes, topology and agents"
         },
         {
           "body": "Its manual documents a full brush set, dynamic topology, multiresolution, voxel and quad remeshing, layers, PBR paint and a post-process stack, on phones as well as desktops. What it lacks is ZBrush's modeling and production side: no polygon modeling, no ZSpheres, no renderer beyond the viewport, no scripting found.",
@@ -3057,19 +3057,19 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "The previous edition graded FormSculptor 0.30.0 at 92.5 of 97. The changes below are FormSculptor's own, from 0.30.0 to 0.31.0; ZBrush and Nomad Sculpt were not re-read, and rows that moved are marked in the matrix.",
-      "title": "What changed in FormSculptor since v0.30.0"
+      "text": "The previous edition graded FormSculpt 0.30.0 at 92.5 of 97. The changes below are FormSculpt's own, from 0.30.0 to 0.31.0; ZBrush and Nomad Sculpt were not re-read, and rows that moved are marked in the matrix.",
+      "title": "What changed in FormSculpt since v0.30.0"
     },
     {
       "id": "parity",
       "shape": "text",
-      "text": "Full means implemented and wired from the interface through to the mesh or the file. Partial means present but narrower than ZBrush's, or not reachable. None means nothing was found: for Nomad Sculpt, that its manual pages fetched do not show it. File names are where each FormSculptor trace ended. The six platform rows are shown but not scored, and what ZBrush does not have (agent control, a web build, an open licence) is listed further down instead.",
+      "text": "Full means implemented and wired from the interface through to the mesh or the file. Partial means present but narrower than ZBrush's, or not reachable. None means nothing was found: for Nomad Sculpt, that its manual pages fetched do not show it. File names are where each FormSculpt trace ended. The six platform rows are shown but not scored, and what ZBrush does not have (agent control, a web build, an open licence) is listed further down instead.",
       "title": "Parity with ZBrush, line by line"
     },
     {
       "columns": [
         "Area",
-        "FormSculptor",
+        "FormSculpt",
         "Nomad Sculpt",
         "ZBrush"
       ],
@@ -3100,7 +3100,7 @@
     {
       "id": "claims",
       "shape": "text",
-      "text": "Claims from the vendors, the stores, the press and FormSculptor's own plan, checked against each other and against the code. FormSculptor is held to the same test as the others.",
+      "text": "Claims from the vendors, the stores, the press and FormSculpt's own plan, checked against each other and against the code. FormSculpt is held to the same test as the others.",
       "title": "Claims that did not hold up"
     },
     {
@@ -3108,7 +3108,7 @@
       "items": [
         {
           "body": "From 0.2.0 to 0.26.0 the WASM engine was a plan: the build machine could not fetch the wasm32 target. At 0.27.0 the engine builds to a 2.4 MB WebAssembly module (fsc-wasm) by compiling the standard library from source, and the window runs on it whenever no engine service answers, with no request to the service at all; the service remains for agents, plugins, autosave and the bridge. The module has no threads, so heavy operations run single-threaded in the page.",
-          "heading": "FormSculptor: the WASM engine landed at 0.27.0",
+          "heading": "FormSculpt: the WASM engine landed at 0.27.0",
           "meta": "native/crates/fsc-wasm; frontend/src/engine/wasm.ts"
         },
         {
@@ -3144,7 +3144,7 @@
       "id": "zbrush",
       "items": [
         {
-          "body": "ZModeler's edge, polygon and curve actions, bevels and panel loops. Nomad has no polygon editing tool; FormSculptor's arrives in Phase 8.",
+          "body": "ZModeler's edge, polygon and curve actions, bevels and panel loops. Nomad has no polygon editing tool; FormSculpt's arrives in Phase 8.",
           "heading": "Polygon modeling",
           "meta": "Sources: ZZM, CG0"
         },
@@ -3159,12 +3159,12 @@
           "meta": "Sources: ZNAV, Z1"
         },
         {
-          "body": "FiberMesh and groom brushes, cloth simulation, rigging and Proxy Pose. Out of FormSculptor's first plan; not found in Nomad's manual.",
+          "body": "FiberMesh and groom brushes, cloth simulation, rigging and Proxy Pose. Out of FormSculpt's first plan; not found in Nomad's manual.",
           "heading": "Hair, cloth and posing",
           "meta": "Sources: ZNAV"
         },
         {
-          "body": "ZScript, Python from 2026.0 and a plugin palette. FormSculptor's agent registry is a different answer to the same need.",
+          "body": "ZScript, Python from 2026.0 and a plugin palette. FormSculpt's agent registry is a different answer to the same need.",
           "heading": "Scripting and plugins",
           "meta": "Sources: ZZS, CG0"
         },
@@ -3180,8 +3180,8 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormSculptor v0.31.0 against ZBrush 2026.2.1 and Nomad Sculpt 2.9.24. High means a gap that stops FormSculptor standing in for either; medium, a capability someone would look for within a week; low, polish or production extras. Every open item names the DEV_PLAN phase or the place in the tree where it starts.",
-      "title": "Where FormSculptor can improve"
+      "text": "Scored for FormSculpt v0.31.0 against ZBrush 2026.2.1 and Nomad Sculpt 2.9.24. High means a gap that stops FormSculpt standing in for either; medium, a capability someone would look for within a week; low, polish or production extras. Every open item names the DEV_PLAN phase or the place in the tree where it starts.",
+      "title": "Where FormSculpt can improve"
     },
     {
       "id": "improve-imp-done",
@@ -3214,7 +3214,7 @@
         {
           "body": "13 tools over MCP from the engine's registry, consent in the window, agents sync and install.",
           "heading": "The MCP server and the modeling skill (0.3.0)",
-          "meta": "Closed · backend/app/routers/mcp.py; .claude/skills/formsculptor-modeling"
+          "meta": "Closed · backend/app/routers/mcp.py; .claude/skills/formsculpt-modeling"
         },
         {
           "body": "Dynamic topology, Loop subdivision, watertight voxel remesh, quadric decimation, hole filling and a mesh check.",
@@ -3373,7 +3373,7 @@
         }
       ],
       "shape": "list",
-      "title": "Where FormSculptor can improve · Landed by v0.31.0"
+      "title": "Where FormSculpt can improve · Landed by v0.31.0"
     },
     {
       "id": "improve-imp-ps",
@@ -3420,7 +3420,7 @@
         }
       ],
       "shape": "list",
-      "title": "Where FormSculptor can improve · Missing against ZBrush"
+      "title": "Where FormSculpt can improve · Missing against ZBrush"
     },
     {
       "id": "improve-imp-s",
@@ -3431,13 +3431,13 @@
           "meta": "High · Phases 2 to 5"
         },
         {
-          "body": "Nomad runs on iPhone and Android; FormSculptor's web build may reach them later, unplanned.",
+          "body": "Nomad runs on iPhone and Android; FormSculpt's web build may reach them later, unplanned.",
           "heading": "Phones",
           "meta": "Low"
         }
       ],
       "shape": "list",
-      "title": "Where FormSculptor can improve · Missing against Nomad Sculpt"
+      "title": "Where FormSculpt can improve · Missing against Nomad Sculpt"
     },
     {
       "id": "improve-imp-ch",
@@ -3445,11 +3445,11 @@
         {
           "body": "The 0.1.0 icon is a simple drawn bust.",
           "heading": "A designed app icon",
-          "meta": "Low · assets/formsculptor_icon.png"
+          "meta": "Low · assets/formsculpt_icon.png"
         }
       ],
       "shape": "list",
-      "title": "Where FormSculptor can improve · Should change"
+      "title": "Where FormSculpt can improve · Should change"
     },
     {
       "id": "improve-imp-add",
@@ -3461,18 +3461,18 @@
         }
       ],
       "shape": "list",
-      "title": "Where FormSculptor can improve · Should be added"
+      "title": "Where FormSculpt can improve · Should be added"
     },
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormSculptor v0.31.0 (f9ea5ed) was read from its own tree and its test suites run (51 engine tests through the command registry, the browser engine's 14 checks in Node, 18 service tests, a 10-check window smoke run, all passing; its FBX files were also read and written by assimp 5): the engine workspace in native/ (eight crates, 116 registered commands), the PyO3 module, the FastAPI service with its stroke socket and MCP server, the viewport and the Tauri shell. Its topology commands were run on every primitive and checked for watertightness, its level stack for exact round trips, undo and redo, its booleans for watertightness and inclusion-exclusion volumes, its project file for a byte-identical reopen, its paint through levels, dyntopo, remesh, booleans and export, its baked GLB in the Khronos validator and in three.js its EXR in OpenEXR, and its quad remesh, extract, extrude and inset for watertightness, and every format for a triangle-exact round trip, with the GLB checked by the Khronos validator; it was driven in Chromium on SwiftShader WebGL2 (dyntopo with screen detail, draw, clay, mask and grab strokes, divide, level steps, rebuild lower, remesh, decimate, duplicate, union, bend, a layer at 50 percent, STL import, print check, save, export and open, paint strokes in matcap and PBR shading, unwrap, bake and map download, quad remesh, project, extract and extrude, undo) at 4x CPU with layout shift 0, and through its MCP server with and without a window. Rows are graded from that code, not from the plan.\n\nZBrush. Every ZBrush fact was fetched on October 11, 2026: Maxon's product, what's new, iPad and supported-formats pages, its release notes, and its help site, whose pages returned their navigation tree and meta description but not body text. A feature confirmed only by a help page's title is marked as such; a capability no fetched Maxon source confirmed is marked not confirmed rather than absent. CG Channel (Jim Thacker) is the independent source for versions and new features.\n\nNomad Sculpt. Graded from its official manual (tools, topology, files, stroke, symmetry, layers, painting, shading, scene, camera, history, settings, materials, post-process), its home page and its store listings, with 80.lv and CGWorld for 2.9.24. Store snapshots looked stale (2.8, December 2025) and the 2.9.24 date differs between the two trade sources.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category. Rows are ZBrush's capabilities, so anything ZBrush lacks cannot raise a score and appears in its own table. Wikis, forums, Reddit, blogs and AI summaries were excluded.",
+      "text": "Code tracing. FormSculpt v0.31.0 (f9ea5ed) was read from its own tree and its test suites run (51 engine tests through the command registry, the browser engine's 14 checks in Node, 18 service tests, a 10-check window smoke run, all passing; its FBX files were also read and written by assimp 5): the engine workspace in native/ (eight crates, 116 registered commands), the PyO3 module, the FastAPI service with its stroke socket and MCP server, the viewport and the Tauri shell. Its topology commands were run on every primitive and checked for watertightness, its level stack for exact round trips, undo and redo, its booleans for watertightness and inclusion-exclusion volumes, its project file for a byte-identical reopen, its paint through levels, dyntopo, remesh, booleans and export, its baked GLB in the Khronos validator and in three.js its EXR in OpenEXR, and its quad remesh, extract, extrude and inset for watertightness, and every format for a triangle-exact round trip, with the GLB checked by the Khronos validator; it was driven in Chromium on SwiftShader WebGL2 (dyntopo with screen detail, draw, clay, mask and grab strokes, divide, level steps, rebuild lower, remesh, decimate, duplicate, union, bend, a layer at 50 percent, STL import, print check, save, export and open, paint strokes in matcap and PBR shading, unwrap, bake and map download, quad remesh, project, extract and extrude, undo) at 4x CPU with layout shift 0, and through its MCP server with and without a window. Rows are graded from that code, not from the plan.\n\nZBrush. Every ZBrush fact was fetched on October 11, 2026: Maxon's product, what's new, iPad and supported-formats pages, its release notes, and its help site, whose pages returned their navigation tree and meta description but not body text. A feature confirmed only by a help page's title is marked as such; a capability no fetched Maxon source confirmed is marked not confirmed rather than absent. CG Channel (Jim Thacker) is the independent source for versions and new features.\n\nNomad Sculpt. Graded from its official manual (tools, topology, files, stroke, symmetry, layers, painting, shading, scene, camera, history, settings, materials, post-process), its home page and its store listings, with 80.lv and CGWorld for 2.9.24. Store snapshots looked stale (2.8, December 2025) and the 2.9.24 date differs between the two trade sources.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category. Rows are ZBrush's capabilities, so anything ZBrush lacks cannot raise a score and appears in its own table. Wikis, forums, Reddit, blogs and AI summaries were excluded.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 12, 2026 from FormSculptor v0.31.0 (f9ea5ed), against ZBrush 2026.2.1 of June 17, 2026 and Nomad Sculpt 2.9.24 of August 2026.",
+      "text": "Compiled October 12, 2026 from FormSculpt v0.31.0 (f9ea5ed), against ZBrush 2026.2.1 of June 17, 2026 and Nomad Sculpt 2.9.24 of August 2026.",
       "title": "Compiled"
     }
   ],
@@ -3731,5 +3731,5 @@
     }
   ],
   "tested_version": "0.31.0",
-  "title": "FormSculptor against ZBrush"
+  "title": "FormSculpt against ZBrush"
 }

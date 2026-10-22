@@ -10,7 +10,7 @@ from app.core import config
 LEGACY_TO_ID = {
     "portal": "formai", "vis": "formvis", "lit": "formlit", "design": "formdesign", "pdf": "formpdf", "path": "formpath",
     "vfx": "formvfx", "encoder": "formencoder", "surface": "formsurface", "cut": "formcut", "wav": "formwav", "md": "formmd",
-    "dam": "formdam", "deck": "formslide", "hub": "formhub", "ref": "formref", "sculptor": "formsculptor", "web": "formweb",
+    "dam": "formdam", "deck": "formslide", "hub": "formhub", "ref": "formref", "sculptor": "formsculpt", "web": "formweb",
     "format": "format", "mcp": "formmcp", "skills": "formskill",
 }
 ID_TO_LEGACY = {v: k for k, v in LEGACY_TO_ID.items()}

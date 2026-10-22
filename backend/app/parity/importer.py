@@ -12,7 +12,7 @@ from app.parity import pages, sections, tracker
 ADDITIONS = {
     "formpdf": {"name": "FormPDF", "alt_of": "Acrobat", "kind": "pdf", "summary": "PDF reading, editing, forms and signing on your own machine."},
     "formref": {"name": "FormRef", "alt_of": "PureRef", "kind": "reference", "summary": "Reference boards for artists: collect, arrange and view images."},
-    "formsculptor": {"name": "FormSculptor", "alt_of": "ZBrush", "kind": "sculpt", "summary": "Digital sculpting and 3D modelling."},
+    "formsculpt": {"name": "FormSculpt", "alt_of": "ZBrush", "kind": "sculpt", "summary": "Digital sculpting and 3D modelling."},
     "format": {"name": "Format", "alt_of": "", "kind": "format", "summary": "The shared file formats behind the Form apps."},
     "formranker": {"name": "FormRanker", "alt_of": "", "kind": "ranker", "summary": "Open parity tracking for the Form apps, graded by testers."},
 }

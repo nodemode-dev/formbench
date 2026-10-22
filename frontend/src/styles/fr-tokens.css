@@ -96,6 +96,6 @@
 
 [data-product="formpdf"] { --hue: color-mix(in oklab, #ff5f8f calc(100% - var(--hue-depth)), #000); }
 [data-product="formref"] { --hue: color-mix(in oklab, #9ad1ff calc(100% - var(--hue-depth)), #000); }
-[data-product="formsculptor"] { --hue: color-mix(in oklab, #d9b38c calc(100% - var(--hue-depth)), #000); }
+[data-product="formsculpt"] { --hue: color-mix(in oklab, #d9b38c calc(100% - var(--hue-depth)), #000); }
 [data-product="format"] { --hue: color-mix(in oklab, #f97316 calc(100% - var(--hue-depth)), #000); }
 [data-product="formranker"] { --hue: var(--accent); }
