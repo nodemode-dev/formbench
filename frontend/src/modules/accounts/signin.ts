@@ -1,3 +1,4 @@
+import { stripBase } from '../../app/base';
 import { registerView } from '../../app/registry';
 import { navigate } from '../../app/router';
 import { postJSON, publicConfig } from '../../engine/client';
@@ -223,7 +224,7 @@ function config(): Promise<PublicConfig> {
 let dialog: DialogHandle | null = null;
 
 async function openSignIn(message: string): Promise<void> {
-  if (dialog || location.pathname === '/signin') return;
+  if (dialog || stripBase(location.pathname).replace(/\/+$/, '') === '/signin') return;
   const cfg = await config();
   if (dialog || me()) return;
   const panel = buildPanel(cfg, (m) => {

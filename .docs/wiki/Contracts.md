@@ -34,6 +34,7 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 
 - `params`: JSON-schema-ish dict per parameter (`type` string, integer, number, boolean, array, object; `required`; `enum`; `maxLength`; `description`; `items`). Unknown parameters are refused.
 - `mutates` defaults to True. `role` defaults to `visitor` for reads and `tester` for writes. Roles rank `banned < visitor < tester < verified < maintainer < admin`.
+- FormRanker is internal: a `visitor` read still needs a signed-in account, so a signed-out caller gets 401 "sign in to see FormRanker" for every command except `system.info`, `settings.get` and `account.me` (the set `SIGNED_OUT` in `app.engine.commands`). The archived v3.1 pages answer 401 the same way, and the live event stream sends a signed-out socket only its `hello`. The window sends a signed-out visitor to `/signin` before the router starts. `FR_OPEN_READ=1` turns the gate off; it stays off by default because the grades name other companies' products.
 - `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
 - `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
 - `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.

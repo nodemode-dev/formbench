@@ -81,6 +81,13 @@ CORS applies only to `/api/public/` and `/embed/`, for the origins in `FR_PUBLIC
 
 One transaction per command: the handler runs, dispatch commits, and only then are queued `ctx.emit` events published, so a window never patches toward state that rolled back. The CLI identity is an operator (admin with no account) unless `--as handle` is given.
 
+### app/engine/commands.py · internal only (0.6.3)
+- refers-to: app/engine/commands.py :: SIGNED_OUT, _authorize; app/routers/archive.py :: archive_page; app/routers/events.py :: stream
+- kind: rationale
+- logged: v0.6.3 · 2026-10-23
+
+The grades compare the Form apps row by row with named products from other companies, so FormRanker is internal (IP review decision T3 a): reads need a signed-in account. A signed-out caller may still run `system.info`, `settings.get` and `account.me`, which the sign-in page needs; everything else answers 401 "sign in to see FormRanker", which the window turns into its sign-in dialog. The archived v3.1 pages answer 401 too and are cached as private, and a signed-out event socket gets its `hello` and nothing more. `FR_OPEN_READ=1` (`config.OPEN_READ`, shown in `/api/config` as `open_read`) restores signed-out reads. Parameters are still checked before the gate, so a malformed call says what is wrong before it says to sign in.
+
 ## app/engine/discovery.py {#app-engine-discovery}
 
 ### app/engine/discovery.py · lenient imports

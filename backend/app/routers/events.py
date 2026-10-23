@@ -26,9 +26,17 @@ def _account_of(cookie: str | None) -> int | None:
 async def stream(ws: WebSocket) -> None:
     await ws.accept()
     account_id = await anyio.to_thread.run_sync(lambda: _account_of(ws.cookies.get(config.SESSION_COOKIE)))
+    hello = json.dumps({"seq": 0, "type": "hello", "version": config.describe()["version"], "signed_in": account_id is not None})
+    if account_id is None and not config.OPEN_READ:
+        try:
+            await ws.send_text(hello)
+            while True:
+                await ws.receive_text()
+        except WebSocketDisconnect:
+            return
     sub = events.subscribe(account_id)
     try:
-        await ws.send_text(json.dumps({"seq": 0, "type": "hello", "version": config.describe()["version"], "signed_in": account_id is not None}))
+        await ws.send_text(hello)
         while True:
             await ws.send_text(await sub.queue.get())
     except WebSocketDisconnect:

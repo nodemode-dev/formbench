@@ -91,6 +91,13 @@ The navigation, top bar and slot boxes are static markup so the chrome paints co
 
 Each view mounts once into its own section and is hidden, never destroyed, when another view is active. Returning to a view keeps its scroll, filters and typed input, and nothing is rebuilt. Routes are ordered by static segments so `/reports/new` beats `/reports/:id`.
 
+### src/main.ts · sign in first (0.6.3)
+- refers-to: src/main.ts :: boot; src/modules/accounts/signin.ts :: openSignIn
+- kind: rationale
+- logged: v0.6.3 · 2026-10-23
+
+FormRanker is internal, so boot waits for `account.me` and `/api/config` before starting the router. A signed-out visitor is moved to `/signin?next=<where they were going>` with `replaceState` before any view mounts, so no view mounts empty and has to be rebuilt after sign-in; signing in then navigates to `next`, which mounts that view for the first time with the session in place. With `open_read` on, boot starts the router as before. `openSignIn` compares the path without the base path, so the dialog no longer opens over the `/signin` page when FormRanker is served under `/ranker`.
+
 ## src/app/registry.ts {#src-app-registry}
 
 ### src/app/registry.ts · provide and render

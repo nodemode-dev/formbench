@@ -15,12 +15,12 @@ import '@fontsource-variable/jetbrains-mono';
     ready();
   }
 }
-import { installBase } from './app/base';
+import { installBase, stripBase, withBase } from './app/base';
 import { mountShell } from './app/shell';
 import { startRouter } from './app/router';
 import './app/core-views';
-import { events } from './engine/client';
-import { load } from './engine/session';
+import { events, publicConfig } from './engine/client';
+import { load, me } from './engine/session';
 
 const modules = import.meta.glob('./modules/*/index.ts', { eager: true });
 
@@ -30,9 +30,15 @@ function boot(): void {
   installBase();
   document.documentElement.dataset.modules = String(Object.keys(modules).length);
   mountShell();
-  void load();
-  startRouter(stage);
-  events.start();
+  void Promise.all([load(), publicConfig().catch(() => null)]).then(([, cfg]) => {
+    const path = stripBase(location.pathname);
+    if (!me() && !cfg?.open_read && path.replace(/\/+$/, '') !== '/signin') {
+      const next = path + location.search;
+      history.replaceState(history.state, '', withBase('/signin') + (next === '/' ? '' : `?next=${encodeURIComponent(next)}`));
+    }
+    startRouter(stage);
+    events.start();
+  });
 }
 
 boot();

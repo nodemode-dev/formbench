@@ -61,6 +61,7 @@ CATALOGUE_URL = _env("FR_CATALOGUE_URL", "https://formai.dev/catalog/v1/apps.jso
 
 ADMINS = [a.lower() for a in _list("FR_ADMINS")]
 MAINTAINERS = [m.lower() for m in _list("FR_MAINTAINERS")]
+OPEN_READ = _flag("FR_OPEN_READ", False)
 
 WEBAUTHN_RP_ID = _env("FR_WEBAUTHN_RP_ID", PUBLIC_URL.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0])
 WEBAUTHN_RP_NAME = _env("FR_WEBAUTHN_RP_NAME", APP_NAME)
@@ -103,6 +104,7 @@ def describe() -> dict:
         "version": VERSION,
         "env": ENV,
         "public_url": PUBLIC_URL,
+        "open_read": OPEN_READ,
         "sign_in": {
             "github": bool(GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET),
             "password": True,

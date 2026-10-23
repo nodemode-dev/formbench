@@ -6,7 +6,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.core import events, ratelimit
+from app.core import config, events, ratelimit
 from app.core.db import new_session
 from app.models.account import RANK, Account
 
@@ -85,6 +85,7 @@ class Ctx:
 
 
 REGISTRY: dict[str, Spec] = {}
+SIGNED_OUT = frozenset({"system.info", "settings.get", "account.me"})
 _KINDS = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 
@@ -131,6 +132,8 @@ def _authorize(spec: Spec, ctx: Ctx) -> None:
         raise CommandError("this account is suspended", 403)
     if spec.role != "visitor":
         ctx.require(spec.role)
+    elif ctx.account is None and not config.OPEN_READ and spec.id not in SIGNED_OUT:
+        raise CommandError("sign in to see FormRanker", 401)
     if ctx.scopes is not None and spec.scope not in ctx.scopes:
         raise CommandError(f"this token lacks the {spec.scope} scope", 403)
 
