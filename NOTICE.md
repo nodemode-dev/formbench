@@ -1,0 +1,37 @@
+# NOTICE
+
+FormRanker
+Copyright 2026 nodemode-ai
+
+Licensed under the Apache License, Version 2.0. See `LICENSE`.
+
+## Dependencies
+
+FormRanker's own code, data and art are nodemode-ai's: the engine and window, the parity grades in `data/`, the archived v3.1 tracker in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
+
+| Package | Licence | Used for |
+| --- | --- | --- |
+| FastAPI | MIT | the engine's HTTP routes |
+| Uvicorn | BSD-3-Clause | the engine's server |
+| SQLAlchemy | MIT | the database |
+| Alembic | MIT | installed with the engine for schema migrations; no migration uses it yet |
+| HTTPX | BSD-3-Clause | GitHub sign-in, tickets and the app catalogue |
+| python-multipart | Apache-2.0 | attachment uploads |
+| MCP Python SDK (`mcp`) | MIT | the MCP server |
+| py_webauthn (`webauthn`) | BSD-3-Clause | passkeys |
+| PyJWT | MIT | GitHub App tokens |
+| cryptography | Apache-2.0 or BSD-3-Clause | the RS256 signature on GitHub App tokens (through PyJWT) |
+| markdown-it | MIT | report and comment text |
+| Bricolage Grotesque, Instrument Sans, JetBrains Mono (`@fontsource-variable`) | SIL OFL 1.1 | interface type |
+| Inter (`frontend/public/fonts/`, licence in `LICENSE-Inter.txt`) | SIL OFL 1.1 | interface type |
+| Vite, TypeScript, @types/markdown-it (build only) | MIT, Apache-2.0 | building the window; not shipped |
+
+The fonts are shipped unmodified under their own names, with their licence texts. Every new dependency, font or data file gets a row here before it is used.
+
+## Trademarks
+
+FormRanker grades the Form apps against other products and names them in its data. Adobe, Acrobat, After Effects, Audition, Bridge, Creative Cloud, Illustrator, InDesign, Lightroom, Media Encoder, Photoshop, Substance 3D Painter, Adobe Express and Adobe Podcast are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Apple, Photos, Compressor, Keynote and Xcode are trademarks of Apple Inc. PowerPoint is a trademark of the Microsoft group of companies. Google Slides is a trademark of Google LLC.
+
+The other products named in the grades are trademarks of their owners: ACE Studio, ACE-Step, Ableton Live, Affinity, ArmorPaint, Audacity, Autodesk Access, Autograph, BeeRef, Blender, Canva, CapCut, claude.ai, Concat, darktable, DeckCraft, Descript, DesignCraft, EffectCraft, ElevenLabs, FL Studio, Flame, Forgejo, Framer, Fusion, GIMP, Gitea, GitHub, GitLab, HandBrake, Immich, Inkscape, JetBrains Toolbox, Krita, LightCraft, Milanote, Nomad Sculpt, Notion, Nuke, PdfCraft, PhotoCraft, Photon, Pro Tools, PureRef, RX, salt.md, Setapp, Shutter Encoder, SoundCraft, Suno, UltraMock, vectorcraft, Webflow and ZBrush.
+
+The names are used only to say what each grade compares against. FormRanker is internal and shows its grades only to signed-in accounts. *FormRanker is not affiliated with or endorsed by any of these owners.*
