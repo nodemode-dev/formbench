@@ -1,13 +1,13 @@
 # NOTICE
 
 FormRanker
-Copyright 2026 nodemode-ai
+Copyright 2026 NodeAgentc, Inc.
 
 Licensed under the Apache License, Version 2.0. See `LICENSE`.
 
 ## Dependencies
 
-FormRanker's own code, data and art are nodemode-ai's: the engine and window, the parity grades in `data/`, the archived v3.1 tracker in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
+FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and window, the parity grades in `data/`, the archived v3.1 tracker in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
 
 | Package | Licence | Used for |
 | --- | --- | --- |
