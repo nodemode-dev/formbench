@@ -70,6 +70,17 @@ html .eyebrow {
   white-space: nowrap;
 }
 
+.brand-eyebrow {
+  text-transform: none;
+  line-height: 1;
+}
+
+.brand:has(.brand-eyebrow) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+
 .side {
   flex: 1 1 auto;
   min-inline-size: 0;

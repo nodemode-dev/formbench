@@ -2,10 +2,14 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.1.0
-Last updated: 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.6.4
+Last updated: 2026-10-24 · the brand's credit reads "by nodemode.ai" (below); 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
 ---
+
+## The brand credit · _v0.6.4 (index.html .brand, styles/fr-shell.css .brand-eyebrow, .brand:has(.brand-eyebrow))
+
+The owner's credit for every form* app is "by nodemode.ai", lowercase, so the top bar's eyebrow reads that instead of "by FormAI" (its aria-label too), with `translate="no"` and `text-transform: none` (the shared eyebrow rule upper-cases everything else). Inline beside the name it is 14 characters where "BY FORMAI" was 9, and at 1440 px it pushed the nav under the search box ("Reports" cut); measured in Chromium under 4x CPU and a slow network. So the brand stacks the credit under the name (`.brand:has(.brand-eyebrow)`: column, start-aligned, `--sp-1` gap) inside the 60 px bar, which leaves the nav more room than before. Measured at 1440, 1200, 1000, 820 and 390 px against the unchanged build: no top-bar or page overflow added (390 px overflows by 57 px in both), and the layout shift at 820 px (0.094, the sign-in page's own) is the same in both.
 
 ## Org-navi-map
 
