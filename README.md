@@ -7,7 +7,7 @@
 <p align="center"><b>Parity, testing & feedback for the Form app family, in one internal site.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.6.4-f97316" alt="version v0.6.4" />
+  <img src="https://img.shields.io/badge/version-v0.6.5-f97316" alt="version v0.6.5" />
   <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+" />
   <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3" />
   <img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="license Apache-2.0" />
