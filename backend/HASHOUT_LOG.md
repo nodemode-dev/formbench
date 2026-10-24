@@ -2,8 +2,8 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.1.0
-Last updated: 2026-10-12 · scaffold: command registry, identity, events, models for every domain
+Current build version: v0.6.5
+Last updated: 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
 ---
 
@@ -53,6 +53,7 @@ backend/
 - [app/engine/discovery.py](#app-engine-discovery)
 - [app/routers/commands.py](#app-routers-commands)
 - [app/core/events.py](#app-core-events)
+- [app/parity/importer.py](#app-parity-importer)
 
 ---
 
@@ -114,3 +115,14 @@ Cookie-authenticated calls must carry `x-formranker-client` (a custom header for
 - logged: v0.1.0 · 2026-10-12
 
 Events are public by default and carry ids and counts only. Notification and reputation events pass `audience`, and only sockets opened with that account's session cookie receive them. The window reconnects its socket when the signed-in account changes.
+
+## app/parity/importer.py {#app-parity-importer}
+
+### app/parity/importer.py · formMCP and formskills by their registry names (0.6.5)
+- refers-to: app/parity/importer.py :: FAMILY, RENAMED, build_registry, upsert; app/parity/tracker.py :: LEGACY_TO_ID; app/engine/cmd_parity.py :: seed_on_startup; design/tokens.css :: [data-product="formskills"]
+- kind: decision
+- logged: v0.6.5 · 2026-10-24
+
+The family plan (Phase 5, owner's Q5) gives formMCP and formskills one id, name, identifier and repository across formcompiler, FormPortal, FormTray and FormRanker. The registry is built from the frozen v3.1 tracker and the frozen copy of FormPortal's old product list, which stay as they are; `FAMILY` lays the current facts over them (formMCP, `ai.nodemode.formmcp`, `nodemode-ai/formMCP`; formskills, `ai.nodemode.formskills`, `nodemode-ai/formskills`, with formcompiler's summaries), the tracker's legacy `skills` now maps to `formskills`, and the old `formskill` row of the product list is skipped. `alt_of` falls back to an empty string rather than null (the column is not nullable; formskills has no "alternative to"). `data/registry.json` was regenerated with `build_all` and `write_json`: only those two products changed, no parity file.
+
+An existing database still holds `formskill`, and its legacy id `skills` is unique, so `upsert` first removes a renamed product's old row when the registry being loaded has the new id and the old row has no comparison; `seed_on_startup` now also seeds when an old id is present, not only on an empty database. Checked with the requirements in a scratch environment: a database seeded from the old registry (21 products, `formskill`), then started with this version (21 products, `formskills` and formMCP renamed, the same 19 comparisons and 1,507 rows), started again (no change), and a fresh database (the same).

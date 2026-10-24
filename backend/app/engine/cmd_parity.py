@@ -102,7 +102,9 @@ def seed_on_startup() -> None:
     create_all()
     db = new_session()
     try:
-        if db.scalar(select(func.count()).select_from(Product)) == 0 and importer.registry_path().is_file():
+        empty = db.scalar(select(func.count()).select_from(Product)) == 0
+        renamed = any(db.get(Product, old) is not None for old in importer.RENAMED)
+        if (empty or renamed) and importer.registry_path().is_file():
             seed(db)
             db.commit()
     finally:

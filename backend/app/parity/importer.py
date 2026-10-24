@@ -16,6 +16,14 @@ ADDITIONS = {
     "format": {"name": "Format", "alt_of": "", "kind": "format", "summary": "The shared file formats behind the Form apps."},
     "formranker": {"name": "FormRanker", "alt_of": "", "kind": "ranker", "summary": "Open parity tracking for the Form apps, graded by testers."},
 }
+FAMILY = {
+    "formmcp": {"name": "formMCP", "alt_of": "", "kind": "connect", "summary": "One MCP connection from Claude Code, Codex and Cursor to every Form app.",
+                "identifier": "ai.nodemode.formmcp", "repository": "https://github.com/nodemode-ai/formMCP"},
+    "formskills": {"name": "formskills", "alt_of": "", "kind": "skill", "group": "next", "status": "in-development", "licence": "Apache-2.0",
+                   "summary": "The Form apps' released skills: read them, download them, keep your own edits.",
+                   "identifier": "ai.nodemode.formskills", "repository": "https://github.com/nodemode-ai/formskills"},
+}
+RENAMED = {"formskill": "formskills"}
 GROUP_TITLES = {"adobe": "Adobe alts", "other": "Other alts", "active": "Active development"}
 
 
@@ -62,16 +70,16 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
     sort = 0
     for item in t.items():
         pid = tracker.LEGACY_TO_ID.get(item["id"], item["id"])
-        src = by_id.get(pid) or ADDITIONS.get(pid) or {}
+        src = {**(by_id.get(pid) or ADDITIONS.get(pid) or {}), **FAMILY.get(pid, {})}
         sort += 10
         built = bool(item.get("built"))
         counted = commits.get(item["name"])
         products[pid] = {
             "id": pid,
-            "name": item["name"],
+            "name": FAMILY.get(pid, {}).get("name", item["name"]),
             "kind": src.get("kind", ""),
             "summary": src.get("summary") or item.get("desc", ""),
-            "alt_of": src.get("alt_of") or item.get("base", ""),
+            "alt_of": src.get("alt_of") or item.get("base") or "",
             "family_group": src.get("group", ""),
             "ranker_group": item["group"],
             "status": src.get("status") or ("available" if built else "in-development"),
@@ -89,7 +97,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "registry_note": item.get("status", ""),
         }
     for pid, p in by_id.items():
-        if pid in products or pid in SHELVED:
+        if pid in products or pid in SHELVED or pid in RENAMED:
             continue
         sort += 10
         products[pid] = {
@@ -184,6 +192,12 @@ def read_files(only: str | None = None) -> tuple[dict[str, Any], dict[str, dict[
 
 def upsert(db: Session, registry: dict[str, Any], comparisons: dict[str, dict[str, Any]], only: str | None = None) -> dict[str, int]:
     counts = {"products": 0, "comparisons": 0, "rows": 0, "sources": 0}
+    incoming = {p["id"] for p in registry["products"]}
+    for old, new in RENAMED.items():
+        stale = db.get(Product, old)
+        if stale is not None and new in incoming and db.scalar(select(Comparison).where(Comparison.product_id == old)) is None:
+            db.delete(stale)
+    db.flush()
     for p in registry["products"]:
         if only and p["id"] != only:
             continue
