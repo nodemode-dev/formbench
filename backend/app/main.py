@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from app.auth import local
 from app.core import config, db, events, lifecycle, spa
 from app.engine import discovery
 

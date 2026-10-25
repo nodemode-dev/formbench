@@ -1,5 +1,5 @@
 import { contributed, provide } from '../../app/registry';
-import { postJSON } from '../../engine/client';
+import { postJSON, publicConfig } from '../../engine/client';
 import { atLeast, me, onMe, setMe } from '../../engine/session';
 import type { AccountRef, Me } from '../../engine/types';
 import { h, setAttr, setText, show } from '../../ui/dom';
@@ -23,9 +23,14 @@ function accountButton(): HTMLElement {
   const settings = h('a', { class: 'menu-item', href: '/settings', role: 'menuitem' }, icon('settings', 's'), h('span', { text: 'Settings' }));
   const extra = h('div', { class: 'ac-menu-extra' });
   const signOut = h('button', { class: 'menu-item', type: 'button', role: 'menuitem' }, icon('signout', 's'), h('span', { text: 'Sign out' }));
+  const signOutSep = h('div', { class: 'menu-sep' });
+  void publicConfig().then((cfg) => {
+    show(signOut, !cfg.local);
+    show(signOutSep, !cfg.local);
+  }).catch(() => undefined);
   const content = h('div', { class: 'ac-menu' },
     h('div', { class: 'ac-menu-head' }, menuFace.el, h('div', { class: 'ac-menu-who' }, name, h('div', { class: 'ac-menu-sub' }, handle, role.el, rep))),
-    h('div', { class: 'menu', role: 'menu' }, profile, settings, extra, h('div', { class: 'menu-sep' }), signOut));
+    h('div', { class: 'menu', role: 'menu' }, profile, settings, extra, signOutSep, signOut));
   let pop: PopoverHandle | null = null;
   let extraFor: number | null = null;
 

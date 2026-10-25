@@ -541,6 +541,7 @@ export interface PublicConfig {
   env: string;
   public_url: string;
   open_read?: boolean;
+  local?: boolean;
   sign_in: { github: boolean; passkeys: boolean; dev: boolean };
   tickets: { github_app: boolean; token: boolean };
   settings: Record<string, unknown>;

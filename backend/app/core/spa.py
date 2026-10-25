@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 
+from app.auth import local
 from app.core import config
 
 MetaProvider = Callable[[str], dict[str, str] | None]
@@ -67,4 +68,6 @@ def serve(request: Request, path: str) -> Response:
     route = "/" + path
     if request.url.query:
         route += "?" + request.url.query
-    return HTMLResponse(page.replace(MARKER, _tags(_meta_for(route))), headers={"cache-control": "no-cache"})
+    response = HTMLResponse(page.replace(MARKER, _tags(_meta_for(route))), headers={"cache-control": "no-cache"})
+    local.sign_in(request, response)
+    return response

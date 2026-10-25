@@ -59,6 +59,9 @@ GITHUB_API = _env("FR_GITHUB_API", "https://api.github.com").rstrip("/")
 GITHUB_WEB = _env("FR_GITHUB_WEB", "https://github.com").rstrip("/")
 CATALOGUE_URL = _env("FR_CATALOGUE_URL", "https://formai.dev/catalog/v1/apps.json")
 
+LOCAL = _flag("FR_LOCAL", not PRODUCTION)
+OWNER_HANDLE = _env("FR_OWNER_HANDLE", "owner").lower()
+
 ADMINS = [a.lower() for a in _list("FR_ADMINS")]
 MAINTAINERS = [m.lower() for m in _list("FR_MAINTAINERS")]
 OPEN_READ = _flag("FR_OPEN_READ", False)
@@ -105,6 +108,7 @@ def describe() -> dict:
         "env": ENV,
         "public_url": PUBLIC_URL,
         "open_read": OPEN_READ,
+        "local": LOCAL,
         "sign_in": {
             "github": bool(GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET),
             "password": True,
