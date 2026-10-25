@@ -2,8 +2,14 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.9.4
-Last updated: 2026-10-25 · LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.9.5
+Last updated: 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## LocalGuard refuses cross-site requests that carry no Origin · _v0.9.5 (app/core/local_guard.py LocalGuard._permitted) {#local-guard-g4}
+
+- The family agent-stack standard, rule G4 (`AGENT_STACK_STANDARD.md` v0.2.0, owner decision D4, ledger FB-035, formai_dev sidecar). The entry below let a request with no Origin through once its Host was local, so a web page could still make the engine answer a GET by pointing an `<img>` or a link at `http://127.0.0.1:<port>/...`: browsers send no Origin on those, and any GET route with a side effect would run, as the signed-in local owner. Proven on formsculpt 1.18.6, where such a GET answered 200 and its side effect ran.
+- Browsers label every request with `Sec-Fetch-Site`, and only a page on another site gets `cross-site`. So a request with no Origin is now refused when that header says `cross-site` (trimmed, case-insensitive). A request that carries an Origin is still decided by the Origin rule alone, and `same-site` is kept on purpose: a dev window on `localhost:5280` loading straight from `localhost:8280` is same-site, and no outside page can be same-site with localhost. `mcp_stdio` (in-process, no HTTP) and the CLI are not affected. The `skip` hook (`lambda scope: not config.LOCAL`) is unchanged, so a production deployment is untouched.
+- Checked against the running engine (`FR_LOCAL=1`, built desktop window served through `FR_STATIC_DIR`): no Origin with `cross-site` 403 (also padded `Cross-Site`); `same-site`, `same-origin`, `none`, no header at all, and `cross-site` with the allowed Origin `http://localhost:5280` 200; `Host: evil.example` and `Origin: http://evil.example` still 403. In Chromium, a page served from `http://127.0.0.2:9902` with an `<img>` and a clicked link pointing at `/api/health` got 403 for both, shown in the engine log. The built window in Chromium under 4x CPU and network throttling: three shift runs of two loads each total 0.0148 (two shifts of 0.0074, the small shift FB-034 recorded) and the throttle run 0.0149, no errors, no 403 line produced by the window. One earlier cold run showed an extra 0.0833 shift on the first load of a fresh data folder; it did not repeat in five further runs. `mcp_stdio` initializes and lists 77 tools.
 
 ## LocalGuard: only this computer's own window and agents reach the engine · _v0.9.4 (app/core/local_guard.py, new; app/core/config.py window_origins; app/main.py middleware) {#local-guard}
 
