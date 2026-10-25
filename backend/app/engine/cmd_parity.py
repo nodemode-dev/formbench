@@ -5,12 +5,12 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core import lifecycle
+from app.core import config, lifecycle
 from app.core.db import create_all, iso, new_session, now
 from app.engine.commands import CommandError, Ctx, command
 from app.models.account import Account
 from app.models.parity import GRADES, Comparison, GradeProposal, Product, Row, RowRevision, Source
-from app.parity import importer, tracker
+from app.parity import export, importer, tracker
 
 GROUPS = ("adobe", "other", "tools", "active")
 GROUP_RANK = {g: i for i, g in enumerate(importer.GROUP_TITLES)}
@@ -427,6 +427,46 @@ def parity_verify_import(ctx: Ctx) -> dict:
     return {"comparisons": len(out), "mismatches": mismatches, "products": out}
 
 
+def db_comparisons(db: Session, snap: Snapshot, product: str | None = None) -> dict[str, dict]:
+    comparisons = {}
+    for p in snap.products:
+        comp = snap.comps.get(p.id)
+        if comp is None or (product and p.id != product):
+            continue
+        sources = [{c: getattr(s, c) for c in ("tag", "title", "publisher", "date_read", "url", "kind", "note")}
+                   for s in db.scalars(select(Source).where(Source.comparison_id == comp.id).order_by(Source.tag))]
+        comparisons[p.id] = {
+            "product": p.id, "legacy_id": p.legacy_id, "title": comp.title, "h1": comp.h1,
+            "baseline": {"name": comp.baseline_name, "note": comp.baseline_note, "extra": comp.baseline_extra},
+            "revision": comp.revision, "tested_version": comp.tested_version, "lanes": comp.lanes, "categories": comp.categories,
+            "sections": comp.sections, "refs": comp.refs, "legacy": comp.legacy, "score_check": comp.score_check, "sources": sources,
+            "rows": [{"id": r.id, "position": r.position, "cat": r.cat, "feature": r.feature, "baseline_note": r.baseline_note,
+                      "sources": r.sources, "confidence": r.confidence, "scored": r.scored, "beyond": r.beyond, "dist": r.dist,
+                      "added_in": r.added_in, "grades": r.grades, "extra": r.extra} for r in snap.rows.get(p.id, [])]}
+    return comparisons
+
+
+@command("parity.export_tracker", "Write the parity tracker HTML from FormRanker's grades", {
+    "file": {"type": "string", "description": "The tracker to use as the template; the shipped one when empty"},
+    "out": {"type": "string", "description": "Where to write it; exports/ in FormRanker's data folder when empty"}},
+    role="admin", scope="admin", tool="export_parity_tracker",
+    when="Use to publish the parity tracker from FormRanker: every page and score the template has, with the grades as FormRanker holds them now.")
+def parity_export_tracker(ctx: Ctx, file: str | None = None, out: str | None = None) -> dict:
+    template = tracker.load(file)
+    snap = Snapshot(ctx.db)
+    if not snap.comps:
+        seed(ctx.db)
+        snap = Snapshot(ctx.db)
+    result = export.build(template, db_comparisons(ctx.db, snap), importer.lane_score)
+    stamp = now().strftime("%Y%m%d-%H%M%S")
+    target = Path(out) if out else config.DATA_DIR / "exports" / f"FormAI-Parity-Tracker-{template.revision}-formranker-{stamp}.html"
+    export.write(result, target)
+    return {"path": str(target), "template": str(template.path), "revision": template.revision, "changed_cells": result.changed,
+            "same_as_template": result.html == template.path.read_text(encoding="utf-8"),
+            "pages": [{"product": p.product, "changed_cells": p.changed_cells, "rewritten": p.rewritten, "skipped": p.skipped,
+                       "rows_not_in_tracker": p.extra_rows} for p in result.pages if p.changed_cells or p.skipped or p.extra_rows]}
+
+
 @command("parity.import", "Load data/registry.json and data/parity into the database", {"product": {"type": "string"}},
          role="admin", scope="admin", tool="import_parity", when="Use after editing the data files to apply them to the database.")
 def parity_import(ctx: Ctx, product: str | None = None) -> dict:
@@ -442,21 +482,7 @@ def parity_export(ctx: Ctx, product: str | None = None) -> dict:
     registry = {"format": "formranker-registry", "format_version": 1, "revision": revision,
                 "groups": [{"id": g, "label": importer.GROUP_TITLES[g]} for g in GROUPS],
                 "products": [{c.name: getattr(p, c.name) for c in Product.__table__.columns if c.name not in ("created_at", "updated_at")} for p in snap.products]}
-    comparisons = {}
-    for p in snap.products:
-        comp = snap.comps.get(p.id)
-        if comp is None or (product and p.id != product):
-            continue
-        sources = [{c: getattr(s, c) for c in ("tag", "title", "publisher", "date_read", "url", "kind", "note")}
-                   for s in ctx.db.scalars(select(Source).where(Source.comparison_id == comp.id).order_by(Source.tag))]
-        comparisons[p.id] = {
-            "product": p.id, "legacy_id": p.legacy_id, "title": comp.title, "h1": comp.h1,
-            "baseline": {"name": comp.baseline_name, "note": comp.baseline_note, "extra": comp.baseline_extra},
-            "revision": comp.revision, "tested_version": comp.tested_version, "lanes": comp.lanes, "categories": comp.categories,
-            "sections": comp.sections, "refs": comp.refs, "legacy": comp.legacy, "score_check": comp.score_check, "sources": sources,
-            "rows": [{"id": r.id, "position": r.position, "cat": r.cat, "feature": r.feature, "baseline_note": r.baseline_note,
-                      "sources": r.sources, "confidence": r.confidence, "scored": r.scored, "beyond": r.beyond, "dist": r.dist,
-                      "added_in": r.added_in, "grades": r.grades, "extra": r.extra} for r in snap.rows.get(p.id, [])]}
+    comparisons = db_comparisons(ctx.db, snap, product)
     if product:
         path = importer.parity_dir() / f"{product}.json"
         importer.parity_dir().mkdir(parents=True, exist_ok=True)

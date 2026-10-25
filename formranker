@@ -23,6 +23,7 @@ usage: ./formranker [command] [options]
   serve               serve the built window from the engine on 127.0.0.1:8280
   cli <command> ...   run any engine command from the terminal (./formranker cli list)
   import [file=PATH]  import a parity tracker (default the shipped v5.16) and write data/registry.json and data/parity/*.json
+  tracker [out=PATH]  write the parity tracker HTML from FormRanker's grades (template: the shipped tracker, or file=PATH)
   mcp                 FormRanker as an MCP server over stdio, for Claude Code, Codex and Cursor
   agents [sync]       regenerate the agent tool reference and the .agents/skills mirror
   migrate             bring the database schema up to date
@@ -70,6 +71,9 @@ case "$cmd" in
   import)
     need_backend
     cd backend && exec venv/bin/python -m app.cli parity.import_legacy write_json=true "$@" ;;
+  tracker)
+    need_backend
+    cd backend && exec venv/bin/python -m app.cli parity.export_tracker "$@" ;;
   mcp)
     need_backend
     cd backend && exec venv/bin/python -m app.mcp_stdio "$@" ;;

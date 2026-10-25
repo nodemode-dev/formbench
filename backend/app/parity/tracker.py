@@ -19,7 +19,7 @@ GROUP_IDS = {"Adobe alts": "adobe", "Other alts": "other", "Family tools": "tool
 GROUP_LABELS = {v: k for k, v in GROUP_IDS.items()}
 GROUP_ORDER = ("adobe", "other", "tools", "active")
 REVISION = "v3.1"
-_REVISION = re.compile(r"-(v\d+(?:\.\d+)+)\.html$")
+_REVISION = re.compile(r"-(v\d+(?:\.\d+)+)(?:-[\w.-]+)?\.html$")
 
 _VARS = re.compile(r"^\s*var (PAGES|META|SCORES) = ", re.M)
 _CM = re.compile(r"var CM = (\[\[.*?\]\])\s*,")
