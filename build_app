@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+
+say() { printf '[formranker] %s\n' "$*"; }
+args=()
+for arg in "$@"; do [ "$arg" = "--no-install" ] || args+=("$arg"); done
+set -- "${args[@]}"
+command -v cargo >/dev/null || { say "Rust is required: https://rustup.rs"; exit 1; }
+command -v npm >/dev/null || { say "Node 20.19 or newer is required"; exit 1; }
+[ -x backend/venv/bin/python ] || ./formranker_oc_install
+
+say "the window, with no base path, into frontend/dist-desktop"
+( cd frontend && { [ -d node_modules ] || npm ci; } && FR_WINDOW_BASE=/ FR_WINDOW_OUT=dist-desktop npm run build )
+
+say "the engine, frozen with PyInstaller"
+backend/venv/bin/python -m pip install --quiet -r backend/requirements_desktop.txt
+triple="$(rustc -vV | sed -n 's/^host: //p')"
+mkdir -p src-tauri/binaries build/pyinstaller
+( cd backend && PYTHONPATH=. venv/bin/pyinstaller --noconfirm --clean --onefile --log-level WARN \
+    --name formranker-engine --paths . \
+    --collect-submodules app --collect-submodules uvicorn --collect-data webauthn \
+    --distpath ../build/pyinstaller/dist --workpath ../build/pyinstaller/work --specpath ../build/pyinstaller \
+    desktop_engine.py )
+cp build/pyinstaller/dist/formranker-engine "src-tauri/binaries/formranker-engine-$triple"
+
+if [ ! -f src-tauri/icons/icon.png ]; then
+  say "the app icons, from assets/formranker_icon.png"
+  ( cd src-tauri && npx --yes @tauri-apps/cli@2 icon ../assets/formranker_icon.png )
+fi
+
+say "the desktop app"
+case "$(uname -s)" in
+  Darwin) bundles="app,dmg" ;;
+  *) bundles="deb,appimage" ;;
+esac
+( cd src-tauri && npx --yes @tauri-apps/cli@2 build --bundles "$bundles" "$@" )
+say "built into $(pwd)/src-tauri/target/release/bundle"

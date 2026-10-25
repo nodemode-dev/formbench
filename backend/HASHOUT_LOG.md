@@ -2,8 +2,12 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.6.5
-Last updated: 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.7.0
+Last updated: 2026-10-25 · the desktop engine (below); 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## desktop_engine.py · _v0.7.0 {#desktop-engine}
+
+The entry point PyInstaller freezes into `formranker-engine` for the desktop app (`build_app`). It imports `app.main` after the shell has set the `FR_*` variables (`src-tauri/HASHOUT_LOG.md` lists them), since `app.core.config` reads them at import, and runs uvicorn in the same process. It refuses any host but loopback. With `FR_PARENT_PID` set it watches the shell by that pid (signal 0 on macOS and Linux; `OpenProcess` with SYNCHRONIZE and a zero wait on Windows) and exits within two seconds once it is gone, so an engine is never left behind. It does not watch its own parent: a onefile PyInstaller program is two processes, the bootloader and the Python process under it, so the Python process's parent is the bootloader, which outlives a shell that is killed. Found by running the AppImage under Xvfb at v0.7.0. `--collect-submodules app` is what lets `discovery` find every `cmd_*` and router module inside the frozen program (it walks packages with `pkgutil`), and `--collect-submodules uvicorn` the server's protocol modules, which uvicorn imports by name. PyInstaller is pinned in `requirements_desktop.txt`, kept apart from the engine's own requirements because the web engine does not need it.
 
 ---
 

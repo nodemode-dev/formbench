@@ -7,7 +7,8 @@
 <p align="center"><b>Parity, testing & feedback for the Form app family, in one internal site.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.6.5-f97316" alt="version v0.6.5" />
+  <img src="https://img.shields.io/badge/version-v0.7.0-f97316" alt="version v0.7.0" />
+  <img src="https://img.shields.io/badge/Tauri-2-24C8DB" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+" />
   <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3" />
   <img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="license Apache-2.0" />
@@ -60,6 +61,18 @@ formranker.bat
 ./formranker doctor       # toolchain, installs & ports
 ```
 
+### The desktop app
+
+FormRanker is a desktop app: a Tauri 2 shell that starts the engine, frozen with PyInstaller, on a free loopback port and opens its window from the files inside the app. Nothing listens beyond 127.0.0.1, the data lives in the app's own folder (`~/.local/share/ai.nodemode.formranker`, `~/Library/Application Support/ai.nodemode.formranker`, `%APPDATA%\ai.nodemode.formranker`), and the engine stops when the app quits.
+
+```shell
+./formranker install-desktop   # PyInstaller on top of ./formranker install; Rust is checked
+./formranker desktop build     # same as ./build_app: deb and AppImage on Linux, app and dmg on macOS
+./formranker desktop           # run it from source once it has been built
+```
+
+On Windows, `build_app.bat` makes the MSI and NSIS installers. Releases are built by formcompiler with `./build_app` and `build_app.bat`.
+
 ### Ports
 
 | Service | URL | Notes |
@@ -67,6 +80,7 @@ formranker.bat
 | Window | http://127.0.0.1:5280/ranker/ | Vite dev server, `server.host` false, proxies `/ranker/api`, `/ranker/mcp` & the event socket to the engine |
 | Window preview | http://127.0.0.1:5281/ranker/ | `npm run preview` |
 | Engine | http://127.0.0.1:8280 | FastAPI/uvicorn; also serves the built window (`./formranker serve`) |
+| Desktop app | http://127.0.0.1:(free port)/ | the engine inside the app, on a port chosen at each start, with no `/ranker` base path |
 
 ## Configuration
 
@@ -76,6 +90,8 @@ The engine reads `FR_*` variables: `FR_HOST`, `FR_PORT`, `FR_DATA_DIR`, `FR_DATA
 
 | Path | What it is |
 |---|---|
+| `src-tauri/` | the desktop shell: starts the engine, shows the start-up screen, stops the engine on quit |
+| `build_app`, `build_app.bat` | the desktop build: window, frozen engine (`backend/desktop_engine.py`), bundles |
 | `backend/app/engine/` | the command registry, discovery, hooks, settings & targets |
 | `backend/app/{parity,testing,reports,social,tickets,auth}/` | the domains the commands work on |
 | `frontend/src/modules/` | views: parity, testing, reports, social, accounts, system |

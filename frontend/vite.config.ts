@@ -7,7 +7,7 @@ const engineSocket = { target: `ws://127.0.0.1:${BACKEND_PORT}`, ws: true, chang
 const proxy = { '/ranker/api/events': engineSocket, '/ranker/api': engine, '/ranker/mcp': engine, '/ranker/embed/v1/frame': engine };
 
 export default defineConfig({
-  base: '/ranker/',
+  base: process.env.FR_WINDOW_BASE || '/ranker/',
   root: '.',
   publicDir: 'public',
   server: {
@@ -24,7 +24,7 @@ export default defineConfig({
     proxy,
   },
   build: {
-    outDir: 'dist',
+    outDir: process.env.FR_WINDOW_OUT || 'dist',
     sourcemap: true,
     target: 'es2022',
   },

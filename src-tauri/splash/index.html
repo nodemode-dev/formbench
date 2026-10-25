@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormRanker</title>
+<style>
+:root{color-scheme:dark;--bg:#14161b;--ink:#eef0f4;--muted:#a4aab8;--accent:#f97316}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f8;--ink:#14161b;--muted:#4d5464}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+img{width:72px;height:72px}
+h1{margin:0;font-size:18px;font-weight:650}
+p{margin:0;min-height:3em;max-width:34em;color:var(--muted)}
+.bar{width:160px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--muted) 25%,transparent);overflow:hidden}
+.bar i{display:block;width:40%;height:100%;background:var(--accent);animation:run 1.2s ease-in-out infinite}
+body[data-state=failed] .bar{visibility:hidden}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+</style>
+</head>
+<body data-state="starting">
+<main>
+<img src="icon.png" alt="">
+<h1>FormRanker</h1>
+<div class="bar" aria-hidden="true"><i></i></div>
+<p id="status" aria-live="polite">Starting the engine on this computer</p>
+</main>
+</body>
+</html>

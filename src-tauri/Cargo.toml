@@ -1,0 +1,14 @@
+[package]
+name = "formranker"
+version = "0.7.0"
+description = "FormRanker, parity, testing and feedback for the Form app family: a Tauri shell over the FormRanker engine"
+authors = ["nodemode-ai"]
+license = "Apache-2.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"

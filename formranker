@@ -17,6 +17,9 @@ usage: ./formranker [command] [options]
   backend             boot the engine only
   frontend            boot the window only
   build               production build of the window into frontend/dist
+  install-desktop     install what the desktop app needs on top of install (PyInstaller; Rust and Node are checked)
+  desktop             run the desktop app from source (freezes the engine first)
+  desktop build       build the desktop app (same as ./build_app): deb and AppImage on Linux, app and dmg on macOS
   serve               serve the built window from the engine on 127.0.0.1:8280
   cli <command> ...   run any engine command from the terminal (./formranker cli list)
   import              import the v3.1 parity tracker and write data/parity/*.json
@@ -48,6 +51,15 @@ case "$cmd" in
   backend) cd backend && exec ./boot_backend "$@" ;;
   frontend) cd frontend && exec ./boot_frontend "$@" ;;
   build) cd frontend && exec npm run build "$@" ;;
+  install-desktop)
+    need_backend
+    command -v cargo >/dev/null || { printf '[formranker] Rust is required: https://rustup.rs\n' >&2; exit 1; }
+    exec backend/venv/bin/python -m pip install -r backend/requirements_desktop.txt ;;
+  desktop)
+    if [ "${1:-}" = "build" ]; then shift; exec ./build_app "$@"; fi
+    triple="$(rustc -vV | sed -n 's/^host: //p')"
+    [ -f "src-tauri/binaries/formranker-engine-$triple" ] && [ -f frontend/dist-desktop/index.html ] || { printf '[formranker] run ./formranker desktop build once first\n' >&2; exit 1; }
+    cd src-tauri && exec npx --yes @tauri-apps/cli@2 dev "$@" ;;
   serve)
     need_backend
     [ -f frontend/dist/index.html ] || { printf '[formranker] run ./formranker build first\n' >&2; exit 1; }

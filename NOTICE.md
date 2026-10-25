@@ -25,6 +25,10 @@ FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and windo
 | Bricolage Grotesque, Instrument Sans, JetBrains Mono (`@fontsource-variable`) | SIL OFL 1.1 | interface type |
 | Inter (`frontend/public/fonts/`, licence in `LICENSE-Inter.txt`) | SIL OFL 1.1 | interface type |
 | Vite, TypeScript, @types/markdown-it (build only) | MIT, Apache-2.0 | building the window; not shipped |
+| Tauri 2 (`tauri`, `tauri-build`) and its Rust dependencies | MIT or Apache-2.0 | the desktop app's shell and window (`src-tauri/`) |
+| tauri-plugin-single-instance | MIT or Apache-2.0 | one FormRanker window per computer: opening it again focuses the open one |
+| Tauri CLI (`@tauri-apps/cli`, build only) | MIT or Apache-2.0 | bundling the desktop app and making its icons from `assets/`; not shipped |
+| PyInstaller (build only) | GPL-2.0-or-later with the PyInstaller bootloader exception | freezing the engine into one program for the desktop app; the exception allows the frozen engine to be distributed under FormRanker's own licence, and PyInstaller itself is not shipped |
 
 The fonts are shipped unmodified under their own names, with their licence texts. Every new dependency, font or data file gets a row here before it is used.
 

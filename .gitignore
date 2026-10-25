@@ -1,6 +1,11 @@
 backend/venv/
 frontend/node_modules/
 frontend/dist/
+frontend/dist-desktop/
+build/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/
 var/
 __pycache__/
 *.pyc

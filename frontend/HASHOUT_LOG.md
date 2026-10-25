@@ -2,8 +2,12 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.6.4
-Last updated: 2026-10-24 · the brand's credit reads "by nodemode.ai" (below); 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.7.0
+Last updated: 2026-10-25 · the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## The desktop build of the window · _v0.7.0 (vite.config.ts base and outDir)
+
+`FR_WINDOW_BASE` sets Vite's `base` and `FR_WINDOW_OUT` its `outDir`; both default to the web build's `/ranker/` and `dist`. `build_app` builds with `/` into `dist-desktop`, which the desktop app carries as its `window/` resource and its engine serves at the root of a loopback port. Everything that builds URLs already goes through `import.meta.env.BASE_URL` (`src/app/base.ts`, the event socket in `src/engine/client.ts`), so nothing else changes. The web build in `dist` is left alone, so `./formranker serve` keeps working under `/ranker`.
 
 ---
 
