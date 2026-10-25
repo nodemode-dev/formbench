@@ -7,7 +7,7 @@
 <p align="center"><b>Parity, testing & feedback for the Form app family, in one desktop app on your own computer.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.9.1-f97316" alt="version v0.9.1" />
+  <img src="https://img.shields.io/badge/version-v0.9.2-f97316" alt="version v0.9.2" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+" />
   <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3" />
@@ -99,6 +99,8 @@ The engine reads `FR_*` variables: `FR_HOST`, `FR_PORT`, `FR_DATA_DIR`, `FR_DATA
 | `data/` | the registry of apps & the parity grades, imported from Parity Tracker v5.16 (23 comparisons, 26 products); `data/legacy/` the trackers they came from (v5.16, and the archived v3.1) and FormPortal's product list |
 | `design/` | the family's tokens & icon set |
 | `.docs/wiki/Contracts.md` | the seams & laws every module builds against |
+| `.docs/wiki/Desktop.md` | the desktop app: build, data folder, no sign-in, MCP |
+| `.docs/wiki/Parity-Data.md` | importing a parity tracker & writing it back out |
 
 Agents: `CLAUDE.md`. Planning documents (DEV_PLAN, BUILD_NOTES) ship in the planning sidecar, not in this tree.
 
