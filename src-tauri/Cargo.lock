@@ -1027,7 +1027,7 @@ dependencies = [
 
 [[package]]
 name = "formranker"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "tauri",
  "tauri-build",
