@@ -101,7 +101,7 @@ html .eyebrow {
   display: inline-flex;
   align-items: center;
   block-size: var(--top-h);
-  padding-inline: var(--sp-3);
+  padding-inline: var(--sp-2);
   color: var(--ink-soft);
   font-size: var(--fs-s);
   font-weight: 600;
@@ -169,7 +169,7 @@ html:not([data-signed-in]) [data-min-role="tester"] {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  inline-size: 11.5rem;
+  inline-size: 9.5rem;
   block-size: 34px;
   flex: none;
   padding-inline: var(--sp-3);
@@ -209,7 +209,7 @@ html:not([data-signed-in]) [data-min-role="tester"] {
   min-inline-size: 14.5rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .top-tools {
     min-inline-size: 0;
   }
@@ -517,7 +517,7 @@ html ::selection {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
   .top-in {
     gap: var(--sp-2);
   }
