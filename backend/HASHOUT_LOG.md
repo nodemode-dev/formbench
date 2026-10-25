@@ -2,8 +2,18 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.9.0
-Last updated: 2026-10-25 · tracker v5.x import (below); local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.9.1
+Last updated: 2026-10-25 · the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## The tracker as an output · _v0.9.1 (app/parity/export.py, app/engine/cmd_parity.py parity.export_tracker and db_comparisons, app/parity/tracker.py _REVISION, ./formranker tracker) {#tracker-export}
+
+- `parity.export_tracker` writes the parity tracker HTML from FormRanker's grades (owner, family plan Q6). It uses a tracker as the template (the shipped v5.16, or `file`), so everything FormRanker does not hold (each page's prose, layout, scripts, the overview) stays as the template has it, and writes into `exports/` in the data folder (or `out`).
+- For each page it runs the same adapter the import uses on the template page, compares every cell with FormRanker's row at the same position, and writes only the cells that differ (grade and evidence) back into the page's own data: `var D=` (rows, then `beyond` for the generic adapter), the `id="data"` JSON script (FormWeb) or `var ROWS=` (FormSurface). The literal is re-encoded in whichever of eight JSON styles reproduces it, so a rewritten page differs from the template only in its changed cells. That page's SCORES entry is recomputed from FormRanker's rows (`importer.lane_score`).
+- A page with no changes, and the PAGES and SCORES lines when no page changed, are left exactly as they are: exporting an unchanged database reproduces the template byte for byte (`same_as_template`).
+- Not written, and reported in `pages[].skipped`: FormCut, whose rows are a JavaScript literal rather than JSON; a page whose data no longer has as many rows as the import read. Rows added in FormRanker after the import have no place in the template page and are counted in `rows_not_in_tracker`. Static prose that quotes a score (a page's own summary sentence, the FormCel bottom line) is not rewritten; the scores each page computes from its data, and the overview's figures from SCORES, are.
+- `db_comparisons` is the database-to-comparison conversion `parity.export` already did, moved out so both exports use it.
+- Exported files are named `FormAI-Parity-Tracker-<revision>-formranker-<time>.html`; `tracker._REVISION` accepts that suffix, so an exported tracker imports again with its revision.
+- Checked: unchanged database, byte-identical; one grade changed on FormVis, one cell and one page rewritten, the export re-imports with 0 mismatches, carries the change, and shows 47.5 of 50 on the overview and the page in Chromium with no console error; a change on FormCut is reported as not written.
 
 ## Tracker v5.x import · _v0.9.0 (app/parity/tracker.py, app/parity/importer.py, app/engine/cmd_parity.py, app/core/config.py LEGACY_TRACKER, data/) {#tracker-v5}
 
@@ -11,7 +21,7 @@ Last updated: 2026-10-25 · tracker v5.x import (below); local first and MCP ove
 - The page adapters needed no change: on v5.16 the generic adapter and the five special ones read all 23 pages, and `parity.verify_import` reports 23 comparisons, 0 mismatches. FormSurface's ArmorPaint and Blender lanes carry `none: 0` in the tracker's own SCORES although their counts do not add up to n (17+20+0 of 50, 4+5+0 of 50); verify already recomputes `none` from n, full and partial when they disagree, and the imported rows give 13 and 41. The tracker's figure is the error, present since v3.1.
 - `data/legacy/formai-products.json` is now FormPortal 0.50.1's `catalog/products.json` (same format), so summaries, identifiers and repositories of the 24 family apps are current; FormHub, which left FormPortal's catalogue, keeps its tracker description.
 - `config.LEGACY_TRACKER` is the shipped v5.16; `./formranker import` (or `parity.import_legacy file=...`) rebuilds `data/registry.json` and `data/parity/*.json` from it, byte for byte the same on a second run.
-- `seed_on_startup` also loads the shipped files when no comparison in the database has the shipped registry's revision, so an install made from older data moves to the new tracker on its next start (checked: a database seeded from the 0.8.0 data, 19 comparisons, comes up with 23 and 0 mismatches). It overwrites the grades of rows that exist in both; until the tracker export (v0.9.1), grades edited in the app should be saved with `parity.export` before an update.
+- `seed_on_startup` also loads the shipped files when no comparison in the database has the shipped registry's revision, so an install made from older data moves to the new tracker on its next start (checked: a database seeded from the 0.8.0 data, 19 comparisons, comes up with 23 and 0 mismatches). It overwrites the grades of rows that exist in both, so grades edited in the app should be saved first, with `parity.export` (data files) or `parity.export_tracker` (v0.9.1, the tracker HTML).
 
 ## Local first · _v0.8.0 (app/auth/local.py, app/mcp_stdio.py, app/core/config.py LOCAL and OWNER_HANDLE, app/core/spa.py, app/main.py, desktop_engine.py) {#local-first}
 
