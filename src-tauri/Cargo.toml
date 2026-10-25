@@ -1,6 +1,6 @@
 [package]
 name = "formranker"
-version = "0.9.4"
+version = "0.9.5"
 description = "FormRanker, parity, testing and feedback for the Form app family: a Tauri shell over the FormRanker engine"
 authors = ["nodemode-ai"]
 license = "Apache-2.0"
