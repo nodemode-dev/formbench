@@ -101,6 +101,11 @@ def ensure_dirs() -> None:
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def window_origins() -> list[str]:
+    ports = (FRONTEND_PORT, FRONTEND_PORT + 1)
+    return [f"http://{name}:{port}" for port in ports for name in ("localhost", "127.0.0.1")] + ["tauri://localhost", "http://tauri.localhost"]
+
+
 def describe() -> dict:
     return {
         "name": APP_NAME,

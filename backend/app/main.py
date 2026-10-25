@@ -9,6 +9,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.auth import local
 from app.core import config, db, events, lifecycle, spa
+from app.core.local_guard import LocalGuard
 from app.engine import discovery
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -75,6 +76,7 @@ class StripBase:
 app = FastAPI(title=config.APP_NAME, version=config.describe()["version"], lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(PublicCors)
 app.add_middleware(StripBase)
+app.add_middleware(LocalGuard, origins=config.window_origins(), skip=lambda scope: not config.LOCAL)
 for module in ROUTER_MODULES:
     app.include_router(module.router)
 for extra in lifecycle.ROUTES:
