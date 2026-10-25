@@ -22,7 +22,7 @@ usage: ./formranker [command] [options]
   desktop build       build the desktop app (same as ./build_app): deb and AppImage on Linux, app and dmg on macOS
   serve               serve the built window from the engine on 127.0.0.1:8280
   cli <command> ...   run any engine command from the terminal (./formranker cli list)
-  import              import the v3.1 parity tracker and write data/parity/*.json
+  import [file=PATH]  import a parity tracker (default the shipped v5.16) and write data/registry.json and data/parity/*.json
   mcp                 FormRanker as an MCP server over stdio, for Claude Code, Codex and Cursor
   agents [sync]       regenerate the agent tool reference and the .agents/skills mirror
   migrate             bring the database schema up to date

@@ -7,7 +7,7 @@
 <p align="center"><b>Parity, testing & feedback for the Form app family, in one desktop app on your own computer.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.8.0-f97316" alt="version v0.8.0" />
+  <img src="https://img.shields.io/badge/version-v0.9.0-f97316" alt="version v0.9.0" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+" />
   <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3" />
@@ -18,7 +18,7 @@
 
 FormRanker measures how close each Form desktop app is to the software it replaces & lets the people who test the apps say so. Every app has a comparison: capability rows graded Full, Partial or None for the Form app & for each rival measured beside it, with the score & the strongest rival on an overview. Testers run sessions & record what they see on the current release, propose grade changes w/ evidence, file bugs, features & ideas, vote & comment; maintainers accept or reject. It is local and single-user: the desktop app keeps everything on this computer and signs its owner in by itself, with no account to make.
 
-**Stack:** Python FastAPI engine w/ SQLAlchemy & Alembic · vanilla TypeScript & Vite window · **Scale:** 75 engine commands, 19 parity comparisons in `data/parity/`
+**Stack:** Python FastAPI engine w/ SQLAlchemy & Alembic · vanilla TypeScript & Vite window · **Scale:** 75 engine commands, 23 parity comparisons in `data/parity/` (Parity Tracker v5.16)
 
 ## Highlights
 
@@ -56,7 +56,7 @@ formranker.bat
 ./formranker build        # production build of the window into frontend/dist
 ./formranker serve        # serve the built window from the engine
 ./formranker cli list     # every engine command from the terminal
-./formranker import       # import the archived v3.1 tracker into data/parity/*.json
+./formranker import       # import a parity tracker (default data/legacy/...-v5.16.html, or file=PATH) into data/parity/*.json
 ./formranker mcp          # MCP server over stdio, as the local owner (.mcp.json runs it for Claude Code)
 ./formranker doctor       # toolchain, installs & ports
 ```
@@ -95,7 +95,7 @@ The engine reads `FR_*` variables: `FR_HOST`, `FR_PORT`, `FR_DATA_DIR`, `FR_DATA
 | `backend/app/engine/` | the command registry, discovery, hooks, settings & targets |
 | `backend/app/{parity,testing,reports,social,tickets,auth}/` | the domains the commands work on |
 | `frontend/src/modules/` | views: parity, testing, reports, social, accounts, system |
-| `data/` | the registry of apps & the parity grades; `data/legacy/` the archived v3.1 tracker |
+| `data/` | the registry of apps & the parity grades, imported from Parity Tracker v5.16 (23 comparisons, 26 products); `data/legacy/` the trackers they came from (v5.16, and the archived v3.1) and FormPortal's product list |
 | `design/` | the family's tokens & icon set |
 | `.docs/wiki/Contracts.md` | the seams & laws every module builds against |
 

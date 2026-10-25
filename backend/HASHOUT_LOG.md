@@ -2,8 +2,16 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.8.0
-Last updated: 2026-10-25 · local first and MCP over stdio (below); the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.9.0
+Last updated: 2026-10-25 · tracker v5.x import (below); local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## Tracker v5.x import · _v0.9.0 (app/parity/tracker.py, app/parity/importer.py, app/engine/cmd_parity.py, app/core/config.py LEGACY_TRACKER, data/) {#tracker-v5}
+
+- `tracker.read` takes any tracker file: the revision comes from its name (`-v5.16.html`), falling back to v3.1; `LEGACY_TO_ID` knows txt, cel and the family tools (compiler, ranker, tray) and the group "Family tools" is `tools`, ordered after Other alts. The importer and the registry export stamp the file's revision instead of the v3.1 constant.
+- The page adapters needed no change: on v5.16 the generic adapter and the five special ones read all 23 pages, and `parity.verify_import` reports 23 comparisons, 0 mismatches. FormSurface's ArmorPaint and Blender lanes carry `none: 0` in the tracker's own SCORES although their counts do not add up to n (17+20+0 of 50, 4+5+0 of 50); verify already recomputes `none` from n, full and partial when they disagree, and the imported rows give 13 and 41. The tracker's figure is the error, present since v3.1.
+- `data/legacy/formai-products.json` is now FormPortal 0.50.1's `catalog/products.json` (same format), so summaries, identifiers and repositories of the 24 family apps are current; FormHub, which left FormPortal's catalogue, keeps its tracker description.
+- `config.LEGACY_TRACKER` is the shipped v5.16; `./formranker import` (or `parity.import_legacy file=...`) rebuilds `data/registry.json` and `data/parity/*.json` from it, byte for byte the same on a second run.
+- `seed_on_startup` also loads the shipped files when no comparison in the database has the shipped registry's revision, so an install made from older data moves to the new tracker on its next start (checked: a database seeded from the 0.8.0 data, 19 comparisons, comes up with 23 and 0 mismatches). It overwrites the grades of rows that exist in both; until the tracker export (v0.9.1), grades edited in the app should be saved with `parity.export` before an update.
 
 ## Local first · _v0.8.0 (app/auth/local.py, app/mcp_stdio.py, app/core/config.py LOCAL and OWNER_HANDLE, app/core/spa.py, app/main.py, desktop_engine.py) {#local-first}
 

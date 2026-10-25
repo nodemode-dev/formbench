@@ -2,8 +2,12 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.8.0
-Last updated: 2026-10-25 · no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.9.0
+Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## Family tools · _v0.9.0 (src/engine/types.ts RankerGroup, src/modules/parity/data.ts pendingLabel)
+
+The registry from tracker v5.16 has a fourth group, `tools` (Family tools: FormCompiler, FormRanker, FormTray, formMCP, formskills). A family tool with no comparison reads "Not compared for parity", as in the tracker, instead of "Built, comparison pending".
 
 ## The header fits an admin's nav · _v0.8.0 (src/styles/fr-shell.css .nav-item, .search, the two compact-header media queries)
 

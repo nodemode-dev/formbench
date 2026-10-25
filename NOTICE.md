@@ -7,7 +7,7 @@ Licensed under the Apache License, Version 2.0. See `LICENSE`.
 
 ## Dependencies
 
-FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and window, the parity grades in `data/`, the archived v3.1 tracker in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
+FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and window, the parity grades in `data/`, the parity trackers v3.1 and v5.16 and FormPortal's product list in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
 
 | Package | Licence | Used for |
 | --- | --- | --- |
@@ -34,8 +34,8 @@ The fonts are shipped unmodified under their own names, with their licence texts
 
 ## Trademarks
 
-FormRanker grades the Form apps against other products and names them in its data. Adobe, Acrobat, After Effects, Audition, Bridge, Creative Cloud, Illustrator, InDesign, Lightroom, Media Encoder, Photoshop, Substance 3D Painter, Adobe Express and Adobe Podcast are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Apple, Photos, Compressor, Keynote and Xcode are trademarks of Apple Inc. PowerPoint is a trademark of the Microsoft group of companies. Google Slides is a trademark of Google LLC.
+FormRanker grades the Form apps against other products and names them in its data. Adobe, Acrobat, After Effects, Audition, Bridge, Creative Cloud, Illustrator, InDesign, Lightroom, Media Encoder, Photoshop, Substance 3D Painter, Adobe Express and Adobe Podcast are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Apple, Photos, Compressor, Keynote, Numbers and Xcode are trademarks of Apple Inc. PowerPoint, Word and Excel are trademarks of the Microsoft group of companies. Google Slides, Google Docs and Google Sheets are trademarks of Google LLC. Docker is a trademark of Docker, Inc. IBM is a trademark of International Business Machines Corporation. LibreOffice is a trademark of The Document Foundation.
 
-The other products named in the grades are trademarks of their owners: ACE Studio, ACE-Step, Ableton Live, Affinity, ArmorPaint, Audacity, Autodesk Access, Autograph, BeeRef, Blender, Canva, CapCut, claude.ai, Concat, darktable, DeckCraft, Descript, DesignCraft, EffectCraft, ElevenLabs, FL Studio, Flame, Forgejo, Framer, Fusion, GIMP, Gitea, GitHub, GitLab, HandBrake, Immich, Inkscape, JetBrains Toolbox, Krita, LightCraft, Milanote, Nomad Sculpt, Notion, Nuke, PdfCraft, PhotoCraft, Photon, Pro Tools, PureRef, RX, salt.md, Setapp, Shutter Encoder, SoundCraft, Suno, UltraMock, vectorcraft, Webflow and ZBrush.
+The other products named in the grades are trademarks of their owners: ACE Studio, ACE-Step, Ableton Live, Affinity, anthropics/skills and Claude Marketplace (Anthropic), ArmorPaint, Composio, ContextForge, LibreChat, MetaMCP, SkillsMP, skills.sh, TypingMind, Audacity, Autodesk Access, Autograph, BeeRef, Blender, Canva, CapCut, claude.ai, Concat, darktable, DeckCraft, Descript, DesignCraft, EffectCraft, ElevenLabs, FL Studio, Flame, Forgejo, Framer, Fusion, GIMP, Gitea, GitHub, GitLab, HandBrake, Immich, Inkscape, JetBrains Toolbox, Krita, LightCraft, Milanote, Nomad Sculpt, Notion, Nuke, PdfCraft, PhotoCraft, Photon, Pro Tools, PureRef, RX, salt.md, Setapp, Shutter Encoder, SoundCraft, Suno, UltraMock, vectorcraft, Webflow and ZBrush.
 
 The names are used only to say what each grade compares against. FormRanker is internal and shows its grades only to signed-in accounts. *FormRanker is not affiliated with or endorsed by any of these owners.*
