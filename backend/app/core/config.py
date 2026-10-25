@@ -35,7 +35,7 @@ FRONTEND_PORT = int(_env("FR_FRONTEND_PORT", "5280"))
 DATA_DIR = Path(_env("FR_DATA_DIR", str(REPO_DIR / "var"))).resolve()
 REPO_DATA_DIR = Path(_env("FR_REPO_DATA_DIR", str(REPO_DIR / "data"))).resolve()
 UPLOAD_DIR = DATA_DIR / "uploads"
-LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v3.1.html"
+LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v5.16.html"
 
 DATABASE_URL = _env("FR_DATABASE_URL", f"sqlite:///{DATA_DIR / 'formranker.db'}")
 BASE_PATH = "/" + _env("FR_BASE_PATH", "/ranker").strip("/") if _env("FR_BASE_PATH", "/ranker").strip("/") else ""

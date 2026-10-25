@@ -12,7 +12,7 @@ from app.models.account import Account
 from app.models.parity import GRADES, Comparison, GradeProposal, Product, Row, RowRevision, Source
 from app.parity import importer, tracker
 
-GROUPS = ("adobe", "other", "active")
+GROUPS = ("adobe", "other", "tools", "active")
 GROUP_RANK = {g: i for i, g in enumerate(importer.GROUP_TITLES)}
 
 
@@ -104,7 +104,9 @@ def seed_on_startup() -> None:
     try:
         empty = db.scalar(select(func.count()).select_from(Product)) == 0
         renamed = any(db.get(Product, old) is not None for old in importer.RENAMED)
-        if (empty or renamed) and importer.registry_path().is_file():
+        shipped = importer.shipped_revision()
+        stale = shipped is not None and not empty and db.scalar(select(Comparison).where(Comparison.revision == shipped)) is None
+        if (empty or renamed or stale) and importer.registry_path().is_file():
             seed(db)
             db.commit()
     finally:
@@ -385,9 +387,9 @@ def products_update(ctx: Ctx, product: str, name: str | None = None, repository:
     return product_dto(snap, snap.by_id[product])
 
 
-@command("parity.import_legacy", "Rebuild the registry and comparisons from the v3.1 tracker", {
+@command("parity.import_legacy", "Rebuild the registry and comparisons from a parity tracker file (v3.1 or v5.x)", {
     "file": {"type": "string"}, "write_json": {"type": "boolean"}}, role="admin", scope="admin", tool="import_legacy_parity",
-    when="Use once to rebuild data/registry.json and data/parity from the legacy tracker; it also loads them into the database.")
+    when="Use to rebuild data/registry.json and data/parity from a tracker HTML file (the shipped v5.16 when no file is given); it also loads them into the database.")
 def parity_import_legacy(ctx: Ctx, file: str | None = None, write_json: bool = False) -> dict:
     t = tracker.load(file)
     registry, comparisons = importer.build_all(t)
@@ -396,8 +398,8 @@ def parity_import_legacy(ctx: Ctx, file: str | None = None, write_json: bool = F
     return {"source": str(t.path), **counts, "written": len(written), "paths": written}
 
 
-@command("parity.verify_import", "Check imported scores against the v3.1 tracker totals", mutates=False, tool="verify_parity_import",
-         when="Use to confirm every lane's points and grade counts match the legacy tracker; mismatches should be zero.")
+@command("parity.verify_import", "Check imported scores against the tracker's own totals", mutates=False, tool="verify_parity_import",
+         when="Use to confirm every lane's points and grade counts match the tracker they were imported from; mismatches should be zero.")
 def parity_verify_import(ctx: Ctx) -> dict:
     snap = Snapshot(ctx.db)
     if not snap.comps:
@@ -436,7 +438,8 @@ def parity_import(ctx: Ctx, product: str | None = None) -> dict:
          role="admin", scope="admin", tool="export_parity", when="Use to save grading changes made in the app back into the data files.")
 def parity_export(ctx: Ctx, product: str | None = None) -> dict:
     snap = Snapshot(ctx.db)
-    registry = {"format": "formranker-registry", "format_version": 1, "revision": tracker.REVISION,
+    revision = next((c.revision for c in snap.comps.values() if c.revision), tracker.REVISION)
+    registry = {"format": "formranker-registry", "format_version": 1, "revision": revision,
                 "groups": [{"id": g, "label": importer.GROUP_TITLES[g]} for g in GROUPS],
                 "products": [{c.name: getattr(p, c.name) for c in Product.__table__.columns if c.name not in ("created_at", "updated_at")} for p in snap.products]}
     comparisons = {}

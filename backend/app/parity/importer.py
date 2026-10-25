@@ -24,7 +24,7 @@ FAMILY = {
                    "identifier": "ai.nodemode.formskills", "repository": "https://github.com/nodemode-ai/formskills"},
 }
 RENAMED = {"formskill": "formskills"}
-GROUP_TITLES = {"adobe": "Adobe alts", "other": "Other alts", "active": "Active development"}
+GROUP_TITLES = {"adobe": "Adobe alts", "other": "Other alts", "tools": "Family tools", "active": "Active development"}
 
 
 def registry_path() -> Path:
@@ -33,6 +33,13 @@ def registry_path() -> Path:
 
 def parity_dir() -> Path:
     return config.REPO_DATA_DIR / "parity"
+
+
+def shipped_revision() -> str | None:
+    try:
+        return json.loads(registry_path().read_text(encoding="utf-8")).get("revision")
+    except (OSError, ValueError):
+        return None
 
 
 def dumps(value: Any) -> str:
@@ -93,7 +100,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "release_date": None,
             "release_url": None,
             "commits": counted[2] if counted else None,
-            "commits_counted_at": tracker.REVISION if counted else None,
+            "commits_counted_at": t.revision if counted else None,
             "registry_note": item.get("status", ""),
         }
     for pid, p in by_id.items():
@@ -117,7 +124,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "hue": None, "sort": sort, "legacy_id": None, "release_version": None, "release_date": None, "release_url": None,
             "commits": None, "commits_counted_at": None, "registry_note": "",
         }
-    return {"format": "formranker-registry", "format_version": 1, "revision": tracker.REVISION,
+    return {"format": "formranker-registry", "format_version": 1, "revision": t.revision,
             "groups": [{"id": g, "label": GROUP_TITLES[g]} for g in tracker.GROUP_ORDER],
             "products": sorted(products.values(), key=lambda p: p["sort"])}
 
@@ -146,7 +153,7 @@ def build_comparison(t: tracker.Tracker, legacy_id: str, product: dict[str, Any]
         "title": page.title,
         "h1": str(scores.get("h1") or ""),
         "baseline": {"name": baseline, "note": str(scores.get("baseline", {}).get("note") or ""), "extra": []},
-        "revision": tracker.REVISION,
+        "revision": t.revision,
         "tested_version": page.tested_version,
         "lanes": page.lanes,
         "categories": page.categories,

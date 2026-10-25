@@ -150,6 +150,7 @@ export function isBuilt(p: ProductDTO): boolean {
 }
 
 export function pendingLabel(p: ProductDTO): string {
+  if (p.group === 'tools' && !p.has_comparison) return 'Not compared for parity';
   return BUILT_STATUS.has((p.status || '').toLowerCase()) ? 'Built, comparison pending' : 'In development';
 }
 
