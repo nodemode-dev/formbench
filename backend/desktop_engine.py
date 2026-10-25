@@ -2,6 +2,39 @@ import os
 import sys
 import threading
 import time
+from pathlib import Path
+
+IDENTIFIER = "ai.nodemode.formranker"
+PRODUCT = "FormRanker"
+
+
+def data_dir() -> Path:
+    home = Path.home()
+    if sys.platform == "darwin":
+        return home / "Library" / "Application Support" / IDENTIFIER
+    if os.name == "nt":
+        return Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming") / IDENTIFIER
+    return Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share") / IDENTIFIER
+
+
+def resource_dir() -> Path | None:
+    if not getattr(sys, "frozen", False):
+        return None
+    here = Path(sys.executable).resolve().parent
+    for candidate in (here.parent / "lib" / PRODUCT, here.parent / "Resources", here):
+        if (candidate / "data").is_dir():
+            return candidate
+    return None
+
+
+def defaults() -> None:
+    os.environ.setdefault("FR_ENV", "desktop")
+    os.environ.setdefault("FR_BASE_PATH", "/")
+    os.environ.setdefault("FR_DATA_DIR", str(data_dir()))
+    found = resource_dir()
+    if found is not None:
+        os.environ.setdefault("FR_REPO_DATA_DIR", str(found / "data"))
+        os.environ.setdefault("FR_STATIC_DIR", str(found / "window"))
 
 
 def alive(pid: int) -> bool:
@@ -33,6 +66,12 @@ def watch_shell(shell: int) -> None:
 
 
 def main() -> None:
+    defaults()
+    if sys.argv[1:2] == ["mcp"]:
+        from app import mcp_stdio
+
+        mcp_stdio.main()
+        return
     shell = os.environ.get("FR_PARENT_PID", "")
     if shell.isdigit():
         threading.Thread(target=watch_shell, args=(int(shell),), daemon=True).start()

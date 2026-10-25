@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "formranker": {
+      "command": "./formranker",
+      "args": ["mcp"]
+    }
+  }
+}

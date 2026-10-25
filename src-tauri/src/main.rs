@@ -158,7 +158,27 @@ fn focus(app: &AppHandle) {
     }
 }
 
+fn serve_mcp() -> ! {
+    let code = match engine_program() {
+        Ok(program) => match Command::new(program).arg("mcp").stdin(Stdio::inherit()).stdout(Stdio::inherit()).stderr(Stdio::inherit()).status() {
+            Ok(status) => status.code().unwrap_or(1),
+            Err(e) => {
+                eprintln!("formranker: the engine did not start: {e}");
+                1
+            }
+        },
+        Err(e) => {
+            eprintln!("formranker: {e}");
+            1
+        }
+    };
+    std::process::exit(code)
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        serve_mcp();
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| focus(app)))
         .manage(Engine(Mutex::new(None)))
