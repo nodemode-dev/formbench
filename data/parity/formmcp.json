@@ -1,0 +1,2511 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "Docker MCP Gateway",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Connecting clients",
+      "short": "Clients"
+    },
+    {
+      "name": "Servers and catalogue",
+      "short": "Servers"
+    },
+    {
+      "name": "Tools and context",
+      "short": "Tools"
+    },
+    {
+      "name": "Running and isolation",
+      "short": "Running"
+    },
+    {
+      "name": "Security and secrets",
+      "short": "Security"
+    },
+    {
+      "name": "Observability",
+      "short": "Logs"
+    },
+    {
+      "name": "Interface and command line",
+      "short": "Interface"
+    }
+  ],
+  "h1": "formMCP, MetaMCP, ContextForge and Composio, measured against Docker's MCP Gateway and Toolkit",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "formMCP"
+    },
+    {
+      "key": "tb",
+      "kind": "rival",
+      "name": "MetaMCP"
+    },
+    {
+      "key": "sa",
+      "kind": "rival",
+      "name": "ContextForge"
+    },
+    {
+      "key": "ad",
+      "kind": "rival",
+      "name": "Composio"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "both": "The maker's documentation and the owner's screenshots",
+      "doc": "The maker's own documentation",
+      "shot": "The owner's screenshots",
+      "two": "Two of its maker's pages agree",
+      "vendor": "Its maker's own pages"
+    }
+  },
+  "legacy_id": "mcp",
+  "product": "formmcp",
+  "refs": [],
+  "revision": "v5.16",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "Connect the Docker MCP Toolkit to a client.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1",
+              "CO2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1",
+              "CF2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1",
+              "MM2"
+            ]
+          }
+        },
+        "n": 1
+      },
+      "feature": "Connect a client with one command or one click",
+      "grades": {
+        "ad": {
+          "evidence": "Codex and Claude Code can be set up with the Composio CLI and a native plugin; other clients are added by pasting an MCP URL.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Connect in the window, or `formmcp cli agents install`, adds formMCP to Claude Code (user scope, through `claude mcp add`), Codex (~/.codex/config.toml) and Cursor (~/.cursor/mcp.json), backing up each file first (core/src/clients.rs write).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The docs give per-client guides (Claude Desktop, Copilot, Cline and others) that use a bearer token, but no connect command was found.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Cursor is set up by hand with an mcp.json file and Claude Desktop through a local mcp-proxy; no connect command was found.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "DK1",
+        "DK2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Disconnect the Docker MCP Toolkit from a client.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "n": 2
+      },
+      "feature": "Disconnect a client and list client setups",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Each client shows Connected, Not connected, Taken by another server of that name, or not installed, and Disconnect removes only formMCP's entry (core/src/clients.rs state, remove).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "DK1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "If your client isn't listed, you can connect the MCP Toolkit manually over stdio.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO4",
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM3",
+              "MM2"
+            ]
+          }
+        },
+        "n": 3
+      },
+      "feature": "Transports, including stdio for clients that have no listing",
+      "grades": {
+        "ad": {
+          "evidence": "A hosted MCP endpoint works with any MCP client that accepts a URL; no local stdio mode was found.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "stdio only (core/src/mcp.rs serve; `formmcp mcp`); there is no HTTP or SSE transport.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Virtual servers are exposed over SSE and Streamable HTTP, and the translate tool wraps a stdio server for SSE.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Endpoints are served over SSE, Streamable HTTP and OpenAPI, and stdio-only clients use a local mcp-proxy bridge.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "DK2",
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "You can connect different AI applications to different profiles.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO4"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2",
+              "CF3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM4",
+              "MM3"
+            ]
+          }
+        },
+        "n": 4
+      },
+      "feature": "Different clients use different server sets",
+      "grades": {
+        "ad": {
+          "evidence": "Each session has its own MCP URL with its own toolkits and connected accounts.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Every client gets the same server and the same always-shown apps (core/src/settings.rs expose is global).",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Each virtual server has its own endpoint and token scope, so a client sees only that server's tools.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Each namespace gets its own endpoint, so different clients can point at different namespaces.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "DK4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Browse and launch MCP servers from the Docker MCP Catalog directly in Docker Desktop.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3",
+              "CO5"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM1"
+            ]
+          }
+        },
+        "n": 5
+      },
+      "feature": "Browse a catalogue of ready-made servers",
+      "grades": {
+        "ad": {
+          "evidence": "Toolkits lists the 1,600+ apps the agent can act on, with their tools and schemas.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "The window and `family_apps` list the 22 Form apps with what each is for, its MCP server and install state; only Form apps, not a general catalogue (core/src/family.rs, core/src/mcp.rs family_apps).",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "A catalogue exists but you define it yourself in a YAML file of pre-configured servers; no bundled public list was described.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "DK5",
+        "DK6"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "If a server requires configuration, a Configuration Required badge appears next to the server's name.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO5"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM6"
+            ]
+          }
+        },
+        "n": 6
+      },
+      "feature": "Add a catalogue server and be told when it needs setup",
+      "grades": {
+        "ad": {
+          "evidence": "Apps are chosen by listing toolkits when a session is created; no step to add a server was found.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "It says why an app cannot be reached (no MCP server, not installed, no FormPortal program found) and what to do; it never adds or installs a server (core/src/mcp.rs server).",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Catalogue entries are registered through the Admin UI or the API, with an optional API key or OAuth details.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Servers are added in the web interface with their command, environment and URL, and can be imported from JSON.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "DK2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Pull a catalog from an OCI registry",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "n": 7
+      },
+      "feature": "Shared or private catalogues through a registry",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "FORMMCP_CATALOG points it at another copy of a signed catalogue, checked against the trusted keys (core/src/catalog.rs); no registry of shared catalogues.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The catalogue is a local YAML file that can be reloaded; no push or pull to a registry was found.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "DK7",
+        "DK6"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Add MCP servers to a catalog using various URI schemes.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO5"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2",
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM6"
+            ]
+          }
+        },
+        "n": 8
+      },
+      "feature": "Add your own or remote servers",
+      "grades": {
+        "ad": {
+          "evidence": "An experimental API attaches your own in-process tools; adding a separate MCP server was not found.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Only the Form apps: a checkout under FORMMCP_DEV_ROOTS or a FormPortal install (core/src/reach.rs); no other or remote server can be added.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Remote MCP servers and wrapped stdio servers can be registered with the gateway.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "STDIO, SSE and Streamable HTTP servers can be added.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "DK8"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A profile is a named collection of MCP servers with their configurations and settings.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO4"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM4",
+              "MM6"
+            ]
+          }
+        },
+        "n": 9
+      },
+      "feature": "Named server profiles that a team can share",
+      "grades": {
+        "ad": {
+          "evidence": "Sessions hold toolkits and settings, but sharing a saved set was not found.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "No profiles.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Virtual servers bundle tools; sharing through a registry was not found.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Namespaces group servers and settings, but no way to share them with a team was found other than JSON import.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "DK4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "You can enable or disable individual tools.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO5"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2",
+              "CF3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM4"
+            ]
+          }
+        },
+        "n": 10
+      },
+      "feature": "Turn individual tools on or off",
+      "grades": {
+        "ad": {
+          "evidence": "Toolkit filters and tool filters narrow a session to chosen actions, and tags such as read-only can filter too.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Per app, not per tool: a switch shows one app's tools always, under prefixed names (core/src/settings.rs expose, core/src/mcp.rs exposed_tools).",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Tools are bundled into a virtual server and RBAC grants tool permissions; a plain per-tool switch was not described.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "A namespace can enable or disable specific tools and rename them.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "DK4"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Search for MCP servers in the catalog by name or description.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "n": 11
+      },
+      "feature": "Search for servers during a conversation",
+      "grades": {
+        "ad": {
+          "evidence": "The COMPOSIO_SEARCH_TOOLS meta-tool finds tools for a request.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "suggest_app takes the task in plain words and returns up to five apps that fit, best first, matched on names, kinds and summaries (core/src/suggest.rs); family_apps lists them all.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Tool search is listed only as coming soon.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "DK9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Add a new MCP server to the current session.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "n": 12
+      },
+      "feature": "Agent adds a server to the running session",
+      "grades": {
+        "ad": {
+          "evidence": "The agent can create and manage app connections with COMPOSIO_MANAGE_CONNECTIONS, but not add MCP servers.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "app_tools starts one app's server inside the running session and returns its tools; call_app then runs them (core/src/mcp.rs app_tools, call_app).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "DK9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "List, inspect, and call MCP tools, resources and prompts from multiple servers.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO4",
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF5"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "n": 13
+      },
+      "feature": "Tools, resources and prompts all passed through",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Tools only: resources/list and prompts/list answer empty, and requests from an app's server to the client are refused (core/src/mcp.rs answer, core/src/child.rs request).",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The plugin framework has hooks for prompt and resource fetches as well as tools.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "The README says the protocol support covers tools, resources and prompts.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "DK10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "It acts as a centralized proxy between clients and servers, managing configuration, credentials, and access control.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO4"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF6",
+              "CF2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM4"
+            ]
+          }
+        },
+        "n": 14
+      },
+      "feature": "Many servers behind one endpoint",
+      "grades": {
+        "ad": {
+          "evidence": "A session exposes all its toolkits through one MCP URL.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "One stdio server in front of every reachable Form app's own MCP server (core/src/mcp.rs Gateway).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Registered servers are exposed together through virtual servers on one gateway.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Multiple servers in a namespace are aggregated into one MetaMCP endpoint.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "DK11"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "MCP Gateway runs MCP servers in isolated Docker containers with restricted privileges, network access, and resource usage.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF6",
+              "CF7"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM6"
+            ]
+          }
+        },
+        "n": 15
+      },
+      "feature": "Each server runs in an isolated container",
+      "grades": {
+        "ad": {
+          "evidence": "Tools run in Composio's cloud and a remote sandbox exists for code, but no per-server container isolation was described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Apps' servers run as ordinary child processes of the person (core/src/child.rs start); no container.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "The docs advise running untrusted servers in a sandbox, container or microVM yourself; only jq and regex work is sandboxed.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "MetaMCP itself ships as a container and starts STDIO servers with uvx or npx inside it; no per-server isolation was described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "DK11"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "CPUs allocated to each MCP Server (default is 1)",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "n": 16
+      },
+      "feature": "Set CPU and memory limits per server",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No resource limits.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "By default, MCP Servers have no access to the host filesystem.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "n": 17
+      },
+      "feature": "No host file access unless granted",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "An app's server has the person's own file access.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "DK5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Containers are long-lived and will not be removed until the gateway is stopped, useful for stateful servers",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "n": 18
+      },
+      "feature": "Server start-up control, including long-lived servers",
+      "grades": {
+        "ad": {
+          "evidence": "Servers are hosted by Composio, so there is nothing for the user to start.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Each app's server starts on first use, is reused for the session, is started again if it exited, and has start and call timeouts (FORMMCP_START_TIMEOUT, FORMMCP_CALL_TIMEOUT; core/src/child.rs, core/src/mcp.rs server); no per-server start policy.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Idle sessions are pre-allocated per server to cut cold starts, with one by default.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Manage secrets in the local OS Keychain",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO6"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF6",
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM6"
+            ]
+          }
+        },
+        "n": 19
+      },
+      "feature": "Secrets kept in a protected store",
+      "grades": {
+        "ad": {
+          "evidence": "The docs describe AES-256-GCM encryption at rest and server-side credential custody.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "formMCP keeps no secrets; it passes a few named environment variables to the clients it sets up (core/src/clients.rs PASSED_ENV).",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Stored credentials are encrypted with a passphrase setting.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "STDIO servers can use ${VAR} references resolved from the container environment, which avoids writing secrets into configs.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "DK12",
+        "DK13"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The MCP Toolkit handles OAuth authentication automatically",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "n": 20
+      },
+      "feature": "Sign-in to services handled for you (OAuth)",
+      "grades": {
+        "ad": {
+          "evidence": "An OAuth link is generated when an app is first needed, and the connection persists.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "No OAuth.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Catalogue servers can be registered with OAuth credentials and finished through an OAuth flow.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "OAuth-enabled upstream servers were tested against an older spec version; the main OAuth feature is for protecting MetaMCP endpoints.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "DK5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Block secrets from being/received sent to/from tools",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO7"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF5"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM1"
+            ]
+          }
+        },
+        "n": 21
+      },
+      "feature": "Block secrets passing through tool calls",
+      "grades": {
+        "ad": {
+          "evidence": "Firewall hooks can block calls or results that match a condition, and one checks results for prompt injection.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Arguments and results pass through unchanged.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "A PII filter plugin can detect and mask data in tool calls, which is related but not the same as blocking secrets.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Verify signatures of Docker MCP server images (default true)",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM1"
+            ]
+          }
+        },
+        "n": 22
+      },
+      "feature": "Verify signatures of server images",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "It verifies the family catalogue's ed25519 signature against keys compiled in or in FORMAI_CATALOG_PUBKEY (core/src/catalog.rs verify), not the apps' programs.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The catalogue page describes health checks only, not signatures.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "DK14",
+        "DK5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "List of interceptors to use (format: when:type:path, e.g. 'before:exec:/bin/path')",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO7"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF5"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM7"
+            ]
+          }
+        },
+        "n": 23
+      },
+      "feature": "Hooks that inspect or change calls",
+      "grades": {
+        "ad": {
+          "evidence": "before_execute and after_execute hooks can block a call or result.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "No hooks.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Plugins hook tool_pre_invoke and tool_post_invoke and can block in enforce mode.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Namespace middleware can intercept and transform requests, but the docs say it is still under active development.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "stdio, sse or streaming. Uses MCP_GATEWAY_AUTH_TOKEN environment variable for localhost authentication",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO4"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2",
+              "CF7",
+              "CF3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "n": 24
+      },
+      "feature": "Sign-in and tokens for the gateway itself",
+      "grades": {
+        "ad": {
+          "evidence": "Project and user API keys authenticate to the hosted MCP endpoint.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "stdio only, so nothing listens on the network; there is no token of its own.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "JWT bearer tokens, RBAC and server-scoped tokens are supported.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "API keys, session cookies, OAuth and OIDC single sign-on are supported.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Log calls to the tools",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO8"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF8",
+              "CF9"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "n": 25
+      },
+      "feature": "Log tool calls",
+      "grades": {
+        "ad": {
+          "evidence": "The dashboard shows each tool execution with status, toolkit, action and request and response.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Every session, tool call and app start is written to log.jsonl with the tool name, the app, the outcome and the time taken, rotated at 1 MB, and shown in the window's activity panel (core/src/log.rs, core/src/mcp.rs).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Tool invocations are traced, and optional audit trails record changes to resources.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "App and error log files exist, but a log of individual tool calls was not described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "DK3",
+        "DK10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Built-in logging and call tracing capabilities.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO8"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF8"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM1"
+            ]
+          }
+        },
+        "n": 26
+      },
+      "feature": "Call tracing and metrics",
+      "grades": {
+        "ad": {
+          "evidence": "Logs carry timing and correlation IDs; tracing and metrics export were not found in the pages read.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Durations of calls and app starts are logged (core/src/mcp.rs log::record \"ms\"); no tracing or metrics export.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "OpenTelemetry tracing and Prometheus metrics are available.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r026",
+      "position": 26,
+      "scored": true,
+      "sources": [
+        "DK10"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Browse and launch MCP servers from the Docker MCP Catalog directly in Docker Desktop.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM1"
+            ]
+          }
+        },
+        "n": 27
+      },
+      "feature": "Desktop or web interface for managing servers",
+      "grades": {
+        "ad": {
+          "evidence": "A web dashboard shows auth configs, connected accounts and logs.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "The window shows the clients with Connect and Disconnect, every app's install state and route, the always-show switches and the activity (frontend/index.html, frontend/src/main.ts).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "An Admin UI offers real-time management, configuration and log monitoring.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "A web interface manages servers, namespaces and endpoints, and includes an inspector.",
+          "grade": "full"
+        }
+      },
+      "id": "formmcp.r027",
+      "position": 27,
+      "scored": true,
+      "sources": [
+        "DK5",
+        "DK2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Use the CLI for scripting, automation, and headless environments.",
+      "beyond": false,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2",
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM1"
+            ]
+          }
+        },
+        "n": 28
+      },
+      "feature": "Command line for scripting and headless use",
+      "grades": {
+        "ad": {
+          "evidence": "The Composio CLI can search, connect and run tools and listen to triggers.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "`formmcp-cli` apps, app, reach, suggest, catalog, expose, agents, mcp and version, each answering JSON (cli/src/main.rs).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "mcpgateway, the translate bridge and cforge give command-line use.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r028",
+      "position": 28,
+      "scored": true,
+      "sources": [
+        "DK15"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Docker builds and signs all local servers in the catalog.",
+      "beyond": true,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF4"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "Server images are signed and checked by default, but the catalogue list itself being signed was not described.",
+          [
+            "DK14"
+          ]
+        ],
+        "n": 29
+      },
+      "feature": "Signed catalogue as the source of the server list, with signature verification",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The family list is read from the signed catalogue, its ed25519 signature checked against trusted keys, with the list generated from formcompiler's registry as the fallback, and every answer says which was used (core/src/catalog.rs, core/src/family.rs); checked on loopback until the family's key exists.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The catalogue page describes health checks, not signatures.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r029",
+      "position": 29,
+      "scored": false,
+      "sources": [
+        "DK6",
+        "DK14"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Add a new MCP server to the current session.",
+      "beyond": true,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "Dynamic MCP adds servers on demand, but a one-line-per-app family list was not described.",
+          [
+            "DK9"
+          ]
+        ],
+        "n": 30
+      },
+      "feature": "Short app list at about one line per app, with app tools loaded only on demand",
+      "grades": {
+        "ad": {
+          "evidence": "It exposes seven meta-tools instead of every app tool, so tools load on demand, but no per-app summary list was described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "family_apps returns one line per app and no app's tools: about 4.4 KB for 22 apps with their install state; an app's tools load only through app_tools (core/src/mcp.rs).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r030",
+      "position": 30,
+      "scored": false,
+      "sources": [
+        "DK9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Search for MCP servers in the catalog by name or description.",
+      "beyond": true,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3",
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM1"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "mcp-find searches the catalogue by name or description, which is search rather than a suggestion.",
+          [
+            "DK9"
+          ]
+        ],
+        "n": 31
+      },
+      "feature": "Suggest the right server or app from a plain-words task",
+      "grades": {
+        "ad": {
+          "evidence": "Tool search resolves by intent from a request in plain words.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "suggest_app returns up to five apps for a task in the person's words, each with the next step: load its tools, install it with FormPortal, or install FormPortal first (core/src/suggest.rs).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r031",
+      "position": 31,
+      "scored": false,
+      "sources": [
+        "DK9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Execute a tool by name that exists in the current session.",
+      "beyond": true,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF5"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5",
+              "MM7"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "The gateway proxies calls and mcp-exec runs a named tool; the docs do not say the result is returned unchanged.",
+          [
+            "DK9"
+          ]
+        ],
+        "n": 32
+      },
+      "feature": "Pass-through calls to an app's own MCP server, result unchanged",
+      "grades": {
+        "ad": {
+          "evidence": "COMPOSIO_MULTI_EXECUTE_TOOL runs upstream tools, but these are Composio's own toolkits, not an app's own MCP server.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "call_app sends tools/call to the app's own server and returns its result unchanged (core/src/mcp.rs call_app, Outcome::Passed).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Gateway calls are proxied, but plugins can change them and 'unchanged' is not stated.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "It forwards calls to upstream servers, though middleware may transform them and 'unchanged' is not stated.",
+          "grade": "partial"
+        }
+      },
+      "id": "formmcp.r032",
+      "position": 32,
+      "scored": false,
+      "sources": [
+        "DK9"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM6"
+            ]
+          }
+        },
+        "k": [
+          "none",
+          "It runs servers as containers and handles setup itself, so it does install and launch software.",
+          [
+            "DK5"
+          ]
+        ],
+        "n": 33
+      },
+      "feature": "Never installs anything; points to a separate installer",
+      "grades": {
+        "ad": {
+          "evidence": "Its own CLI installs plugins for Codex and Claude Code.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No tool installs, updates or removes an app; every answer says FormPortal does (core/src/mcp.rs INSTRUCTIONS, family_apps \"install\").",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "It installs through pip, uvx or container images and runs servers itself.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "It starts STDIO servers itself with uvx or npx.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r033",
+      "position": 33,
+      "scored": false,
+      "sources": [
+        "DK5"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Log calls to the tools",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO8"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF9",
+              "CF8"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "Call logging is on by default, but the docs do not say whether arguments are left out.",
+          [
+            "DK3"
+          ]
+        ],
+        "n": 34
+      },
+      "feature": "Activity log of tool calls: names and outcomes, never arguments",
+      "grades": {
+        "ad": {
+          "evidence": "Logs list status, toolkit and action, but opening a row shows request and response data, so arguments are recorded.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "The log records tool names, apps, outcomes and durations, never arguments or results (core/src/log.rs, core/src/mcp.rs log::record).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Debug diagnostics log tool names and argument keys but not values; however traces record arguments and results.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r034",
+      "position": 34,
+      "scored": false,
+      "sources": [
+        "DK3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "In the Clients tab, find your application and select Connect.",
+      "beyond": true,
+      "cat": 6,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "CO3"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CF1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "MM5"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "Docker Desktop has a Clients tab with Connect for these three clients; Disconnect was confirmed only in the command line.",
+          [
+            "DK2"
+          ]
+        ],
+        "n": 35
+      },
+      "feature": "Native desktop window with Connect and Disconnect for Claude Code, Codex and Cursor",
+      "grades": {
+        "ad": {
+          "evidence": "The dashboard is a web page and has no per-client connect.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A Tauri 2 window with Connect and Disconnect for Claude Code, Codex and Cursor (src-tauri, frontend, core/src/clients.rs).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The Admin UI is a web page and has no per-client connect.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "The interface is a web app, not a native window, and no per-client connect was found.",
+          "grade": "none"
+        }
+      },
+      "id": "formmcp.r035",
+      "position": 35,
+      "scored": false,
+      "sources": [
+        "DK2",
+        "DK1"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "Docker MCP Gateway",
+      "note": "verified baseline"
+    },
+    "h1": "formMCP, MetaMCP, ContextForge and Composio, measured against Docker's MCP Gateway and Toolkit",
+    "rows": [
+      {
+        "full": 8,
+        "key": "m",
+        "n": 28,
+        "name": "formMCP",
+        "none": 11,
+        "partial": 9,
+        "pts": 12.5
+      },
+      {
+        "full": 14,
+        "key": "sa",
+        "n": 28,
+        "name": "ContextForge",
+        "none": 8,
+        "partial": 6,
+        "pts": 17.0
+      },
+      {
+        "full": 11,
+        "key": "ad",
+        "n": 28,
+        "name": "Composio",
+        "none": 7,
+        "partial": 10,
+        "pts": 16.0
+      },
+      {
+        "full": 9,
+        "key": "tb",
+        "n": 28,
+        "name": "MetaMCP",
+        "none": 11,
+        "partial": 8,
+        "pts": 13.0
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "28 capabilities of Docker's MCP Gateway and MCP Toolkit, each taken from Docker's own documentation and repository, read 25 October 2026; 7 more rows are formMCP's own features, graded for everyone but not scored. formMCP's cells are traces through its code at 0.4.2 (commit 62e4baf, 24 October 2026). MetaMCP, IBM ContextForge and Composio were graded from their makers' pages only. formMCP connects only the Form apps, so the baseline's rows about any server, containers and secrets count against it, as the baseline is what Docker's gateway does.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "0.4.2, 24 October 2026, Apache-2.0, Rust core, Tauri 2 shell, TypeScript window, command line",
+          "heading": "formMCP"
+        },
+        {
+          "body": "v2.4.22, 19 December (year not shown on the page), MIT",
+          "heading": "MetaMCP"
+        },
+        {
+          "body": "v1.0.7, 2026-08-04 (changelog heading; release published 5 August), Apache-2.0",
+          "heading": "ContextForge"
+        },
+        {
+          "body": "Python SDK 0.29.1 (latest changelog entry), 2026-10-22",
+          "heading": "Composio"
+        },
+        {
+          "body": "v0.44.2 (marked pre-release), 21 Oct (year not shown on the page), with the MCP Toolkit in Docker Desktop, the reference",
+          "heading": "Docker MCP Gateway"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Traced in code at 0.4.2. Strong on connecting the three coding clients, cheap context, finding the right app and passing calls through, with a window and a command line; absent by design from any server outside the Form family, containers, secrets and sign-in.",
+          "heading": "formMCP"
+        },
+        {
+          "body": "Open source and closest in shape: many servers merged behind one endpoint with namespaces and per-tool switches, self-hosted in the browser.",
+          "heading": "MetaMCP"
+        },
+        {
+          "body": "IBM's gateway and registry: virtual servers, authentication, observability and plugins, aimed at teams that run it as a service.",
+          "heading": "ContextForge"
+        },
+        {
+          "body": "A hosted platform whose meta tools load app schemas on demand, the same context-saving idea, for SaaS apps rather than desktop apps.",
+          "heading": "Composio"
+        },
+        {
+          "body": "Each row is a capability of Docker's MCP Gateway and the MCP Toolkit built on it, backed by Docker's documentation or repository.",
+          "heading": "Docker MCP Gateway: the reference"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the window, the command line or the MCP server to the result (for rivals: documented as such by their makers). Partial means present but narrower than Docker MCP Gateway. None means nothing was found in the code (formMCP) or in the sources read (rivals), so the rivals' scores are lower bounds.",
+      "title": "Parity with Docker MCP Gateway, line by line"
+    },
+    {
+      "id": "beyond",
+      "shape": "text",
+      "text": "formMCP's own features, graded for Docker MCP Gateway and every rival too. They are not scored, because the baseline is what Docker MCP Gateway does.",
+      "title": "Beyond Docker MCP Gateway"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "formMCP's rows below Full, with the trace that grades them and the rivals that already do better.",
+      "title": "Where formMCP can improve"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "formMCP. Each cell is a trace through the formMCP tree at 0.4.2 (commit 62e4baf): core/src (family list, catalogue, reach, child servers, MCP server, clients, log, settings), cli/src, src-tauri and frontend. Nothing was run for this page; the checks the releases record (FormPortal's 33 tools called through formMCP, every catalogue trust case on loopback, the client writer in a scratch home, the window under throttling) are in its README. It was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nRivals and baseline. From the makers' own pages, read 25 October 2026 by a research pass. Not read: the docs folder of docker/mcp-gateway (blocked by robots) and Composio's security page (error); the ends of ContextForge's plugins page and Composio's changelog were cut off. Docker's and MetaMCP's release pages show no year. Some quotes came through a summarising fetch and are to be checked against the live pages. None means not found in those pages, so these scores are lower bounds.\n\nScoring. Full counts 1, Partial one half, None 0, over all 28 rows. Wikis, forums, AI summaries and sponsored pages were not used.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled 25 October 2026 from formMCP 0.4.2 and the sources listed, against Docker MCP Gateway v0.44.2 (marked pre-release).",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF1",
+      "title": "ibm.github.io/mcp-context-forge/latest",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF2",
+      "title": "ibm.github.io/mcp-context-forge/latest/overview/quick_start",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/overview/quick_start/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF3",
+      "title": "ibm.github.io/mcp-context-forge/latest/manage/rbac",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/manage/rbac/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF4",
+      "title": "ibm.github.io/mcp-context-forge/latest/manage/catalog",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/manage/catalog/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF5",
+      "title": "ibm.github.io/mcp-context-forge/latest/architecture/plugins",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/architecture/plugins/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF6",
+      "title": "github.com/IBM/mcp-context-forge",
+      "url": "https://github.com/IBM/mcp-context-forge"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF7",
+      "title": "ibm.github.io/mcp-context-forge/latest/manage/securing",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/manage/securing/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF8",
+      "title": "ibm.github.io/mcp-context-forge/latest/manage/observability",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/manage/observability/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "IBM",
+      "tag": "CF9",
+      "title": "ibm.github.io/mcp-context-forge/latest/manage/logging",
+      "url": "https://ibm.github.io/mcp-context-forge/latest/manage/logging/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO1",
+      "title": "docs.composio.dev/docs/composio-connect",
+      "url": "https://docs.composio.dev/docs/composio-connect"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO2",
+      "title": "docs.composio.dev/docs/cli",
+      "url": "https://docs.composio.dev/docs/cli"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO3",
+      "title": "docs.composio.dev",
+      "url": "https://docs.composio.dev"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO4",
+      "title": "docs.composio.dev/docs/sessions-via-mcp",
+      "url": "https://docs.composio.dev/docs/sessions-via-mcp"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO5",
+      "title": "docs.composio.dev/docs/toolkits",
+      "url": "https://docs.composio.dev/docs/toolkits"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO6",
+      "title": "docs.composio.dev/docs/security/token-custody",
+      "url": "https://docs.composio.dev/docs/security/token-custody"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO7",
+      "title": "docs.composio.dev/docs/firewall",
+      "url": "https://docs.composio.dev/docs/firewall"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Composio",
+      "tag": "CO8",
+      "title": "docs.composio.dev/kb/guide/dashboard-tool-trigger-logs-navigation",
+      "url": "https://docs.composio.dev/kb/guide/dashboard-tool-trigger-logs-navigation"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK1",
+      "title": "docs.docker.com/reference/cli/docker/mcp/client",
+      "url": "https://docs.docker.com/reference/cli/docker/mcp/client/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK10",
+      "title": "github.com/docker/mcp-gateway",
+      "url": "https://github.com/docker/mcp-gateway"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK11",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK12",
+      "title": "docs.docker.com/reference/cli/docker/mcp",
+      "url": "https://docs.docker.com/reference/cli/docker/mcp/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK13",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/faqs",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/faqs/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK14",
+      "title": "github.com/docker/mcp-gateway/blob/main/docs/mcp-gateway.md",
+      "url": "https://github.com/docker/mcp-gateway/blob/main/docs/mcp-gateway.md"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK15",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/cli",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/cli/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK2",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/get-started",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/get-started/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK3",
+      "title": "docs.docker.com/reference/cli/docker/mcp/gateway/run",
+      "url": "https://docs.docker.com/reference/cli/docker/mcp/gateway/run/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK4",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/profiles",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/profiles/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK5",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/toolkit",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/toolkit/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK6",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/catalog",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/catalog/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK7",
+      "title": "docs.docker.com/reference/cli/docker/mcp/catalog",
+      "url": "https://docs.docker.com/reference/cli/docker/mcp/catalog/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK8",
+      "title": "docs.docker.com/reference/cli/docker/mcp/catalog/server/add",
+      "url": "https://docs.docker.com/reference/cli/docker/mcp/catalog/server/add/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Docker",
+      "tag": "DK9",
+      "title": "docs.docker.com/ai/mcp-catalog-and-toolkit/dynamic-mcp",
+      "url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/dynamic-mcp/"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM1",
+      "title": "docs.metamcp.com/en",
+      "url": "https://docs.metamcp.com/en"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM2",
+      "title": "docs.metamcp.com/en/integrations/claude-desktop",
+      "url": "https://docs.metamcp.com/en/integrations/claude-desktop"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM3",
+      "title": "docs.metamcp.com/en/concepts/endpoints",
+      "url": "https://docs.metamcp.com/en/concepts/endpoints"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM4",
+      "title": "docs.metamcp.com/en/concepts/namespaces",
+      "url": "https://docs.metamcp.com/en/concepts/namespaces"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM5",
+      "title": "github.com/metatool-ai/metamcp",
+      "url": "https://github.com/metatool-ai/metamcp"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM6",
+      "title": "docs.metamcp.com/en/concepts/mcp-servers",
+      "url": "https://docs.metamcp.com/en/concepts/mcp-servers"
+    },
+    {
+      "date_read": "25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "metatool-ai",
+      "tag": "MM7",
+      "title": "docs.metamcp.com/en/concepts/middleware",
+      "url": "https://docs.metamcp.com/en/concepts/middleware"
+    }
+  ],
+  "tested_version": "0.4.2",
+  "title": "formMCP, MetaMCP, ContextForge and Composio against Docker MCP Gateway"
+}

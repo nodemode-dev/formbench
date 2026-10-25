@@ -112,7 +112,7 @@
   "legacy_id": "hub",
   "product": "formhub",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,

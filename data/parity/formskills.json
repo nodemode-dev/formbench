@@ -1,0 +1,2171 @@
+{
+  "baseline": {
+    "extra": [],
+    "name": "anthropics/skills",
+    "note": "verified baseline"
+  },
+  "categories": [
+    {
+      "name": "Finding skills",
+      "short": "Finding"
+    },
+    {
+      "name": "Reading a skill",
+      "short": "Reading"
+    },
+    {
+      "name": "Getting a skill",
+      "short": "Getting"
+    },
+    {
+      "name": "Versions and updates",
+      "short": "Updates"
+    },
+    {
+      "name": "Editing and making your own",
+      "short": "Your own"
+    },
+    {
+      "name": "Trust and safety",
+      "short": "Trust"
+    }
+  ],
+  "h1": "formskills, skills.sh, Claude Marketplace and SkillsMP, measured against Anthropic's Agent Skills repository",
+  "lanes": [
+    {
+      "key": "m",
+      "kind": "form",
+      "name": "formskills"
+    },
+    {
+      "key": "tb",
+      "kind": "rival",
+      "name": "skills.sh"
+    },
+    {
+      "key": "sa",
+      "kind": "rival",
+      "name": "Claude Marketplace"
+    },
+    {
+      "key": "ad",
+      "kind": "rival",
+      "name": "SkillsMP"
+    }
+  ],
+  "legacy": {
+    "confidence_labels": {
+      "both": "The maker's documentation and the owner's screenshots",
+      "doc": "The maker's own documentation",
+      "shot": "The owner's screenshots",
+      "two": "Two of its maker's pages agree",
+      "vendor": "Its maker's own pages"
+    }
+  },
+  "legacy_id": "skills",
+  "product": "formskills",
+  "refs": [],
+  "revision": "v5.16",
+  "rows": [
+    {
+      "added_in": null,
+      "baseline_note": "Skill examples for Creative & Design, Development & Technical, Enterprise & Communication, and Document Skills",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS1"
+            ]
+          }
+        },
+        "n": 1
+      },
+      "feature": "Browse example skills sorted into topic folders",
+      "grades": {
+        "ad": {
+          "evidence": "The home page lists four categories (Tools, Business, Development, Testing & Security) and 23 occupation groups.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "Skills are sorted by the app that ships them, with a chip per app and each app's kind on its card (frontend/src/main.ts chips and cards); there are no topic folders across apps.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The page lists plugin cards with a Works with filter and a count of 548 plugins, but shows no category list.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "skills.sh has a ranked leaderboard with Trending and Hot tabs and a Topics list such as React, Design & UI and Testing.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r001",
+      "position": 1,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Select `Browse and install plugins`",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1",
+              "MP1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 2
+      },
+      "feature": "Browse and pick from a list inside the tool",
+      "grades": {
+        "ad": {
+          "evidence": "SkillsMP says it indexes references but does not install them, so there is no in-tool picker.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The window lists every app that ships skills as cards and each app's skills in the detail pane; choosing one opens it in the reader (frontend/index.html #cards, #skill-list, #reader).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Running /plugin opens a Discover tab listing plugins from your marketplaces, and the website offers one-click install.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "The skills CLI has a find command and an interactive choice of target agent, but a browsable in-tool catalogue is not described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r002",
+      "position": 2,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "To see what's in it, use the Discover tab of /plugin in a Claude Code session, which you can search",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1",
+              "SM2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP1",
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS1",
+              "SS2"
+            ]
+          }
+        },
+        "n": 3
+      },
+      "feature": "Search by name or keyword",
+      "grades": {
+        "ad": {
+          "evidence": "SkillsMP has a search box for tasks, skills or sources, plus a keyword search API with category and language filters.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "No search: the window filters only by app chip (frontend/src/main.ts filter), and the command line lists by app (cli/src/main.rs skills).",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "The marketplace page has a Search control and the Discover tab accepts typed search.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "skills.sh has a Search skills box and the CLI has the command npx skills find [query].",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r003",
+      "position": 3,
+      "scored": true,
+      "sources": [
+        "CC2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A marketplace is a catalog of plugins that a repository defines in its `.claude-plugin/marketplace.json` file.",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM2"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC2",
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 4
+      },
+      "feature": "Catalogue published as a plain file anyone can read",
+      "grades": {
+        "ad": {
+          "evidence": "A keyword search API exists (GET /api/v1/skills/search with a Bearer key), but no downloadable catalogue file is described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "The list of apps comes from formcompiler's public registry (core/data/apps.json, generated by setup/apps.py) and the released skills from the signed family catalogue, a plain JSON file (core/src/catalog.rs DEFAULT_CATALOG).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The official marketplace catalogue is the marketplace.json file in anthropics/claude-plugins-official.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read. The docs navigation lists an API page, but its content was not read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r004",
+      "position": 4,
+      "scored": true,
+      "sources": [
+        "CC2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "You can find available skills in the directory under Customize > Skills by clicking \"+\" and then \"Browse skills.\"",
+      "beyond": false,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 5
+      },
+      "feature": "Browse the skills directory inside the Claude app",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "formskills is its own desktop app; it adds nothing to the Claude app.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "claude.com documents a Discover list under Customize > Plugins where you read what a plugin holds and select Add.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r005",
+      "position": 5,
+      "scored": true,
+      "sources": [
+        "SUP1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Each skill is self-contained in its own folder with a `SKILL.md` file containing the instructions and metadata that Claude uses.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1",
+              "CC3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 6
+      },
+      "feature": "Open any skill's SKILL.md and read it",
+      "grades": {
+        "ad": {
+          "evidence": "Each skill has a detail page and a link to its public GitHub repository, where the SKILL.md is read.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Every skill's SKILL.md opens in the reader as formatted text, from the window or `formskills cli read` (frontend/src/markdown.ts, core/src/library.rs read_text).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The details pane lists the skills a plugin adds and links to its GitHub source, so SKILL.md is read on GitHub.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "The CLI command npx skills use can print a skill's prompt without installing it; skill pages on skills.sh were not read.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r006",
+      "position": 6,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The `SKILL.md` file must contain YAML frontmatter followed by Markdown content.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS4"
+            ]
+          }
+        },
+        "n": 7
+      },
+      "feature": "Skill format is documented (frontmatter and body)",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "It reads each skill's front matter for its name and description (core/src/skills.rs front_matter) but does not explain the format to the person.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The README shows the plugin folder layout including a skills folder, but the SKILL.md format itself is not described on the pages read.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "The CLI docs state that skills are directories with a SKILL.md with YAML frontmatter, and name the required and optional fields.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r007",
+      "position": 7,
+      "scored": true,
+      "sources": [
+        "SPEC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "A skill directory may contain any files and directories beyond the required `SKILL.md`.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS4"
+            ]
+          }
+        },
+        "n": 8
+      },
+      "feature": "A skill can carry scripts, references and assets",
+      "grades": {
+        "ad": {
+          "evidence": "It says a skill's GitHub source lets you compare its steps, checklists and supporting files.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "A skill's files are grouped as the skill, sub-skills, references and other files, and each opens in the reader (core/src/skills.rs index, frontend/src/main.ts files nav).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The README layout shows commands, agents and skills folders per plugin, but not the files inside a skill.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r008",
+      "position": 8,
+      "scored": true,
+      "sources": [
+        "SPEC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Will install: the commands, agents, skills, hooks, and MCP and LSP servers the plugin adds.",
+      "beyond": false,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP1",
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS5"
+            ]
+          }
+        },
+        "n": 9
+      },
+      "feature": "See what a package adds before installing it",
+      "grades": {
+        "ad": {
+          "evidence": "Detail pages and a View repository link exist, but no contents list is described.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Before anything is downloaded, each skill shows its file, sub-skill and reference counts and every file can be read (frontend/src/main.ts skill list, #files).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Plugin cards open detail pages and the Claude Code details pane shows a Will install section.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read. Audit ratings are shown, but no list of contents.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r009",
+      "position": 9,
+      "scored": true,
+      "sources": [
+        "CC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "You can register this repository as a Claude Code Plugin marketplace by running the following command in Claude Code:",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2",
+              "SS3"
+            ]
+          }
+        },
+        "n": 10
+      },
+      "feature": "Add the collection as a source with one command",
+      "grades": {
+        "ad": {
+          "evidence": "SkillsMP says it does not install skills.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "There is one source by design, the family's signed catalogue (FORMSKILLS_CATALOG only points it at another copy of that catalogue, core/src/catalog.rs); no other collection can be added.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "/plugin marketplace add takes a GitHub repository, git URL, local path or hosted JSON.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "npx skills add <owner/repo> installs from any GitHub source.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r010",
+      "position": 10,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Select `document-skills` or `example-skills`",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 11
+      },
+      "feature": "Install a ready-made set of skills in one step",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Download all saves an app's whole set as one zip shaped like the release asset (core/src/pack.rs archive); formskills never installs skills into an agent, by design.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "A plugin installs its skills, agents, hooks and MCP servers together.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Packs bundle skills into one shareable install command.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r011",
+      "position": 11,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Install for you (user scope): you get the plugin in every project on this machine",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 12
+      },
+      "feature": "Choose where the install applies (me, project, one repo)",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Nothing is installed, so there is no install scope (CLAUDE.md: it does not install skills into Claude Code, Codex or Cursor).",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Plugins from the official marketplace install at user, project or local scope.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Skills install to the current project by default and to every project with -g.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r012",
+      "position": 12,
+      "scored": true,
+      "sources": [
+        "CC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "These example skills are all already available to paid plans in Claude.ai.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS1"
+            ]
+          }
+        },
+        "n": 13
+      },
+      "feature": "Use the skills in Claude.ai",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Not offered: formskills works outside Claude.ai.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Plugins are added from Customize > Plugins in claude.ai and are saved to your account.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r013",
+      "position": 13,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "You can use Anthropic's pre-built skills, and upload custom skills, via the Claude API.",
+      "beyond": false,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 14
+      },
+      "feature": "Use the skills through the Claude API",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Not offered: formskills does not upload skills to the Claude API.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "The install docs say the Agent SDK loads plugins through its plugin option.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r014",
+      "position": 14,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Plugins update automatically when the marketplace they came from has auto-update turned on.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1",
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 15
+      },
+      "feature": "Updates arrive automatically",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "On each start and Refresh it reads the catalogue and downloads an app's skills again only when a new release names a new asset (core/src/fetch.rs ensure, core/src/library.rs load).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Auto-update is on by default for claude-plugins-official, and claude.com says new versions sync to your account automatically.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "The CLI has check and update commands, but automatic updating is not described.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r015",
+      "position": 15,
+      "scored": true,
+      "sources": [
+        "CC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "To update one plugin, open it on the Installed tab in /plugin during a session and select Update now",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1",
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 16
+      },
+      "feature": "Update one item on demand",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Refresh and `formskills cli fetch` read every app again; there is no update of a single skill.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "Update now, plus Check for updates on added marketplaces.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "npx skills update [skills...] updates installed skills and check lists available updates.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r016",
+      "position": 16,
+      "scored": true,
+      "sources": [
+        "CC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Add `#ref` to pin a branch or tag.",
+      "beyond": false,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 17
+      },
+      "feature": "Pin a source to a branch or tag",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Always the latest release, stable or else beta (core/src/catalog.rs picks stable then beta); no way to pin a version.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "The same pin syntax applies to any marketplace added in Claude Code.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r017",
+      "position": 17,
+      "scored": true,
+      "sources": [
+        "CC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "You can use the **template-skill** in this repository as a starting point",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "n": 18
+      },
+      "feature": "Start your own skill from a template",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Edit a copy starts from any released skill (core/src/edits.rs start); there is no blank template.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "An example-plugin is offered as a reference, which is a plugin rather than a skill template.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "npx skills init [name] creates a SKILL.md template.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r018",
+      "position": 18,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "The frontmatter requires only two fields:",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS4"
+            ]
+          }
+        },
+        "n": 19
+      },
+      "feature": "Know the required frontmatter fields",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "The required fields are not shown or explained in the window.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "The creating-skills page lists name and description as required and metadata.internal as optional.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r019",
+      "position": 19,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Use the skills-ref reference library to validate your skills",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS4"
+            ]
+          }
+        },
+        "n": 20
+      },
+      "feature": "Check a skill against the format",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "No check of a skill against the format.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r020",
+      "position": 20,
+      "scored": true,
+      "sources": [
+        "SPEC1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Many skills in this repo are open source (Apache 2.0).",
+      "beyond": false,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2",
+              "SS1"
+            ]
+          }
+        },
+        "n": 21
+      },
+      "feature": "Reuse and adapt skills under an open licence",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Your own copy of any skill can be edited and downloaded (core/src/edits.rs); each skill's licence is not shown beside it.",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The repository is Apache-2.0 and each plugin carries its own LICENSE.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "The CLI is MIT licensed and skills are open on GitHub; licences of listed skills were not read.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r021",
+      "position": 21,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Make sure you trust a plugin before installing, updating, or using it.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 22
+      },
+      "feature": "Plain warning to trust the source before installing",
+      "grades": {
+        "ad": {
+          "evidence": "SkillsMP says it does not certify that every skill is safe and that you should review source and permissions.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "No warning text; instead only signed, digest-checked releases are shown and skills are shown as text and never run (core/src/catalog.rs verify, frontend/src/markdown.ts never parses HTML).",
+          "grade": "partial"
+        },
+        "sa": {
+          "evidence": "The official repository README carries the same warning.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "skills.sh says skills are not guaranteed safe and should be reviewed before installing.",
+          "grade": "full"
+        }
+      },
+      "id": "formskills.r022",
+      "position": 22,
+      "scored": true,
+      "sources": [
+        "CC3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "These skills are provided for demonstration and educational purposes only.",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP2"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 23
+      },
+      "feature": "Clear statement of how far to rely on the samples",
+      "grades": {
+        "ad": {
+          "evidence": "It says listings are not a live ranking, certification or safety review and that it is an independent project.",
+          "grade": "full"
+        },
+        "m": {
+          "evidence": "No statement about how far to rely on the skills.",
+          "grade": "none"
+        },
+        "sa": {
+          "evidence": "Anthropic does not control plugin contents; no quality statement for the whole set.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Review-before-install advice is given, but no statement of the quality of listed skills.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r023",
+      "position": 23,
+      "scored": true,
+      "sources": [
+        "AS1"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Claude Code accepts the official and community names only for marketplaces sourced from `github.com/anthropics/` repositories",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC3",
+              "MP1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "n": 24
+      },
+      "feature": "Official names cannot be faked by outsiders",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Only a catalogue signed with a key compiled into the build (or FORMAI_CATALOG_PUBKEY) is trusted (core/src/catalog.rs verify, core/catalog_keys.txt); the family's key does not exist yet, so the signed path was checked on loopback with a key pair from formcompiler.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Same rule, and the website marks some plugins Anthropic verified.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r024",
+      "position": 24,
+      "scored": true,
+      "sources": [
+        "CC3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "prints a `Component inventory` listing the plugin's skills and commands, agents, hooks with each hook's event, and MCP and LSP servers",
+      "beyond": false,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC3",
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS5"
+            ]
+          }
+        },
+        "n": 25
+      },
+      "feature": "Inspect contents and risk of an item before installing",
+      "grades": {
+        "ad": {
+          "evidence": "It links each skill to public source for inspection and gives no audit rating.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "Every file of a skill can be read before it is downloaded or copied (frontend/src/main.ts reader).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "The details pane and plugin details command list components; directory plugins get automated validation and a security scan.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "skills.sh shows audit ratings from Gen Agent Trust Hub, Socket and Snyk for listed skills.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r025",
+      "position": 25,
+      "scored": true,
+      "sources": [
+        "CC3"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 0,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS1"
+            ]
+          }
+        },
+        "k": [
+          "none",
+          "Skills are grouped by topic, not by the app that ships them.",
+          [
+            "AS1"
+          ]
+        ],
+        "n": 26
+      },
+      "feature": "Skills grouped by the app that ships them",
+      "grades": {
+        "ad": {
+          "evidence": "It has creator pages and featured collections.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "The window's chips and cards group every skill under the app that ships it (frontend/src/main.ts, core/data/apps.json).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "A Works with filter (Claude, Claude Code) and per-plugin pages exist, but no grouping by shipping app.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Some skills from one publisher are grouped under a +N more row.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r026",
+      "position": 26,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 1,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS1"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "GitHub shows folders and renders markdown, but the README itself describes no reading view.",
+          [
+            "AS1"
+          ]
+        ],
+        "n": 27
+      },
+      "feature": "Formatted SKILL.md, files listed beside it, links followed",
+      "grades": {
+        "ad": {
+          "evidence": "It points to the GitHub repository for the files.",
+          "grade": "partial"
+        },
+        "m": {
+          "evidence": "SKILL.md is rendered as formatted text, the skill's sub-skills, references and other files are listed beside it, and links between them open in place (frontend/src/markdown.ts, frontend/src/main.ts, core/src/library.rs read_text refuses paths that leave the skill).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Reading is done on GitHub through the View on GitHub link.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r027",
+      "position": 27,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Download the skill package from the linked repository (typically GitHub).",
+      "beyond": true,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "The support article says to download a skill from its repository; it names no zip export.",
+          [
+            "SUP2"
+          ]
+        ],
+        "n": 28
+      },
+      "feature": "Download one skill, or a whole app's set, as a zip",
+      "grades": {
+        "ad": {
+          "evidence": "It does not install or download skills.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Download skill and Download all save a zip shaped exactly like the release asset to Downloads (core/src/pack.rs).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Zip upload is supported for adding your own plugin, but no zip download is described.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "The CLI copies skills into agent folders; no zip is described.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r028",
+      "position": 28,
+      "scored": false,
+      "sources": [
+        "SUP2"
+      ]
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 5,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "A sha256 digest can pin archive sources and the community catalogue pins commit SHAs; no signed catalogue or release-only view is described.",
+          [
+            "CC3"
+          ]
+        ],
+        "n": 29
+      },
+      "feature": "Only released versions shown, checked against a signed catalogue and SHA-256",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Only the skills asset named in each app's latest release in the signed catalogue is shown, its SHA-256 checked before unpacking (core/src/catalog.rs verify, core/src/fetch.rs ensure); checked on loopback until the family's key exists.",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Same sha256 and commit pins apply to Claude Code marketplaces.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r029",
+      "position": 29,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "k": [
+          "none",
+          "Not found in the sources read.",
+          [
+            "CC1"
+          ]
+        ],
+        "n": 30
+      },
+      "feature": "Works offline from a kept copy and says why the network failed",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "When the catalogue or network fails, the kept copy is shown with the reason (core/src/library.rs Source::Kept, frontend/src/main.ts).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r030",
+      "position": 30,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 4,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "Claude's Customize > Skills lets you edit skill files and ask Claude to edit; no read-only original is shown beside it.",
+          [
+            "SUP1"
+          ]
+        ],
+        "n": 31
+      },
+      "feature": "Personal edited copy with live preview, original read-only beside it",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "Edit a copy opens an editor with a live preview and the read-only original beside it, saved as you type under formskills' own folder (core/src/edits.rs, frontend/index.html #editor, #preview, #original).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Customize > Plugins offers an editor to write plugin files, with no side-by-side original.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r031",
+      "position": 31,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Not found in the sources read.",
+      "beyond": true,
+      "cat": 3,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "CC1"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS2"
+            ]
+          }
+        },
+        "k": [
+          "partial",
+          "Updates show a Plugin updated notice, but no changed-file list or flag on edited copies.",
+          [
+            "CC1"
+          ]
+        ],
+        "n": 32
+      },
+      "feature": "Your copy flagged, with changed files, when a new release changes the original",
+      "grades": {
+        "ad": {
+          "evidence": "Not found in the sources read.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "When a newer release changes the original, your copy is marked and the changed files are listed, with Mark as seen (core/src/edits.rs acknowledge, frontend/src/main.ts flag).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Update notices exist, with no changed-file list.",
+          "grade": "partial"
+        },
+        "tb": {
+          "evidence": "npx skills check reports available updates, with no changed-file list.",
+          "grade": "partial"
+        }
+      },
+      "id": "formskills.r032",
+      "position": 32,
+      "scored": false,
+      "sources": []
+    },
+    {
+      "added_in": null,
+      "baseline_note": "Click the + button next to the prompt box and select Add plugins.",
+      "beyond": true,
+      "cat": 2,
+      "confidence": "vendor",
+      "dist": false,
+      "extra": {
+        "cells": {
+          "ad": {
+            "sources": [
+              "SM1"
+            ]
+          },
+          "sa": {
+            "sources": [
+              "MP3"
+            ]
+          },
+          "tb": {
+            "sources": [
+              "SS3"
+            ]
+          }
+        },
+        "k": [
+          "full",
+          "The Claude desktop app has a plugin browser with scope choice.",
+          [
+            "CC1"
+          ]
+        ],
+        "n": 33
+      },
+      "feature": "Native desktop app",
+      "grades": {
+        "ad": {
+          "evidence": "SkillsMP is a website.",
+          "grade": "none"
+        },
+        "m": {
+          "evidence": "A Tauri 2 desktop app for macOS, Windows and Linux, built by formcompiler (src-tauri).",
+          "grade": "full"
+        },
+        "sa": {
+          "evidence": "Customize > Plugins in the desktop app lists the directory.",
+          "grade": "full"
+        },
+        "tb": {
+          "evidence": "skills.sh is a website and a command-line tool.",
+          "grade": "none"
+        }
+      },
+      "id": "formskills.r033",
+      "position": 33,
+      "scored": false,
+      "sources": [
+        "CC1"
+      ]
+    }
+  ],
+  "score_check": {
+    "baseline": {
+      "name": "anthropics/skills",
+      "note": "verified baseline"
+    },
+    "h1": "formskills, skills.sh, Claude Marketplace and SkillsMP, measured against Anthropic's Agent Skills repository",
+    "rows": [
+      {
+        "full": 8,
+        "key": "m",
+        "n": 25,
+        "name": "formskills",
+        "none": 10,
+        "partial": 7,
+        "pts": 11.5
+      },
+      {
+        "full": 15,
+        "key": "sa",
+        "n": 25,
+        "name": "Claude Marketplace",
+        "none": 2,
+        "partial": 8,
+        "pts": 19.0
+      },
+      {
+        "full": 10,
+        "key": "tb",
+        "n": 25,
+        "name": "skills.sh",
+        "none": 9,
+        "partial": 6,
+        "pts": 13.0
+      },
+      {
+        "full": 4,
+        "key": "ad",
+        "n": 25,
+        "name": "SkillsMP",
+        "none": 16,
+        "partial": 5,
+        "pts": 6.5
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "overview",
+      "shape": "text",
+      "text": "25 capabilities of Anthropic's Agent Skills repository (anthropics/skills, commit of 2026-08-21) together with the Claude Code plugin marketplace it is published through, each taken from Anthropic's own pages and the Agent Skills specification, read 24 to 25 October 2026; 8 more rows are formskills' own features, graded for everyone but not scored. formskills' cells are traces through its code at 0.4.1 (commit 8720f42, 24 October 2026). skills.sh, Claude Marketplace and SkillsMP were graded from their makers' pages only.",
+      "title": "About this comparison"
+    },
+    {
+      "id": "overview-builds",
+      "items": [
+        {
+          "body": "0.4.1, 24 October 2026, Apache-2.0, Rust core, Tauri 2 shell, TypeScript window, command line",
+          "heading": "formskills"
+        },
+        {
+          "body": "with the skills CLI (Vercel; version not shown on the pages read)",
+          "heading": "skills.sh"
+        },
+        {
+          "body": "plugins (Anthropic; claude-plugins-official commit of 2026-09-04)",
+          "heading": "Claude Marketplace"
+        },
+        {
+          "body": "(changelog entry of 2026-09-29)",
+          "heading": "SkillsMP"
+        },
+        {
+          "body": "commit of 2026-08-21, Anthropic, the reference",
+          "heading": "anthropics/skills"
+        }
+      ],
+      "shape": "list",
+      "title": "Builds compared"
+    },
+    {
+      "id": "overview-verdict",
+      "items": [
+        {
+          "body": "Traced in code at 0.4.1. Strong on reading, inspecting, downloading and trusting released skills, and alone in keeping your own edited copies beside the originals; absent by design from installing into agents, search and use inside Claude.",
+          "heading": "formskills"
+        },
+        {
+          "body": "The most-used open directory: search, trending lists and an installer for many agents, but no reader for a skill's files.",
+          "heading": "skills.sh"
+        },
+        {
+          "body": "Anthropic's own catalogue: search, install, update and pin inside Claude Code, and the closest to the baseline because it is its delivery path.",
+          "heading": "Claude Marketplace"
+        },
+        {
+          "body": "A search index over public SKILL.md files that links back to each source; it neither installs nor downloads.",
+          "heading": "SkillsMP"
+        },
+        {
+          "body": "Each row is something a person can do with Anthropic's skills repository and the plugin marketplace it is published through, backed by Anthropic's pages.",
+          "heading": "anthropics/skills: the reference"
+        }
+      ],
+      "shape": "cards",
+      "title": "Verdict"
+    },
+    {
+      "id": "parity",
+      "shape": "text",
+      "text": "Full means implemented and wired from the window, the command line or the MCP server to the result (for rivals: documented as such by their makers). Partial means present but narrower than anthropics/skills. None means nothing was found in the code (formskills) or in the sources read (rivals), so the rivals' scores are lower bounds.",
+      "title": "Parity with anthropics/skills, line by line"
+    },
+    {
+      "id": "beyond",
+      "shape": "text",
+      "text": "formskills's own features, graded for anthropics/skills and every rival too. They are not scored, because the baseline is what anthropics/skills does.",
+      "title": "Beyond anthropics/skills"
+    },
+    {
+      "id": "improve",
+      "shape": "text",
+      "text": "formskills's rows below Full, with the trace that grades them and the rivals that already do better.",
+      "title": "Where formskills can improve"
+    },
+    {
+      "id": "sources",
+      "shape": "text",
+      "text": "formskills. Each cell is a trace through the formskills tree at 0.4.1 (commit 8720f42): core/src (catalogue, fetch, library, skills index, pack, edits), cli/src, src-tauri and frontend. Nothing was run for this page; the checks the release itself records (every trust, digest, unsafe archive and offline case on loopback, and the window under throttling) are in its README. It was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nRivals and baseline. From the makers' own pages, read 24 to 25 October 2026 by a research pass. Not read: the specification folder of anthropics/skills (it now redirects to agentskills.io/specification, which was read), SkillsMP's FAQ, skills.sh's skill pages and the CLI's install guide, and claude.com's plugin pages. Two quotes from Anthropic's support articles came through a summarising fetch and are to be checked against the live pages. None means not found in those pages, so these scores are lower bounds.\n\nScoring. Full counts 1, Partial one half, None 0, over all 25 rows. Wikis, forums, AI summaries and sponsored pages were not used.",
+      "title": "Sources and method"
+    },
+    {
+      "id": "colophon",
+      "shape": "text",
+      "text": "Compiled 25 October 2026 from formskills 0.4.1 and the sources listed, against anthropics/skills at its commit of 2026-08-21.",
+      "title": "Compiled"
+    }
+  ],
+  "sources": [
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "AS1",
+      "title": "github.com/anthropics/skills",
+      "url": "https://github.com/anthropics/skills"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "CC1",
+      "title": "code.claude.com/docs/en/discover-plugins",
+      "url": "https://code.claude.com/docs/en/discover-plugins"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "CC2",
+      "title": "code.claude.com/docs/en/plugins/anthropic-marketplaces.md",
+      "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces.md"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "CC3",
+      "title": "code.claude.com/docs/en/plugins/security.md",
+      "url": "https://code.claude.com/docs/en/plugins/security.md"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "MP1",
+      "title": "claude.com/marketplace/plugins",
+      "url": "https://claude.com/marketplace/plugins"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "MP2",
+      "title": "github.com/anthropics/claude-plugins-official",
+      "url": "https://github.com/anthropics/claude-plugins-official"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "MP3",
+      "title": "claude.com/docs/plugins/overview",
+      "url": "https://claude.com/docs/plugins/overview"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "SkillsMP",
+      "tag": "SM1",
+      "title": "skillsmp.com",
+      "url": "https://skillsmp.com"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "SkillsMP",
+      "tag": "SM2",
+      "title": "skillsmp.com/docs/api",
+      "url": "https://skillsmp.com/docs/api"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Agent Skills specification",
+      "tag": "SPEC1",
+      "title": "agentskills.io/specification",
+      "url": "https://agentskills.io/specification"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Vercel",
+      "tag": "SS1",
+      "title": "skills.sh",
+      "url": "https://skills.sh"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Vercel",
+      "tag": "SS2",
+      "title": "github.com/vercel-labs/skills",
+      "url": "https://github.com/vercel-labs/skills"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Vercel",
+      "tag": "SS3",
+      "title": "skills.sh/docs",
+      "url": "https://skills.sh/docs"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Vercel",
+      "tag": "SS4",
+      "title": "raw.githubusercontent.com/vercel-labs/skills/main/docs/creating-skills.md",
+      "url": "https://raw.githubusercontent.com/vercel-labs/skills/main/docs/creating-skills.md"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Vercel",
+      "tag": "SS5",
+      "title": "skills.sh/audits",
+      "url": "https://skills.sh/audits"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "SUP1",
+      "title": "support.claude.com/en/articles/12512176-what-are-skills",
+      "url": "https://support.claude.com/en/articles/12512176-what-are-skills"
+    },
+    {
+      "date_read": "24 to 25 October 2026",
+      "kind": "",
+      "note": "",
+      "publisher": "Anthropic",
+      "tag": "SUP2",
+      "title": "support.claude.com/en/articles/12512180-using-skills-in-claude",
+      "url": "https://support.claude.com/en/articles/12512180-using-skills-in-claude"
+    }
+  ],
+  "tested_version": "0.4.1",
+  "title": "formskills, skills.sh, Claude Marketplace and SkillsMP against anthropics/skills"
+}

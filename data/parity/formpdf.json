@@ -85,7 +85,7 @@
   "legacy_id": "pdf",
   "product": "formpdf",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -157,7 +157,7 @@
       "feature": "Bookmarks and links",
       "grades": {
         "m": {
-          "evidence": "workbench.ts Bookmarks side panel, viewer.ts link layer",
+          "evidence": "workbench.ts Bookmarks side panel with add, rename, point at page, move, nest and delete (services/pdf/outline.py apply, action edit_outline), viewer.ts link layer",
           "grade": "full"
         },
         "s": {
@@ -237,7 +237,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Summarize or ask questions of a PDF (AI Assistant)",
       "grades": {
@@ -272,7 +272,7 @@
       "feature": "Highlight, underline, strike through text",
       "grades": {
         "m": {
-          "evidence": "frontend/src/pdf/annotate.ts, backend/app/services/pdf/annot.py annotate",
+          "evidence": "frontend/src/pdf/annotate.ts MARKUP_TOOLS (highlight, underline, strikeout, squiggly), backend/app/services/pdf/annot.py annotate",
           "grade": "full"
         },
         "s": {
@@ -329,7 +329,7 @@
       "feature": "Drawing: ink, rectangle, ellipse, line, arrow",
       "grades": {
         "m": {
-          "evidence": "annotate.ts tools, annot.py draw",
+          "evidence": "annotate.ts DRAW_TOOLS and POLY_TOOLS (ink, rectangle, ellipse, line, arrow, polygon, polyline, cloud, callout), annot.py draw",
           "grade": "full"
         },
         "s": {
@@ -438,7 +438,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Measure distance, perimeter and area",
       "grades": {
@@ -552,12 +552,12 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Certificate-based digital signatures",
       "grades": {
         "m": {
-          "evidence": "Fill & Sign > Sign with a digital ID (tools/certsign.ts) and the sign and signatures actions (services/pdf/sign.py, pyHanko): digital IDs made here or imported from .p12 and .pfx, PAdES signatures into a field or a drawn box with a text or picture appearance, certification with forms, comments or no changes allowed, field locking, RFC 3161 timestamps from a server the person sets; validation against certificates trusted on this computer with plain-sentence verdicts and FormPDF's own change analysis, signed versions saved out; comments and form filling save incrementally so signatures stay valid",
+          "evidence": "Fill Forms and Sign > Sign with a digital ID (tools/certsign.ts) and the sign and signatures actions (services/pdf/sign.py, pyHanko): digital IDs made here or imported from .p12 and .pfx, PAdES signatures into a field or a drawn box with a text or picture appearance, certification with forms, comments or no changes allowed, field locking, RFC 3161 timestamps from a server the person sets; validation against certificates trusted on this computer with plain-sentence verdicts and FormPDF's own change analysis, signed versions saved out; comments and form filling save incrementally so signatures stay valid",
           "grade": "full"
         },
         "s": {
@@ -580,12 +580,12 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Request signatures from others",
       "grades": {
         "m": {
-          "evidence": "Fill & Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends, reminds and collects through its cloud service and FormPDF leaves sending to the person's own email",
+          "evidence": "Fill Forms and Sign > Request signatures (tools/certsign.ts sigrequest) over services/pdf/sign.py request: ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends, reminds and collects through its cloud service and FormPDF leaves sending to the person's own email",
           "grade": "partial"
         },
         "s": {
@@ -812,7 +812,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Bates numbering",
       "grades": {
@@ -898,7 +898,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Redact marked areas",
       "grades": {
@@ -985,7 +985,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Export to PowerPoint (.pptx)",
       "grades": {
@@ -1042,7 +1042,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Export to HTML or RTF",
       "grades": {
@@ -1098,7 +1098,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Tables to Excel",
       "grades": {
@@ -1184,7 +1184,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "PDF to Word",
       "grades": {
@@ -1213,7 +1213,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "OCR for scanned pages",
       "grades": {
@@ -1272,7 +1272,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Scan paper documents to PDF",
       "grades": {
@@ -1300,7 +1300,7 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Edit PDF text and pictures in place",
       "grades": {
@@ -1330,7 +1330,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Add new text to PDF pages",
       "grades": {
@@ -1359,12 +1359,12 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Edit PDF text formatting: font, size, colour, style",
       "grades": {
         "m": {
-          "evidence": "for added text and text already on the page: the document's font or Inter, Noto Serif or JetBrains Mono, size, colour, bold, italic, underline, strike, super and subscript per run, alignment, lists, line spacing (tools/content.ts, items.py layout, textedit.py); the pane names the font edits will use",
+          "evidence": "for added text and text already on the page: the document's font or Inter, Noto Serif or JetBrains Mono, size, colour, bold, italic, underline, strike, super and subscript per run, alignment, lists, line spacing (tools/content.ts, items.py layout, textedit.py); fonts installed on this computer, OpenType CFF and collections included (fontkit.py), and the editor draws the PDF's own embedded font so typing matches the saved page (services/pdf/webfont.py, GET /api/pdf/{id}/webfont); the pane names the font edits will use",
           "grade": "full"
         },
         "s": {
@@ -1387,7 +1387,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Bulleted and numbered lists in PDF text",
       "grades": {
@@ -1415,7 +1415,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Align PDF paragraphs: left, centre, right, justify",
       "grades": {
@@ -1443,7 +1443,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Add links to PDF pages",
       "grades": {
@@ -1471,7 +1471,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Spell check edited text and comments",
       "grades": {
@@ -1499,7 +1499,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Add pictures to PDF pages",
       "grades": {
@@ -1527,7 +1527,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Crop pictures on PDF pages",
       "grades": {
@@ -1555,7 +1555,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Generate pictures with AI (Adobe Express)",
       "grades": {
@@ -1584,7 +1584,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Arrange objects: bring forward, send backward",
       "grades": {
@@ -1612,7 +1612,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Align and distribute objects on a page",
       "grades": {
@@ -1640,7 +1640,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Rotate and flip pictures on PDF pages",
       "grades": {
@@ -1668,7 +1668,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Attach files to a PDF",
       "grades": {
@@ -1726,12 +1726,12 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Track a review: who commented, when, and with what status",
       "grades": {
         "m": {
-          "evidence": "Home > Reviews (ui/reviews.ts, services/reviews.py): every recent PDF with comments, its reviewers with their counts and last dates, open and resolved threads and last activity, opening on the Comment tab; reviews pass between copies as XFDF (xfdf.py export_xfdf, import_xfdf, Comment > Share comments) with replies, status, authors and dates, matched by name so nothing is duplicated",
+          "evidence": "Home > Reviews (ui/reviews.ts, services/reviews.py): every recent PDF with comments, its reviewers with their counts and last dates, open and resolved threads and last activity, opening on the Comment tab; reviews pass between copies as XFDF (xfdf.py export, import_, Comment > Share comments, also by page range with status sync); comments carried onto a new version of the PDF follow their words (services/pdf/carry.py carry, action carry_comments) with replies, status, authors and dates, matched by name so nothing is duplicated",
           "grade": "full"
         },
         "s": {
@@ -1810,12 +1810,12 @@
       "confidence": "two",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Accessibility checker for PDFs",
       "grades": {
         "m": {
-          "evidence": "Accessibility > Accessibility check and the accessibility action (services/pdf/access.py check): Acrobat's 32 rules in its seven groups with passed, failed, manual and skipped, page findings, a fix per repairable rule (fix_accessibility: tags, title, language, tab order, untagged comments and fields, field descriptions, table summaries, bookmarks) and an HTML report (accessibility_report)",
+          "evidence": "Accessibility > Accessibility check and the accessibility action (services/pdf/access.py check): 32 PDF/UA and WCAG rules in seven groups with passed, failed, manual and skipped, page findings, a fix per repairable rule (fix_accessibility: tags, title, language, tab order, untagged comments and fields, field descriptions, table summaries, bookmarks) an HTML report (accessibility_report), colour contrast measured on the rendered page (contrast.py) and veraPDF for PDF/UA when installed (verapdf.py validate)",
           "grade": "full"
         },
         "s": {
@@ -1839,7 +1839,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Reading Order tool for tagged PDFs",
       "grades": {
@@ -1895,12 +1895,12 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Alternate text for figures",
       "grades": {
         "m": {
-          "evidence": "Accessibility > Alternate text (tools/access.ts): figure by figure with a crop of the page, alternate text or decorative; edit_structure {alt, decorative}",
+          "evidence": "Accessibility > Alternate text (tools/access.ts): figure by figure with a crop of the page, alternate text or decorative, with drafts from the person's AI provider to review before saving (services/alttext.py drafts, POST /ai/alt); edit_structure {alt, decorative}",
           "grade": "full"
         },
         "s": {
@@ -1923,7 +1923,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Tag a PDF for accessibility (autotag)",
       "grades": {
@@ -1951,7 +1951,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Create PDFs from Office files (Word, PowerPoint, Excel)",
       "grades": {
@@ -1980,7 +1980,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Print PDFs, including several pages per sheet",
       "grades": {
@@ -2008,7 +2008,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Print settings: paper size, grayscale, scaling",
       "grades": {
@@ -2036,12 +2036,12 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Preflight and PDF/A, PDF/X standards",
       "grades": {
         "m": {
-          "evidence": "PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 with a supplied printer profile; preflight profiles with fixups and a report (preflight.py); partial because there is no CMYK conversion, transparency flattening or PDF/X validation",
+          "evidence": "PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 and PDF/X-6 with a supplied printer profile, Check PDF/X for X-1a, X-3, X-4, X-6 and PDF/VT by FormPDF's own rules and Save as PDF 2.0 (pdfx.py verify, pdf20; Print > PDF/A and PDF/X); preflight profiles with fixups, ink coverage, white overprint and bleed checks and a report (preflight.py); ink list, separation and output preview (separations.py, tools/output.ts); page boxes and bleed (tools/boxes.ts); partial because there is no CMYK conversion or transparency flattening, and PDF/X is checked only by FormPDF's own rules",
           "grade": "partial"
         },
         "s": {
@@ -2065,7 +2065,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Generate a presentation from PDFs and files with AI (PDF Spaces)",
       "grades": {
@@ -2098,7 +2098,7 @@
       "feature": "JavaScript and guided actions",
       "grades": {
         "m": {
-          "evidence": "action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (lists.py run_list, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with Acrobat's standard functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available",
+          "evidence": "action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (services/lists.py run, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with the standard AcroForm functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available",
           "grade": "partial"
         },
         "s": {
@@ -2122,7 +2122,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Plug-ins and add-ons",
       "grades": {
@@ -2174,12 +2174,12 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Agent edits land live in the open window and undo per turn",
       "grades": {
         "m": {
-          "evidence": "a change from mcp.py t_pdf without an out path replaces the PDF open in the window live (live/agent.ts, pdf/workbench.ts), labelled Agent: in its history; Undo turn in the status bar, Edit > Undo agent turn (Alt+Mod+Z) and the MCP undo tool return the version before the turn; the agent's change is refused if the person edited meanwhile",
+          "evidence": "a change from mcp.py t_pdf without an out path replaces the PDF open in the window live (live/agent.ts, pdf/workbench.ts), labelled Agent: in its history; the agent dock (Ctrl+J) also runs Claude Code, terminals and a Chat tab inside the window (ui/terminal-dock.ts, ui/chat-pane.ts, routers/agentdock.py); Undo turn in the status bar, Edit > Undo agent turn (Alt+Mod+Z) and the MCP undo tool return the version before the turn; the agent's change is refused if the person edited meanwhile",
           "grade": "full"
         },
         "s": {
@@ -2226,7 +2226,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true
+        "mvm": false
       },
       "feature": "Agent consent and on/off switch",
       "grades": {
@@ -2283,7 +2283,7 @@
       "feature": "Headless processing from the command line",
       "grades": {
         "m": {
-          "evidence": "./formpdf run (setup/cli.py): any pdf action on files with --out, --pages, --preset and the rest, plus render and merge, headless",
+          "evidence": "./formpdf run (setup/cli.py): any of the 90 registered pdf actions on files with --out, --pages, --preset and the rest, plus render and merge, headless",
           "grade": "full"
         },
         "s": {
@@ -2309,7 +2309,7 @@
       "feature": "Desktop app",
       "grades": {
         "m": {
-          "evidence": "Tauri shell in src-tauri/, bundles from .github/workflows/desktop.yml; signing optional",
+          "evidence": "Tauri shell in src-tauri/ (native menu bar, custom title bar, updater feed), built locally by ./build_app and build_app.bat; release builds and signing moved out of this repo to formcompiler, so signing is not traceable here",
           "grade": "partial"
         },
         "s": {
@@ -2396,7 +2396,7 @@
       "feature": "macOS, Windows and Linux builds",
       "grades": {
         "m": {
-          "evidence": ".github/workflows/desktop.yml builds the Tauri app on macos-latest, ubuntu-22.04 and windows-latest (src-tauri/tauri.conf.json bundle targets all)",
+          "evidence": "./build_app (macOS, Linux) and build_app.bat (Windows) build the Tauri app (src-tauri/tauri.conf.json bundle targets all); the in-repo desktop.yml workflow was removed in 0.55.1 and release builds for all three now run in the separate formcompiler repo",
           "grade": "full"
         },
         "s": {
@@ -2443,14 +2443,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Every build cell on this page was traced in code: the data model, the command, the interface that exposes it, and the path that writes the file. FormPDF was read at 0.13.0 at 8c291bf, twelve releases after it left FormDeck as its own app. PdfCraft was read from its source tree at its October 8 tag, and its README and feature ledger were checked against the code, not counted. Acrobat's side comes from Adobe's own help pages, read on October 8 and 10, 2026, with independent reviews where they exist, and every reference cell is tiered by provenance. Wikis, forums, AI summaries and sponsored pages were not used. Stars, downloads and user counts play no part in any grade.",
+      "text": "Every build cell on this page was traced in code: the data model, the command, the interface that exposes it, and the path that writes the file. FormPDF was graded at 0.13.0 and re-traced in code at 0.56.0 (f400a10, 23 October 2026), 49 releases later, checking every cited file and symbol and every change since the grading. PdfCraft was read from its source tree at its October 8 tag, and its README and feature ledger were checked against the code, not counted. Acrobat's side comes from Adobe's own help pages, read on October 8 and 10, 2026, with independent reviews where they exist, and every reference cell is tiered by provenance. Wikis, forums, AI summaries and sponsored pages were not used. Stars, downloads and user counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.13.0 at 8c291bf, 11 October 2026, Apache-2.0, TypeScript over a Python engine in a Tauri 2 shell, macOS, Windows and Linux, with an MCP server, a CLI and skills for outside agents",
+          "body": "v0.56.0 at f400a10, 23 October 2026, Apache-2.0, TypeScript over a Python engine in a Tauri 2 shell, macOS, Windows and Linux, with an MCP server, a CLI, skills for outside agents and an agent dock in the window",
           "heading": "FormPDF"
         },
         {
@@ -2469,7 +2469,7 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Of the 72 Acrobat capabilities traced here, FormPDF is full on 66, partial on 5 and has nothing for 1. Twelve releases after the move out of FormDeck it edits the PDF's own text and pictures, redacts without rasterising, runs OCR and connected scanners, signs with certificates, tags and checks accessibility, prints booklets and posters, converts to PDF/A, runs action lists and plug-ins, converts Office files, rebuilds PowerPoint slides from objects and answers questions with checked page citations, and it is still the only one of the two an outside agent can drive live. What is left is narrow: designed AI decks, service-sent signing requests, form JavaScript beyond Acrobat's standard functions, CMYK and flattening for print, a screen reader pass, and hosted share links, which FormPDF leaves out by choice.",
+          "body": "Of the 72 Acrobat capabilities traced here, FormPDF is full on 66, partial on 5 and has nothing for 1. At 0.56.0 it edits the PDF's own text and pictures, redacts without rasterising, runs OCR and connected scanners, signs with certificates, tags and checks accessibility, prints booklets and posters, converts to PDF/A, runs action lists and plug-ins, converts Office files, rebuilds PowerPoint slides from objects and answers questions with checked page citations, and it is still the only one of the two an outside agent can drive live. The 49 releases since 0.13.0 deepened rows it already had in full and added press checks, but closed none of the six gaps. What is left is narrow: designed AI decks, service-sent signing requests, form JavaScript beyond Acrobat's standard functions, CMYK and flattening for print, a screen reader pass, and hosted share links, which FormPDF leaves out by choice.",
           "heading": "FormPDF: ahead of PdfCraft on 26 rows, short of Acrobat on six"
         },
         {
@@ -2489,8 +2489,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "Twelve releases, one parity phase each, from 39.5 to 68.5 of 72. Rows marked since 0.1.0 in the table below moved up in that time; PdfCraft is held at its October 8 tag.",
-      "title": "What changed since 0.1.0"
+      "text": "49 releases, 0.13.1 to 0.56.0 (from the 0.13.0 release commit 999576a to f400a10). No scored row changed grade: FormPDF stays at 68.5 of 72, full on 66, partial on 5 and none on 1. The work went into rows already graded full, press production inside the partial Preflight row, the agent dock and the interface; the table lists what each stretch of releases did to the rows it touched. PdfCraft is held at its October 8 tag.",
+      "title": "What changed since 0.13.0"
     },
     {
       "id": "parity",
@@ -2519,17 +2519,17 @@
         ],
         [
           "Files",
-          "Edits in place, true redaction, OCR text layers, PAdES signing with incremental saves, tagging, PDF/A-2b, 2u and 3b and PDF/X-4, XFDF in and out; Word, Excel, HTML, RTF and object-level PowerPoint export; Office files in through LibreOffice.",
+          "Edits in place, true redaction, OCR text layers, PAdES signing with incremental saves, tagging, PDF/A-2b, 2u and 3b, PDF/X-4 and X-6 with an own PDF/X and PDF/VT check, PDF 2.0 output, XFDF in and out; Word, Excel, HTML, RTF and object-level PowerPoint export; Office files in through LibreOffice.",
           "Deep PDF coverage (repair, encryption, incremental save, XFA, FDF/XFDF, PAdES signing, PDF/A conversion) and DOCX, HTML and RTF export; no PPTX or XLSX export."
         ],
         [
           "Automation",
-          "One registry of 68 actions behind the window, HTTP and stdio MCP with consent and per-turn undo, Batch, action lists with recording, plug-ins behind a hashed consent, a CLI, and AI tools whose quotations are checked against the page.",
+          "One registry of 90 actions, described in one command catalogue, behind the window, HTTP and stdio MCP with consent and per-turn undo, Batch, action lists with recording, plug-ins behind a hashed consent, a CLI, and AI tools whose quotations are checked against the page.",
           "115 tools through the CLI and an opt-in stdio MCP with root confinement and page-image resources, plus Acrobat JavaScript and Action Wizard; live-window driving only through the control channel."
         ],
         [
           "Release",
-          "Thirteen tagged releases, 0.1.0 to 0.13.0, each with a parity score, a manual, skill packs and a test plan; the desktop workflow builds the Tauri app on macOS, Windows and Linux, with signing and notarisation still to wire in 1.0.",
+          "Tagged releases from 0.1.0 to 0.56.0, 49 of them since the 0.13.0 grading, with a manual, skill packs and the interface in 23 full languages; the in-repo desktop workflow was removed in 0.55.1 and the Tauri app for macOS, Windows and Linux is now built and released from the separate formcompiler repo (updater feed in src-tauri/tauri.conf.json), so signing and notarisation cannot be traced in this tree; ./build_app builds it locally.",
           "v0.4.0 tagged 2026-10-08 after 373 commits; same packaging set; ledger counts 413 shipped, 73 partial, 320 planned and 23 n/a out of 829, with signed installers still planned."
         ]
       ],
@@ -2589,6 +2589,16 @@
           "body": "veraPDF 1.30.3 agrees with FormPDF's own verdict on 32 of 32 conversions (29 pass, 3 fail in both for .notdef references and characters with no text equivalent).",
           "heading": "FormPDF converts to PDF/A that validates",
           "meta": "Held up"
+        },
+        {
+          "body": "The last Known gaps line of README.md at 0.56.0 still says so, while services/pdf/access.py tag and check, Home > Reviews (services/reviews.py) and Fill Forms and Sign > Request signatures (services/pdf/sign.py request) are all in the tree and reachable; the same README's first gap line gives the 68.5 of 72 count correctly.",
+          "heading": "FormPDF's README: no tagged PDF, accessibility checker, shared review or signature requests",
+          "meta": "Understated"
+        },
+        {
+          "body": "docs/PARITY.md still gives \"no PDF/X validation\" as a reason for the partial Preflight row; since 0.19.0 pdfx.py verify (action pdfx_check, Print > Check PDF/X) checks X-1a, X-3, X-4, X-6 and PDF/VT, by FormPDF's own rules rather than an outside validator. CMYK conversion and transparency flattening are still missing, as the notes say.",
+          "heading": "FormPDF's parity notes: no PDF/X validation",
+          "meta": "Understated"
         }
       ],
       "shape": "cards",
@@ -2614,7 +2624,7 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormPDF 0.13.0 against Acrobat and PdfCraft 0.4.0. High means Acrobat documents it, PdfCraft has it in full and FormPDF has nothing; medium, a gap someone would hit within a week; low, polish. Open items name where in the tree they start when FormPDF has a partial version.",
+      "text": "Scored for FormPDF 0.56.0 (graded at 0.13.0, re-traced in code) against Acrobat and PdfCraft 0.4.0. High means Acrobat documents it, PdfCraft has it in full and FormPDF has nothing; medium, a gap someone would hit within a week; low, polish. Open items name where in the tree they start when FormPDF has a partial version.",
       "title": "Where FormPDF can improve"
     },
     {
@@ -2631,14 +2641,14 @@
           "meta": "Closed · frontend/src/tools/measure.ts; services/pdf/measure.py change, read, snap"
         },
         {
-          "body": "0.1.0: none. 0.13.0: full. Fill & Sign > Sign with a digital ID (tools/certsign.ts) and the sign and signatures actions (services/pdf/sign.py, pyHanko): digital IDs made here or imported from .p12 and .pfx, PAdES signatures into a field or a drawn box with a text or picture...",
+          "body": "0.1.0: none. 0.13.0: full. Fill Forms and Sign > Sign with a digital ID (tools/certsign.ts) and the sign and signatures actions (services/pdf/sign.py, pyHanko): digital IDs made here or imported from .p12 and .pfx, PAdES signatures into a field or a drawn box with a text or picture...",
           "heading": "Certificate-based digital signatures",
           "meta": "Closed · tools/certsign.ts; services/pdf/sign.py"
         },
         {
-          "body": "0.1.0: none. 0.13.0: partial. Fill & Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends,...",
+          "body": "0.1.0: none. 0.13.0: partial. Fill Forms and Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends,...",
           "heading": "Request signatures from others",
-          "meta": "Closed · services/pdf/sign.py"
+          "meta": "Closed · tools/certsign.ts; services/pdf/sign.py request"
         },
         {
           "body": "0.1.0: partial. 0.13.0: full. services/pdf/edit.py header_footer(bates) with a <> token, prefix, suffix, start and digits from Edit > Header and footer and MCP pdf header_footer; across a set of legal documents from Home > Batch (routers/batch.py _bates, _numbered): numbers...",
@@ -2753,7 +2763,7 @@
         {
           "body": "0.1.0: partial. 0.13.0: full. Home > Reviews (ui/reviews.ts, services/reviews.py): every recent PDF with comments, its reviewers with their counts and last dates, open and resolved threads and last activity, opening on the Comment tab; reviews pass between copies as XFDF (xfdf.py...",
           "heading": "Track a review: who commented, when, and with what status",
-          "meta": "Closed · ui/reviews.ts; services/reviews.py; xfdf.py export_xfdf, import_xfdf"
+          "meta": "Closed · ui/reviews.ts; services/reviews.py; xfdf.py export, import_; carry.py"
         },
         {
           "body": "0.1.0: none. 0.13.0: full. Accessibility > Accessibility check and the accessibility action (services/pdf/access.py check): Acrobat's 32 rules in its seven groups with passed, failed, manual and skipped, page findings, a fix per repairable rule (fix_accessibility: tags, title,...",
@@ -2823,19 +2833,19 @@
           "meta": "Medium · workbench.ts; ui/dialogs.ts"
         },
         {
-          "body": "FormPDF is partial: PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 with a supplied printer profile; preflight profiles with fixups and a report (preflight.py); partial because there is no CMYK conversion, transparency flattening or PDF/X validation PdfCraft: standards.pdfa -> crates/preflight/src/lib.rs verify and convert PDF/A-1b to 4 (XMP, sRGB output intent, actions, annotation flags); no preflight profiles, fixups or PDF/X (ledger optimize.preflight planned).",
+          "body": "FormPDF is partial: PDF/A-2b, 2u and 3b check and convert with ISO 19005 clauses, font embedding from Liberation and an sRGB output intent (pdfa.py; converted files pass veraPDF where FormPDF says they conform); PDF/X-4 and PDF/X-6 with a supplied printer profile, Check PDF/X for X-1a, X-3, X-4, X-6 and PDF/VT by FormPDF's own rules and Save as PDF 2.0 (pdfx.py verify, pdf20; Print > PDF/A and PDF/X); preflight profiles with fixups, ink coverage, white overprint and bleed checks and a report (preflight.py); ink list, separation and output preview (separations.py, tools/output.ts); page boxes and bleed (tools/boxes.ts); partial because there is no CMYK conversion or transparency flattening, and PDF/X is checked only by FormPDF's own rules PdfCraft: standards.pdfa -> crates/preflight/src/lib.rs verify and convert PDF/A-1b to 4 (XMP, sRGB output intent, actions, annotation flags); no preflight profiles, fixups or PDF/X (ledger optimize.preflight planned).",
           "heading": "Preflight and PDF/A, PDF/X standards",
-          "meta": "Medium · pdfa.py; preflight.py"
+          "meta": "Medium · preflight.py preflight_fix (add CMYK conversion and flattening fixups); separations.py _TO_CMYK; pdfx.py verify"
         },
         {
-          "body": "FormPDF is partial: action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (lists.py run_list, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with Acrobat's standard functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available PdfCraft: Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds.",
+          "body": "FormPDF is partial: action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (services/lists.py run, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with the standard AcroForm functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available PdfCraft: Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds.",
           "heading": "JavaScript and guided actions",
-          "meta": "Medium · lists.py run_list; tools/lists.ts; pdf/recorder.ts"
+          "meta": "Medium · services/lists.py run; tools/lists.ts; pdf/recorder.ts; pdf/formcalc.ts"
         },
         {
-          "body": "FormPDF is partial: Fill & Sign > Request signatures and the request_signatures action (services/pdf/sign.py): ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends, reminds and collects through its cloud service and FormPDF leaves sending to the person's own email",
+          "body": "FormPDF is partial: Fill Forms and Sign > Request signatures (tools/certsign.ts sigrequest) over services/pdf/sign.py request: ordered signers assigned to signature fields, status with who is next, an email link, and signed copies joined back as versions; partial because Acrobat sends, reminds and collects through its cloud service and FormPDF leaves sending to the person's own email",
           "heading": "Request signatures from others",
-          "meta": "Low · services/pdf/sign.py"
+          "meta": "Low · services/pdf/sign.py request; tools/certsign.ts"
         },
         {
           "body": "FormPDF is partial: Assistant > Generate a presentation, ai_outline and ai_deck (services/ai.py outline, deck): an outline drafted from this PDF and up to ten more PDFs, Office or text files, edited in the pane, saved as PowerPoint with sources in the notes; partial because slides are text on the default template, without a designed theme or pictures from the sources",
@@ -2850,7 +2860,7 @@
       "id": "improve-imp-s",
       "items": [
         {
-          "body": "PdfCraft: Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds. FormPDF: action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (lists.py run_list, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with Acrobat's standard functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available (partial)",
+          "body": "PdfCraft: Acrobat JavaScript console (tools.js_console, boa) and Action Wizard (actions.wizard) with 12 step kinds. FormPDF: action lists: five built in, recorded from the window's own changes, saved, run on the open PDF as one undoable version, in Batch, by agents and from the CLI (services/lists.py run, tools/lists.ts, pdf/recorder.ts); form calculations, formats, keystrokes and range checks written with the standard AcroForm functions run as the person fills (pdf/formcalc.ts); partial because no PDF JavaScript is executed, so custom form scripts, document scripts and a console are not available (partial)",
           "heading": "JavaScript and guided actions",
           "meta": "Medium"
         }
@@ -2865,6 +2875,11 @@
           "body": "Acrobat collects files into shareable PDF Spaces with an AI assistant and generates audio podcast overviews of documents. Not yet a row.",
           "heading": "Acrobat PDF Spaces and AI podcasts",
           "meta": "Low · docs/parity.py"
+        },
+        {
+          "body": "README.md's last Known gaps line still says there is no tagged PDF, accessibility checker, shared review or signature requests, and docs/PARITY.md still gives no PDF/X validation as a gap; both are out of date at 0.56.0.",
+          "heading": "Bring the README's known gaps in line with the code",
+          "meta": "Low · README.md Known gaps; docs/PARITY.md; docs/parity.py"
         }
       ],
       "shape": "list",
@@ -2873,13 +2888,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormPDF at 8c291bf (0.13.0) was traced row by row from the tree, and every row that changed since 0.1.0 was exercised in the built app, over MCP and from the CLI under 4x CPU and network throttling; PDF/A output was checked with veraPDF, signatures with pdfsig, and PowerPoint and Office round trips through LibreOffice. PdfCraft at f70c4ca (v0.4.0) was traced row by row to a command, the interface that reaches it and its file path; its ledger and README were checked against that trace.\n\nSourcing. Each Acrobat mark comes from Adobe's Acrobat help, current to the August 2026 update, read on October 8 and 10, 2026; rows marked with an independent source are also corroborated by a review. Vendor pages establish what a product documents, not how well it works. Wikis, forums, AI summaries and sponsored content were excluded.\n\nScoring. Full counts 1, partial one half, none 0, over the 72 capabilities Acrobat documents. Platform rows and FormPDF's agent rows are shown but not scored, so the agent surface does not lift FormPDF's score.",
+      "text": "Code tracing. FormPDF was graded at 0.13.0 (given here earlier as 8c291bf; the 0.13.0 release commit in the uploaded history is 999576a), when it was traced row by row from the tree, every row that changed since 0.1.0 was exercised in the built app, over MCP and from the CLI under 4x CPU and network throttling, PDF/A output was checked with veraPDF, signatures with pdfsig, and PowerPoint and Office round trips through LibreOffice. The re-grade at 0.56.0 (f400a10) was traced in code only: every cited file and symbol was confirmed at HEAD, the 220 commits since 999576a were read for anything touching a partial or missing row, and the interface entry for each row was checked in the tool registry; the app was not run and the veraPDF, pdfsig and LibreOffice checks were not repeated. PdfCraft at f70c4ca (v0.4.0) was traced row by row to a command, the interface that reaches it and its file path; its ledger and README were checked against that trace.\n\nSourcing. Each Acrobat mark comes from Adobe's Acrobat help, current to the August 2026 update, read on October 8 and 10, 2026; rows marked with an independent source are also corroborated by a review. Vendor pages establish what a product documents, not how well it works. Wikis, forums, AI summaries and sponsored content were excluded.\n\nScoring. Full counts 1, partial one half, none 0, over the 72 capabilities Acrobat documents. Platform rows and FormPDF's agent rows are shown but not scored, so the agent surface does not lift FormPDF's score.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 11, 2026 from FormPDF 0.13.0 at 8c291bf and PdfCraft v0.4.0 at f70c4ca, against Acrobat Pro and Studio (August 2026 update).",
+      "text": "Compiled October 23, 2026 from FormPDF 0.56.0 at f400a10 (graded at 0.13.0, re-traced in code) and PdfCraft v0.4.0 at f70c4ca, against Acrobat Pro and Studio (August 2026 update).",
       "title": "Compiled"
     }
   ],
@@ -3542,6 +3557,6 @@
       "url": "https://www.techradar.com/pro/software-services/adobe-acrobat-pro-2024-review"
     }
   ],
-  "tested_version": "0.13.0",
+  "tested_version": "0.56.0",
   "title": "formpdf Parity Comparison"
 }

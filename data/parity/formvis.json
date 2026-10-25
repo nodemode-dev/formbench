@@ -94,7 +94,7 @@
   "legacy_id": "vis",
   "product": "formvis",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -119,7 +119,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Flat bottom-to-top layers with pass-through folders nested to depth 64 (MAX_DEPTH); drag, rename, duplicate with a settings dialog, merge, group, Move Out of Folder, Bring Forward and Send Backward (ui/layers.ts, engine/tree.ts).",
+          "evidence": "Flat bottom-to-top layers with pass-through folders nested to depth 64 (LIMITS.depth in engine/types.ts); drag, rename, duplicate with a settings dialog, merge, group, Move Out of Folder, Bring Forward and Send Backward (ui/layers.ts, engine/tree.ts).",
           "grade": "full"
         },
         "p": {
@@ -203,7 +203,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Raster masks with enabled and linked flags and their own placement, folder masks, clipping chains up to 256 long, Option-drag mask copy, Apply and Delete Layer Mask, and Add Mask Hiding All (engine/index.ts, ui/layers.ts). Since 1.66.1 also vector masks: Layer > Vector Mask and Rasterize > Vector Mask.",
+          "evidence": "Raster masks with enabled and linked flags and their own placement, folder masks, clipping chains up to 256 long, Option-drag mask copy, Apply and Delete Layer Mask, and Add Mask Hiding All (engine/index.ts, ui/layers.ts). Vector masks (Layer > Vector Mask, Rasterize > Vector Mask; engine/vector-mask.ts) are written to and read from PSD since 1.88.4 (io/psd.ts writePsdFile) and show their own thumbnail in the Layers panel since 1.89.8 (ui/layers.ts drawVectorThumb).",
           "grade": "full"
         },
         "p": {
@@ -245,7 +245,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Twenty-three kinds: Levels, Curves, Hue/Saturation, Exposure, Gradient Map and Grain with film-speed presets (engine/adjust.ts) plus Brightness/Contrast, Vibrance, Color Balance, Black and White, Photo Filter, Channel Mixer, Invert, Posterize, Threshold, Selective Color, Shadows/Highlights, HDR Toning, Color Lookup, Develop, Split Toning, Halation and Glow (engine/adjust-params.ts, 1.51.6), each live and saved.",
+          "evidence": "Twenty-three kinds: Levels, Curves, Hue/Saturation, Exposure, Gradient Map and Grain with film-speed presets (engine/adjust.ts) plus Brightness/Contrast, Vibrance, Color Balance, Black and White, Photo Filter, Channel Mixer, Invert, Posterize, Threshold, Selective Color, Shadows/Highlights, HDR Toning, Color Lookup, Develop, Split Toning, Halation and Glow (engine/adjust-params.ts, 1.51.6), each live and saved; Clarity, Dehaze, Texture and Light as adjustment layers of their own since 1.67.8.",
           "grade": "full"
         },
         "p": {
@@ -877,7 +877,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Edit > Content-Aware Fill opens a workspace with a sampling area, rotation and colour adaptation controls and output to a new layer (content-fill-dialog.ts); the fill is Criminisi exemplar-based inpainting (retouch.ts contentFill). Quick Content-Aware Fill runs it in one step.",
+          "evidence": "Edit > Selection-Aware Fill (the name since 1.97.0) opens a workspace with a sampling area, Rotation Adaptation, Scale, Mirror, colour adaptation and output to a new layer (ui/panels/content-fill-dialog.ts); the fill is Criminisi exemplar-based inpainting (engine/retouch.ts contentFill). Since 1.97.0 a painted sampling area weights the search toward it rather than limiting it, a choice made for patent risk (CLAUDE.md). Quick Selection-Aware Fill (Shift+Backspace) runs it in one step.",
           "grade": "full"
         },
         "p": {
@@ -1301,7 +1301,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Lens Correction, Warp, Puppet Warp, Perspective Warp, Adaptive Wide Angle, Content-Aware Scale, Filter > Vanishing Point with planes and perspective paste (engine/vanishing.ts, 1.58.3), and File > Automate > Photomerge and Merge to HDR (backend/app/routers/merge.py, 1.58.2).",
+          "evidence": "Lens Correction, Warp, Puppet Warp, Perspective Warp, Adaptive Wide Angle, Filter > Vanishing Point with planes and perspective paste (engine/vanishing.ts, 1.58.3), and File > Automate > Photomerge and Merge to HDR (backend/app/routers/merge.py, 1.58.2). Content-Aware Scale by seam carving was removed in 1.87.5 for patent reasons (CHANGELOG 1.87.5; CLAUDE.md), with Generative Expand offered for widening a picture.",
           "grade": "full"
         },
         "p": {
@@ -1596,7 +1596,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Editable text layers with font, size, line height, alignment, bold, italic, colour, Tracking and Kerning (engine/text.ts, io/psd.ts); fonts detected on the machine and, in Chromium, every installed font through the Local Font Access API (ui/fonts.ts); Layer > Warp Text with fifteen styles, Bend and distortion, Layer > Type on Path along a pen path with a Start Offset, and Window > Paragraph Styles kept in the document (ui/panels/warp-text-dialog.ts, type-on-path-dialog.ts, paragraph-styles.ts, 1.35.0 to 1.37.0). No OpenType features, baseline shift or text inside a shape; system fonts need Chromium or the desktop shell; anti-aliasing and a colour swatch in the bar, which restyles the selected type layer (1.50.4).",
+          "evidence": "Editable text layers with font, size, line height, alignment, bold, italic, colour, Tracking and Kerning (engine/text.ts, io/psd.ts); fonts detected on the machine and, in Chromium, every installed font through the Local Font Access API (ui/fonts.ts); Layer > Warp Text with fifteen styles, Bend and distortion, Layer > Type on Path along a pen path with a Start Offset, and Window > Paragraph Styles kept in the document (ui/panels/warp-text-dialog.ts, type-on-path-dialog.ts, paragraph-styles.ts, 1.35.0 to 1.37.0). Since 1.66.1 OpenType features read from the font file (engine/opentype.ts), Glyphs alternates, Character Styles, baseline shift (engine/text.ts) and type on an arc or circle (ui/panels/type-on-shape-dialog.ts, 1.69.8 to 1.70.7). No text set inside a shape; system fonts need Chromium or the desktop shell.",
           "grade": "full"
         },
         "p": {
@@ -1723,7 +1723,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Generative Fill and Expand on fal, a ComfyUI workflow, Krea 2 or LaMa; Edit > Generate Image on fal, OpenAI, Google, Black Forest Labs or Ideogram with your own keys, a ComfyUI workflow, Krea 2 or Klein (backend/app/services/providers.py, 1.58.4). The four new providers are tested against stand-in servers, and a real Krea 2 or Klein run is not recorded.",
+          "evidence": "Generative Fill and Expand on fal (FLUX 3 edit and Bria's eraser by default, or any edit, inpaint or expand model in the curated 76-model catalogue: io/gen-prefs.ts DEFAULT_GEN, backend/app/data/fal_models.json), a ComfyUI workflow, Krea 2 or LaMa on this computer (ui/panels/generative-dialog.ts); Edit > Generate Image on fal, a ComfyUI workflow, Krea 2 or FLUX.2 [klein] on this computer (ui/panels/generate-image.ts, backend/app/localgen/krea2.py, klein.py). OpenAI, Google, Black Forest Labs and Ideogram as direct providers were removed in 1.93.2: fal is the one cloud provider by design.",
           "grade": "full"
         },
         "p": {
@@ -1811,7 +1811,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Upscale two or four times with Real-ESRGAN on this computer or on fal (backend/app/localgen/ai_upscale.py); Harmonize in Neural Filters moves a layer's colour and light toward what lies beneath by matching each channel's mean and spread (engine/neural.ts harmonize), and Color Match adds a clipped Curves layer. Neither relights the layer or adds shadows as Photoshop's generative Harmonize does.",
+          "evidence": "Upscale two or four times with Real-ESRGAN on this computer, a ComfyUI upscaler or one of fal's upscale models (backend/app/localgen/ai_upscale.py, ui/panels/generative-dialog.ts); Harmonize in Neural Filters still moves a layer's colour and light toward what lies beneath by matching each channel's mean and spread (engine/neural.ts harmonize), and Color Match adds a clipped Curves layer. New since 1.73.0: a Relight layer lit from a depth-solved scene, with lights, gobos and the subject's shadows on the room (engine/relight.ts, ui/relight-session.ts), and Filter > Render > Relight with fal on IC-Light v2 (ui/panels/fal-task-dialog.ts). Neither fits a placed layer to its backdrop's light and adds its shadow by itself, as Photoshop's generative Harmonize does.",
           "grade": "partial"
         },
         "p": {
@@ -1853,7 +1853,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Window > Assistant: a chat beside the canvas that acts on the open document through the engine's catalogue of 39 tools, the same ones MCP clients get, each change undoable, anything that costs money asked first, at most 12 steps a turn (ui/panels/assistant.ts, backend/app/routers/mcp.py). It needs a language model: Ollama or LM Studio on this computer, or a service with a key (backend/app/services/llm.py).",
+          "evidence": "Window > Assistant: a chat beside the canvas that acts on the open document through the engine's MCP tools (138 declared in backend/app/routers/mcp.py and mcp_pack.py) and the window's command catalogue (automation/catalogue.ts describeCommand, runCommand), each command its own row with an Undo, anything that costs money asked first, 12 calls a turn by default (ui/panels/assistant.ts). It needs a language model speaking the chat completions API, on this computer (Ollama, LM Studio) or hosted with a key (backend/app/services/llm.py).",
           "grade": "full"
         },
         "p": {
@@ -2021,7 +2021,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "RGB, Grayscale, Bitmap, Indexed, CMYK and Lab Color modes (engine/types.ts DocMode, engine/lab.ts), each at 8, 16 or 32 bits; CMYK and Lab PSD and TIFF open with their layers and profile; layer styles, blend modes and every adjustment layer compose at 16 bits, in CMYK and Lab, and at 32 bits in linear light (1.56.4 to 1.57.9); Assign and Convert to Profile and soft proofing in every mode through LittleCMS (backend/app/services/colour.py). Not offered: Duotone and Multichannel; a PSB from a CMYK document is written as RGB.",
+          "evidence": "RGB, Grayscale, Bitmap, Indexed, CMYK and Lab Color modes (engine/types.ts DocMode, engine/lab.ts), each at 8, 16 or 32 bits; CMYK and Lab PSD and TIFF open with their layers and profile; layer styles, blend modes and every adjustment layer compose at 16 bits, in CMYK and Lab, and at 32 bits in linear light (1.56.4 to 1.57.9); Assign and Convert to Profile and soft proofing in every mode through LittleCMS (backend/app/services/colour.py). Duotone since 1.68.6 (engine/duotone.ts) and Multichannel since 1.68.8 (engine/multichannel.ts), so all eight of Photoshop's modes are offered (DocMode). A PSB from a CMYK document is still written as RGB.",
           "grade": "full"
         },
         "p": {
@@ -2105,7 +2105,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "A frame Timeline with tweening, and since 1.59 a video timeline: a clip per layer trimmed and moved in time, keyframes of position, opacity, fill and style, transitions and fades, Video Frames to Layers, and File > Export > Render Video as MP4, GIF or a PNG sequence (engine/video-timeline.ts, backend/app/routers/video.py). Video needs ffmpeg installed, which FormVis does not bundle, and a clip arrives as frames on layers: no layer plays a video.",
+          "evidence": "A frame Timeline with tweening; a video timeline with clips per layer trimmed and moved in time, keyframes of position, opacity, fill and style, transitions and fades, Video Frames to Layers and File > Export > Render Video as MP4, GIF or a PNG sequence (engine/video-timeline.ts); and since 1.69.6 video layers: Layer > Video Layers > New Video Layer from File puts a clip on a layer that steps with the playhead, with Replace Footage, Reload Frame, Interpret Footage and painted frames kept and saved (engine/video-ops.ts addVideoLayer, ui/panels/video-layer-file.ts, backend/app/routers/video.py). A video layer holds at most 300 decoded frames and no sound, and video still needs ffmpeg installed, which FormVis does not bundle.",
           "grade": "partial"
         },
         "p": {
@@ -2189,7 +2189,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "A Tauri 2 shell that passes cargo check on Linux since 1.43.0, with signing, updater and system menus wired (src-tauri/tauri.conf.json); no compiled bundle or release yet (README Status).",
+          "evidence": "A Tauri 2 shell with signing, notarization, file associations and in-app updates from formcompiler's formvis-updates feed (src-tauri/tauri.conf.json), and packaging for macOS, Windows, Linux and Homebrew (setup/package_desktop.py, packaging/); the README's Status still says formcompiler has not built a FormVis release, so no installer is published.",
           "grade": "partial"
         },
         "p": {
@@ -2395,14 +2395,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "FormVis was traced in its own code at 1.66.1. Photon Studio keeps the cells the v15 page traced in its 0.1.41 build. GIMP and Krita were graded from their release notes and manuals; PhotoCraft from its README and the menu inventory taken from its source at 2628b0d. Cells a fetched source supports name it; the rest are graded from each program's documented tool set and should be read as one source only.",
+      "text": "FormVis was traced in its own code at 1.97.1. Photon Studio keeps the cells the v15 page traced in its 0.1.41 build. GIMP and Krita were graded from their release notes and manuals; PhotoCraft from its README and the menu inventory taken from its source at 2628b0d. Cells a fetched source supports name it; the rest are graded from each program's documented tool set and should be read as one source only.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v1.66.1, 8 October 2026, Apache-2.0, TypeScript over a Python engine, in a Tauri 2 shell",
+          "body": "v1.97.1, 23 October 2026, Apache-2.0, TypeScript over a Python engine, in a Tauri 2 shell",
           "heading": "FormVis"
         },
         {
@@ -2433,11 +2433,11 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Every Photoshop filter, complete Select and Layer Style menus, fill layers and now vector masks, with generative fill, removal and learned selection on top, in a browser or a desktop shell. Its gaps are Photoshop's View and Window menus, a desktop installer and vector masks in PSD files.",
+          "body": "Every Photoshop filter and colour mode, complete Select, Layer Style, View and Window menus, fill layers and vector masks that reach PSD, with generative fill, removal, Relight and learned selection on top, in a browser or a desktop shell. Its gaps are generative Neural Filters and Harmonize, video layers capped at 300 silent frames, share links and a published desktop installer.",
           "heading": "FormVis: the broadest here, and the only one with generative AI"
         },
         {
-          "body": "0.1.41 adds a Remove Tool on LaMa and ships SAM 2.1 in the download, and it keeps CMYK, Lab, Duotone, 32-bit, video layers and a plugin manager for Photoshop packages. Its remaining leads over FormVis are narrow: a layer that plays video, Duotone, and models in the download. No generative AI, no kerning, no WebP; no licence.",
+          "body": "0.1.41 adds a Remove Tool on LaMa and ships SAM 2.1 in the download, and it keeps CMYK, Lab, Duotone, 32-bit, video layers and a plugin manager for Photoshop packages. Its remaining leads over FormVis are narrow: models in the download and a manager for Photoshop plugin packages. No generative AI, no kerning, no WebP; no licence.",
           "heading": "Photon: deep, closed, desktop only, and now behind on breadth"
         },
         {
@@ -2459,8 +2459,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "FormVis moved from 1.55.9 to 1.63.0 in sixty-five releases and Photon from 0.1.35 to 0.1.41; PhotoCraft and Krita are as they were. The baseline is the same 53 rows, so the scores compare directly. Two FormVis rows moved to full and one Photon row to partial; most of FormVis's work landed inside rows it already held.",
-      "title": "What changed since the v15 page"
+      "text": "FormVis moved from 1.66.1 (da0a214b40, 8 October 2026) to 1.97.1 (17b1431d, 23 October 2026) in 581 commits; Photon, GIMP, Krita and PhotoCraft are as they were. The baseline is the same 53 rows, so the scores compare directly. No graded row moved: the four partial rows stay partial, two of them closer (video layers, Relight), and the rest of the work landed inside rows FormVis already held. One feature left a full row: Content-Aware Scale, removed for patent reasons.",
+      "title": "What changed since v1.66.1"
     },
     {
       "id": "parity",
@@ -2489,7 +2489,7 @@
         ],
         [
           "Files",
-          "PSD, PSB, OpenRaster, TIFF, EXR.",
+          "PSD, PSB, OpenRaster, TIFF, EXR; Krita and Paint.NET files read.",
           "PSD through ag-psd, read and write.",
           "Wide, PSD improving.",
           "The most faithful PSD.",
@@ -2508,6 +2508,11 @@
     {
       "id": "claims-facts",
       "items": [
+        {
+          "body": "The README says Generative Fill paints and removes through FLUX.1 Fill and Erase on fal. Since 1.96.2 the defaults are FLUX 3 edit for a fill and Bria's eraser for a fill with no words, and any model from the curated fal catalogue can be chosen; the README line was not updated.",
+          "heading": "FormVis README: Generative Fill on FLUX.1 Fill and Erase",
+          "meta": "README.md; frontend/src/io/gen-prefs.ts DEFAULT_GEN"
+        },
         {
           "body": "CG Channel likens link layers to Smart Objects; the release notes describe a layer that follows an external file. There are no smart filters or kept transforms, so the row stays partial.",
           "heading": "GIMP 3.2: link layers as Smart Objects",
@@ -2561,12 +2566,12 @@
           "meta": "Sources: CG, PP"
         },
         {
-          "body": "Harmonize that relights a placed object and casts its shadows, and filters such as Smart Portrait, Makeup Transfer and Landscape Mixer. FormVis has a gallery of seven, its Harmonize matching colour and light statistically; the others have none.",
+          "body": "Harmonize that relights a placed object and casts its shadows, and filters such as Smart Portrait, Makeup Transfer and Landscape Mixer. FormVis has a gallery of seven, its Harmonize matching colour and light statistically, and a Relight layer whose lights and shadows are placed by hand; the others have none.",
           "heading": "Generative Harmonize and the rest of Neural Filters",
           "meta": "Sources: AH, TR"
         },
         {
-          "body": "Photoshop 27.10 edits from a sentence and from marks drawn on the picture that guide generation. FormVis and PhotoCraft each have an assistant; FormVis's Markup tool draws arrows, callouts and redactions as layers but does not guide generation.",
+          "body": "Photoshop 27.10 edits from a sentence and from marks drawn on the picture that guide generation. FormVis and PhotoCraft each have an assistant; FormVis's Generative Fill runs instruction-edit models on a selection, and its Boxes tool writes drawn regions into a Generate Image prompt as text, but neither edits the whole picture from marks as Photoshop does.",
           "heading": "Prompt to Edit and Markup, with credits",
           "meta": "Sources: AC, CG, PL"
         },
@@ -2582,43 +2587,58 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Re-scored for FormVis 1.66.1 against Photoshop 27.10, Photon 0.1.41, GIMP 3.2, Krita 5.3 and PhotoCraft at 2628b0d.",
+      "text": "Re-scored for FormVis 1.97.1 against Photoshop 27.10, Photon 0.1.41, GIMP 3.2, Krita 5.3 and PhotoCraft at 2628b0d.",
       "title": "Where FormVis can improve"
     },
     {
       "id": "improve-imp-done",
       "items": [
         {
-          "body": "75 of 75 Filter menu items and the Filter Gallery.",
-          "heading": "Every Photoshop filter",
-          "meta": "Closed · engine/filter-library.ts; engine/filters-lib/"
+          "body": "Written and read in PSD since 1.88.4; their own thumbnail since 1.89.8.",
+          "heading": "Vector masks in PSD and a Layers thumbnail",
+          "meta": "Closed · io/psd.ts writePsdFile; ui/layers.ts drawVectorThumb"
         },
         {
-          "body": "Both complete.",
-          "heading": "Select menu and Layer Style",
-          "meta": "Closed · engine/index.ts; engine/renderer.ts"
+          "body": "View has 95 commands and Window 71 plus its panels, from 20 and 7.",
+          "heading": "View and Window menus",
+          "meta": "Closed · app.ts"
         },
         {
-          "body": "Both, in projects; PSD for fill layers.",
-          "heading": "Fill layers and vector masks",
-          "meta": "Closed · engine/fill-layers.ts; engine/vector-mask.ts"
+          "body": "Since 1.68.8.",
+          "heading": "Smart Objects' stack modes",
+          "meta": "Closed · engine/stack-modes.ts"
+        },
+        {
+          "body": "Image > Mode > Duotone (1.68.6) and Multichannel (1.68.8).",
+          "heading": "Duotone and Multichannel",
+          "meta": "Closed · engine/duotone.ts; engine/multichannel.ts"
         }
       ],
       "shape": "list",
-      "title": "Where FormVis can improve · Closed since 1.63.0"
+      "title": "Where FormVis can improve · Closed since 1.66.1"
     },
     {
       "id": "improve-imp-ps",
       "items": [
         {
-          "body": "Carry them in PSD files and show them in the Layers panel.",
-          "heading": "Vector masks in PSD and a Layers thumbnail",
-          "meta": "High · io/psd.ts; ui/layers.ts"
+          "body": "Smart Portrait, Makeup Transfer, Landscape Mixer and Photo Restoration are missing, and Harmonize matches statistics rather than relighting a placed layer and casting its shadow; Relight could carry the second.",
+          "heading": "Generative Neural Filters and Harmonize",
+          "meta": "High · ui/panels/neural-dialog.ts; engine/neural.ts; engine/relight.ts"
         },
         {
-          "body": "Most of Photoshop's View and Window items are missing.",
-          "heading": "View and Window menus",
-          "meta": "Medium · app.ts"
+          "body": "A video layer holds at most 300 decoded frames and no audio, and video needs ffmpeg installed.",
+          "heading": "Longer video layers, with sound",
+          "meta": "Medium · engine/video-ops.ts addVideoLayer; backend/app/routers/video.py"
+        },
+        {
+          "body": "Removed in 1.87.5 for patent reasons; the changelog says a warp-based one will replace it.",
+          "heading": "A Content-Aware Scale without seam carving",
+          "meta": "Medium · CHANGELOG 1.87.5; engine/mesh-warp.ts"
+        },
+        {
+          "body": "A synced library folder works across devices, but nothing can be shared by link; the changelog keeps it out of scope while FormVis has no server.",
+          "heading": "Share links",
+          "meta": "Low · backend/app/routers/projects.py"
         }
       ],
       "shape": "list",
@@ -2645,9 +2665,9 @@
       "id": "improve-imp-s",
       "items": [
         {
-          "body": "PhotoCraft wires the Type menu and measures PSD round trips.",
-          "heading": "Type menu and PSD fidelity",
-          "meta": "High · extensions/tools/type.ts; io/psd.ts"
+          "body": "PhotoCraft has a Type menu of its own and measures PSD round trips; FormVis keeps Type under Layer and tests round trips in its own suite.",
+          "heading": "A Type menu and measured PSD fidelity",
+          "meta": "High · app.ts; io/psd.ts"
         }
       ],
       "shape": "list",
@@ -2657,9 +2677,9 @@
       "id": "improve-imp-c",
       "items": [
         {
-          "body": "Krita 5.3 has both.",
-          "heading": "Text on paths and in shapes",
-          "meta": "Medium · extensions/tools/type.ts"
+          "body": "Krita 5.3 sets text in shapes; FormVis sets it on paths and arcs only.",
+          "heading": "Text inside a shape",
+          "meta": "Medium · extensions/tools/type.ts; ui/panels/type-on-shape-dialog.ts"
         }
       ],
       "shape": "list",
@@ -2669,9 +2689,9 @@
       "id": "improve-imp-g",
       "items": [
         {
-          "body": "GIMP runs Python 3 and other plug-ins.",
-          "heading": "A plug-in API",
-          "meta": "Medium · extensions/"
+          "body": "GIMP runs Python 3 and other plug-ins; FormVis runs sandboxed JavaScript and WebAssembly plugins and a Script Console.",
+          "heading": "Plug-ins beyond JavaScript and WebAssembly",
+          "meta": "Medium · plugins/host.ts; engine/wasm-plugin.ts"
         }
       ],
       "shape": "list",
@@ -2681,9 +2701,14 @@
       "id": "improve-imp-ch",
       "items": [
         {
-          "body": "All three competitors ship one.",
+          "body": "All three competitors ship one; FormVis has packaging wired to formcompiler but no release built.",
           "heading": "Ship a desktop installer",
-          "meta": "Medium · src-tauri/; .github/workflows/desktop.yml"
+          "meta": "Medium · setup/package_desktop.py; packaging/; src-tauri/tauri.conf.json"
+        },
+        {
+          "body": "It still names FLUX.1 Fill and Erase; the defaults are FLUX 3 edit and Bria's eraser.",
+          "heading": "The README's generative models",
+          "meta": "Low · README.md; io/gen-prefs.ts"
         }
       ],
       "shape": "list",
@@ -2693,9 +2718,9 @@
       "id": "improve-imp-add",
       "items": [
         {
-          "body": "Next in DEV_PLAN 27.7.",
-          "heading": "Smart Objects' stack modes",
-          "meta": "Low · engine/index.ts"
+          "body": "Krea 2 and FLUX.2 [klein] are wired into Generate Image and Generative Fill; no run on real hardware is recorded in the README.",
+          "heading": "A recorded run of the local generators",
+          "meta": "Low · backend/app/localgen/krea2.py; klein.py"
         }
       ],
       "shape": "list",
@@ -2704,13 +2729,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "FormVis. 1.66.1 at its own tree; rows changed since the v15 page say since when.\n\nPhoton. The cells, leads and claims are the v15 page's, from its 0.1.41 Linux build diffed on October 3, 2026; no newer build was examined.\n\nGIMP and Krita. Release notes, the Krita manual and two trade articles were fetched on October 8, 2026 (sources list). Cells they support name them; other cells come from each program's documented tools and rest on one source only. Third-party plug-ins (Resynthesizer, AI Diffusion) are not counted.\n\nPhotoCraft. Its README at 2628b0d and the 627-item menu inventory taken from its source; command depth was not traced, so rows beyond the README are partial.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category, as in v15. Scumble and Compositor remain on the v15 page.",
+      "text": "FormVis. Re-graded at 1.97.1 (17b1431d) by tracing every row in the code at HEAD, after reading the 581 commits since 1.66.1 (da0a214b40); no browser run was made for this re-grade. Evidence names the version a change landed in.\n\nPhoton. The cells, leads and claims are the v15 page's, from its 0.1.41 Linux build diffed on October 3, 2026; no newer build was examined.\n\nGIMP and Krita. Release notes, the Krita manual and two trade articles were fetched on October 8, 2026 (sources list). Cells they support name them; other cells come from each program's documented tools and rest on one source only. Third-party plug-ins (Resynthesizer, AI Diffusion) are not counted.\n\nPhotoCraft. Its README at 2628b0d and the 627-item menu inventory taken from its source; command depth was not traced, so rows beyond the README are partial.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category, as in v15. Scumble and Compositor remain on the v15 page.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 8, 2026 from FormVis v1.66.1, Photon Studio 0.1.41 (as measured for v15), GIMP 3.2, Krita 5.3.0 and PhotoCraft at 2628b0d, against Photoshop 27.10.",
+      "text": "Compiled October 23, 2026 from FormVis v1.97.1, Photon Studio 0.1.41 (as measured for v15), GIMP 3.2, Krita 5.3.0 and PhotoCraft at 2628b0d, against Photoshop 27.10.",
       "title": "Compiled"
     }
   ],
@@ -2869,6 +2894,6 @@
       "url": "https://vgtimes.com/news/167890-reddit-user-built-a-free-photoshop-alternative-with-gpt-6-photon-studio.html"
     }
   ],
-  "tested_version": "1.66.1",
+  "tested_version": "1.97.1",
   "title": "formvis, Photon, GIMP, Krita and PhotoCraft against Photoshop"
 }

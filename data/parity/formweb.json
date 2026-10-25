@@ -111,12 +111,12 @@
       "ae": "graded from official Adobe help and developer pages",
       "cv": "graded from official Canva help and developer pages",
       "fr": "graded from official Framer help and developer pages",
-      "m": "0.5.7, Apache-2.0: Rust engine, FastAPI service and TypeScript editor, graded on executed local acceptance",
+      "m": "0.18.0, Apache-2.0: Rust engine, FastAPI service and TypeScript editor, graded on executed local acceptance through v0.5.7 and re-traced in code at v0.18.0",
       "wf": "graded from official Webflow help and developer pages"
     },
-    "page_closedNote": "v0.5.7 closed FW-069 prompt-to-site and FW-070 AI copy after a real local model run. Thirteen of the 14 rows added in v0.3.0 are closed. Still open: AI images to Full (one real image generator run); hosting and payments stay operationally partial.",
-    "page_prev": "0.5.6",
-    "page_version": "0.5.7",
+    "page_closedNote": "No row changed grade between v0.5.7 and v0.18.0. The releases in between widened the editor (vector tools, desktop app, agent dock, 26 languages, CMS facets, sliders and tables, multi-step forms, custom code, starters) without touching hosting, payments or image generation. Still open: AI images to Full (one real image generator run); hosting and payments stay operationally partial.",
+    "page_prev": "0.5.7",
+    "page_version": "0.18.0",
     "status_labels": {
       "documented": "Documented",
       "integration": "Integration",
@@ -128,7 +128,7 @@
   "legacy_id": "web",
   "product": "formweb",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": "0.1.0",
@@ -671,7 +671,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Actual saved custom breakpoint threshold gave22px/white at601px and33px/green at600px; base inheritance/reset retained and native removal clears matching overrides.",
+          "evidence": "Actual saved custom breakpoint threshold gave22px/white at601px and33px/green at600px; base inheritance/reset retained and native removal clears matching overrides. v0.18.0 (traced in code): the editing canvas draws the breakpoint picked in the toolbar (frontend/src/ui/canvas.ts, Canvas.render) and the Live responsive preview switches by the exported media queries; breakpoint.set/remove and export are unchanged.",
           "grade": "full"
         },
         "wf": {
@@ -1510,7 +1510,7 @@
             "status": "documented"
           },
           "m": {
-            "note": "No visitor-driven filter UI inferred from this compiled empty-query acceptance."
+            "note": "Visitor filter and sort controls arrived in v0.7.0 and are noted under FW-022; this row's grade rests on the compiled empty-query acceptance."
           },
           "wf": {
             "sources": [
@@ -1576,7 +1576,7 @@
             "status": "documented"
           },
           "m": {
-            "note": "Catalog marks visitor controls optional; no visitor-filter UI claimed from these native/compiler observations."
+            "note": "v0.7.0 adds visitor filter and sort controls (cms.list facets and sortOptions, rendered by native/crates/formweb-export/src/wishlist.rs list and wishlist.js, state kept in the URL) and parent-item list filters ({parent.field}, cms.rs with_parent); traced in code at v0.18.0, not browser-driven."
           },
           "wf": {
             "sources": [
@@ -2252,7 +2252,7 @@
             "status": "documented"
           },
           "m": {
-            "note": "Browser general field interaction remains separately pending under preview/status behavior."
+            "note": "v0.7.0 adds file fields (backend/app/forms.py Forms.check_files: type, magic bytes, 2 MB and 5-file limits), phone/postal/email presets and multi-step forms (form.steps); traced in code at v0.18.0, not browser-driven."
           },
           "wf": {
             "sources": [
@@ -3459,7 +3459,7 @@
             "status": "documented"
           },
           "m": {
-            "note": "Real Cloudflare credentials, completed deployment, DNS ownership/CDN/TLS handshake unobserved."
+            "note": "Real Cloudflare credentials, completed deployment, DNS ownership/CDN/TLS handshake unobserved. Unchanged since v0.5.7: backend/app/providers/deployment.py (CloudflarePages.deploy, domains) is where a real-credential run starts."
           },
           "wf": {
             "sources": [
@@ -4164,7 +4164,7 @@
             "status": "documented"
           },
           "m": {
-            "note": "No OAuth or external identity provider claim."
+            "note": "No OAuth or external identity provider claim. Since v0.6.0 the Claude Code that FormWeb itself launches presents a per-run token and acts as the local owner past the Agents gate (backend/app/service.py InAppAccess); other MCP clients still need Agents on."
           },
           "wf": {
             "sources": [
@@ -4633,7 +4633,7 @@
             "status": "integration"
           },
           "m": {
-            "note": "Real provider sandbox checkout/payment, shipping/tax outcome and live signed order unobserved."
+            "note": "Real provider sandbox checkout/payment, shipping/tax outcome and live signed order unobserved. Unchanged since v0.5.7: backend/app/providers/commerce.py (ShopifyCommerce.cart, webhook) is where a real sandbox checkout starts."
           },
           "wf": {
             "sources": [
@@ -5123,7 +5123,7 @@
             "status": "not verified"
           },
           "m": {
-            "note": "Partial because no real generator ran: the build machine cannot reach model downloads or provider APIs. One generation with a real formvis generator moves this row to Full."
+            "note": "Partial because no real generator ran: the build machine cannot reach model downloads or provider APIs. One generation with a real formvis generator moves this row to Full. Unchanged since v0.5.7 apart from translated labels: backend/app/imagegen.py (start, poll, insert_asset) and frontend/src/features/stock-library.ts."
           },
           "wf": {
             "status": "not verified"
@@ -5581,14 +5581,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "79 researched website-builder capabilities: 65 from Framer and Webflow, 14 more from Adobe Express and Canva. FormWeb is graded on executed local acceptance; the four others are graded from their official documentation, fetched on 10 and 11 October 2026, so their scores are lower bounds rather than proof of absence.",
+      "text": "79 researched website-builder capabilities: 65 from Framer and Webflow, 14 more from Adobe Express and Canva. FormWeb was graded on executed local acceptance through v0.5.7 and every row was re-traced in code at v0.18.0; the four others are graded from their official documentation, fetched on 10 and 11 October 2026, so their scores are lower bounds rather than proof of absence.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "0.5.7, Apache-2.0: Rust engine, FastAPI service and TypeScript editor, graded on executed local acceptance",
+          "body": "0.18.0, Apache-2.0: Rust engine, FastAPI service and TypeScript editor, graded on executed local acceptance through v0.5.7 and re-traced in code at v0.18.0",
           "heading": "FormWeb"
         },
         {
@@ -5619,7 +5619,7 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Executed local acceptance on its own Rust engine, FastAPI service and MCP. Live hosting, domain and TLS, and completed payments stay operationally partial; the 14 rows added in v0.3.0 are not built yet.",
+          "body": "Executed local acceptance on its own Rust engine, FastAPI service and MCP, re-traced in code at v0.18.0. Live hosting, domain and TLS, completed payments and AI image generation stay partial; 13 of the 14 rows added in v0.3.0 are Full.",
           "heading": "FormWeb"
         },
         {
@@ -5645,14 +5645,14 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "v0.5.7 closes two rows: prompt-to-site generation and AI copy (Partial to Full), after a real local model ran through formvis. The model was very small, so FormWeb now drafts in guided steps when a model cannot write a whole outline. The score moves from 76.5 to 77.5 of 79.",
-      "title": "What changed since the v0.5.6 page"
+      "text": "The releases from 0.5.8 to 0.18.0 (13 to 23 October 2026) added a desktop app, a vector editor, an in-app agent dock, the editor in 26 languages, CMS facets, sliders and tables, multi-step forms with file fields, custom head and body code, starter sites, scroll effects and a canvas that draws the picked breakpoint. None of them touches the three open rows, and no Full row lost its code. No grade moved: the score stays 77.5 of 79 (98.1%). This re-grade traced every row in code at 70c0590; it did not re-run the browser acceptance.",
+      "title": "What changed since v0.5.7"
     },
     {
       "id": "changes-1",
       "shape": "text",
       "text": "Scores are recomputed from each release's recorded per-row grades. The jump in rows at v0.3.0 is the wider baseline, not a regression.",
-      "title": "What changed since the v0.5.6 page · Every release so far"
+      "title": "What changed since v0.5.7 · Every release so far"
     },
     {
       "id": "parity",
@@ -5703,34 +5703,15 @@
       "title": "Claims checked against the sources"
     },
     {
-      "id": "improve",
-      "items": [
-        {
-          "body": "v0.5.7: Page > Generate pages from a description drafts an outline (1 to 4 pages, up to 6 sections each) for review and builds it into the normal editable tree in one undo step: header navigation, hero, features, about, testimonials, FAQ, call to action and contact form sections, one h1 per page, mobile layouts, SEO fields and readable accent colours. Optional references: a PDF's text is given to the model as facts, an image's colours set the accent after any brand kit. The outline can be revised in words before building. The model is the person's own, set in formvis (any OpenAI-compatible service, local or hosted with their key); a model too small to write JSON gets guided drafting, one short question per text. Agents: generate_site (reference, plan, revise, build). Executed with a real local model, SmolLM2-135M-Instruct on llama.cpp's OpenAI-compatible server through formvis 1.66.1: guided outlines with a PDF and an image reference, built as 3 pages and undone in one step.",
-          "heading": "69. Prompt-to-site generation"
-        },
-        {
-          "body": "v0.5.7: Content > Write with AI under the text field offers rewrite, shorten, lengthen, tone (friendly, professional, confident, playful, calm) and generate from a brief. The suggestion is shown beside the current text, can be edited, and replaces it only on Accept, as one undo step; the editor says when the model gave the text back unchanged. It uses the family model set in formvis (local or hosted with the person's key). Agents: write_copy returns a suggestion, an unchanged flag and the node.update to apply. Executed with a real local model, SmolLM2-135M-Instruct on llama.cpp's OpenAI-compatible server through formvis 1.66.1, in REST, MCP and the editor (suggest, review, accept, undo).",
-          "heading": "70. AI copy generation and rewrite"
-        },
-        {
-          "body": "v0.5.5: Insert > Stock icons and photos > Generate with formvis is a text-to-image action in the asset picker. It goes through the person's formvis setup: local Krea 2, FLUX.2 [klein] or ONNX diffusion, or their own fal, OpenAI, Google, Black Forest Labs or Ideogram key, kept in formvis. Results are saved as project assets with provenance (prompt, generator, licence note, time), listed in CREDITS.txt. Edit in formvis and Update from formvis round-trip a picture through the formvis window in one undo step. Agents: generate_image, edit_in_formvis. Executed against formvis 1.66.1: its real job queue, picture routes and window (consent, open_file, an edit, export_image), with the pictures drawn by a stand-in provider set through formvis's documented FORMVIS_FAL_BASE.",
-          "heading": "71. AI image generation"
-        }
-      ],
-      "shape": "list",
-      "title": "Where FormWeb can improve · Closed since v0.5.6"
-    },
-    {
       "id": "sources",
       "shape": "text",
-      "text": "FormWeb. Each grade comes from executed commands, SDK and MCP calls, editor flows and compiled browser output retained with the release; a stored value without a consuming workflow does not earn Full.\n\nVendors. Each cell rests on the cited official page. Unknown is not absence: a None marked Not found means only that the sources read did not show it.\n\nScoring. Full counts 1, Partial one half, None 0, over all rows. Documented counts as Full and Integration as Partial for the vendors.\n\nTracking. Per-row grades for every release are kept in docs/comparisons/data/formweb-parity.json; ./formweb comparisons build renders this page and the change tables from them, and ./formweb comparisons embed puts it in the FormAI matrix.",
+      "text": "FormWeb. Each grade comes from executed commands, SDK and MCP calls, editor flows and compiled browser output retained with the release; a stored value without a consuming workflow does not earn Full. At v0.18.0 (commit 70c0590, 23 October 2026) the grades were re-checked by reading the code: the diff from v0.5.7 (1aa6e8be1a) was read for regressions and new work, and each row's implementing code and the place a user reaches it were located at HEAD. No browser or provider run was repeated, so evidence lines marked v0.18.0 are traced in code.\n\nVendors. Each cell rests on the cited official page. Unknown is not absence: a None marked Not found means only that the sources read did not show it.\n\nScoring. Full counts 1, Partial one half, None 0, over all rows. Documented counts as Full and Integration as Partial for the vendors.\n\nTracking. Per-row grades for every release are kept in docs/comparisons/data/formweb-parity.json; ./formweb comparisons build renders this page and the change tables from them, and ./formweb comparisons embed puts it in the FormAI matrix. At v0.18.0 that file has moved to 144 rows measured against Framer, Figma, Webflow and Canva; this page keeps its 79-row baseline and its four references so the score stays comparable.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled 12 October 2026 from FormWeb 0.5.7 and the sources listed. Framer, Webflow, Adobe Express and Canva are research references; no proprietary source or vendor assets are bundled.",
+      "text": "Compiled 23 October 2026 from FormWeb 0.18.0 (commit 70c0590) and the sources listed. Framer, Webflow, Adobe Express and Canva are research references; no proprietary source or vendor assets are bundled.",
       "title": "Compiled"
     }
   ],
@@ -7095,6 +7076,6 @@
       "url": "https://help.webflow.com/hc/en-us/articles/48246102456083-Migrate-your-site-from-Framer-to-Webflow"
     }
   ],
-  "tested_version": "0.5.7",
+  "tested_version": "0.18.0",
   "title": "FormWeb, measured against Framer, Webflow, Adobe Express and Canva"
 }

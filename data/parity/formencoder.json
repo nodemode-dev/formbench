@@ -253,7 +253,7 @@
   "legacy_id": "encoder",
   "product": "formencoder",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -2383,7 +2383,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "video.hardware auto, on or off over VideoToolbox, NVENC, QSV, AMF, VA-API and Media Foundation, each probed with a test encode; software H.264 through Cisco's OpenH264 2.6.0 (downloaded from Cisco, loaded at run time), software HEVC through Kvazaar v2.3.2 and ProRes through prores_ks when the FFmpeg has no libx264 or libx265 (encoders.rs, openh264.rs, runner.rs run_pass_external). Verified: H.264 High and HEVC Main encoded in software with all 75 frames, in MP4, MOV, MKV, TS and elementary streams, and verify passed.",
+          "evidence": "video.hardware auto, on or off over VideoToolbox, NVENC, QSV, AMF, VA-API and Media Foundation, each probed with a test encode; software H.264 through Cisco's OpenH264 2.6.0 (downloaded from Cisco, loaded at run time, with a Use OpenH264 switch in Preferences > Delivery Tools since 0.2.9), software HEVC through Kvazaar v2.3.2 and ProRes through prores_ks when the FFmpeg has no libx264 or libx265 (native/fencoder-io/src/encoders.rs, openh264.rs enabled and library, native/fencoder-run/src/runner.rs run_pass_external). Verified: H.264 High and HEVC Main encoded in software with all 75 frames, in MP4, MOV, MKV, TS and elementary streams, and verify passed.",
           "grade": "full"
         },
         "se": {
@@ -2770,7 +2770,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "H.264 and HEVC in MP4, MOV, MKV, TS and elementary streams at 8 and 10 bit through the GPU encoders, and in software on any machine through OpenH264 (H.264) and Kvazaar (HEVC) at 8-bit 4:2:0 when the FFmpeg has no libx264 or libx265 (10-bit and 4:2:2 stay with hardware or a libx264/libx265 FFmpeg, and the output says so). Verified: software H.264 and HEVC at 25 and 29.97 fps with every frame and correct timestamps.",
+          "evidence": "H.264 and HEVC in MP4, MOV, MKV, TS and elementary streams at 8 and 10 bit through the GPU encoders, and in software on any machine through OpenH264 (H.264, while its switch in Preferences > Delivery Tools is on) and Kvazaar (HEVC) at 8-bit 4:2:0 when the FFmpeg has no libx264 or libx265 (10-bit and 4:2:2 stay with hardware or a libx264/libx265 FFmpeg, and the output says so). Verified: software H.264 and HEVC at 25 and 29.97 fps with every frame and correct timestamps.",
           "grade": "full"
         },
         "se": {
@@ -3191,7 +3191,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "CinemaDNG and DNG sequences decode in FormEncoder (FFmpeg's DNG reader, then a debayer, exposure and Rec. 709 transfer set per item); R3D, ARRIRAW, X-OCN, Canon RAW, ProRes RAW and BRAW are decoded by the camera maker's own tool through the rawDecoders preference, which FormEncoder runs before the encode. No vendor SDK can be shipped, so those formats need the maker's tool installed.",
+          "evidence": "CinemaDNG and DNG sequences decode in FormEncoder (FFmpeg's DNG reader, then a debayer, exposure and Rec. 709 transfer set per item); R3D, ARRIRAW, X-OCN, Canon RAW, ProRes RAW and BRAW are decoded by the camera maker's own tool through the rawDecoders preference, which FormEncoder runs before the encode. No vendor SDK can be shipped, so those formats need the maker's tool installed (native/fencoder-io/src/raw.rs develop, decoder_for, decode).",
           "grade": "partial"
         },
         "se": {
@@ -3244,7 +3244,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "effects.lut with intensity, .cube and other LUT files, eight bundled looks, lut.install (pipeline.rs, colour.rs). Verified by preview.",
+          "evidence": "effects.lut with intensity, labelled Look / LUT in Export Settings since 0.2.9, .cube and other LUT files, eight bundled looks, lut.install (native/fencoder-plan/src/pipeline.rs, native/fencoder-core/src/colour.rs, frontend/src/panels/export-settings.ts). Verified by preview.",
           "grade": "full"
         },
         "se": {
@@ -3406,7 +3406,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "effects.nameOverlay with prefix, suffix, file or output name, drawn by fe_core's glyph rasteriser.",
+          "evidence": "effects.nameOverlay with prefix, suffix, file or output name, drawn by the engine's own glyph rasteriser (native/fencoder-core/src/text.rs text_box).",
           "grade": "full"
         },
         "se": {
@@ -3509,7 +3509,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "effects.timeTuner to a target duration or percent within plus or minus 10 percent, dropping or repeating the frames that change least, audio time-stretched, slates skipped (pipeline.rs tuner_frames).",
+          "evidence": "effects.timeTuner, labelled Fit Tuning in Export Settings since 0.2.9, to a target duration or percent within plus or minus 10 percent, dropping or repeating the frames that change least, audio time-stretched, slates skipped (native/fencoder-plan/src/pipeline.rs tuner_frames, sum_terms; frontend/src/panels/export-settings.ts). At 0.4.1 frame change is scored by a 64-bit perceptual difference hash of each frame, and lengthening, which failed in FFmpeg from 0.2.0 to 0.3.0 because the setpts expression was unquoted and used the lower-case frame variable, builds a valid graph (quoted, on N).",
           "grade": "full"
         },
         "se": {
@@ -3674,7 +3674,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "captions burnin, sidecar (SRT, WebVTT, SCC, TTML) and embed (mov_text, SRT in MKV, WebVTT in WebM), found beside the source or in it, shifted with the range and Time Tuner (captions.rs). Verified: burnt-in and sidecar SRT.",
+          "evidence": "captions burnin, sidecar (SRT, WebVTT, SCC, TTML) and embed (mov_text, SRT in MKV, WebVTT in WebM), found beside the source or in it, shifted with the range and Fit Tuning (native/fencoder-io/src/captions.rs). Verified: burnt-in and sidecar SRT.",
           "grade": "full"
         },
         "se": {
@@ -4210,7 +4210,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "FormVFX compositions are pulled frame by frame with their audio from FormVFX's renderer over Dynamic Link, no render in FormVFX; .fvxlink files queue too (backend/app/engine/family.py).",
+          "evidence": "FormVFX compositions are pulled frame by frame with their audio from FormVFX's renderer over what FormEncoder calls Live Link since 0.2.9, no render in FormVFX; .fvxlink files queue too (backend/app/engine/family.py materialize, link_from_file; the Form Family panel, frontend/src/panels/family.ts).",
           "grade": "full"
         },
         "se": {
@@ -4483,7 +4483,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Preferences: output folder and naming, hardware encoding and GPU decoding, threads, the FFmpeg folder, a media cache folder with a size limit and Clean Cache, a memory reserve that holds back parallel encodes, the log folder, delivery tools and speech models (prefs.rs, paths.rs, ui/prefs.ts).",
+          "evidence": "Preferences: output folder and naming, hardware encoding and GPU decoding, threads, the FFmpeg folder, a media cache folder with a size limit and Clean Cache, a memory reserve that holds back parallel encodes, the log folder, delivery tools (with the Use OpenH264 switch) and speech models (native/fencoder-core/src/prefs.rs, paths.rs, frontend/src/ui/prefs.ts).",
           "grade": "full"
         },
         "se": {
@@ -4633,7 +4633,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Every one of the 81 commands over JSON-RPC (/api/rpc), the live socket and MCP, with JSON Schemas; batch runs several as one undo step.",
+          "evidence": "Every one of the 96 engine commands over JSON-RPC (/api/rpc), the live socket and MCP, with JSON Schemas; batch runs several as one undo step (native/fencoder-commands/src/commands.rs all, backend/app/routers/rpc.py).",
           "grade": "full"
         },
         "se": {
@@ -4780,7 +4780,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "The FormEncoder MCP server over Streamable HTTP and stdio (21 curated tools plus one tool per engine command, 123 in the full profile, with resources and recipe prompts), every command also runnable as ./formencoder ID --name value, terminals agents open, type into and read in front of the person, consequential actions held for the person's approval unless they turn on full faith, consent per client, the formencoder-harness skill, and an embedded terminal that starts Claude Code, Codex and Cursor already connected. Verified: MCP encode, preview and verify.",
+          "evidence": "The FormEncoder MCP server over Streamable HTTP and stdio (27 curated tools plus one tool for each of the 96 engine commands, 123 in the full profile, with resources and recipe prompts), every command also runnable as ./formencoder ID --name value, terminals agents open, type into and read in front of the person, consequential actions held for the person's approval unless they turn on full faith, consent per client, the formencoder-harness skill, and an embedded terminal that starts Claude Code, Codex and Cursor already connected. Verified: MCP encode, preview and verify.",
           "grade": "full"
         },
         "se": {
@@ -4843,14 +4843,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "84 Media Encoder capabilities, each traced in Adobe's documentation for Media Encoder 26.5 and, for 33 of them, an independent report as well. FormEncoder's cells are traces through its code at 0.2.0: the engine command, the interface that exposes it and the FFmpeg graph or file it produces, with the encodes that were run here noted. HandBrake, Shutter Encoder and Compressor were graded from their makers' documentation and changelogs, cross-checked against independent reviews where they exist. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds, not proof of absence.",
+      "text": "84 Media Encoder capabilities, each traced in Adobe's documentation for Media Encoder 26.5 and, for 33 of them, an independent report as well. FormEncoder's cells are traces through its code at 0.2.0, re-traced at 0.4.1: the engine command, the interface that exposes it and the FFmpeg graph or file it produces, with the encodes that were run here noted. HandBrake, Shutter Encoder and Compressor were graded from their makers' documentation and changelogs, cross-checked against independent reviews where they exist. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds, not proof of absence.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "0.2.5, 12 October 2026 (graded at 0.2.0), Apache-2.0, FormEncoder's own Rust engine (seven fencoder crates) driving a pinned LGPL FFmpeg 7.1.5, under a TypeScript interface and a Python engine service, in a Tauri 2 shell",
+          "body": "0.4.1, 23 October 2026 (graded at 0.2.0, re-graded at 0.4.1), Apache-2.0, FormEncoder's own Rust engine (seven fencoder crates) driving a pinned LGPL FFmpeg 7.1.5, under a TypeScript interface and a Python engine service, in a Tauri 2 shell",
           "heading": "FormEncoder"
         },
         {
@@ -4881,7 +4881,7 @@
           "heading": "Media Encoder: the reference"
         },
         {
-          "body": "Traced in code at 0.2.0. It trails only on AVC-Intra (so the UK DPP HD AS-11 shim and AVC-Intra P2 cards) and on camera raw formats that need the camera maker's own decoder; software H.264, HEVC and MP3 run through OpenH264, Kvazaar and LAME as separate programs beside its LGPL FFmpeg.",
+          "body": "Traced in code at 0.2.0 and again at 0.4.1. It trails only on AVC-Intra (so the UK DPP HD AS-11 shim and AVC-Intra P2 cards) and on camera raw formats that need the camera maker's own decoder; software H.264, HEVC and MP3 run through OpenH264, Kvazaar and LAME as separate programs beside its LGPL FFmpeg.",
           "heading": "FormEncoder"
         },
         {
@@ -4921,13 +4921,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "FormEncoder. Each cell is a trace through the FormEncoder tree at 0.2.0, with paths as they stand at 0.2.5 (0.2.1 to 0.2.5 change no grade): the command in the fencoder crates under native/, the panel or window that exposes it and the FFmpeg graph it builds. Cells that say Verified were encoded or previewed here and the file probed. The build was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nCompetitors. HandBrake, Shutter Encoder and Compressor were not run. Each cell rests on the cited vendor documentation, changelog or store page; independent reviews (ProVideo Coalition and others) were read where they exist. None means not found in those sources, so their scores are lower bounds.\n\nMedia Encoder. Adobe's Media Encoder help, What's new, release notes and known issues for 26.5 and 26.5.2, read on 10 October 2026, with independent articles (Larry Jordan, ProVideo Coalition, Frame.io Insider and others) where they corroborate. Wikis, forums, AI summaries and sponsored pages were not used.\n\nScoring. Full counts 1, Partial one half, None 0, over all 84 rows.",
+      "text": "FormEncoder. Each cell is a trace through the FormEncoder tree at 0.2.0, re-graded at 0.4.1 (commit f7885da, 23 October 2026) with paths as they stand there: the command in the fencoder crates under native/, the panel or window that exposes it and the FFmpeg graph it builds. The 0.4.1 re-grade was traced in code only: every row's cited command and interface were checked at HEAD and the changes since 0.2.5 (git diff f28e219..f7885da) were read; it changes no grade. The 0.2.9 renames (Look / LUT, Fit Tuning, Live Link), the Use OpenH264 switch and the 0.4.1 Fit Tuning measure and lengthening fix are reflected in the cells, and the agent row's counts (96 engine commands, 27 curated MCP tools) are corrected. Cells that say Verified were encoded or previewed at the 0.2.0 grading and the file probed; those runs were not repeated at 0.4.1. The build was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nCompetitors. HandBrake, Shutter Encoder and Compressor were not run. Each cell rests on the cited vendor documentation, changelog or store page; independent reviews (ProVideo Coalition and others) were read where they exist. None means not found in those sources, so their scores are lower bounds.\n\nMedia Encoder. Adobe's Media Encoder help, What's new, release notes and known issues for 26.5 and 26.5.2, read on 10 October 2026, with independent articles (Larry Jordan, ProVideo Coalition, Frame.io Insider and others) where they corroborate. Wikis, forums, AI summaries and sponsored pages were not used.\n\nScoring. Full counts 1, Partial one half, None 0, over all 84 rows.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled 10 October 2026 from FormEncoder 0.2.0 and the sources listed, against Media Encoder 26.5; paths, the engine line and the agent row brought to 0.2.5 on 12 October 2026, no grade changed.",
+      "text": "Compiled 23 October 2026 from FormEncoder 0.4.1 (f7885da) and the sources listed, against Media Encoder 26.5; first graded at FormEncoder 0.2.0 on 10 October 2026, re-graded in code at 0.4.1 with no grade changed.",
       "title": "Compiled"
     }
   ],

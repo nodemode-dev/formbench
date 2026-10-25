@@ -62,7 +62,7 @@
   "legacy_id": "surface",
   "product": "formsurface",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -83,7 +83,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "One texture set per material name from glTF, OBJ or FBX (multi-material groups included), each with its own layers, undo, base material, bakes and exported maps; the viewport shows every set. Each set has its own resolution (256 to 4096, resampled on change) and its own channel list: the four shared channels plus an optional fifth chosen per set (user, opacity, ambient occlusion or emissive); in the test body.1001 carried a user channel, body.1002 opacity, trim emissive and each exported only its own. As in Painter, strokes reach only the active set. A set holds at most one channel beyond the four.",
+          "evidence": "One texture set per material name from glTF, OBJ or FBX (multi-material groups included), each with its own layers, undo, base material, bakes and exported maps; the viewport shows every set. Each set has its own resolution (256 to 4096, resampled on change) and its own channel list: the four shared channels plus an optional fifth chosen per set (user, opacity, ambient occlusion or emissive); in the test body.1001 carried a user channel, body.1002 opacity, trim emissive and each exported only its own. As in Painter, strokes reach only the active set, unless Paint across texture sets (0.54.0) is on: a stroke that crosses onto another set keeps painting into its layer of the same name and kind (fs-engine lib.rs set_cross_sets, cross_step). A set holds at most one channel beyond the four.",
           "grade": "full"
         },
         "u": {
@@ -275,7 +275,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "All seven: UV, tri-planar, planar (X, Y or Z), spherical, cylindrical, warp and Fill (match per UV tile), with scale, rotation and offset. Warp is a planar projection bent by a 4 by 4 grid dragged on the model or set by MCP; at rest it matched planar exactly, and moving the middle columns by 0.1 moved a stripe edge on the sphere from x 0.000 to 0.201. Fill (match per UV tile) put wood.1001 and wood_1002 on body.1001 and body.1002 (red and blue, the white corner top-left in each) and skipped a file without a tile number. The warp grid is fixed at 4 by 4 with straight bilinear cells rather than Bezier tangents and no split tools, projection depth or depth culling; per-tile images are read as sRGB rather than through the Resources panel's color space.",
+          "evidence": "All seven: UV, tri-planar, planar (X, Y or Z), spherical, cylindrical, warp and Fill (match per UV tile), with scale, rotation and offset. Warp is a planar projection bent by a 4 by 4 grid dragged on the model or set by MCP; at rest it matched planar exactly, and moving the middle columns by 0.1 moved a stripe edge on the sphere from x 0.000 to 0.201. Fill (match per UV tile) put wood.1001 and wood_1002 on body.1001 and body.1002 (red and blue, the white corner top-left in each) and skipped a file without a tile number. The warp grid is fixed at 4 by 4 with straight bilinear cells rather than Bezier tangents and no split tools, projection depth or depth culling; per-tile images are read as sRGB rather than through the Resources panel's color space. Since 0.49.0 UV projection can also lay the pattern out on the mesh's second UV channel (Fill > UV set; fs-core uvmap.rs uv1_lookup, shaders.rs FILL uv1_at).",
           "grade": "full"
         },
         "u": {
@@ -435,7 +435,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Polygon fill tool with triangle, polygon, mesh part (welded positions) and UV chunk modes. Polygon mode fills the source quad or n-gon for meshes from OBJ and ASCII PLY (the editor reads the face list beside the loader; a quad filled 2 triangles, 0.0628 of the UV area against 0.0625 expected); glTF, FBX, USD and Collada arrive triangulated, so there it fills the flat face around the triangle, and PLY faces above four corners are dropped by the loader.",
+          "evidence": "Polygon fill tool with triangle, polygon, mesh part (welded positions) and UV chunk modes. Polygon mode fills the source quad or n-gon for meshes from OBJ and ASCII PLY (the editor reads the face list beside the loader; a quad filled 2 triangles, 0.0628 of the UV area against 0.0625 expected); glTF, FBX, USD and Collada arrive triangulated, so there it fills the flat face around the triangle, and PLY faces above four corners are dropped by the loader. Since 0.44.0 lasso and rectangle fills (Q, Shift+Q) fill the visible surface texel by texel inside a screen shape, or limit strokes to it (Alt+Q), through the path tool's coverage pass.",
           "grade": "full"
         },
         "u": {
@@ -499,7 +499,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Mirror or radial symmetry (2 to 32 copies) about the X, Y or Z axis through the mesh center.",
+          "evidence": "Mirror across one axis or, since 0.55.0, several at once (XY, XZ, YZ or XYZ, up to eight copies of each stamp), or radial symmetry (2 to 32 copies) about the X, Y or Z axis through the mesh center.",
           "grade": "full"
         },
         "u": {
@@ -595,7 +595,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Screen-space stencil from any image with scale, rotation and offset; image brush alphas; round, square and spray tips.",
+          "evidence": "Screen-space stencil from any image with scale, rotation and offset; image brush alphas; round, square and spray tips. Since 0.56.0 image tips keep their proportions (the longer side spans the stamp) instead of being cut to a circle.",
           "grade": "full"
         },
         "u": {
@@ -883,7 +883,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "White, black and painted masks, bitmap masks over the UV layout, color selection from the baked ID map, generator masks that follow every bake, and a stack of up to 16 mask effects per mask: fill, generator, levels, invert, blur and compare mask, each with a blend mode (normal, multiply, add, subtract, lighten, darken, screen), opacity and visibility, edited in the layer properties or over MCP. Measured on a sphere: fill 0 hid the layer, levels mapped a 0.3 fill through 0.2 to 0.4 to the same strength as a half-opacity white fill, invert of white hid it, a hidden effect changed nothing, a from-top generator multiplied in kept 0.499 of the layer, blur 16 px raised the share of partial texels from 0.017 to 0.056, and comparing with a black mask hid it by multiply and kept it by lighten. Painted strokes always sit under the stack rather than as a movable paint effect; no anchor points or other filters inside masks.",
+          "evidence": "White, black and painted masks, bitmap masks over the UV layout, color selection from the baked ID map, generator masks that follow every bake, and a stack of up to 16 mask effects per mask: fill, generator, levels, invert, blur, compare mask and, since 0.47.0, nested groups whose effects run on their own black mask and blend in as one, each with a blend mode (normal, multiply, add, subtract, lighten, darken, screen), opacity and visibility, edited in the layer properties or over MCP. Measured on a sphere: fill 0 hid the layer, levels mapped a 0.3 fill through 0.2 to 0.4 to the same strength as a half-opacity white fill, invert of white hid it, a hidden effect changed nothing, a from-top generator multiplied in kept 0.499 of the layer, blur 16 px raised the share of partial texels from 0.017 to 0.056, and comparing with a black mask hid it by multiply and kept it by lighten. Painted strokes always sit under the stack rather than as a movable paint effect; no anchor points or other filters inside masks.",
           "grade": "full"
         },
         "u": {
@@ -1011,7 +1011,7 @@
           "grade": "unknown"
         },
         "m": {
-          "evidence": "Four built-in smart materials and saved ones in a workspace library, applied as fill and filter layer stacks whose generators follow curvature, AO, thickness and position from the bakes, browsed with smart masks in an asset grid with thumbnails (built-ins rendered by the app, saved ones captured from the viewport when saved), search and a material or mask filter. Any asset can be shared as a .fsasset.json file and imported into another workspace: Rusty iron exported with its 3 layers, re-imported under a new name and listed with its thumbnail. No Substance (.sbsar) materials, which are a proprietary format, and no online asset store.",
+          "evidence": "Four built-in smart materials (labelled Intelligent Materials in the interface since 0.59.2) and saved ones in a workspace library, applied as fill and filter layer stacks whose generators follow curvature, AO, thickness and position from the bakes, browsed with smart masks in an asset grid with thumbnails (built-ins rendered by the app, saved ones captured from the viewport when saved), search and a material or mask filter. Any asset can be shared as a .fsasset.json file and imported into another workspace: Rusty iron exported with its 3 layers, re-imported under a new name and listed with its thumbnail. No Substance (.sbsar) materials, which are a proprietary format, and no online asset store.",
           "grade": "full"
         },
         "u": {
@@ -1043,7 +1043,7 @@
           "grade": "unknown"
         },
         "m": {
-          "evidence": "Eight smart mask presets plus any layer's generator setup saved by name to the workspace library; applied to fill layers as their generator or to any other layer as a mask that follows every bake. Saved smart masks hold generator settings, not painted strokes.",
+          "evidence": "Eight smart mask presets (labelled Intelligent Masks since 0.59.2) plus any layer's generator setup saved by name to the workspace library; applied to fill layers as their generator or to any other layer as a mask that follows every bake. Saved smart masks hold generator settings, not painted strokes.",
           "grade": "full"
         },
         "u": {
@@ -1139,7 +1139,7 @@
           "grade": "unknown"
         },
         "m": {
-          "evidence": "High-poly bakes run through a distance cage (front and rear fractions of the mesh radius) or a custom cage file (the low mesh with its vertices moved, checked triangle for triangle), in a background worker. A 10 percent custom cage reproduced the 0.1 distance bake exactly on the normal map and within 0.02 of 255 on height, while a zero distance cage hit nothing; a cage missing one triangle is refused. No automatic cage (experimental in Painter).",
+          "evidence": "High-poly bakes run through a distance cage (front and rear fractions of the mesh radius) or a custom cage file (the low mesh with its vertices moved, checked triangle for triangle), in a background worker. A 10 percent custom cage reproduced the 0.1 distance bake exactly on the normal map and within 0.02 of 255 on height, while a zero distance cage hit nothing; a cage missing one triangle is refused. Since 0.46.0 user channel 2 or 3 can be painted as a cage offset that pushes each texel's cage out up to four times (Bake > Cage offset; fs-core bake.rs bake_high_matched offset). No automatic cage (experimental in Painter).",
           "grade": "full"
         },
         "u": {
@@ -1235,7 +1235,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "HDR environments (Radiance .hdr, equirectangular, run-length encoded or flat) light the viewport with exposure, rotation, background and background blur, or the built-in studio sky. Prefiltered by box blur rather than GGX convolution, and no shadows (not in Painter's row).",
+          "evidence": "HDR environments (Radiance .hdr, equirectangular, run-length encoded or flat) light the viewport with exposure, rotation, background and background blur, or the built-in studio sky; since 0.56.0 three generated HDRs (studio softbox, night city neon, overcast sky) can be named over MCP (backend/app/environments.py). Prefiltered by box blur rather than GGX convolution, and no shadows (not in Painter's row).",
           "grade": "full"
         },
         "u": {
@@ -1331,7 +1331,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "wgpu 30 on WebGPU (Metal, Vulkan, Direct3D 12 underneath).",
+          "evidence": "wgpu 30 on WebGPU (Metal, Vulkan, Direct3D 12 underneath). Since 0.51.0 a WebGL 2 path paints, bakes from the mesh and exports where WebGPU is missing; path tracing and the ray-traced bake refuse there with a reason (fs-engine gpu.rs STUB pipelines).",
           "grade": "full"
         },
         "u": {
@@ -1427,7 +1427,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Five built-in output templates plus templates built in the Export panel or over MCP, with any source per R, G, B and A (base color, normal OpenGL or DirectX, AO, roughness, smoothness, metallic, height, curvature, thickness, constants), saved to the workspace library and listed with the built-in ones. Sources are the built-in channels only.",
+          "evidence": "Five built-in output templates plus templates built in the Export panel or over MCP, with any source per R, G, B and A (base color, normal OpenGL or DirectX, AO, roughness, smoothness, metallic, height, curvature, thickness, constants), saved to the workspace library and listed with the built-in ones. Since 0.55.0 file names can be built from $mesh, $textureSet, $map, $udim, $u, $v and $size tags (frontend/src/ui/export-names.ts), and since 0.48.0 maps can be moved onto the mesh's second UV channel. Sources are the built-in and extra channels only.",
           "grade": "full"
         },
         "u": {
@@ -1459,7 +1459,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "13 presets: separate PBR maps, glTF 2.0, Unreal Engine, Unity HDRP, Unity URP, Unity Standard specular, Godot 4, Blender, Arnold, Redshift, USD Preview Surface, Sketchfab and PBR specular glossiness (diffuse and specular converted from base color and metallic, within 0.2 of 255). No Lens Studio, V-Ray, Corona, CryEngine or RenderMan presets, and no emissive or opacity channel outputs, since those channels are not painted (P19).",
+          "evidence": "13 presets: separate PBR maps, glTF 2.0, Unreal Engine, Unity HDRP, Unity URP, Unity Standard specular, Godot 4, Blender, Arnold, Redshift, USD Preview Surface, Sketchfab and PBR specular glossiness (diffuse and specular converted from base color and metallic, within 0.2 of 255). No Lens Studio, V-Ray, Corona, CryEngine or RenderMan presets, Since 0.55.3 engine templates add an emissive map for emissive texture sets; opacity reaches a template only through a custom map's extra source.",
           "grade": "full"
         },
         "u": {
@@ -1555,7 +1555,7 @@
           "grade": "unknown"
         },
         "m": {
-          "evidence": "Paging at texture-set granularity: idle texture sets' layer stacks and undo history move out of GPU memory into the editor and back in when selected, exported or baked, automatically after each switch or on demand. Measured on the three-set sample at 1024 px with two layers each: paging out the two idle sets freed 256 MB of the 384 MB of layer storage, the viewport screenshot was identical (max difference 0), all 15 exported maps matched the pre-paging export exactly after paging back in, and a stroke undone on a set that had been paged out and in returned its base color to the pre-stroke map exactly. Not virtual texturing: whole stacks move rather than streamed tiles, composites stay resident, there is no budget that pages on its own, and paging in costs a full upload.",
+          "evidence": "Paging at texture-set granularity: idle texture sets' layer stacks and undo history move out of GPU memory into the editor and back in when selected, exported or baked, automatically after each switch or on demand. Measured on the three-set sample at 1024 px with two layers each: paging out the two idle sets freed 256 MB of the 384 MB of layer storage, the viewport screenshot was identical (max difference 0), all 15 exported maps matched the pre-paging export exactly after paging back in, and a stroke undone on a set that had been paged out and in returned its base color to the pre-stroke map exactly. Not virtual texturing: whole stacks move rather than streamed tiles, composites stay resident, there is no budget that pages on its own, and paging in costs a full upload. The undo budget added in 0.55.1 (1 GiB per set) caps undo depth; it does not page.",
           "grade": "partial"
         },
         "u": {
@@ -1578,7 +1578,7 @@
       "extra": {
         "id": "P48",
         "k": "yes",
-        "mvm": true
+        "mvm": false
       },
       "feature": "Maximum texture resolution",
       "grades": {
@@ -1587,7 +1587,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Up to 4096 px per texture set to work in, as in Painter, and an export size from 128 to 8192 (gated by the GPU's texture limit) that recomputes the stack at that size, one layer at a time since 0.41.0, with fills, generators and mask effects rendered natively and paint resampled, leaving the working set untouched. Exercised on lavapipe: on a seven-layer stack with a masked folder carrying a generator effect, a smart mask with levels and blur, a compare effect and a filter, a 1024 set exported at 2048 matched the same set resized to 2048 on all five maps exactly, the working export, viewport, undo and redo were unchanged afterwards, and 4096 ran from that stack in 262 s (0.40.0 ran out of memory at 4096 from two layers); repeated exports returned memory each time. 8192 needs about 12 GB and has not run anywhere yet, so the grade waits for the real-GPU pass.",
+          "evidence": "Up to 4096 px per texture set to work in, as in Painter, and an export size from 128 to 8192 (gated by the GPU's texture limit) that recomputes the stack at that size, one layer at a time since 0.41.0, with fills, generators and mask effects rendered natively and paint resampled, leaving the working set untouched. Exercised on lavapipe: on a seven-layer stack with a masked folder carrying a generator effect, a smart mask with levels and blur, a compare effect and a filter, a 1024 set exported at 2048 matched the same set resized to 2048 on all five maps exactly, the working export, viewport, undo and redo were unchanged afterwards, and 4096 ran from that stack in 262 s (0.40.0 ran out of memory at 4096 from two layers); repeated exports returned memory each time. 8192 needs about 12 GB and has not run anywhere yet, so the grade waits for the real-GPU pass; nothing in 0.42.0 to 0.59.3 changes this path.",
           "grade": "partial"
         },
         "u": {
@@ -1619,7 +1619,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "A Python API (formsurface_api) with project, textureset, layerstack, baking, export, resource and display modules over the same validated tools as the MCP server, run either beside the editor (./formsurface script, headless or not) or embedded in it: the Python panel runs scripts in the page through Pyodide, with the MCP tool definitions and their argument checks running unchanged on top of small in-page stand-ins, an event module (mesh_loaded, stroke_end, layer_stack_changed, texture_set_changed, export_finished, bake_finished), plugin buttons through ui.add_button, and a runner for every script in workspace/scripts. Measured in the editor: a script loaded a sample, added a fill, exported 5 maps, had an out-of-range brush size refused with the same message as MCP, saw mesh_loaded, export_finished and stroke_end events, and listed 56 tools; a plugin from the scripts folder added a button whose click read the layer stack. Plugins are run on demand rather than at start-up, the panel is one console rather than dockable plugin widgets, and the first run loads the interpreter (about 25 s on the software GPU test machine). 56 MCP tools drive the editor (image import and color space, post effects, custom bake cages, all blend modes, levels, posterize and pixelate filters, high-poly AO rays, merge and flatten, layer export, environment, smart masks, export templates and formats, mesh load, 2D view, paths, text resources, layer instances, texture sets, UV tiles, mask sources, clone, flatten, mesh export, layers, folders, fills, polygon fill, masks, quick mask, filters, bakes, smart materials, brush, camera, strokes, undo, screenshot, export templates).",
+          "evidence": "A Python API (formsurface_api) with project, textureset, layerstack, baking, export, resource and display modules over the same validated tools as the MCP server, run either beside the editor (./formsurface script, headless or not) or embedded in it: the Python panel runs scripts in the page through Pyodide, with the MCP tool definitions and their argument checks running unchanged on top of small in-page stand-ins, an event module (mesh_loaded, stroke_end, layer_stack_changed, texture_set_changed, export_finished, bake_finished), plugin buttons through ui.add_button, and a runner for every script in workspace/scripts. Measured in the editor: a script loaded a sample, added a fill, exported 5 maps, had an out-of-range brush size refused with the same message as MCP, saw mesh_loaded, export_finished and stroke_end events, and listed 56 tools (at 0.41.0); a plugin from the scripts folder added a button whose click read the layer stack. Plugins are run on demand rather than at start-up, the panel is one console rather than dockable plugin widgets, and the first run loads the interpreter (about 25 s on the software GPU test machine). At 0.59.3, 68 MCP tools drive the editor (saving and reopening whole projects, editor menu commands by id, layer pick under a point, part hiding and region selection added since 0.41.0; image import and color space, post effects, custom bake cages, all blend modes, levels, posterize and pixelate filters, high-poly AO rays, merge and flatten, layer export, environment, smart masks, export templates and formats, mesh load, 2D view, paths, text resources, layer instances, texture sets, UV tiles, mask sources, clone, flatten, mesh export, layers, folders, fills, polygon fill, masks, quick mask, filters, bakes, smart materials, brush, camera, strokes, undo, screenshot, export templates).",
           "grade": "full"
         },
         "u": {
@@ -1681,7 +1681,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "53 formsurface_* tools on MCP SDK 2.3.0 over stdio, relayed to the editor the person has open (Agent link, off by default), and the same tools from ./formsurface batch scripts; mesh load, 2D view, paths, text resources, layer instances, texture sets, UV tiles, mask sources, clone, flatten, mesh export, strokes, polygon fill, quick mask, filters, layers, folders, fills, masks, bakes, smart materials, brush, material, camera, undo, screenshot and templated export, with the service's error text passed back to the agent.",
+          "evidence": "68 formsurface_* tools on MCP SDK 2.3.0 over stdio, relayed to the editor the person has open (Agent link, off by default), and the same tools from ./formsurface batch scripts; mesh load, 2D view, paths, text resources, layer instances, texture sets, UV tiles, mask sources, clone, flatten, mesh export, strokes, polygon fill, quick mask, filters, layers, folders, fills, masks, bakes, smart materials, brush, material, camera, undo, screenshot and templated export, with the service's error text passed back to the agent. Since 0.42.0 a terminal dock in the editor starts Claude Code with the server registered, a chat pane talks to Claude, and formsurface_run_command runs any menu command by id; since 0.55.4 agent commands run one at a time.",
           "grade": "full"
         },
         "u": {
@@ -1711,7 +1711,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Rust engine compiled to WebAssembly on WebGPU; the editor is a Vite page on localhost.",
+          "evidence": "Rust engine compiled to WebAssembly on WebGPU; the editor is a Vite page on localhost, and since 0.42.0 also a Tauri desktop app with the service as a frozen sidecar (src-tauri); a WebGL 2 path covers browsers without WebGPU.",
           "grade": "full"
         },
         "u": {
@@ -1795,14 +1795,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "FormSurface was rebuilt from a clean tree after an earlier build graded itself 100 percent against acceptance sentences it wrote for itself. Every row below is one capability Adobe documents for Substance 3D Painter 12.1.5, fifty in all. FormSurface 0.41.0 was graded from its running build: strokes painted, maps exported and viewports read back in Chromium on WebGPU. ArmorPaint was graded from its manual and repository; Blender from its source tree and release notes, and left not verified where its manual could not be read. Revision 40 streams export compositing layer by layer; the resolution row stays partial until 8192 runs on a real GPU.",
+      "text": "FormSurface was rebuilt from a clean tree after an earlier build graded itself 100 percent against acceptance sentences it wrote for itself. Every row below is one capability Adobe documents for Substance 3D Painter 12.1.5, fifty in all. Up to 0.41.0 FormSurface was graded from its running build: strokes painted, maps exported and viewports read back in Chromium on WebGPU. Revision 41 re-grades FormSurface 0.59.3 by tracing every row in its code. ArmorPaint was graded from its manual and repository; Blender from its source tree and release notes, and left not verified where its manual could not be read. The releases from 0.42.0 to 0.59.3 added a desktop app, projects that reopen, Claude Code inside the editor and refinements to rows already full; no grade moved, and the five partial rows stay partial.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.41.0 (2026-10-12), Apache-2.0, Rust engine on wgpu in WebAssembly, TypeScript and Vite editor, FastAPI service and MCP server",
+          "body": "v0.59.3 (2026-10-23, 4177d3f), Apache-2.0, Rust engine on wgpu in WebAssembly, TypeScript and Vite editor in the browser or a Tauri desktop shell, FastAPI service and MCP server",
           "heading": "FormSurface"
         },
         {
@@ -1825,8 +1825,8 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Painting works the way Painter's does: stamps land on the 3D surface and are written into UV textures on the GPU, with Painter's four brush alignments, round, square, spray and image tips, stencils, jitter, lazy mouse, mirror and radial symmetry, four painted channels, layers with eight blend modes, undo, and an MCP server that lets agents paint in the open editor. Fill layers, painted masks, baking from the mesh and from a high-poly mesh, generators, filter layers and smart materials now exist; texture sets, UDIMs, color management and a real asset library do not.",
-          "heading": "FormSurface: the painting core is right, and layered texturing has started"
+          "body": "Painting works the way Painter's does: stamps land on the 3D surface and are written into UV textures on the GPU, with Painter's four brush alignments, round, square, spray and image tips, stencils, jitter, lazy mouse, mirror and radial symmetry. Texture sets with their own sizes and channels, UDIM tiles, fill, filter and folder layers with all 32 blend modes, mask effect stacks, high-poly baking through cages, intelligent materials and masks, OpenColorIO with an ACEScg working space, a path tracer, 13 export presets and an MCP server are in place. What is left is narrower: one extra channel role and two user channels per set, 16-bit float layers with no per-channel format, whole-set paging rather than virtual texturing, and an 8192 export that has not yet run.",
+          "heading": "FormSurface: the painting core and the texturing stack are in place"
         },
         {
           "body": "Fill, decal, mask, filter and group layers, 13 bake types, UDIM atlases and export presets, on its own C engine across desktop, mobile and the web. 13 rows could not be confirmed from its manual and are shown as not verified.",
@@ -1843,8 +1843,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "FormSurface went from 0.40.0 to 0.41.0. The rival columns are unchanged.",
-      "title": "What changed since revision 39"
+      "text": "FormSurface went from 0.41.0 (fa69ad3, 12 October 2026) to 0.59.3 (4177d3f, 23 October 2026). No grade moved; the rows below gained evidence without changing grade. The rival columns are unchanged.",
+      "title": "What changed since v0.41.0"
     },
     {
       "id": "parity",
@@ -1883,7 +1883,7 @@
     {
       "id": "merit",
       "shape": "text",
-      "text": "How each paints, stores and automates. FormSurface rows are read from its code and from runs in Chromium on WebGPU over a software Vulkan driver; ArmorPaint rows from its repository and manual.",
+      "text": "How each paints, stores and automates. FormSurface rows are read from its 0.59.3 code and from earlier runs in Chromium on WebGPU over a software Vulkan driver; ArmorPaint rows from its repository and manual.",
       "title": "Engine and platform"
     },
     {
@@ -1902,17 +1902,17 @@
         [
           "Engine and GPU",
           "C on its own iron engine, with Direct3D 12, Vulkan, Metal and WebGPU back ends.",
-          "Rust on wgpu 30 compiled to WebAssembly and run on WebGPU; the editor never paints, it forwards pointer samples."
+          "Rust on wgpu 30 compiled to WebAssembly and run on WebGPU, with a WebGL 2 fallback that drops path tracing and the ray-traced bake; in a browser or the Tauri desktop shell. The editor never paints, it forwards pointer samples."
         ],
         [
           "Texture storage",
           "Layer textures per channel; 8, 16 and 32 bit project formats.",
-          "Three 16-bit float textures per layer (color, values, per-channel coverage), composited and dilated on the GPU; exports 8-bit PNG only."
+          "Five 16-bit float textures per layer (color, values, per-channel coverage, mask and the extra and user channels), composited and dilated on the GPU; exports PNG, TIFF, OpenEXR, Radiance HDR, JPEG and PSD up to 32-bit float, and whole documents save and reopen as .fsproj projects since 0.56.0."
         ],
         [
           "Automation",
           "Plugins and a Scripts tab in a minimal C variant, plus command-line flags.",
-          "An MCP server whose tools drive the same engine calls a person uses, so agent strokes are undoable and visible in the panels; no scripting language yet."
+          "An MCP server whose 68 tools drive the same engine calls a person uses, so agent strokes are undoable and visible in the panels; a Python API run beside the editor or inside it through Pyodide; JSON and Python batch runs from the command line; Claude Code in a terminal dock inside the editor."
         ]
       ],
       "shape": "table",
@@ -1956,20 +1956,20 @@
       "id": "capcut-capfacts",
       "items": [
         {
-          "body": "Painter stacks generators, filters and paint inside one mask. FormSurface drives fill layers with four generators and has filter layers, painted masks and folders, but each mask is a single painted texture with no effects of its own, and folders only pass through.",
-          "heading": "Effect stacks"
+          "body": "Painter paints any number of channels per texture set, with specular, anisotropy, displacement and an RGB emissive among them, and up to eight user channels. FormSurface paints four shared channels plus one extra role and two named user channels per set; emissive is a strength of the base color.",
+          "heading": "Channels"
         },
         {
-          "body": "Painter bakes ten mesh maps from the high-poly mesh with automatic or custom cages and matches parts by name. FormSurface bakes normal and ID from the high-poly mesh with cage distances, and AO, curvature and thickness from the paint mesh only.",
-          "heading": "Baking depth"
+          "body": "Painter picks 8, 16 or 32-bit and gray or RGB per channel and exports at 8192. FormSurface keeps every layer in 16-bit float with no per-channel choice, works at up to 4096, and its 8192 export has not yet run on any GPU.",
+          "heading": "Formats and resolution"
         },
         {
-          "body": "Painter ships hundreds of smart materials, masks, alphas and environments with a browser. FormSurface ships four smart materials and five smart masks, plus whatever the person saves.",
+          "body": "Painter streams texture tiles through sparse virtual textures. FormSurface pages whole idle texture sets out of GPU memory and back; composites stay resident and nothing pages on a budget of its own.",
+          "heading": "Virtual texturing"
+        },
+        {
+          "body": "Painter ships hundreds of smart materials, masks, alphas and environments and reads Substance materials. FormSurface ships four intelligent materials, eight intelligent masks and three generated HDRs, plus whatever the person saves or imports as .fsasset.json; no .sbsar and no online store.",
           "heading": "The asset library"
-        },
-        {
-          "body": "FormSurface paints one layer stack across a material's UDIM tiles, but every tile uses the project texture size, and OCIO or ACES pipelines are absent.",
-          "heading": "Per-tile resolution and color management"
         }
       ],
       "shape": "cards",
@@ -1978,26 +1978,31 @@
     {
       "id": "site",
       "shape": "text",
-      "text": "How agents reach FormSurface, as built in 0.41.0.",
+      "text": "How agents reach FormSurface, as built in 0.59.3.",
       "title": "Agents and automation"
     },
     {
       "id": "site-sitefacts",
       "items": [
         {
-          "body": "The editor connects to the local service over a WebSocket only when the person presses Agent link; until then every tool answers with that instruction. Commands run through the same controls a person uses, so panels show what an agent changed and Ctrl+Z undoes it.",
+          "body": "The editor connects to the local service over a WebSocket only when the person presses Agent link; until then every tool answers with that instruction. Commands run through the same controls a person uses, so panels show what an agent changed and Ctrl+Z undoes it. Since 0.55.4 commands queue in arrival order and a stroke is always closed, so a slow path cannot leave one open.",
           "heading": "Agent link",
           "meta": "frontend/src/ui/agent-link.ts; backend/app/main.py /api/live, /api/agent"
         },
         {
-          "body": "mcp/server.py on MCP SDK 2.3.0 (MCPServer, stdio), started by ./formsurface mcp and registered in .mcp.json; 53 formsurface_* tools with bounded parameters; mcp/batch.py runs them from JSON scripts. Before 0.9.0 the SDK masked the service's error text; tools now raise ToolError so agents read the fix.",
+          "body": "mcp/server.py on MCP SDK 2.3.0 (MCPServer, stdio), started by ./formsurface mcp and registered in .mcp.json; 68 formsurface_* tools with bounded parameters, among them formsurface_list_commands and formsurface_run_command, which run any editor menu command by id; mcp/batch.py runs them from JSON scripts. Tools raise ToolError so agents read the service's error text.",
           "heading": "MCP server",
           "meta": "mcp/server.py; .mcp.json"
         },
         {
-          "body": "formsurface-painting teaches agents the order of work; formsurface-harness routes development work. Both pass the god-tier validator with 0 FAIL and 0 WARN.",
+          "body": "formsurface-painting teaches agents the order of work, including saving a project after each stage; formsurface-harness routes development work. Both ship in .claude/skills, and the painting skill also in .agents/skills.",
           "heading": "Skills",
           "meta": ".claude/skills; .agents/skills"
+        },
+        {
+          "body": "Since 0.42.0 a terminal dock (Ctrl+J) runs shells in the editor and starts Claude Code with the formsurface MCP server and a note on how to work; a chat pane talks to Claude. Both link the agent first, so the person watches every change land.",
+          "heading": "Claude Code in the editor",
+          "meta": "backend/app/agent/claude_code.py, terminal.py, cmd_chat.py; frontend/src/shell/terminal-dock.ts, chat-pane.ts"
         }
       ],
       "shape": "cards",
@@ -2012,6 +2017,51 @@
     {
       "id": "improve-imp-done",
       "items": [
+        {
+          "body": "Each texture set's size, channel roles, full stack and every layer's raw textures save to a .fsproj and reopen into a fresh editor, from the File menu or MCP.",
+          "heading": "Projects that reopen",
+          "meta": "Closed · native/fs-engine/src/lib.rs set_document_json, restore_set_document, read_layer_raw, write_layer_raw; mcp/server.py formsurface_save_project, formsurface_open_project"
+        },
+        {
+          "body": "Symmetry across XY, XZ, YZ or XYZ at once, up to eight copies of each stamp.",
+          "heading": "Mirror across several axes",
+          "meta": "Closed · frontend/index.html b-axis; mcp/server.py formsurface_set_brush symmetry_axis"
+        },
+        {
+          "body": "File names from $mesh, $textureSet, $map, $udim, $u, $v and $size, and engine templates that write an emissive map for emissive sets.",
+          "heading": "Export file name templates and emissive maps",
+          "meta": "Closed · frontend/src/ui/export-names.ts; frontend/src/main.ts renderMaps"
+        },
+        {
+          "body": "A stroke that crosses onto another set keeps painting into its layer of the same name and kind, with one undo step across sets.",
+          "heading": "Paint across texture sets",
+          "meta": "Closed · native/fs-engine/src/lib.rs set_cross_sets, cross_step"
+        },
+        {
+          "body": "Fills can project through UV1, and maps can be written onto UV1 for lightmap and trim layouts.",
+          "heading": "Second UV channel for fills and export",
+          "meta": "Closed · native/fs-core/src/uvmap.rs uv1_lookup; native/fs-engine/src/shaders.rs FILL uv1_at; frontend/src/ui/uv-transfer.ts"
+        },
+        {
+          "body": "A group effect owns the effects after it; they run on their own black mask and blend onto the stack with the group's blend and opacity.",
+          "heading": "Nested mask effect groups",
+          "meta": "Closed · native/fs-core/src/document.rs MaskEffectKind::Group; native/fs-engine/src/gpu.rs effect_chain; frontend/src/ui/mask-effects.ts"
+        },
+        {
+          "body": "User channel 2 or 3 scales each texel's cage distances by up to four times, so rays reach further only where a bake missed.",
+          "heading": "Paintable cage offset",
+          "meta": "Closed · native/fs-core/src/bake.rs bake_high_matched offset; frontend/src/engine/bake-worker.ts"
+        },
+        {
+          "body": "Fill the visible surface inside a screen shape texel by texel, or limit strokes to it.",
+          "heading": "Lasso and rectangle fills and limits",
+          "meta": "Closed · native/fs-engine/src/lib.rs path_cover; frontend/src/shell/app-shell.ts tool.lassoFill, tool.rectFill"
+        },
+        {
+          "body": "Undo depth follows a 1 GiB budget per texture set and spare snapshots are capped, so long sessions no longer run the GPU out of memory.",
+          "heading": "Undo within a GPU memory budget",
+          "meta": "Closed · native/fs-engine/src/gpu.rs UNDO_BUDGET, POOL_LIMIT"
+        },
         {
           "body": "Each layer and its masks are rebuilt at the export size just before their composite pass, so export memory follows the size, not the layer count.",
           "heading": "Streamed export compositing",
@@ -2225,34 +2275,34 @@
       "id": "improve-imp-capcut",
       "items": [
         {
-          "body": "Stack generators, filters and paint inside one mask.",
-          "heading": "Effects inside masks",
-          "meta": "Medium · P26"
+          "body": "Run the 8192 export (about 12 GB) on real hardware, and consider an 8192 working size.",
+          "heading": "8192 on a real GPU",
+          "meta": "High · P48; native/fs-engine/src/lib.rs export_size_begin"
         },
         {
-          "body": "Resolution and channel lists per texture set and per UDIM tile.",
-          "heading": "Per-set and per-tile settings",
-          "meta": "Medium · P01, P02"
+          "body": "Specular, anisotropy and displacement channels of their own, an RGB emissive, and more than one extra role per set.",
+          "heading": "More channel roles per set",
+          "meta": "Medium · P19; native/fs-core/src/document.rs ExtraRole"
         },
         {
-          "body": "Choose 8, 16 or 32 bit and gray or RGB per channel, and add renamable channels.",
-          "heading": "Per-channel formats and user channels",
-          "meta": "Medium · P20, P21"
+          "body": "Choose 8, 16 or 32 bit and gray or RGB per channel, and allow up to eight renamable user channels.",
+          "heading": "Per-channel formats and more user channels",
+          "meta": "Medium · P20, P21; native/fs-engine/src/gpu.rs LAYER_FORMAT, aux"
+        },
+        {
+          "body": "Stream texture tiles on a memory budget instead of paging whole texture sets.",
+          "heading": "Tile streaming",
+          "meta": "Medium · P47; native/fs-engine/src/gpu.rs page_out, page_in"
+        },
+        {
+          "body": "Painted strokes as a movable mask effect, anchor points, and filters inside a mask stack.",
+          "heading": "Paint and filters inside masks",
+          "meta": "Low · P26; native/fs-engine/src/gpu.rs run_effects"
         },
         {
           "body": "Normal, height, opacity, AO and bent normal already come from the detailed mesh; curvature and thickness still come from the low one.",
           "heading": "Curvature and thickness from the high-poly mesh",
           "meta": "Low · P33"
-        },
-        {
-          "body": "Instance paint layers and folders across texture sets.",
-          "heading": "Paint-layer instances",
-          "meta": "Low · P24"
-        },
-        {
-          "body": "Load an OpenColorIO config for working space, views and looks; four built-in view transforms exist.",
-          "heading": "OCIO configs",
-          "meta": "Low · P41"
         }
       ],
       "shape": "list",
@@ -2296,11 +2346,6 @@
       "id": "improve-imp-add",
       "items": [
         {
-          "body": "Ribbon and filled path modes with movable points, and polygon fill on the original quads and n-gons kept from import.",
-          "heading": "Path modes and true polygon fill",
-          "meta": "Low · P12, P13"
-        },
-        {
           "body": "Symmetry, the stencil and strokes across UDIM tiles in the 2D view.",
           "heading": "2D view across tiles",
           "meta": "Low · P09"
@@ -2317,13 +2362,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Rows. Fifty capabilities, each taken from a page of Adobe's Substance 3D Painter documentation and linked from the research inventory in the planning sidecar. No row was written from FormSurface's own feature list.\n\nFormSurface. Graded from the 0.41.0 build: the engine compiled to WebAssembly and run in Chromium on WebGPU over lavapipe, strokes painted by hand and through the agent relay, maps exported and viewports read back. A real GPU run is still owed; frame time and stroke latency are unmeasured.\n\nRivals. ArmorPaint from its manual and repository; Blender from its source tree and release notes. Cells that could not be confirmed are marked not verified and score nothing.\n\nScoring. The first chart and each card's first score count Painter's rows: full is one point, partial half. The second chart counts the capabilities Painter lacks the same way. Both are shares of a feature list, not quality scores.",
+      "text": "Rows. Fifty capabilities, each taken from a page of Adobe's Substance 3D Painter documentation and linked from the research inventory in the planning sidecar. No row was written from FormSurface's own feature list.\n\nFormSurface. Graded up to 0.41.0 from the running build: the engine compiled to WebAssembly and run in Chromium on WebGPU over lavapipe, strokes painted by hand and through the agent relay, maps exported and viewports read back; the measurements quoted in the cells come from those runs. The re-grade at 0.59.3 was traced in code, not run: every row's implementing code was confirmed at HEAD 4177d3f, the 110 commits since 0.41.0 (fa69ad3) were read for each partial row, and additions are cited by path and symbol. A real GPU run is still owed; frame time and stroke latency are unmeasured.\n\nRivals. ArmorPaint from its manual and repository; Blender from its source tree and release notes. Cells that could not be confirmed are marked not verified and score nothing.\n\nScoring. The first chart and each card's first score count Painter's rows: full is one point, partial half. The second chart counts the capabilities Painter lacks the same way. Both are shares of a feature list, not quality scores.",
       "title": "Method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled 2026-10-12. formsurface_v0.41.0.zip read and run; Substance 3D Painter 12.1.5 documentation, ArmorPaint 1.0 and Blender 5.2.2 sources as listed above.",
+      "text": "Compiled 2026-10-23. FormSurface 0.59.3 (HEAD 4177d3f) read in code, with run measurements carried from 0.41.0; Substance 3D Painter 12.1.5 documentation, ArmorPaint 1.0 and Blender 5.2.2 sources as listed above.",
       "title": "Compiled"
     }
   ],
@@ -2383,6 +2428,6 @@
       "url": "https://www.foundry.com/products/mari"
     }
   ],
-  "tested_version": "0.41.0",
-  "title": "FormSurface 0.41.0, ArmorPaint and Blender against Substance 3D Painter: a comparison, revision 40"
+  "tested_version": "0.59.3",
+  "title": "FormSurface 0.59.3, ArmorPaint and Blender against Substance 3D Painter: a comparison, revision 41"
 }

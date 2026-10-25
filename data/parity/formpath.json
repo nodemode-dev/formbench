@@ -292,7 +292,7 @@
   "legacy_id": "path",
   "product": "formpath",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -312,7 +312,7 @@
           }
         },
         "id": "r01",
-        "pm": "",
+        "pm": "partial",
         "scope": "Layers panel with nested sublayers, per-row visibility and lock toggles, drag reordering and Reverse Order, search and filter by name or object type, Locate Object, Collect for Export, Make/Release Clipping Mask, merge and flatten from the panel menu, and a Layer Options dialog for name, colour, template, lock, show, print, preview and dim images.",
         "was": ""
       },
@@ -323,7 +323,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Layers panel with nested sublayers, eye and lock toggles, drag to reorder or move inside, Layer Options dialog and per-layer colour, template and print flags. (frontend/src/ui/layers.ts, frontend/src/engine/index.ts)",
+          "evidence": "Layers panel with nested sublayers, eye and lock toggles, drag to reorder or move inside, Layer Options dialog and per-layer colour, template and print flags. Since 0.45.0 a click on a row selects its objects, double-clicking the name renames it inline and locking a layer deselects its art; the Layers menu gained Duplicate, Merge, Flatten and Release to Layers in 0.40.0. (frontend/src/ui/layers.ts, frontend/src/engine/index.ts)",
           "grade": "full"
         },
         "v": {
@@ -621,7 +621,7 @@
         "id": "r08",
         "pm": "",
         "scope": "Transparency panel with opacity, 16 blending modes (Normal, Darken, Multiply, Color Burn, Lighten, Screen, Color Dodge, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Color, Luminosity), opacity masks via Make Mask/Release with Clip and Invert Mask, new-mask defaults, disable and unlink mask, Isolate Blending, Knockout Group (on, off, inherit) and Opacity and Mask Define Knockout Shape.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Transparency, blend modes and opacity masks",
       "grades": {
@@ -658,7 +658,7 @@
       "extra": {
         "added": false,
         "id": "r09",
-        "pm": "",
+        "pm": "partial",
         "scope": "Selection tool (V) for whole objects with bounding-box scale and rotate, Direct Selection (A) for anchor points and segments, Group Selection for items inside nested groups, marquee selection and preferences such as anchor and handle display size.",
         "was": ""
       },
@@ -669,7 +669,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Selection, Direct Selection and Group Selection tools are registered with anchor and handle editing. (frontend/src/tools/select.ts)",
+          "evidence": "Selection, Direct Selection and Group Selection tools are registered with anchor and handle editing. Since 0.45.0 Direct Selection on a live shape's anchor moves only that anchor and converts the shape to a path. (frontend/src/tools/select.ts, frontend/src/tools/select.ts)",
           "grade": "full"
         },
         "v": {
@@ -787,7 +787,7 @@
         "id": "r12",
         "pm": "",
         "scope": "Bounding box move, scale, rotate and Alt-drag duplicate with Reset Bounding Box; Free Transform tool (E) with an on-canvas widget for Free Transform, Perspective Distort, Free Distort and Constrain, plus modifier-key free and perspective distortion.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Bounding box and Free Transform",
       "grades": {
@@ -880,9 +880,9 @@
           }
         },
         "id": "r14",
-        "pm": "",
+        "pm": "partial",
         "scope": "Smart Guides with object, glyph and alignment guides, anchor and path labels, measurement labels, transform values, spacing guides, distance guides, construction guides at up to six angles and a snapping tolerance; Snap to Point, Snap to Grid and Snap to Pixel with pixel-aligned drawing; 29.8 added endpoint, midpoint and centre snapping, rotated-object snapping and a Snapping Quick Access panel, and 30.0 added tangent and perpendicular snapping.",
-        "was": "full"
+        "was": "partial"
       },
       "feature": "Smart Guides and snapping",
       "grades": {
@@ -891,8 +891,8 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Smart Guides snap to anchors, edges and centres with alignment and equal-spacing lines and labels, plus grid, point and pixel snapping. No construction guides at set angles. (frontend/src/engine/snap.ts, frontend/src/ui/stage.ts)",
-          "grade": "partial"
+          "evidence": "Smart Guides snap to anchors, edges, centres, paths and intersections with alignment and equal-spacing lines, distance pills and labels, plus grid, point and pixel snapping. Construction lines follow a set chosen in Preferences (0, 45 and 90; 30 to 90 with 45; or every 30 degrees), and lines snap tangent and perpendicular to curves. No custom angle list and no Snapping Quick Access panel. (frontend/src/engine/snap.ts snapLine, frontend/src/ui/prefs.ts SNAP_ANGLES, frontend/src/ui/stage.ts)",
+          "grade": "full"
         },
         "v": {
           "evidence": "Smart Guides snap to anchors, segments, bounds, centres, artboards, bleed and guides with magenta lines and labels; Snap to Point, Grid and Pixel work. Spacing guides and construction-angle guides are missing: their preferences are stored but never read (crates/tools/src/guides.rs, crates/engine/src/lib.rs, crates/engine/src/cmd/prefscmds.rs).",
@@ -932,7 +932,7 @@
           }
         },
         "id": "r15",
-        "pm": "",
+        "pm": "partial",
         "scope": "Global and artboard rulers with adjustable origin, ruler guides dragged from rulers or made from vector objects (Make, Release and Clear Guides), artboard-limited guides, and a grid shown as lines or dots with gridline spacing and subdivisions plus Snap to Grid.",
         "was": ""
       },
@@ -943,7 +943,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Rulers toggle, draggable guides with lock, make, release and clear, and a document grid with spacing and subdivisions. (frontend/src/app.ts, frontend/src/engine/index.ts)",
+          "evidence": "Rulers toggle, draggable guides with lock, make, release and clear, and a document grid with spacing and subdivisions. Since 0.45.0 both corners of a drawn shape and moved edges land on the grid with Snap to Grid on. (frontend/src/app.ts, frontend/src/engine/index.ts, frontend/src/engine/snap.ts snapRect)",
           "grade": "full"
         },
         "v": {
@@ -972,7 +972,7 @@
         "id": "r16",
         "pm": "",
         "scope": "Puppet Warp tool: add at least three pins, drag a pin to bend the artwork and rotate around a pin to twist the mesh.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Puppet Warp",
       "grades": {
@@ -1053,7 +1053,7 @@
       "extra": {
         "added": false,
         "id": "r18",
-        "pm": "",
+        "pm": "partial",
         "scope": "Pencil (N) with five Fidelity levels, fill new strokes, close-path and edit-selected-path options, live preview and live curve fitting (default since 30.3); Smooth tool; Path Eraser tool erases parts of a path; Join tool joins two paths; Object > Path > Join (Ctrl/Cmd+J) and corner or smooth joins.",
         "was": ""
       },
@@ -1064,7 +1064,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Pencil, Smooth, Path Eraser and Join tools are registered with curve fitting and join logic. (frontend/src/tools/freehand.ts)",
+          "evidence": "Pencil, Smooth, Path Eraser and Join tools are registered with curve fitting and join logic. Since 0.45.0 the Smooth tool refits the brushed run as curves, with a Fidelity option. (frontend/src/tools/freehand.ts, frontend/src/engine/ops/paths.ts smoothRegion)",
           "grade": "full"
         },
         "v": {
@@ -1283,7 +1283,7 @@
         "id": "r23",
         "pm": "",
         "scope": "Shaper tool (Shift+N) turns rough rectangles, circles, ellipses, triangles and polygons into live shapes, and scribbles punch out or merge overlapping regions into an editable Shaper Group with face selection.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Shaper tool",
       "grades": {
@@ -1320,7 +1320,7 @@
         "id": "r24",
         "pm": "",
         "scope": "Perspective Grid tool (Shift+P) with one, two and three point grids, movable vanishing points, horizon, ground level, grid planes, cell size and presets; draw directly on the active plane and use the Perspective Selection tool (Shift+V) to move, scale, duplicate or bring existing objects into perspective.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Perspective Grid",
       "grades": {
@@ -1358,7 +1358,7 @@
         "id": "r25",
         "pm": "",
         "scope": "Dimension tool with Linear, Angular and Radial types producing dimension objects (dimension line, extension lines, text) with adjustable settings; a separate Measure tool gives distance and area.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Dimension tool",
       "grades": {
@@ -1398,7 +1398,7 @@
         "id": "r26",
         "pm": "",
         "scope": "Nine graph tools (Column, Stacked Column, Bar, Stacked Bar, Line, Area, Scatter, Pie, Radar) driven by a Graph Data window (typed or pasted from a spreadsheet), with guide topics for axes, legends, marker designs and combined graph types.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Graphs",
       "grades": {
@@ -1570,7 +1570,7 @@
         "id": "r30",
         "pm": "",
         "scope": "Object > Compound Path > Make and Release with Non-Zero Winding or Even-Odd fill rule chosen in the Attributes panel, and Reverse Path Direction to change holes under non-zero.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Compound paths and fill rules",
       "grades": {
@@ -1655,7 +1655,7 @@
           }
         },
         "id": "r32",
-        "pm": "",
+        "pm": "partial",
         "scope": "Simplify with Auto-Simplify and advanced options, Average (horizontal, vertical or both), Join (Ctrl/Cmd+J) with corner or smooth join, add and delete anchor points, Reverse Path Direction in the Attributes panel, Split Into Grid with rows, columns, gutters and guides, Divide Objects Below and Select > Object > Stray Points; a Clean Up command was not confirmed in pages read.",
         "was": ""
       },
@@ -1666,7 +1666,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Simplify, Smooth, Average, Join, add and remove anchors, reverse, Clean Up, Split Into Grid and Divide Objects Below are path operations in the Object > Path menu. (frontend/src/engine/ops/paths.ts, frontend/src/app.ts)",
+          "evidence": "Simplify, Smooth, Average, Join, add and remove anchors, reverse, Clean Up, Split Into Grid and Divide Objects Below are path operations in the Object > Path menu. Since 0.45.0 Average with whole paths selected averages all their anchors. (frontend/src/engine/ops/paths.ts, frontend/src/app.ts, frontend/src/engine/ops/paths.ts pathOperation)",
           "grade": "full"
         },
         "v": {
@@ -1750,9 +1750,9 @@
           }
         },
         "id": "r34",
-        "pm": "",
+        "pm": "partial",
         "scope": "Object > Intertwine > Make on shapes, text, 2D and 3D objects; click a highlighted overlap or encircle an area to flip stacking, reorder among three or more objects, Edit and Release; not supported with Live Paint, Repeat or graphs.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Intertwine",
       "grades": {
@@ -1761,7 +1761,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Intertwine tool and make, release and edit commands flip which object is on top per overlap zone. (frontend/src/tools/shaper.ts, frontend/src/engine/intertwine.ts)",
+          "evidence": "Intertwine tool and make, release and edit commands flip which object is on top per overlap zone. Labelled Interlace in the interface since 0.51.3; no code changed after FormPath's own v0.44.0 audit saw no weave by default, and 0.46.0 reports it driven and working. (frontend/src/tools/shaper.ts, frontend/src/engine/intertwine.ts)",
           "grade": "full"
         },
         "v": {
@@ -1796,7 +1796,7 @@
           }
         },
         "id": "r35",
-        "pm": "",
+        "pm": "partial",
         "scope": "Color panel with Grayscale, RGB, HSB and CMYK models, hex value with one-click copy (29.8), out-of-web-colour warning, invert and complement, Edit Colors conversion to grayscale, RGB or CMYK, an enhanced Color Picker with preview (30.0) and recent colours (29.7).",
         "was": ""
       },
@@ -1807,7 +1807,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Color panel offers Grayscale, RGB, HSB, CMYK and Web Safe RGB sliders with a hex field. (frontend/src/ui/panels/color.ts, frontend/src/engine/paint.ts)",
+          "evidence": "Color panel offers Grayscale, RGB, HSB, CMYK and Web Safe RGB sliders with a hex field. Since 0.45.0 typed values commit on Enter, Tab and blur. (frontend/src/ui/panels/color.ts, frontend/src/engine/paint.ts)",
           "grade": "full"
         },
         "v": {
@@ -1844,9 +1844,9 @@
           }
         },
         "id": "r36",
-        "pm": "",
+        "pm": "partial",
         "scope": "Swatches panel with process, global process, spot, tint, gradient, pattern, none and registration swatches, swatch groups, swatch libraries opened from the panel and saved as ASE or AI, and refreshed gradient and pattern libraries in 30.8.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Swatches, global and spot, libraries",
       "grades": {
@@ -1855,7 +1855,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Swatches with process, global and spot types, tints, swatch groups, built-in libraries and ASE load and save. (frontend/src/ui/panels/color.ts, frontend/src/engine/swatch-libraries.ts, frontend/src/io/ase.ts)",
+          "evidence": "Swatches with process, global and spot types, tints, swatch groups, built-in libraries and ASE load and save. Since 0.45.0 dialog colour fields take typed hex values, and editing a global swatch recolours its users. (frontend/src/ui/panels/color.ts, frontend/src/engine/swatch-libraries.ts, frontend/src/io/ase.ts, frontend/src/ui/form-dialog.ts)",
           "grade": "full"
         },
         "v": {
@@ -1890,9 +1890,9 @@
           }
         },
         "id": "r37",
-        "pm": "",
+        "pm": "partial",
         "scope": "Linear, Radial and Freeform gradients (Points and Lines modes); linear and radial also on strokes (within, along or across); on-canvas Gradient tool (G) with the Gradient Annotator; 30.0 added perceptual interpolation, dither and gradient presets; freeform applies to fills only.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Gradients, freeform and on strokes",
       "grades": {
@@ -1901,7 +1901,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Linear, radial and freeform gradients, gradients on strokes within, along or across, and a Gradient tool with an on-canvas annotator. (frontend/src/engine/types.ts, frontend/src/engine/stroke-gradient.ts, frontend/src/tools/paint.ts)",
+          "evidence": "Linear, radial and freeform gradients, gradients on strokes within, along or across, and a Gradient tool with an on-canvas annotator. Since 0.45.0 the Gradient tool targets the active fill or stroke. (frontend/src/engine/types.ts, frontend/src/engine/stroke-gradient.ts, frontend/src/tools/paint.ts, frontend/src/tools/paint.ts)",
           "grade": "full"
         },
         "v": {
@@ -1939,7 +1939,7 @@
           }
         },
         "id": "r38",
-        "pm": "",
+        "pm": "partial",
         "scope": "Gradient mesh objects made with the Mesh tool (U) from mesh lines, points and patches that take colour, with guide topics for converting gradient fills to mesh, mesh transparency and converting mesh back to paths.",
         "was": ""
       },
@@ -1950,7 +1950,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Create Gradient Mesh command and Mesh tool add and remove mesh lines and colour points; mesh patches render on canvas and export as subdivided quads. (frontend/src/engine/mesh.ts, frontend/src/tools/paint.ts, frontend/src/io/svg.ts)",
+          "evidence": "Create Gradient Mesh command and Mesh tool add and remove mesh lines and colour points; mesh patches render on canvas and export as subdivided quads. Since 0.45.0 point colours spread as a spline across patches on the canvas and in SVG, PNG and PDF. (frontend/src/engine/mesh.ts, frontend/src/tools/paint.ts, frontend/src/io/svg.ts, frontend/src/io/pdf-shading.ts)",
           "grade": "full"
         },
         "v": {
@@ -2031,7 +2031,7 @@
         "id": "r40",
         "pm": "",
         "scope": "Recolor Artwork dialog with colour libraries (document swatches, swatch groups, curated sets), Color Theme Picker sampling palettes from images or objects, colour wheel with harmony lock and base colour, and Generative Recolor; Color Guide panel with harmony rules, base colour and tint/shade, warm/cool and vivid/muted variations.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Recolor Artwork and Color Guide",
       "grades": {
@@ -2115,7 +2115,7 @@
         "id": "r42",
         "pm": "",
         "scope": "Appearance panel listing multiple fills and strokes in stacking order with effects per fill or stroke, add, duplicate and clear at object, group or layer level; Graphic Styles panel to save, apply, break link and load graphic style libraries.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Appearance and Graphic Styles",
       "grades": {
@@ -2204,7 +2204,7 @@
         "id": "r44",
         "pm": "",
         "scope": "Effect > Warp with predefined warp shapes as a live effect; Object > Envelope Distort > Make with Warp, Make with Mesh (rows and columns) and Make with Top Object, reshaped with the Direct Selection or Mesh tool, plus Envelope Options such as anti-alias and preserve shape.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Warp and Envelope Distort",
       "grades": {
@@ -2345,7 +2345,7 @@
         "id": "r47",
         "pm": "",
         "scope": "Symbols panel with static or dynamic symbols, 9-slice scaling guides, registration point and symbol libraries; eight symbolism tools (Sprayer, Shifter, Scruncher, Sizer, Spinner, Stainer, Screener, Styler) to spray and adjust symbol sets.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Symbols and symbolism tools",
       "grades": {
@@ -2435,7 +2435,7 @@
         "id": "r49",
         "pm": "",
         "scope": "Five brush types: Calligraphic, Scatter, Art, Bristle and Pattern (pattern brushes take up to five tiles for side, inner corner, outer corner, start and end), Brush Libraries and import from other files.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Brushes and brush libraries",
       "grades": {
@@ -2477,9 +2477,9 @@
           }
         },
         "id": "r50",
-        "pm": "",
+        "pm": "partial",
         "scope": "Image Trace panel with enhanced presets (gradients, shapes, transparency, auto grouping) and legacy presets (Auto-Color, High Color, Low Color, Grayscale, Black and White, Outline), Color, Grayscale and Black and White modes, Automatic, Limited, Full Tone or Document Library palettes, paths, corners, noise and method controls, a live trace that can be released, and Expand to editable paths.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Image Trace",
       "grades": {
@@ -2488,7 +2488,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Image Trace panel with presets, colour, grayscale and black and white modes, live trace objects with view modes, release and expand. (frontend/src/ui/panels/image-trace.ts, frontend/src/io/trace-core.ts)",
+          "evidence": "Image Trace panel with presets, colour, grayscale and black and white modes, live trace objects with view modes, release and expand. Labelled Trace Image since 0.51.2. Since 0.46.0 corners are placed where fitted sides meet and straight runs are written as lines. (frontend/src/ui/panels/image-trace.ts, frontend/src/io/trace-core.ts)",
           "grade": "full"
         },
         "v": {
@@ -2515,7 +2515,7 @@
       "extra": {
         "added": false,
         "id": "r51",
-        "pm": "",
+        "pm": "full",
         "scope": "3D and Materials panel with Plane, Extrude, Revolve and Inflate (depth, twist, taper, cap, bevel with repeat), X, Y and Z rotation and perspective, base and Adobe Substance materials, artwork mapped as graphics, up to 10 lights plus ambient light and shadows, Render with Ray Tracing at selectable quality, expand as wireframes, 3D (Classic) effects, and export to GLTF, USDA, USDZ or OBJ.",
         "was": ""
       },
@@ -2526,7 +2526,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Extrude with bevel, revolve, inflate and rotate effects with plastic, matte and metal shading and one directional light. No ray-traced rendering, texture-based materials or multiple lights. (frontend/src/engine/threed.ts, frontend/src/ui/panels/three-d.ts)",
+          "evidence": "Plane, Extrude with classic or rounded bevels, Revolve and Inflate as live effects with X, Y and Z rotation and perspective, eight materials, Map Art, shadows, lighting presets and up to eight coloured lights, Render with Ray Tracing at three qualities, an on-canvas rotation widget, OBJ and glTF model import, and Expand. No twist, taper or bevel repeat, no Substance materials, and no glTF, USD or OBJ export. (frontend/src/engine/threed.ts, frontend/src/engine/raytrace.ts, frontend/src/engine/effects.ts, frontend/src/ui/panels/three-d.ts)",
           "grade": "partial"
         },
         "v": {
@@ -2568,7 +2568,7 @@
           }
         },
         "id": "r52",
-        "pm": "",
+        "pm": "partial",
         "scope": "Raster effects in the lower half of the Effect menu (Artistic, Blur incl. Gaussian, Radial and Smart Blur, Brush Strokes, Distort, Pixelate, Sketch, Stylize, Texture, Video), SVG filters, Rasterize, and Document Raster Effects Settings with resolution-independent effects; the name Effect Gallery was not confirmed in pages read.",
         "was": ""
       },
@@ -2579,7 +2579,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Effect Gallery with the Photoshop filter families, Gaussian and other blurs, Rasterize, and Document Raster Effects Settings read by export. (frontend/src/ui/panels/effect-gallery.ts, frontend/src/engine/filters.ts, frontend/src/app.ts)",
+          "evidence": "Effect Gallery with the Photoshop filter families, Gaussian and other blurs, Rasterize, and Document Raster Effects Settings read by export. Since 0.46.0 the gallery lists its 56 filters in Illustrator's folders and stacks up to eight effect layers. (frontend/src/ui/panels/effect-gallery.ts, frontend/src/engine/filters.ts, frontend/src/app.ts)",
           "grade": "full"
         },
         "v": {
@@ -2615,7 +2615,7 @@
         "id": "r53",
         "pm": "",
         "scope": "Type tool for point and area text, Area Type tool to flow text inside any shape, Vertical Type and Vertical Area Type, Type on a Path and Vertical Type on a Path, Touch Type; guide topics cover area type rows, columns, margins and first baseline.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Point, area and vertical type",
       "grades": {
@@ -2659,7 +2659,7 @@
         "id": "r54",
         "pm": "",
         "scope": "Type on a Path and Vertical Type on a Path on open or closed paths, move or flip with the centre bracket, path type effects (Rainbow, Skew, 3D Ribbon, Stair Step, Gravity), Align to Path (ascender, descender, center, baseline) and spacing.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Type on a path",
       "grades": {
@@ -2703,7 +2703,7 @@
         "id": "r55",
         "pm": "",
         "scope": "Character panel (font, style, size, leading, kerning, tracking, horizontal and vertical scale, character rotation, anti-aliasing and more), Paragraph panel (alignment and justification, bullets and numbering, indents, spacing, hyphenation), and Character Styles and Paragraph Styles panels with style options, overrides and library sharing.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Character, Paragraph and styles",
       "grades": {
@@ -2784,7 +2784,7 @@
       "extra": {
         "added": false,
         "id": "r57",
-        "pm": "",
+        "pm": "partial",
         "scope": "OpenType panel (standard and discretionary ligatures, contextual alternates, swash, stylistic and titling alternates, figure styles, position, ordinals, fractions, stylistic sets) and Glyphs panel with font switching, Show filters and alternate-glyph pop-ups.",
         "was": ""
       },
@@ -2795,7 +2795,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "OpenType features toggled in the Character panel are applied through real GSUB lookups, and a Glyphs panel inserts glyphs and alternates. (frontend/src/io/fonts.ts, frontend/src/ui/panels/type.ts)",
+          "evidence": "OpenType features toggled in the Character panel are applied through real GSUB lookups, and a Glyphs panel inserts glyphs and alternates. Since 0.46.0 features the font lacks are disabled one by one. (frontend/src/io/fonts.ts, frontend/src/ui/panels/type.ts)",
           "grade": "full"
         },
         "v": {
@@ -2873,7 +2873,7 @@
         "id": "r59",
         "pm": "",
         "scope": "Variable fonts filtered by Font Technology > Variable in the font menu, with Character panel sliders for weight, width and slant.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Variable fonts",
       "grades": {
@@ -2916,7 +2916,7 @@
         "id": "r60",
         "pm": "",
         "scope": "Touch Type tool (Shift+T) moves, scales and rotates individual characters while the text stays live.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Touch Type",
       "grades": {
@@ -2953,7 +2953,7 @@
         "id": "r61",
         "pm": "",
         "scope": "Generally available Text to Vector Graphic (Generate Vectors) creates editable Scene, Subject or Icon vectors with a detail slider, style reference from document assets or uploaded images, effects, colour presets and up to 12 set colours; models are Adobe Firefly Vector 3 and 4 plus premium partner models (GPT Image, GPT Image 1.5, Gemini 3 and 3.1, Imagen 4) or Auto Select with up to 4 variations; generated text stays editable for Latin scripts and Prompt to Edit revises results; consumes generative credits and is unavailable in mainland China.",
-        "was": ""
+        "was": "partial"
       },
       "feature": "Text to Vector Graphic",
       "grades": {
@@ -2962,8 +2962,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "No dedicated Text to Vector command; a prompt to the Assistant chat lets the configured model call drawing tools. No subject, scene or icon types, no variations, and output depends on that model. (frontend/src/ui/panels/assistant.ts, backend/app/routers/llm.py)",
-          "grade": "partial"
+          "evidence": "An AI Vector from Text panel (Object > Generative) sends a prompt with a Subject, Scene, Icon or Pattern type, Detail, style presets and references, effects and colour choices to the configured model and places one of up to three variations as editable vector art fitted to the selection or artboard. Needs a user-set model; output depends on it. (frontend/src/ui/panels/text-to-vector.ts, frontend/src/io/generative.ts textToVectorVariations)",
+          "grade": "full"
         },
         "v": {
           "evidence": "No in-app generative model or prompt interface. An outside agent can draw editable art through the MCP server's poster and icon-set prompts, which is automation, not a built-in feature (crates/mcp/src/prompts.rs).",
@@ -2996,7 +2996,7 @@
         "id": "r62",
         "pm": "",
         "scope": "Generative Recolor panel (Edit > Edit Colors or Object > Generative) takes a prompt or sample prompt plus up to five guide colours on coloured vector art and returns several palette variations previewed on canvas, refinable in Recolor Artwork.",
-        "was": ""
+        "was": "partial"
       },
       "feature": "Generative Recolor",
       "grades": {
@@ -3005,8 +3005,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Recolor Artwork has no prompt; a prompt to the Assistant can make the configured model call the recolor tool with a palette. No dedicated prompt dialog or variation previews. (frontend/src/ui/panels/recolor.ts, frontend/src/ui/panels/assistant.ts)",
-          "grade": "partial"
+          "evidence": "Edit > Edit Colors > AI Recolor opens Recolor Art with a prompt field and sample prompts; the configured model returns four palettes shown as strips, and clicking one recolours the art live, refinable in the same dialog before OK. No guide colours. Needs a user-set model. (frontend/src/ui/panels/recolor.ts generatePalettes, frontend/src/io/generative.ts generativePalettes)",
+          "grade": "full"
         },
         "v": {
           "evidence": "No prompt-driven recolour in the app; Recolor Artwork is manual, and the MCP recolor prompt only guides an outside agent through recolor.colors and recolor.apply (crates/mcp/src/prompts.rs, crates/engine/src/cmd/recolor.rs).",
@@ -3035,7 +3035,7 @@
         "id": "r63",
         "pm": "",
         "scope": "Generative Shape Fill fills selected open or closed paths, basic shapes, groups or compound paths with editable vector detail, guided by an optional prompt, Shape Strength and Detail sliders, style reference and effects, using Firefly Vector 3 or partner models (added in 30.2).",
-        "was": "none"
+        "was": ""
       },
       "feature": "Generative Shape Fill",
       "grades": {
@@ -3073,9 +3073,9 @@
       "extra": {
         "added": true,
         "id": "r64",
-        "pm": "",
+        "pm": "partial",
         "scope": "Text to Pattern (Object > Pattern > Generate Patterns) turns a prompt with colour presets, up to 12 colours, effects and a density slider into scalable, editable vector pattern variations that are saved as pattern swatches; linked variations are not available.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Text to Pattern",
       "grades": {
@@ -3084,7 +3084,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Generate Patterns panel turns a prompt, palette and density into tile variations saved as editable pattern swatches through the pattern engine. Needs a user-set model. (frontend/src/ui/panels/generative.ts, frontend/src/io/generative.ts)",
+          "evidence": "Generate Patterns panel turns a prompt, palette and density into tile variations saved as editable pattern swatches through the pattern engine. Needs a user-set model. Labelled AI Patterns since 0.51.3. Since 0.46.0 the model's art is scaled into the tile and pattern swatches show their tile. (frontend/src/ui/panels/generative.ts, frontend/src/io/generative.ts, frontend/src/ui/pattern-thumb.ts)",
           "grade": "full"
         },
         "v": {
@@ -3112,7 +3112,7 @@
         "id": "r65",
         "pm": "",
         "scope": "Retype panel identifies fonts in raster images and outlined text (Roman or Japanese script), lists 10 matches (more on request) from Adobe Fonts and installed fonts, activates Adobe Fonts and applies suggestions to live text; Adobe's current pages focus on identification while independent sources describe converting static text into editable live text.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Retype",
       "grades": {
@@ -3157,7 +3157,7 @@
           }
         },
         "id": "r66",
-        "pm": "",
+        "pm": "partial",
         "scope": "AI is the native format and preserves all data including multiple artboards (PDF and SVG need Preserve Illustrator Editing Capabilities); cloud documents autosave with version history; 30.0 Save in Background gives faster saves and backups, with configurable recovery interval and location and automatic reopening of recovered files after a crash, though plug-ins and some object types limit the new mode.",
         "was": ""
       },
@@ -3168,7 +3168,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Native .fpth project save and open with assets, and periodic crash recovery snapshots in IndexedDB offered on next launch. (frontend/src/io/project-io.ts, frontend/src/io/recovery.ts, frontend/src/app.ts)",
+          "evidence": "Native .fpth project save and open with assets, and periodic crash recovery snapshots in IndexedDB offered on next launch. FormPath's own v0.44.0 driven audit reopened a project byte-identical and held the row back only for the Layers panel defects fixed in 0.45.0. (frontend/src/io/project-io.ts, frontend/src/io/recovery.ts, frontend/src/app.ts)",
           "grade": "full"
         },
         "v": {
@@ -3206,7 +3206,7 @@
         "id": "r67",
         "pm": "",
         "scope": "Opens and places AI and AIT files; saves AI with a version-compatibility choice for legacy Illustrator versions, font subsetting and per-artboard options for older versions, and saves Illustrator templates (AIT).",
-        "was": ""
+        "was": "partial"
       },
       "feature": "Illustrator .ai files",
       "grades": {
@@ -3215,8 +3215,8 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Opens only PDF-compatible .ai files through the PDF reader; there is no .ai save or export. (frontend/src/app.ts, frontend/src/io/pdf-read.ts)",
-          "grade": "partial"
+          "evidence": "Opens and places .ai: PDF-compatible files through the PDF reader, modern files through Illustrator's own private data with art styles and live effects, and older non-PDF files through a legacy reader. Export As Illustrator (.ai) writes a PDF carrying Illustrator private data, layers included. No version-compatibility choice and no AIT templates. (frontend/src/io/ai-modern.ts readAiModern, frontend/src/io/ai-legacy.ts readAiLegacy, frontend/src/io/ai-private.ts buildAiPrivate, frontend/src/app.ts)",
+          "grade": "full"
         },
         "v": {
           "evidence": "Opens only the PDF-compatible part of .ai files (layers, text, spots); Illustrator-only private data is ignored and non-PDF .ai files are rejected. Saving .ai writes a PDF carrying VectorCraft's own document, not Illustrator data (crates/pdf/src/import.rs, crates/pdf/src/pages.rs, crates/pdf/src/lib.rs).",
@@ -3250,7 +3250,7 @@
           }
         },
         "id": "r68",
-        "pm": "",
+        "pm": "partial",
         "scope": "Opens and places SVG and SVGZ; saves SVG and SVGZ (full fidelity with Preserve Illustrator Editing Capabilities, active artboard only); Export As SVG with styling, font, object ID, minify and responsive options; SVG in Export for Screens.",
         "was": ""
       },
@@ -3261,7 +3261,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "SVG import and export including gradients, patterns, masks, blend modes and knockout. (frontend/src/io/svg.ts)",
+          "evidence": "SVG import and export including gradients, patterns, masks, blend modes and knockout. Since 0.36.0 import also brings in pattern fills, masks, blur, shadow and glow filters, markers, styled tspans and text on a path; feColorMatrix, feBlend, feMorphology and feTurbulence are dropped. (frontend/src/io/svg.ts, frontend/src/io/svg-refs.ts, frontend/src/io/svg-text.ts, frontend/src/io/svg-filter.ts)",
           "grade": "full"
         },
         "v": {
@@ -3298,9 +3298,9 @@
           }
         },
         "id": "r69",
-        "pm": "partial",
+        "pm": "",
         "scope": "Opens PDF with page preview and a chosen page, range or all pages (optionally as links) and places PDF; saves Adobe PDF including PDF/X-compliant output, with Preserve Illustrator Editing Capabilities keeping full editability.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "PDF in and out",
       "grades": {
@@ -3309,7 +3309,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "PDF export with spot separations and CMYK, and a vector PDF reader that imports pages as editable art. (frontend/src/io/pdf.ts, frontend/src/io/pdf-read.ts)",
+          "evidence": "PDF export with live text in embedded font subsets, opacity masks as soft masks, meshes as Coons shadings, patterns as tiling patterns, PDF/X-1a, X-3 and X-4 and PDF/A-2b, marks and bleed, Acrobat layers, compression and AES-256 security; a vector reader imports pages, soft masks, shadings, tiling patterns and encrypted files as editable art, and Place takes one page linked or embedded. (frontend/src/io/pdf.ts, frontend/src/io/pdf-text.ts, frontend/src/io/pdf-x.ts, frontend/src/io/pdf-read.ts, frontend/src/io/place.ts)",
           "grade": "full"
         },
         "v": {
@@ -3345,9 +3345,9 @@
           }
         },
         "id": "r70",
-        "pm": "",
+        "pm": "partial",
         "scope": "Opens, places and saves EPS (Illustrator EPS, per-artboard files); opens and places DWG and DXF (AutoCAD 2.5 through 2007 data) with scale, units, layout and layer-merge options; exports DWG and DXF with scale units and lineweight scaling.",
-        "was": "none"
+        "was": "partial"
       },
       "feature": "EPS, DXF and DWG",
       "grades": {
@@ -3356,8 +3356,8 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "EPS export and PostScript-path import, and ASCII DXF import and export. DWG is refused with a message to convert to DXF. (frontend/src/io/eps.ts, frontend/src/io/ps-read.ts, frontend/src/io/dxf.ts, frontend/src/app.ts)",
-          "grade": "partial"
+          "evidence": "EPS Level 3 export per artboard in RGB or CMYK, FormPath's own EPS reopened editable and other EPS read by a PostScript interpreter with images; DXF R12 to 2018 import with units, scale, layout and layer-merge options and R12 or 2000 export with units, scale and lineweights; DWG read natively for R2000 to R2018 and written natively as AutoCAD 2000. Older DWG needs an installed converter, and DWG is written without blocks. (frontend/src/io/eps.ts, frontend/src/io/ps-read.ts, frontend/src/io/dxf.ts, frontend/src/io/dwg.ts parseDwg, frontend/src/io/dwg-write.ts exportDwg, frontend/src/ui/app-dialogs.ts)",
+          "grade": "full"
         },
         "v": {
           "evidence": "EPS import (own PostScript interpreter) and export, and DXF import and export, all work. DWG is listed in Export As but refused with a pointer to DXF, and cannot be opened (crates/eps/src/import/interp.rs, crates/cad/src/writer.rs, crates/engine/src/cmd/fileio/dxf.rs, crates/ui-egui/src/io.rs).",
@@ -3432,7 +3432,7 @@
           }
         },
         "id": "r72",
-        "pm": "",
+        "pm": "partial",
         "scope": "Export for Screens exports chosen artboards or collected assets (Asset Export panel, Collect for Export) as PNG, JPEG, SVG, PDF, WebP, AI, EPS or TIFF (TIFF since 30.2) at several scales with format settings, to a local folder or Adobe cloud storage (since 30.3), running in the background.",
         "was": ""
       },
@@ -3443,7 +3443,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Export for Screens over artboards and an Asset Export panel with per-asset scale, suffix and format rows. (frontend/src/io/raster.ts, frontend/src/ui/panels/asset-export.ts)",
+          "evidence": "Export for Screens over artboards and an Asset Export panel with per-asset scale, suffix and format rows. Since 0.46.0 those settings are kept per asset, and the canvas context menu has Collect for Export. (frontend/src/io/raster.ts, frontend/src/ui/panels/asset-export.ts)",
           "grade": "full"
         },
         "v": {
@@ -3472,9 +3472,9 @@
       "extra": {
         "added": false,
         "id": "r73",
-        "pm": "",
+        "pm": "partial",
         "scope": "Placed files tracked in the Links panel as Linked, Update Available or Missing; relink from disk or Creative Cloud Libraries, replace, relink all instances at once (30.6) and all missing links in a folder (30.8), update modified links, embed, and unembed to PSD or TIFF.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "Placed images and Links",
       "grades": {
@@ -3483,7 +3483,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Place and Place Linked, and a Links menu and panel to relink, relink from folder, update, embed and unembed. (frontend/src/io/links.ts, frontend/src/app.ts)",
+          "evidence": "Place and Place Linked, and a Links menu and panel to relink, relink from folder, update, embed and unembed. Place also takes PDF, .ai, PSD and TIFF, linked or embedded, since 0.39.0, and since 0.46.0 Save works after a linked file changes on disk. (frontend/src/io/links.ts, frontend/src/app.ts, frontend/src/io/place.ts)",
           "grade": "full"
         },
         "v": {
@@ -3514,7 +3514,7 @@
         "id": "r74",
         "pm": "",
         "scope": "History panel (Window > History) to jump to recent states, set the history limit and create a new document from a state; Actions panel to record, play, edit and organise action sets with modal controls and predefined actions; Batch on a folder or on variable data sets with save and error-log options.",
-        "was": "partial"
+        "was": ""
       },
       "feature": "History and Actions",
       "grades": {
@@ -3557,9 +3557,9 @@
           }
         },
         "id": "r75",
-        "pm": "",
+        "pm": "partial",
         "scope": "CMYK document colour mode, Separations Preview panel and Overprint Preview, soft-proofing (release notes mention Proof Colors with colour-blindness proof setups), Print dialog with colour management (Illustrator or printer managed, printer ICC profile, rendering intent), Marks and Bleed (trim, registration, colour bars, page information, Roman or Japanese marks), colour separations and overprint control.",
-        "was": ""
+        "was": "partial"
       },
       "feature": "Colour management and print",
       "grades": {
@@ -3568,8 +3568,8 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "CMYK document mode, spot colour separations in PDF and EPS, and Print opens a 300 ppi PDF. No ICC profiles, proof colours, separations or overprint preview, or print marks and bleeds. (frontend/src/io/pdf.ts, frontend/src/app.ts)",
-          "grade": "partial"
+          "evidence": "CMYK document mode with ICC colour management on LittleCMS: Color Settings, Assign and Convert to Profile, Proof Setup and Proof Colors, Overprint Preview, a Separations Preview window and an Ink Manager; File > Print with paper, scaling and tiling, marks and bleed, composite or separations, colour managed by FormPath with a printer profile or by the printer, and a live preview. No colour-blindness proofs and no bundled press CMYK profile. (backend/app/services/color.py, frontend/src/engine/color-management.ts, frontend/src/ui/color-settings.ts, frontend/src/ui/print-dialog.ts, frontend/src/ui/panels/separations.ts)",
+          "grade": "full"
         },
         "v": {
           "evidence": "ICC colour management via moxcms with assignable profiles, CMYK document mode, Proof Colors and Proof Setup, Separations and Overprint Preview, and a Print dialog with marks, bleed, output, separations and PostScript (crates/color/src/cms/mod.rs, crates/engine/src/cmd/colormgmt.rs, crates/ui-egui/src/dialogs/print.rs, apps/vectorcraft/src/printing.rs).",
@@ -3600,7 +3600,7 @@
         "id": "r76",
         "pm": "",
         "scope": "Variables panel binds Text String, Image or Linked File, Graph Data and Visibility variables to objects, imports CSV or XML data sets, previews each data set and exports variations through an Actions batch; templates can be saved as SVG with Adobe Graphics Server data.",
-        "was": "none"
+        "was": ""
       },
       "feature": "Variables and data merge",
       "grades": {
@@ -3647,7 +3647,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Tauri 2 shell that spawns a PyInstaller-frozen engine on a random loopback port; desktop.yml targets macOS arm64 and x64, Windows x64 and Linux x64 on a version tag, but no tag exists, so no bundle has been built. Signing is optional, the updater public key is empty, and the .fpth file association is declared but the shell never passes an opened file to the app. (src-tauri/src/main.rs, src-tauri/tauri.conf.json, .github/workflows/desktop.yml)",
+          "evidence": "Tauri 2 shell that spawns a PyInstaller-frozen engine on a random loopback port, with a splash card and custom title bar; build_app builds and installs it locally in one run. The release workflow left the repository in 0.51.1 for an outside formcompiler project, no tag exists, the updater public key is still empty so the update check returns at once, and the shell still never passes a file opened from the system to the app despite the .fpth association. (src-tauri/src/main.rs check_for_updates, src-tauri/tauri.conf.json, build_app)",
           "grade": "partial"
         },
         "v": {
@@ -3760,7 +3760,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "MCP server with 84 tools over HTTP and a stdio bridge, run_command over every menu command, calls accepted only from the window holding the session secret, the in-app Assistant on a user-chosen model, JavaScript plugins in frames with no network access, and an agent skill pack installed for Claude Code, Codex and Cursor. (backend/app/routers/mcp.py, frontend/src/automation/agent-bridge.ts, frontend/src/plugins/host.ts, setup/agents.py)",
+          "evidence": "MCP server with 93 tools over HTTP and a stdio bridge, run_command and run_commands over the command catalogue (also from ./formpath cli), a terminal dock running Claude Code and a Chat tab inside the window, calls accepted only from the window holding the session secret, the in-app Assistant on a user-chosen model, JavaScript plugins in frames with no network access, and an agent skill pack installed for Claude Code, Codex and Cursor. (backend/app/routers/mcp.py, frontend/src/automation/catalogue.ts, frontend/src/ui/terminal-dock.ts, frontend/src/plugins/host.ts, setup/agents.py)",
           "grade": "full"
         },
         "v": {
@@ -3788,13 +3788,13 @@
     "h1": "FormPath, Inkscape and vectorcraft, measured against Illustrator",
     "rows": [
       {
-        "full": 69,
+        "full": 75,
         "key": "m",
         "n": 76,
         "name": "FormPath",
         "none": 0,
-        "partial": 7,
-        "pts": 72.5
+        "partial": 1,
+        "pts": 75.5
       },
       {
         "full": 30,
@@ -3820,14 +3820,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Every grade for the three challengers was traced in code: the data model, the command or tool, the interface that reaches it, and the render or export path. FormPath was re-graded for this edition by a second auditor that did not write it and graded without FormPath's own parity page. Inkscape was read from its 1.4.4 release tag and checked against its own documentation; vectorcraft from its main branch on the day of writing. README, roadmap and features-page claims were checked against the code, not counted. Illustrator's side comes from Adobe's documentation and independent reviews, tiered by provenance. Stars, downloads and line counts play no part in any grade.",
+      "text": "Every grade for the three challengers was traced in code: the data model, the command or tool, the interface that reaches it, and the render or export path. For this edition every FormPath row was re-traced in code at 0.52.0 against the 0.23.0 grades, by an auditor that did not write it. Inkscape was read from its 1.4.4 release tag and checked against its own documentation; vectorcraft from its main branch on the day of writing. README, roadmap and features-page claims were checked against the code, not counted. Illustrator's side comes from Adobe's documentation and independent reviews, tiered by provenance. Stars, downloads and line counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "0.23.0 features at 803e327, 10 October 2026, Apache-2.0, TypeScript on Canvas 2D over a Python engine, run in a browser, with a Tauri 2 desktop shell not yet built; not yet public",
+          "body": "0.52.0 at 2a8ff84, 23 October 2026, its repository, scripts and app identity renamed in 0.47.0, Apache-2.0, TypeScript on Canvas 2D over a Python engine, run in a browser, with a Tauri 2 desktop shell that builds locally but has no release; no tagged release",
           "heading": "FormPath"
         },
         {
@@ -3849,15 +3849,15 @@
     {
       "id": "overview-2",
       "shape": "text",
-      "text": "v1, on 8 October, graded FormPath 0.16.1 at e37525b at 52 of 76. FormPath has since shipped 0.17.0 to 0.23.0 in 82 commits, and a second auditor that did not write the code re-graded all 76 FormPath rows at 803e327: 69 full, 7 partial and none missing, 72.5 of 76. FormPath's own docs/PARITY.md now uses the same 76 rows and the audit's grades but holds PDF at partial, for 72 of 76; that row is marked below. Inkscape, vectorcraft and Illustrator were not re-read: their grades, evidence and sources are v1's, with v1's independent check applied. Every FormPath narrative on this page is rewritten for 0.23.0.",
-      "title": "Edition 2, 10 October 2026"
+      "text": "Edition 3, 23 October 2026. Edition 2 graded FormPath 0.23.0 at 69 full, 7 partial and none missing, 72.5 of 76. FormPath has since shipped 0.26.0 to 0.52.0 in 132 commits, and every FormPath row was re-traced in code at 2a8ff84: 75 full, 1 partial and none missing, 75.5 of 76. Six rows moved from partial to full: Smart Guides and snapping (construction angle sets, tangent and perpendicular snapping), Text to Vector Graphic and Generative Recolor (their own panels), Illustrator .ai files (an .ai writer and modern and legacy readers), EPS, DXF and DWG (native DWG in and out), and Colour management and print (ICC profiles, proofing, separations and a Print dialog). 3D stays partial. FormPath's own docs/PARITY.md reports 65.5 of 76 from a driven audit at v0.44.0 whose 21 defects have since been fixed in code but not re-driven; those rows are marked below. Inkscape, vectorcraft and Illustrator were not re-read: their grades, evidence and sources are v1's, with v1's independent check applied. Every FormPath narrative on this page is rewritten for 0.52.0.",
+      "title": "What changed since v0.23.0"
     },
     {
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Some version of every row, and full on 69 of 76: Puppet Warp, the Perspective Grid, graphs, variables, variable fonts, vertical type, symbol editing, libraries and live links all arrived after v1. It still leads on agents, with 84 MCP tools and an Assistant inside the app, and on 3D. Seven rows stay partial: fixed construction angles, one 3D light, no .ai writer, no DWG, no ICC or print dialog, and two generative rows reached only through the Assistant. Its own page holds an eighth, PDF, for outlined type. The generative panels run on a general model the person supplies, there are no tests, and the desktop app has never been built.",
-          "heading": "FormPath: now closest to Illustrator's feature list, still unbuilt as a desktop app"
+          "body": "Some version of every row, and full on 75 of 76 in code at 0.52.0: since 0.23.0 it gained ICC colour management with a real Print dialog, live-text PDF/X, an .ai writer, native DWG, construction angle sets, and AI Vector from Text and AI Recolor panels. Only 3D stays partial, for no 3D export, twist or taper. It still leads on agents, with 93 MCP tools and Claude Code inside the window, and on 3D. Its own page holds 65.5 of 76 from a driven audit at v0.44.0 whose defects were fixed afterwards and not yet re-driven. The generative panels run on a general model the person supplies, there are no tests, and no desktop build has been released.",
+          "heading": "FormPath: closest to Illustrator's feature list in code, still without a desktop release"
         },
         {
           "body": "Partial on more rows than full, most often because it reaches the result its own way: Pages for artboards, path effects for effects, extensions for graphs and grids, an RGB-only PDF. It leads both others on path effects, clones, the XML editor and import formats, and vectorcraft on variable fonts, and ships unit, command-line and rendering tests. No generative features, no Puppet Warp, no CMYK document mode, and desktop only.",
@@ -3874,19 +3874,19 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "The first row is this edition's re-audit. The next two are v1's: how the 76-row baseline differed from the 59 rows FormPath graded itself on at 0.16.0. The rest follow FormPath release by release from 0.10.0 to 0.23.0, each with what was there before and what the release added.",
+      "text": "The first row is this edition's re-grade at 0.52.0, and the four after it follow FormPath from 0.23.0 to 0.52.0. Then come edition 2's re-audit, v1's two rows on how the 76-row baseline differed from the 59 rows FormPath graded itself on at 0.16.0, and FormPath release by release from 0.10.0 to 0.23.0, each with what was there before and what the release added.",
       "title": "How FormPath got here"
     },
     {
       "id": "parity",
       "shape": "text",
-      "text": "Full means implemented and wired from the interface through to rendering or export. Partial means present but narrower than Illustrator's, reachable only through an extension or the engine, or carrying a named control that does nothing. None means nothing was found. File names are where each trace ended. A FormPath cell marked with a v1 grade is one whose grade changed since v1; the cell marked with a PARITY grade is the one row where FormPath's own page is stricter than the audit. The four platform rows are shown but not scored.",
+      "text": "Full means implemented and wired from the interface through to rendering or export. Partial means present but narrower than Illustrator's, reachable only through an extension or the engine, or carrying a named control that does nothing. None means nothing was found. File names are where each trace ended. A FormPath cell marked with a 0.23.0 grade is one whose grade changed since edition 2 graded 0.23.0; a cell marked with a PARITY grade is one where FormPath's own docs/PARITY.md, still on its v0.44.0 driven audit, grades it differently. The four platform rows are shown but not scored.",
       "title": "Parity with Illustrator, line by line"
     },
     {
       "id": "exceeds",
       "shape": "text",
-      "text": "Areas that v1 listed under Inkscape or vectorcraft leading FormPath, and that FormPath has since closed. The Inkscape and vectorcraft cells are v1's, unchanged.",
+      "text": "Areas that v1 or edition 2 listed under Inkscape or vectorcraft leading FormPath, and that FormPath has since closed; print production and PDF closed after 0.23.0. The Inkscape and vectorcraft cells are v1's, unchanged.",
       "title": "Where the builds part ways · Where FormPath has caught up since v1"
     },
     {
@@ -3900,13 +3900,13 @@
       "rows": [
         [
           "History",
-          "193 commits up to 803e327, on 7, 8 and 10 October 2026, by one author; 82 of them since v1, with 0.17.0 to 0.23.0 all on 10 October; no tagged release yet.",
+          "329 commits from 7 to 23 October 2026, by one author; 132 of them since 0.23.0, from 0.26.0 to 0.52.0 between 15 and 23 October; no tagged release.",
           "The stable 1.4 line since 13 October 2024; 1.4.4 on 6 May 2026, with 1.5 in development and no beta yet.",
           "936 commits since 30 September 2026; tags v0.1.1 to v0.4.0 between 3 and 7 October."
         ],
         [
           "Platforms",
-          "A browser app against a local engine. Tauri builds for macOS, Windows and Linux are configured but have never run, and the updater key is empty.",
+          "A browser app against a local engine. The Tauri shell builds locally with build_app, but no release has been published, releases now come from an outside formcompiler project, and the updater key is empty.",
           "Desktop builds for Windows (x64 and Arm), macOS and Linux; no web or tablet app.",
           "Release builds for macOS, Windows (x64, x86, Arm64), Linux (x86_64, aarch64) and FreeBSD, plus a static web build; no tablet app."
         ],
@@ -3923,36 +3923,36 @@
     {
       "id": "claims",
       "shape": "text",
-      "text": "Claims from READMEs, roadmaps, parity pages, manuals and features pages, checked against the code. The overstatements v1 found in FormPath's documents are fixed; what remains for FormPath is how its score is counted, what its generative rows depend on, and two release gaps. Most of vectorcraft's claims understate what its code does.",
+      "text": "Claims from READMEs, roadmaps, parity pages, manuals and features pages, checked against the code. The overstatements v1 found in FormPath's documents are fixed; what remains for FormPath is a parity page that lags its own fixes, what its generative rows depend on, a desktop release that has not happened, and a README that runs behind the code. Most of vectorcraft's claims understate what its code does.",
       "title": "Claims checked against the code"
     },
     {
       "id": "claims-facts",
       "items": [
         {
-          "body": "The 59-of-59 list, the Vertical Type tool that set horizontal type, Knockout Group, Type on a Path Flip, stroke gradients Along and Across, 'linked' images that were copies, mesh envelopes and symbols that could not be edited, and Image Trace on a thumbnail were all fixed between 0.17.0 and 0.22.0. The v2 auditor traced each one through to render and export.",
+          "body": "The 59-of-59 list, the Vertical Type tool that set horizontal type, Knockout Group, Type on a Path Flip, stroke gradients Along and Across, 'linked' images that were copies, mesh envelopes and symbols that could not be edited, and Image Trace on a thumbnail were all fixed between 0.17.0 and 0.22.0, and still are at 0.52.0. Edition 2's NOTICE gap is closed too: since 0.51.4 NOTICE names the frozen engine's Python packages and the Tauri crates, and the installers carry it.",
           "heading": "FormPath: v1's overstatements are fixed",
-          "meta": "CHANGELOG.md 0.17.0 to 0.22.0; frontend/src/engine/text.ts; frontend/src/io/links.ts; frontend/src/engine/envelope.ts; frontend/src/io/trace-core.ts"
+          "meta": "CHANGELOG.md 0.17.0 to 0.22.0; frontend/src/engine/text.ts; frontend/src/io/links.ts; frontend/src/engine/envelope.ts; frontend/src/io/trace-core.ts; NOTICE.md"
         },
         {
-          "body": "docs/PARITY.md now grades the same 76 rows and takes the independent audit's grades, with one exception: it holds PDF at Partial where the auditor graded it Full, because export still outlines all type, rasterises masks and meshes, and has no PDF/X presets or bleed. That makes PARITY 72 of 76 against the audit's 72.5. This page shows the audit's grades and marks the PDF row.",
-          "heading": "FormPath: 72 of 76 on its own page, stricter than the audit",
-          "meta": "docs/PARITY.md at 152375c; frontend/src/io/pdf.ts"
+          "body": "docs/PARITY.md now reports a seventh independent audit that drove every row through the interface at v0.44.0 and found 21 rows partial on interface defects, for 65.5 of 76. 0.45.0 to 0.47.0 fix each of those defects in code, and PARITY says so, but holds its score until an eighth driven audit. This page grades from the code, so it counts those fixes; the 21 rows are marked with PARITY's grade, and 3D, which PARITY grades full, is marked too.",
+          "heading": "FormPath: 65.5 of 76 on its own page, below this page",
+          "meta": "docs/PARITY.md; README.md Status; CHANGELOG.md 0.45.0 to 0.47.0"
         },
         {
-          "body": "Shape Fill, Generate Patterns and Retype have their own panels, and Text to Vector and Generative Recolor are requests to the Assistant chat. All of them send prompts to a general language model the person configures (Ollama, LM Studio or an OpenAI-compatible service) that writes SVG, which FormPath sanitises and imports. It is not a trained vector model: no model ships, nothing works without one, and quality depends on the one chosen. Reading type from an image needs a vision model, and Retype matches only installed fonts.",
+          "body": "AI Shape Fill, AI Patterns, AI Vector from Text, AI Recolor and Font Match (Retype) each have their own panel or dialog, and all of them send prompts to a general language model the person configures (Ollama, LM Studio or an OpenAI-compatible service) that writes SVG or palettes, which FormPath sanitises and imports. It is not a trained vector model: no model ships, nothing works without one, and quality depends on the one chosen. Reading type from an image needs a vision model, and Font Match finds only installed fonts.",
           "heading": "FormPath: the generative rows need a model the person brings",
-          "meta": "frontend/src/io/generative.ts; frontend/src/io/retype.ts; frontend/src/ui/panels/generative.ts; backend/app/routers/llm.py"
+          "meta": "frontend/src/io/generative.ts; frontend/src/io/retype.ts; frontend/src/ui/panels/generative.ts; frontend/src/ui/panels/text-to-vector.ts; backend/app/routers/llm.py"
         },
         {
-          "body": "README's tagline says the web and the desktop, and its Status now says plainly that the desktop bundles, signing and updater have not been built. That still holds: no tag exists, so desktop.yml has never run, the updater public key is empty, and the shell never opens a file passed by the system despite the declared .fpth association.",
-          "heading": "FormPath: a desktop app that still has not been built",
-          "meta": "README.md; src-tauri/src/main.rs; src-tauri/tauri.conf.json; .github/workflows/desktop.yml"
+          "body": "README's tagline says the web and the desktop, and its Status says the first v0.9.0 tag runs the release workflow, with .github/workflows listed as holding a desktop release matrix. desktop.yml was removed in 0.51.1 when releases moved to an outside formcompiler project, no tag exists, the updater public key is empty, and the shell still never opens a file passed by the system despite the declared .fpth association. build_app does build and install the app locally.",
+          "heading": "FormPath: a desktop app still without a release",
+          "meta": "README.md; src-tauri/src/main.rs; src-tauri/tauri.conf.json; .github/workflows/; build_app"
         },
         {
-          "body": "NOTICE now names keyring and its dependencies beside fastapi, uvicorn, python-multipart and httpx. The frozen desktop engine also bundles their own dependencies, certifi (MPL-2.0), starlette, pydantic, anyio and h11 among them, and the Tauri binary carries crates from Cargo.lock that NOTICE does not name.",
-          "heading": "FormPath: NOTICE still misses the frozen engine",
-          "meta": "NOTICE.md; backend/requirements_desktop.txt; setup/freeze_backend; src-tauri/Cargo.lock"
+          "body": "README counts 92 MCP tools; the TOOLS list in mcp.py holds 93. Its summary says FormPath writes PNG, JPEG and WebP, while the Export dialog also writes .ai, DWG, PNG-8, GIF, BMP, editable PSD and TIFF.",
+          "heading": "FormPath: the tool count and the format list run behind the code",
+          "meta": "README.md; backend/app/routers/mcp.py TOOLS; frontend/src/ui/app-dialogs.ts ExportFormat"
         },
         {
           "body": "The ROADMAP's count is out of date in vectorcraft's disfavour. The registry returns 676 engine commands and the menus define 255 interface commands.",
@@ -4012,7 +4012,7 @@
       "id": "illustrator",
       "items": [
         {
-          "body": "Firefly's vector model is trained for the job and comes with the subscription. FormPath now has Shape Fill, pattern and Retype panels, but they and its Assistant send prompts to a general language model the person configures, which writes SVG that FormPath sanitises and imports; no model ships, nothing works without one, and quality depends on it. Inkscape and vectorcraft have no generative features.",
+          "body": "Firefly's vector model is trained for the job and comes with the subscription. FormPath now has panels for all five of Illustrator's generative rows, but they and its Assistant send prompts to a general language model the person configures, which writes SVG that FormPath sanitises and imports; no model ships, nothing works without one, and quality depends on it. Inkscape and vectorcraft have no generative features.",
           "heading": "A trained vector model behind the generative features",
           "meta": "Sources: AT2V, AGFAQ, APART, AWN, ARN, CB24, CBT2V, TR24, ASF, TRAI, CBTURN, AGPAT"
         },
@@ -4032,7 +4032,7 @@
           "meta": "Sources: AGEX, AGFAQ, ARN, TR26, AC2V, AWN"
         },
         {
-          "body": "A tool that attaches and aligns objects along any open or closed path and keeps them aligned while they are rearranged or moved. Finds repeated similar objects across artboards, matched by appearance or size, and edits them all at once. Inkscape's Distribute Along Path extension places static copies that do not stay attached, and vectorcraft shows Start Global Edit only as a disabled menu item.",
+          "body": "A tool that attaches and aligns objects along any open or closed path and keeps them aligned while they are rearranged or moved. Finds repeated similar objects across artboards, matched by appearance or size, and edits them all at once. FormPath's Object on Path (0.27.0) places objects along a path once, and they do not stay attached; Inkscape's Distribute Along Path extension places static copies; vectorcraft shows Start Global Edit only as a disabled menu item, and neither FormPath nor Inkscape has Global Edit.",
           "heading": "Objects on Path and Global Edit",
           "meta": "Sources: AOBJ, AT, AGLOB"
         },
@@ -4042,13 +4042,8 @@
           "meta": "Sources: ACLOUD, ACCL"
         },
         {
-          "body": "Illustrator opens and exports AutoCAD drawings. All three challengers read and write DXF, and none reads or writes DWG; FormPath and vectorcraft refuse it with a pointer to DXF.",
-          "heading": "DWG",
-          "meta": "Sources: AEPS, ACAD, AFMTK, AEXP, ASAVE"
-        },
-        {
-          "body": "3D and Materials renders with ray tracing and up to ten lights and Substance materials, and exports glTF, USD and OBJ. FormPath's 3D has one light and no ray tracing; Inkscape has a 3D Box tool; vectorcraft has none.",
-          "heading": "Ray-traced 3D with up to ten lights",
+          "body": "3D and Materials uses Adobe Substance materials, twists and tapers extrusions, and exports glTF, USD and OBJ. FormPath now ray-traces with up to eight lights and imports OBJ and glTF, but has no Substance materials, twist or taper, and exports 3D only as flat art; Inkscape has a 3D Box tool; vectorcraft has none.",
+          "heading": "Substance materials and 3D export",
           "meta": "Sources: A3DM, A3D, A3DR, A3DX, A3DC"
         }
       ],
@@ -4058,7 +4053,7 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormPath 0.23.0 at 803e327 against Illustrator 30.8, Inkscape 1.4.4 and vectorcraft at 2366000. Work closed since 0.9.0, including everything v1 asked for that 0.17.0 to 0.23.0 built, is listed first and no longer counts. High means a gap that stops FormPath standing in for Illustrator or misleads the person installing it; medium, something a working illustrator looks for within a week; low, polish. Each item is listed once, under the build that already has it where one does. Every open item names where the work lands.",
+      "text": "Scored for FormPath 0.52.0 at 2a8ff84 against Illustrator 30.8, Inkscape 1.4.4 and vectorcraft at 2366000. Work closed since 0.9.0, including everything v1 and edition 2 asked for that 0.17.0 to 0.52.0 built, is listed first and no longer counts. High means a gap that stops FormPath standing in for Illustrator or misleads the person installing it; medium, something a working illustrator looks for within a week; low, polish. Each item is listed once, under the build that already has it where one does. Every open item names where the work lands.",
       "title": "Where FormPath can improve"
     },
     {
@@ -4163,6 +4158,56 @@
           "body": "EPS export and reading, DXF in and out, and Generative Shape Fill, Generate Patterns and Retype panels on the configured model (0.23.0).",
           "heading": "EPS, DXF and the generative panels",
           "meta": "Closed · frontend/src/io/eps.ts; frontend/src/io/dxf.ts; frontend/src/io/generative.ts; frontend/src/io/retype.ts"
+        },
+        {
+          "body": "Three construction angle sets in Preferences and snapping tangent and perpendicular to curves (0.27.0); intersection and grid snapping fixed (0.45.0).",
+          "heading": "Construction angles, tangent and perpendicular snapping",
+          "meta": "Closed · frontend/src/engine/snap.ts; frontend/src/ui/prefs.ts"
+        },
+        {
+          "body": "A Text to Vector panel with types, detail and up to three variations, and a prompt with four palettes in Recolor Art (0.30.0, renamed 0.51.3).",
+          "heading": "AI Vector from Text and AI Recolor",
+          "meta": "Closed · frontend/src/ui/panels/text-to-vector.ts; frontend/src/ui/panels/recolor.ts"
+        },
+        {
+          "body": "LittleCMS profiles, proofing, Separations and Overprint Preview, an Ink Manager and File > Print with marks, bleed and separations (0.29.0 to 0.36.0).",
+          "heading": "ICC colour management and print",
+          "meta": "Closed · backend/app/services/color.py; frontend/src/ui/print-dialog.ts"
+        },
+        {
+          "body": "Live text in font subsets, soft masks, mesh and tiling shadings, PDF/X-1a, X-3, X-4 and PDF/A-2b, marks and bleed (0.29.0 to 0.36.0).",
+          "heading": "PDF live text, vector masks, PDF/X and bleed",
+          "meta": "Closed · frontend/src/io/pdf.ts; frontend/src/io/pdf-text.ts; frontend/src/io/pdf-x.ts"
+        },
+        {
+          "body": "An .ai writer with Illustrator private data, a legacy reader and modern files through Illustrator's own data (0.31.0 to 0.40.0).",
+          "heading": ".ai writing and modern .ai reading",
+          "meta": "Closed · frontend/src/io/ai-private.ts; frontend/src/io/ai-legacy.ts; frontend/src/io/ai-modern.ts"
+        },
+        {
+          "body": "Native DWG reading for R2000 to R2018 and AutoCAD 2000 writing (0.34.0 to 0.37.0).",
+          "heading": "DWG in and out",
+          "meta": "Closed · frontend/src/io/dwg.ts; frontend/src/io/dwg-write.ts"
+        },
+        {
+          "body": "Up to eight lights with presets, Render with Ray Tracing at three qualities and textured materials (0.31.0).",
+          "heading": "Ray-traced 3D and more lights",
+          "meta": "Closed · frontend/src/engine/raytrace.ts; frontend/src/engine/threed.ts"
+        },
+        {
+          "body": "TIFF (0.29.0), GIF, PNG-8, BMP and PSD (0.39.0), and editable PSD type and shape layers (0.43.0).",
+          "heading": "TIFF, GIF, BMP, PNG-8 and PSD export",
+          "meta": "Closed · frontend/src/io/tiff.ts; frontend/src/io/psd-write.ts"
+        },
+        {
+          "body": "Print became a print dialog (0.33.0) and Make Compound Shape makes live compound shapes (0.35.0).",
+          "heading": "Real Print and live compound shapes",
+          "meta": "Closed · frontend/src/ui/print-dialog.ts; frontend/src/engine/pathfinder.ts"
+        },
+        {
+          "body": "NOTICE lists the frozen engine's packages and the Tauri crates, and the installers carry it (0.51.4).",
+          "heading": "Complete NOTICE",
+          "meta": "Closed · NOTICE.md; src-tauri/tauri.conf.json"
         }
       ],
       "shape": "list",
@@ -4172,24 +4217,14 @@
       "id": "improve-imp-ps",
       "items": [
         {
-          "body": "Both exist only as requests to the Assistant chat, at most 14 tool steps a turn and with no variations. A Text to Vector panel with subject, scene and icon types and variations, and a prompt field with previews in Recolor Artwork, built like the Shape Fill and pattern panels, would close the two partial generative rows.",
-          "heading": "Dedicated prompt commands for Text to Vector and Generative Recolor",
-          "meta": "Medium · frontend/src/ui/panels/generative.ts; frontend/src/ui/panels/recolor.ts; frontend/src/io/generative.ts"
+          "body": "3D has no glTF, USD or OBJ export and no twist, taper or bevel repeat; these are the named gaps that keep the row partial.",
+          "heading": "3D export, twist and taper",
+          "meta": "Medium · frontend/src/engine/threed.ts; frontend/src/io/gltf.ts; frontend/src/ui/panels/three-d.ts"
         },
         {
-          "body": "3D has one directional light and no ray-traced render or texture materials. Several placeable lights and an optional ray-traced raster render would close the row.",
-          "heading": "Ray-traced 3D and more lights",
-          "meta": "Medium · frontend/src/engine/threed.ts; frontend/src/ui/panels/three-d.ts"
-        },
-        {
-          "body": "DWG is refused with a message to convert to DXF, and images in foreign EPS and DXF files are dropped. A DWG reader and writer, even through an outside converter the person installs, would finish the CAD row.",
-          "heading": "DWG",
-          "meta": "Medium · frontend/src/io/dxf.ts; frontend/src/app.ts"
-        },
-        {
-          "body": "Smart Guides draw angle lines only at fixed 0, 45 and 90 degrees. A list of construction angles in the Smart Guides preferences would close the last partial in selection and transform.",
-          "heading": "Construction guides at set angles",
-          "meta": "Low · frontend/src/engine/snap.ts; frontend/src/ui/stage.ts"
+          "body": "Smart Guides offer three angle sets; Illustrator also takes a custom list and has a Snapping Quick Access panel.",
+          "heading": "Custom construction angles",
+          "meta": "Low · frontend/src/ui/prefs.ts; frontend/src/engine/snap.ts"
         }
       ],
       "shape": "list",
@@ -4216,29 +4251,9 @@
       "id": "improve-imp-v",
       "items": [
         {
-          "body": "Export outlines all type, rasterises masks and meshes, and offers no PDF/X preset or bleed; this is the row FormPath's own page holds below the audit. Embed fonts as live text, write masks as soft-mask groups and meshes as mesh shadings, and add PDF/X-4 with bleed and marks, as vectorcraft does.",
-          "heading": "PDF live text, vector masks, PDF/X and bleed",
-          "meta": "High · frontend/src/io/pdf.ts"
-        },
-        {
-          "body": "CMYK is a simple formula with no ICC profiles, Proof Colors, separations or overprint preview, and Print opens a 300 ppi PDF rather than a print dialog with marks and bleed. vectorcraft has all of these; without them FormPath cannot stand in for Illustrator in print work.",
-          "heading": "ICC colour management and print",
-          "meta": "High · frontend/src/engine/paint.ts; frontend/src/io/pdf.ts; frontend/src/app.ts"
-        },
-        {
-          "body": ".ai opens only when saved with PDF compatibility, and nothing writes .ai. vectorcraft saves .ai as a PDF carrying its own document; the same with the FormPath document embedded would cover most handoffs to Illustrator users.",
-          "heading": ".ai writing",
-          "meta": "High · frontend/src/io/pdf.ts; frontend/src/app.ts"
-        },
-        {
           "body": "Every MCP call still waits for a live FormPath window. A headless render and export path would let agents and CI batch-produce art without a person present, as vectorcraft's headless CLI does.",
           "heading": "Headless engine for agents and batch jobs",
           "meta": "Medium · backend/app/routers/mcp.py; frontend/src/automation/agent-bridge.ts"
-        },
-        {
-          "body": "Raster export covers PNG, JPEG and WebP. vectorcraft also writes TIFF, GIF and layered PSD, which print and photo handoffs still ask for.",
-          "heading": "TIFF and PSD export",
-          "meta": "Low · frontend/src/io/raster.ts"
         }
       ],
       "shape": "list",
@@ -4248,17 +4263,12 @@
       "id": "improve-imp-ch",
       "items": [
         {
-          "body": "Handle files opened from the system for the declared .fpth association, set the updater public key, and run the first tagged build. Until then FormPath is a browser app against a local engine.",
+          "body": "Handle files opened from the system for the declared .fpth association, set the updater public key, and publish the first release through formcompiler. Until then FormPath is a browser app against a local engine, or a desktop app each person builds.",
           "heading": "Build the desktop app",
-          "meta": "High · src-tauri/src/main.rs; src-tauri/tauri.conf.json; .github/workflows/desktop.yml"
+          "meta": "High · src-tauri/src/main.rs; src-tauri/tauri.conf.json; build_app"
         },
         {
-          "body": "Generate notices for every Python package PyInstaller bundles (certifi is MPL-2.0) and for the Rust crates in Cargo.lock. Release bundles need them.",
-          "heading": "Complete NOTICE for the frozen engine",
-          "meta": "Medium · NOTICE.md; setup/freeze_backend; src-tauri/Cargo.lock"
-        },
-        {
-          "body": "With no tests, round trips through SVG, PDF, EPS, DXF and .fpth and the Pathfinder, Puppet Warp and perspective solves can regress unseen. A small headless suite of golden files in CI would catch it.",
+          "body": "With no tests, round trips through SVG, PDF, .ai, EPS, DXF, DWG and .fpth and the Pathfinder, Puppet Warp, perspective and ray-trace solves can regress unseen. A small headless suite of golden files in CI would catch it.",
           "heading": "Add regression tests for file formats and geometry",
           "meta": "Medium · .github/workflows/ci.yml; frontend/src/io/; frontend/src/engine/kernel.ts"
         },
@@ -4273,14 +4283,19 @@
           "meta": "Medium · frontend/src/engine/livepaint.ts; frontend/src/engine/kernel.ts"
         },
         {
-          "body": "Print only opens a PDF, and Make Compound Shape makes a compound path. Label them for what they do until the real features exist.",
-          "heading": "Rename Print and Make Compound Shape",
-          "meta": "Low · frontend/src/app.ts; frontend/src/ui/properties.ts"
+          "body": "docs/PARITY.md and the README still report 65.5 of 76 from the v0.44.0 driven audit; the 21 defects it found have code fixes that no one outside the author has driven. The eighth audit the plan names would settle the score either way.",
+          "heading": "Re-run the driven audit",
+          "meta": "Medium · docs/PARITY.md; README.md (plan phase 44)"
         },
         {
           "body": "vSlice is drawn but no tool uses it. Remove it or build the Slice tool.",
           "heading": "An unused tool icon",
           "meta": "Low · frontend/src/ui/icons-vector.ts"
+        },
+        {
+          "body": "It still says the first tag runs a desktop release workflow that was removed, counts 92 MCP tools where the code has 93, and lists PNG, JPEG and WebP as the raster outputs.",
+          "heading": "Bring the README in step",
+          "meta": "Low · README.md"
         }
       ],
       "shape": "list",
@@ -4290,14 +4305,14 @@
       "id": "improve-imp-add",
       "items": [
         {
-          "body": "The in-app Assistant still replaces get_image results with a placeholder, so it draws blind. Pass the PNG to vision-capable models, as outside agents already receive it; the model settings already carry a flag for models that read images.",
+          "body": "The in-app Assistant still replaces get_image results with a note that images cannot be passed back, so it draws blind, while Claude Code in the terminal dock sees them. Pass the PNG to vision-capable models; the model settings already carry a vision flag.",
           "heading": "Let the Assistant see its work",
           "meta": "Medium · frontend/src/ui/panels/assistant.ts; backend/app/services/llm.py; backend/app/routers/llm.py"
         },
         {
-          "body": "Shape Fill, patterns, Retype and the Assistant depend wholly on whatever general model the person configures. Name models that were tried and what they produced, and say in each panel when no model is set.",
+          "body": "The five generative panels and the Assistant depend wholly on whatever general model the person configures; the panels now say when no model is set. Name models that were tried and what they produced.",
           "heading": "A tested model for the generative panels",
-          "meta": "Medium · frontend/src/ui/panels/generative.ts; docs/MANUAL.md"
+          "meta": "Medium · frontend/src/ui/panels/generative.ts; frontend/src/ui/panels/text-to-vector.ts; docs/MANUAL.md"
         },
         {
           "body": "Plugin frames have had no network access since 0.17.0. Publishing the formpth.call, getDocument, getSvg and placeSvg API with a manifest declaring the tools a plugin may use would make third-party plugins practical.",
@@ -4312,7 +4327,7 @@
         {
           "body": "The harness has eval prompts with expected behaviour; scoring them automatically against get_image and get_document output would track agent quality release to release.",
           "heading": "Scored agent evals",
-          "meta": "Low · .claude/skills/formpth-harness/evals/evals.json; .github/workflows/ci.yml"
+          "meta": "Low · .claude/skills/formpath-harness/evals/evals.json; .github/workflows/ci.yml"
         }
       ],
       "shape": "list",
@@ -4348,13 +4363,13 @@
     {
       "id": "sources-1",
       "shape": "text",
-      "text": "Code tracing. In v1, FormPath at e37525b (0.16.1) was graded by an auditor that had not written it and was told to distrust its own parity page. For this edition a second auditor, also not its author, re-graded all 76 rows at 803e327 (the 0.23.0 features; the release bump commit follows) from frontend/src and backend/app, following each menu command or tool through engine/index.ts to engine/render.ts and the SVG or PDF writer. Inkscape 1.4.4 was read at tag INKSCAPE_1_4_4 (dcaf3e7) with its extensions at 4f0376d8, and vectorcraft at main 2366000, which is 219 commits past its v0.4.0 tag. Each row was followed to the model, the command or tool, the interface and the render or export path. Menu labels, disabled entries and stored flags that nothing reads do not count. Nothing was run; every grade comes from reading the code.\n\nIllustrator. Version 30.8 comes from Adobe's release notes (August 2026) and security bulletin APSB26-131 of 8 September 2026, which names 30.8 as the fixed build. Adobe's help pages were downloaded and read in full; they establish what Adobe documents, not how well it works. Independent confirmation comes from TechRadar and Creative Bloq reviews and reporting. PCMag's review was left out because the fetch tool declines that site. Details found only in Adobe's menu titles were removed from the scope sentences.\n\nInkscape documentation. Release notes for 1.2 to 1.4.4 from the project's documentation repository, the inkscape.org home and features pages, the Inkscape Beginners' Guide, and reporting by LWN, TechRadar, CG Channel and The Register corroborate the code. The project wiki was not used. inkscape.org showed 1.4.4 as the current stable version on 8 October 2026, with no 1.5 beta.\n\nChecking. A second agent that had not seen the grading re-traced 34 grades across the three trees and fetched sample Illustrator sources. 30 held. Four changed: FormPath's stroke gradients and Inkscape's symbols and PDF moved to partial, and one Inkscape evidence sentence was corrected. This edition keeps the Inkscape corrections. The FormPath one is superseded: 0.17.0 added gradients along and across strokes, and the re-audit traced them to render and export.\n\nScoring. Full counts 1, partial one half, none 0, over the 76 rows outside the platform category. A generative row is partial only when the app itself takes a prompt and produces the result, even on a model the person supplies; tools for outside agents do not count. The re-audit graded Shape Fill, Text to Pattern and Retype full because each has its own panel that takes a prompt and returns editable art, though the model is the person's own. A control that does nothing lowers a grade only when the row names that part. FormPath's PDF row is scored as the audit graded it; PARITY's stricter grade is shown beside it and in the claims.",
+      "text": "Code tracing. In v1, FormPath at e37525b (0.16.1) was graded by an auditor that had not written it and was told to distrust its own parity page; for edition 2 a second auditor, also not its author, re-graded all 76 rows at 0.23.0. For this edition every FormPath row was re-traced at 0.52.0 (2a8ff84) from frontend/src, backend/app and src-tauri, by an auditor that did not write the code: the 132 commits since 1aa6753, the 0.23.0 release commit in the supplied history (the 803e327 hash edition 2 cited is not in it), were read in git log and the changelog; each partial row was followed to the implementing code and the menu, panel or tool that reaches it; each full row was checked to still exist at HEAD; and the fixes FormPath made for its own v0.44.0 driven audit were read in their commits and counted where the code carries them. Inkscape 1.4.4 was read at tag INKSCAPE_1_4_4 (dcaf3e7) with its extensions at 4f0376d8, and vectorcraft at main 2366000, which is 219 commits past its v0.4.0 tag. Each row was followed to the model, the command or tool, the interface and the render or export path. Menu labels, disabled entries and stored flags that nothing reads do not count. Nothing was run or driven in any edition; every grade comes from reading the code.\n\nIllustrator. Version 30.8 comes from Adobe's release notes (August 2026) and security bulletin APSB26-131 of 8 September 2026, which names 30.8 as the fixed build. Adobe's help pages were downloaded and read in full; they establish what Adobe documents, not how well it works. Independent confirmation comes from TechRadar and Creative Bloq reviews and reporting. PCMag's review was left out because the fetch tool declines that site. Details found only in Adobe's menu titles were removed from the scope sentences.\n\nInkscape documentation. Release notes for 1.2 to 1.4.4 from the project's documentation repository, the inkscape.org home and features pages, the Inkscape Beginners' Guide, and reporting by LWN, TechRadar, CG Channel and The Register corroborate the code. The project wiki was not used. inkscape.org showed 1.4.4 as the current stable version on 8 October 2026, with no 1.5 beta.\n\nChecking. A second agent that had not seen the grading re-traced 34 grades across the three trees and fetched sample Illustrator sources. 30 held. Four changed: FormPath's stroke gradients and Inkscape's symbols and PDF moved to partial, and one Inkscape evidence sentence was corrected. This edition keeps the Inkscape corrections. The FormPath one is superseded: 0.17.0 added gradients along and across strokes, and the re-audit traced them to render and export. This edition's re-grade had no separate checking pass.\n\nScoring. Full counts 1, partial one half, none 0, over the 76 rows outside the platform category. A generative row is partial only when the app itself takes a prompt and produces the result, even on a model the person supplies; tools for outside agents do not count. Edition 2 graded Shape Fill, Text to Pattern and Retype full because each has its own panel that takes a prompt and returns editable art, though the model is the person's own; this edition grades Text to Vector Graphic and Generative Recolor the same way now that they have theirs. A control that does nothing lowers a grade only when the row names that part. Where FormPath's own PARITY grades a row differently, its grade is shown beside this page's and in the claims.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Edition 2, compiled 10 October 2026 from FormPath 0.23.0 at 803e327, Inkscape 1.4.4 at dcaf3e7 and vectorcraft main at 2366000, against Illustrator 30.8. Edition 1 was compiled 8 October 2026 from FormPath 0.16.1 at e37525b.",
+      "text": "Edition 3, compiled 23 October 2026 from FormPath 0.52.0 at 2a8ff84, Inkscape 1.4.4 at dcaf3e7 and vectorcraft main at 2366000, against Illustrator 30.8. Edition 2 was compiled 10 October 2026 from FormPath 0.23.0, and edition 1 on 8 October 2026 from FormPath 0.16.1 at e37525b.",
       "title": "Compiled"
     }
   ],
@@ -6232,12 +6247,12 @@
       "url": "https://www.techradar.com/computing/artificial-intelligence/adobe-illustrator-and-photoshop-add-ai-features-that-do-hours-of-design-work-in-minutes"
     },
     {
-      "date_read": "commit 803e327, 10 October 2026; read 10 October 2026",
+      "date_read": "commit 2a8ff84, 23 October 2026; read 23 October 2026",
       "kind": "code",
-      "note": "Read from the local repository; not yet pushed to GitHub, so there is no public link. 0.23.0 features at 803e327; the release bump commit follows, so the package files there still read 0.22.0. Re-graded on all 76 rows by a second auditor that did not write the code. docs/PARITY.md is quoted from 152375c, the docs commit after 803e327. v1 graded 0.16.1 at e37525b.",
+      "note": "Read from a local clone of the repository, whose remote is on GitHub under nodemode-ai (repository and scripts renamed in 0.47.0); no public link was checked, so none is given. 0.52.0 at 2a8ff84, with no tagged release. Every FormPath row was re-traced in code against the 0.23.0 grades, diffing from 1aa6753, the 0.23.0 release commit in this history; the 803e327 hash edition 2 cited is not in it. docs/PARITY.md is quoted at 2a8ff84. Edition 2 graded 0.23.0; v1 graded 0.16.1 at e37525b.",
       "publisher": "nodemode-ai",
       "tag": "TREE_F",
-      "title": "FormPath source tree, 0.23.0",
+      "title": "FormPath source tree, 0.52.0",
       "url": ""
     },
     {
@@ -6259,6 +6274,6 @@
       "url": "https://github.com/storytold/vectorcraft/tree/2366000e1992aca30a5d204e862c86b085dd6a48"
     }
   ],
-  "tested_version": "0.23.0",
+  "tested_version": "0.52.0",
   "title": "formpth against Illustrator"
 }

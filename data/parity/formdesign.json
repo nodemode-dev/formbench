@@ -109,7 +109,7 @@
   "legacy_id": "design",
   "product": "formdesign",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -276,7 +276,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "No .indd reader in FormDesign or its engine; Open accepts .fdes, .fdoc and .idml (backend engine/documents.py, engine cmd/file.rs file.open).",
+          "evidence": "No .indd reader: File > Open, a drop and the MCP open_document tool take .indd, .indt, .indb and .inx only to explain the IDML route in a dialog (frontend/src/ui/open-layout.ts inddDialog, backend/app/services/layoutimport.py indd_message); Open reads .fdes, .fdoc and .idml as documents (backend/app/engine/documents.py).",
           "grade": "none"
         }
       },
@@ -311,7 +311,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Publisher (.pub) and PageMaker (.pmd, .p65) open as editable layouts through LibreOffice's importers and an ODG builder (0.25.4), verified with LibreOffice's test files; QuarkXPress is wired but untested (no libqxp here).",
+          "evidence": "File > Open, a drop or MCP open_document rebuilds .pub, .pmd and .p65 files as editable layouts through LibreOffice's importers and an ODG builder, with a fidelity report (backend/app/services/layoutimport.py import_soffice, import_odg; frontend/src/ui/open-layout.ts); LibreOffice's own .pub and .pmd test files open (0.72.0). .qxd and .qxp are checked for the XPR signature and limited to format versions 3.1 to 4.1 (qxp_signature, QXP_VERSIONS) but are still unconfirmed on a real file, and every route needs a LibreOffice the user installs.",
           "grade": "partial"
         }
       },
@@ -367,7 +367,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -400,7 +400,9 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "corr": [],
+        "corr": [
+          "Graded full at 0.25.4 on its guide rule; 0.84.5 shows that rule never read ruler guides (it stretches every object with the page), so the row is partial."
+        ],
         "mvm": true,
         "refs": {
           "af": false,
@@ -414,8 +416,8 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Layout > Liquid Layout (liquid.pageRule: scale, recenter, guide, object), Object > Liquid Layout Options pins (liquid.object) and Create Alternate Layout (layout.createAlternate), each with a dialog (ui/command-form.ts).",
-          "grade": "full"
+          "evidence": "Layout > Liquid Layout (liquid.pageRule: off, scale, recenter, object; native/formdesign-engine/src/cmd/prod.rs RULES, adapt_page), Object > Liquid Layout Options pins (liquid.object) and Create Alternate Layout (layout.createAlternate), each with a dialog (frontend/src/ui/command-form.ts). The rule listed as guide never read ruler guides: from 0.84.5 it is labelled Stretch with page, and guide-based rules are declined (docs/DECLINED.md). No Flex Layout.",
+          "grade": "partial"
         }
       },
       "id": "formdesign.r009",
@@ -575,7 +577,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -644,7 +646,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -713,7 +715,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -760,7 +762,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Threading by out-port click and frame.thread/frame.unthread in formdes-core (native/formdes-core/src/core.rs); View > Text Threads draws threads.",
+          "evidence": "Threading by out-port click and frame.thread/frame.unthread in formdesign-core (native/formdesign-core/src/core.rs); View > Text Threads draws threads.",
           "grade": "full"
         }
       },
@@ -849,7 +851,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": false,
           "id": true
@@ -919,7 +921,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -953,7 +955,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -987,7 +989,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1193,7 +1195,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1227,7 +1229,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1363,7 +1365,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1467,7 +1469,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1501,7 +1503,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1536,7 +1538,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1570,7 +1572,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -1745,7 +1747,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2020,7 +2022,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2055,7 +2057,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2137,7 +2139,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "GREP tab with InDesign codes, lookaround and $1 backreferences (features/find.ts, native/formdes-core/src/find.rs); find_change MCP tool.",
+          "evidence": "GREP tab with InDesign codes, lookaround and $1 backreferences (features/find.ts, native/formdesign-core/src/find.rs); find_change MCP tool.",
           "grade": "full"
         }
       },
@@ -2331,7 +2333,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2607,7 +2609,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2620,7 +2622,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Place .xlsx (first sheet) or .csv inserts a table sized to the frame column (formdes-interchange text.rs xlsx, csv_rows, table_of).",
+          "evidence": "Place .xlsx (first sheet) or .csv inserts a table sized to the frame column (formdesign-interchange text.rs xlsx, csv_rows, table_of).",
           "grade": "full"
         }
       },
@@ -2677,7 +2679,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": false,
           "id": true
@@ -2711,7 +2713,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2846,7 +2848,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -2928,7 +2930,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Edit > Edit Original and the Links panel open a placed file in the system's app and update the link when it is saved (0.25.2); no pixel editing inside FormDesign.",
+          "evidence": "Object > Image > Edit Image (crop, quarter turns, flips, exposure, contrast, saturation, temperature, levels; frontend/src/features/image-edit.ts over image.edit, 0.70.0), Retouch Image (healing, clone and red-eye brushes; features/image-retouch.ts over image.retouch, native/formdesign-render retouch.rs, 0.71.0) and live Adjustments with a curve editor (features/image-adjust.ts over image.adjust, 0.76.0), all in native/formdesign-engine/src/cmd/imaging.rs; edited copies are written beside the original and relinked. Narrower than both references: no background removal (InDesign) and no painting, selection or erase tools (Affinity's Pixel studio).",
           "grade": "partial"
         }
       },
@@ -2984,7 +2986,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3052,7 +3054,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3086,7 +3088,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3155,7 +3157,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3325,7 +3327,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3373,7 +3375,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Separations panel previews plates and ink limit; View > Overprint Preview multiplies overprinting fills and strokes on the canvas (formdes-render scene.rs overprint).",
+          "evidence": "Separations panel previews plates and ink limit; View > Overprint Preview multiplies overprinting fills and strokes on the canvas (formdesign-render scene.rs overprint).",
           "grade": "full"
         }
       },
@@ -3393,7 +3395,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": false,
           "id": true
@@ -3495,7 +3497,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3597,7 +3599,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3664,7 +3666,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3698,7 +3700,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -3732,7 +3734,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": false,
           "id": true
@@ -3766,7 +3768,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": false,
           "id": true
@@ -3934,7 +3936,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -4051,7 +4053,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Export dialog Tagged PDF: structure tree with headings from style names, paragraphs and figures with alt text; PDF/UA-1 validates (formdes-render pdf.rs TagTree).",
+          "evidence": "Export dialog Tagged PDF: structure tree with headings from style names, paragraphs and figures with alt text; PDF/UA-1 validates (formdesign-render pdf.rs TagTree).",
           "grade": "full"
         }
       },
@@ -4072,7 +4074,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -4141,7 +4143,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -4209,7 +4211,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -4243,7 +4245,7 @@
       "dist": false,
       "extra": {
         "corr": [
-          "The first comparison graded Package full; fonts are listed in its report but not copied."
+          "The first comparison graded Package full while fonts were listed in its report but not copied; 0.23.0 copies them."
         ],
         "mvm": false,
         "refs": {
@@ -4392,7 +4394,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Every save keeps a version and File > Save a Version adds a comment; File > Version History lists versions with a page 1 thumbnail to restore or open a copy (0.25.2). Versions are local, not cloud documents.",
+          "evidence": "Every save keeps a version and File > Save a Version adds a comment; File > Version History lists versions with a page 1 thumbnail to restore or open a copy (frontend/src/features/document/versions.ts, 0.25.2). Versions stay in the local data folder: no cloud documents or sync.",
           "grade": "partial"
         }
       },
@@ -4414,7 +4416,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": true,
           "id": true
@@ -4498,7 +4500,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "MCP run_commands runs any of the 311 engine commands as one undoable batch with find_commands to look them up; Script Label (object.label); FormDesign CLI (backend/app/cli.py). From 0.21.0, ./formdes cmd runs any engine command on the document the window has open, from the Terminal panel or any shell, and ./formdes tool calls any MCP tool.",
+          "evidence": "MCP run_commands runs any of the 394 engine commands as one undoable batch, with find_commands, list_commands and run_command over one command catalogue (0.27.0, /api/commands); Script Label (object.label); Window > Actions records and plays back a series of changes; FormDesign CLI (backend/app/cli.py): ./formdesign cmd runs any engine command on the document the window has open, ./formdesign tool calls any MCP tool and ./formdesign cli list|describe|run reaches the catalogue.",
           "grade": "full"
         }
       },
@@ -4533,7 +4535,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Plug-ins (0.25.4): sandboxed iframes with declared permissions checked by the window and again by the engine (client plugin:<id> under Agent Connect), panels, menu items and commands; Window > Plug-ins installs from a catalogue URL with sha256 checks or from a file. Only two first-party examples; no hosted public store.",
+          "evidence": "Plug-ins (0.25.4): sandboxed iframes with declared permissions checked by the window and again by the engine (frontend/src/features/plugins.ts, backend/app/services/plugins.py), panels, menu items and commands; Window > Plug-ins installs from an https catalogue with sha256 checks or from a file. The bundled catalogue (plugins/catalogue.json) holds two first-party examples, Word Count and Lorem Fill; no hosted public store.",
           "grade": "partial"
         }
       },
@@ -4671,7 +4673,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Make panel (features/make) turns dropped files and a brief into a filled template in one step; also ./formdes make (cli.py cmd_make) and MCP intake plus make_layout.",
+          "evidence": "Make panel (features/make) turns dropped files and a brief into a filled template in one step; also ./formdesign make (cli.py cmd_make) and MCP intake plus make_layout.",
           "grade": "full"
         }
       },
@@ -4737,7 +4739,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "HTTP MCP at /mcp (routers/mcp.py, 29 tools, local-origin check) and stdio via ./formdes mcp (setup/mcp_stdio.py); configs in .mcp.json, .cursor/mcp.json and .codex.",
+          "evidence": "HTTP MCP at /mcp (backend/app/routers/mcp.py, 38 tools, local-origin check) and stdio via ./formdesign mcp (setup/mcp_stdio.py); configs in .mcp.json, .cursor/mcp.json and .codex.",
           "grade": "full"
         }
       },
@@ -4755,7 +4757,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": false,
+        "mvm": true,
         "refs": {
           "af": false,
           "id": false
@@ -4768,8 +4770,8 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Agent edits reach the open window live over /ws changed events (engine/core.py _notify); run_commands is one undo step, but separate tool calls are separate steps.",
-          "grade": "partial"
+          "evidence": "Agent edits reach the open window live over /ws changed events (backend/app/engine/core.py), and from 0.73.0 everything an agent changes while answering one request is one Undo Agent Turn step (native/formdesign-engine/src/session.rs AGENT_TURN, backend/app/services/agents.py end_turns); a turn ends on the person's next prompt (POST /api/agents/turn from the repo's hook), an assistant message or two idle minutes.",
+          "grade": "full"
         }
       },
       "id": "formdesign.r136",
@@ -4817,7 +4819,7 @@
       "dist": false,
       "extra": {
         "corr": [],
-        "mvm": true,
+        "mvm": false,
         "refs": {
           "af": false,
           "id": false
@@ -4861,7 +4863,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": ".claude/skills (formdes-harness, formdes-skillset, formdes-template-creator) and .agents/skills, set up for Claude Code, Codex and Cursor by ./formdes agents install (setup/agents.py).",
+          "evidence": ".claude/skills (formdesign-harness, formdesign-skillset, formdesign-template-creator) and .agents/skills, set up for Claude Code, Codex and Cursor by ./formdesign agents install (setup/agents.py).",
           "grade": "full"
         }
       },
@@ -4892,7 +4894,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "./formdes make FILES --brief ... --out x.pdf and ./formdes export (backend/app/cli.py cmd_make, cmd_export) start the core and build without the window.",
+          "evidence": "./formdesign make FILES --brief ... --out x.pdf and ./formdesign export (backend/app/cli.py cmd_make, cmd_export) start the core and build without the window.",
           "grade": "full"
         }
       },
@@ -4923,7 +4925,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Window > Terminal (frontend/src/features/terminal.ts over backend/app/services/pty.py and routers/terminal.py, 0.21.0): real PTY sessions in a panel that docks like any other; Shell, Claude Code, Codex and Cursor CLI presets start in the FormDesign folder, where .mcp.json, .codex/config.toml and .cursor/mcp.json connect them to the engine; ./formdes cmd and ./formdes tool reach every engine command and MCP tool on the open document; loopback only, Origin checked, per-launch token. Verified: a command typed in the panel added a page that the Pages panel showed at once.",
+          "evidence": "The Claude dock under the canvas (frontend/src/features/terminal.ts over backend/app/services/pty.py and routers/terminal.py; dock from 0.78.0): real PTY tabs for Shell, Claude Code, Codex and Cursor CLI presets beside the Chat, Show Terminal (Mod+J) and Claude Code (Shift+Mod+J); they start where .mcp.json, .codex/config.toml and .cursor/mcp.json connect them to the engine; ./formdesign cmd and ./formdesign tool reach every engine command and MCP tool on the open document; loopback only, Origin checked, per-launch token; outside agents cannot open or type into the dock.",
           "grade": "full"
         }
       },
@@ -4954,7 +4956,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Tauri 2 bundle (src-tauri/tauri.conf.json, targets all) built for macos-arm64 and windows-x64 in .github/workflows/desktop.yml; code signing only when secrets are set.",
+          "evidence": "Tauri 2 bundle (src-tauri/tauri.conf.json, targets all) built from the repository root by ./build_app on macOS and build_app.bat on Windows (0.26.0); release builds moved out of this repository in 0.84.1 and .github/workflows/ci.yml runs checks only.",
           "grade": "full"
         }
       },
@@ -4990,7 +4992,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "linux-x64 job in .github/workflows/desktop.yml with webkit2gtk; Tauri bundle targets all (deb, rpm, AppImage).",
+          "evidence": "./build_app builds the Linux .deb (--install installs it with apt; FORMDESIGN_BUNDLES picks others) on webkit2gtk; the Tauri bundle targets all (deb, rpm, AppImage).",
           "grade": "full"
         }
       },
@@ -5021,7 +5023,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "The engine serves the built window at 127.0.0.1:8196 (main.py spa, ./formdes serve) for an ordinary browser, but only against a local engine; no hosted service.",
+          "evidence": "The engine serves the built window at 127.0.0.1:8196 (main.py spa, ./formdesign serve) for an ordinary browser, but only against a local engine; no hosted service.",
           "grade": "partial"
         }
       },
@@ -5079,13 +5081,13 @@
     "h1": "FormDesign and DesignCraft, measured against InDesign and Affinity",
     "rows": [
       {
-        "full": 128,
+        "full": 127,
         "key": "m",
         "n": 133,
         "name": "FormDesign",
         "none": 1,
-        "partial": 4,
-        "pts": 130.0
+        "partial": 5,
+        "pts": 129.5
       },
       {
         "full": 83,
@@ -5102,14 +5104,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Every build cell on this page was traced in code: the command, the interface that reaches it, and the composition, render or export path that applies it. FormDesign was read at 0.19.0 and its menus and dialogs exercised against the shipped core; DesignCraft was read from its source at f17397c. The two references come from each vendor's own documentation, read on October 10, 2026, with independent reviews where they exist, and every reference cell is tiered by provenance. Wikis, forums, AI summaries and sponsored pages were not used. Stars, downloads and user counts play no part in any grade.",
+      "text": "Every build cell on this page was traced in code: the command, the interface that reaches it, and the composition, render or export path that applies it. FormDesign was read at 0.19.0 with its menus and dialogs exercised against the shipped core, re-traced release by release to 0.25.4, and re-graded at 0.84.5 by reading the code at HEAD; DesignCraft was read from its source at f17397c. The two references come from each vendor's own documentation, read on October 10, 2026, with independent reviews where they exist, and every reference cell is tiered by provenance. Wikis, forums, AI summaries and sponsored pages were not used. Stars, downloads and user counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.25.4, 12 October 2026 (graded rows traced at 0.19.0), Apache-2.0, a TypeScript window over a Python engine and a Rust core in a Tauri 2 shell, macOS, Windows and Linux, with an MCP server for outside agents, on its own Rust layout engine of 311 commands",
+          "body": "v0.84.5, 23 October 2026 (commit 2c07022, re-graded in code from the 0.25.4 grading), Apache-2.0, a TypeScript window over a Python engine and a Rust core in a Tauri 2 shell, macOS, Windows and Linux, with an MCP server for outside agents, on its own Rust layout engine of 394 commands",
           "heading": "FormDesign"
         },
         {
@@ -5132,11 +5134,11 @@
           "heading": "The baseline: two references, 133 capabilities"
         },
         {
-          "body": "Of the 133 capabilities the references document, FormDesign is full on 91, partial on 26 and has nothing for 16. It runs on its own engine of 311 commands, and every command that takes parameters opens a dialog built from its signature. It is the only build that goes from a pile of files to a finished layout in one step, with live agent edits, websites and Publish Online. Its remaining gaps are mostly output: no PDF/X, and PDF export writes no form fields, media or page transitions.",
+          "body": "Of the 133 capabilities the references document, FormDesign is full on 127, partial on 5 and has nothing for 1. It runs on its own engine of 394 commands, and every command that takes parameters opens a dialog built from its signature. It is the only build that goes from a pile of files to a finished layout in one step, with live agent edits undone a turn at a time, websites and Publish Online. Its remaining gaps are mostly at the edges: no .indd reader, legacy layout formats only through an installed LibreOffice, pixel editing narrower than either reference, local rather than cloud versions, no public plug-in store, and liquid layout without a guide-based rule.",
           "heading": "FormDesign: its own engine, with a dialog for every command"
         },
         {
-          "body": "On the 133 scored rows it scores 74 percent to FormDesign's 78. It still leads on 18 rows: editors for nested and GREP styles, gradients and table styles, graphic cells, placed PDF layers, PDF/X and interactive PDF with forms and media. Several of its stored settings are never composed (drop caps, frame auto-size, balanced and split columns, next style), autocorrect does nothing, two frames cannot be threaded by hand, and print needs lpr.",
+          "body": "On the 133 scored rows it scores 74 percent to FormDesign's 97. It leads on one row, liquid layout, where FormDesign's guide rule turned out not to read guides. Several of its stored settings are never composed (drop caps, frame auto-size, balanced and split columns, next style), autocorrect does nothing, two frames cannot be threaded by hand, and print needs lpr.",
           "heading": "DesignCraft: the closest open rival"
         }
       ],
@@ -5146,7 +5148,7 @@
     {
       "id": "overview-3",
       "shape": "text",
-      "text": "On what each can do, FormDesign covers 98 percent of the baseline traced here and DesignCraft 74 percent, over 133 scored rows. FormDesign has no version at all of 16 of them; DesignCraft has none of 19. Neither has open native .indd files, open other layout formats (quarkxpress, pagemaker, publisher), activate fonts from a cloud library, autocorrect, edit the pixels of a placed image in place, mixed inks, animation and timing, share for review with comments in a browser, import pdf comments back into the layout, cloud documents with version history, plug-in or add-on marketplace, generate or extend images with ai, built-in ai assistant or edit pdf text and pictures in place. No build reaches parity with either reference; FormDesign comes nearest against Affinity, at 84 percent, and is now ahead of DesignCraft against both.",
+      "text": "On what each can do, FormDesign covers 97 percent of the baseline traced here and DesignCraft 74 percent, over 133 scored rows. FormDesign has no version at all of 1 of them; DesignCraft has none of 19. Neither has open native .indd files, and neither has in full open other layout formats (QuarkXPress, PageMaker, Publisher), edit the pixels of a placed image in place, cloud documents with version history or a plug-in or add-on marketplace. No build reaches parity with either reference; FormDesign comes nearest against Affinity, at 98 percent, and is ahead of DesignCraft against both.",
       "title": "About this comparison"
     },
     {
@@ -5158,6 +5160,22 @@
     {
       "id": "releases-1",
       "items": [
+        {
+          "body": "The Liquid Layout rule called Guide is relabelled Stretch with page, because it never read ruler guides, and guide-based rules are declined. Re-graded in code at this release: liquid, flex or alternate layouts moves from full to partial. FormDesign moves from 130 to 129.5 of 133.",
+          "heading": "0.84.5"
+        },
+        {
+          "body": "One name everywhere: the command, crates, skills, MCP server and settings become FormDesign, with settings and data moved over on first start. Release builds leave this repository and CI runs checks only; PDF/X export in the desktop app finds its output profile again; Slovak hyphenation patterns are left out for their licence. No graded row moved.",
+          "heading": "0.80.0 to 0.84.4"
+        },
+        {
+          "body": "Edit Image, Retouch Image (healing, clone, red-eye) and live Adjustments on placed pictures; Insert Pages from Document; DXF drawings open as shapes; one Undo per agent turn; the Claude dock under the canvas; Window > Appearance; .qxd and .qxp checked for their format version. The pixel-editing row gains in-app tools but stays partial; one row FormDesign adds (not scored), agent edits undone per turn, moves from partial to full.",
+          "heading": "0.68.0 to 0.79.0"
+        },
+        {
+          "body": "Claude Code inside the window; one command catalogue for the engine and window; 26 interface languages; a vector drawing set (all ten Pathfinder operations, live corners, Offset Path, Shape Builder, blends, width profiles, live effects and warps, brushes, symbols, Image Trace, Live Paint, masks, freeform gradients, gradient meshes and artboards); footnotes across columns and run-in, table rows split across frames, stacked character styles. No graded row moved: these deepen rows already full.",
+          "heading": "0.26.0 to 0.67.0"
+        },
         {
           "body": "Phase 5 closes with the opt-in native desktop canvas. Parity batch seven: cloud fonts and editing PDFs in place close; plug-ins and other layout formats move from none to partial. FormDesign moves from 127 to 130 of 133.",
           "heading": "0.25.4"
@@ -5209,19 +5227,19 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "The first FormDesign comparison scored 53 coarse rows against InDesign, with Affinity as a third build. A second trace read FormDesign 0.12.0 and made Affinity a reference. This page re-traces FormDesign at 0.19.0. The marks below moved.",
-      "title": "What verification changed"
+      "text": "This page was graded at FormDesign 0.25.4 (commit b8cad5d, 12 October 2026). It is re-graded here at 0.84.5 (commit 2c07022, 23 October 2026): every row was checked against the code at HEAD, the changelog and git log of the 288 commits between the two were read for what landed, and Full rows were confirmed still present. The marks and facts below moved; reference and DesignCraft cells were not re-read.",
+      "title": "What changed since v0.25.4"
     },
     {
       "id": "parity",
       "shape": "text",
-      "text": "Full means implemented and wired from the interface through to composition, rendering or export. Partial means present but narrower than the references', or reachable only through a raw parameters box, MCP run_commands or a CLI with no window control. None means nothing was found. File names are where each trace ended. The four platform rows and the 7 rows no reference documents (FormDesign's one-step intake and the agent rows) are shown but not scored.",
+      "text": "Full means implemented and wired from the interface through to composition, rendering or export. Partial means present but narrower than the references', or reachable only through a raw parameters box, MCP run_commands or a CLI with no window control. None means nothing was found. File names are where each trace ended. The four platform rows and the 8 rows no reference documents (FormDesign's one-step intake and the agent rows) are shown but not scored.",
       "title": "Parity with the two references, line by line"
     },
     {
       "id": "exceeds",
       "shape": "text",
-      "text": "On the scored rows FormDesign is full where DesignCraft is not on 25 capabilities. DesignCraft is ahead of FormDesign on 18 rows, chiefly settings FormDesign's dialogs still take as JSON (nested and GREP styles, gradients, table styles) and PDF output FormDesign's writer does not produce (PDF/X, form fields, media).",
+      "text": "On the scored rows FormDesign is full where DesignCraft is not on 45 capabilities. DesignCraft is ahead of FormDesign on 1 row, liquid layout, where its Liquid Layout panel drives a rule FormDesign declines.",
       "title": "Where the builds part ways"
     },
     {
@@ -5266,14 +5284,14 @@
           "meta": "Did not hold"
         },
         {
-          "body": "Package writes the document, Links, an IDML copy, an optional PDF and a report; fonts appear in the report but are not copied.",
-          "heading": "FormDesign: Package collects fonts",
-          "meta": "Partly held"
+          "body": "Earlier builds and this page's 0.25.4 grading listed guide among the Liquid Layout page rules. The engine's guide rule never read ruler guides: it stretches every object on both axes with the page (native/formdesign-engine/src/cmd/prod.rs adapt_page). 0.84.5 relabels it Stretch with page and records guide-based rules as declined (docs/DECLINED.md).",
+          "heading": "FormDesign: a guide-based Liquid Layout rule",
+          "meta": "Did not hold"
         },
         {
-          "body": "The 0.18.0 Export dialog offered PDF/X-4, but the PDF writer cannot produce PDF/X and wrote a plain PDF with a warning. 0.19.0 removes the choice; PDF/A-2a, 2b and PDF/UA-1 validate.",
-          "heading": "FormDesign: PDF/X-4 export",
-          "meta": "Did not hold"
+          "body": "The 0.74.0 changelog and the README move this row to full on the strength of Edit Image, Retouch Image and Adjustments. They are real and reach PDF, but they are narrower than both references here: no background removal and no painting, selection or erase tools, so the row stays partial.",
+          "heading": "FormDesign: editing a placed image's pixels is full",
+          "meta": "Partly held"
         },
         {
           "body": "ROADMAP lists Preferences > Autocorrect with a word list applied as you type. The list is stored and edited (engine lib.rs Prefs.autocorrect_list, ui-egui dialogs.rs) but no typing path reads it, so nothing is corrected.",
@@ -5318,74 +5336,29 @@
       "id": "photoshop",
       "items": [
         {
-          "body": "Documented by InDesign, Affinity. Affinity added one-way INDD import in Sept 2026, still under development; its help recommends IDML for reliable results.",
+          "body": "Documented by InDesign, Affinity. Affinity added one-way INDD import in Sept 2026, still under development; its help recommends IDML for reliable results. Neither build has a version.",
           "heading": "Open native .indd files",
           "meta": "Sources: ID-OPEN, AF-INDD, AF-BLOG-SEP"
         },
         {
-          "body": "Documented by InDesign, Affinity. InDesign converts QuarkXPress files. Affinity imports Microsoft Publisher .pub (with losses) and FreeHand, not QuarkXPress or PageMaker.",
+          "body": "Documented by InDesign, Affinity. InDesign converts QuarkXPress files. Affinity imports Microsoft Publisher .pub (with losses) and FreeHand, not QuarkXPress or PageMaker. FormDesign has a partial version; DesignCraft has none.",
           "heading": "Open other layout formats (QuarkXPress, PageMaker, Publisher)",
           "meta": "Sources: ID-QUARK, AF-PUB, AF-FORMATS"
         },
         {
-          "body": "Documented by InDesign, Affinity. Affinity uses Canva Brand Kit fonts with a paid Canva plan, no general cloud font library. TechRadar notes Adobe Fonts do not carry over.",
-          "heading": "Activate fonts from a cloud library",
-          "meta": "Sources: ID-FONTS, AF-BRAND, REV-TR-AFF"
-        },
-        {
-          "body": "Documented by InDesign, Affinity.",
-          "heading": "Autocorrect",
-          "meta": "Sources: ID-AUTOCORR, AF-AUTOCORR"
-        },
-        {
-          "body": "Documented by InDesign, Affinity. InDesign: Adobe Express quick edits such as background removal; Affinity: full pixel tools in the Pixel studio.",
+          "body": "Documented by InDesign, Affinity. InDesign: Adobe Express quick edits such as background removal; Affinity: full pixel tools in the Pixel studio. FormDesign has a partial version; DesignCraft has none.",
           "heading": "Edit the pixels of a placed image in place",
           "meta": "Sources: ID-EXPRESSIMG, AF-PHOTO, AF-LAYOUT"
         },
         {
-          "body": "Documented by InDesign.",
-          "heading": "Mixed inks",
-          "meta": "Sources: ID-MIXED"
-        },
-        {
-          "body": "Documented by InDesign.",
-          "heading": "Animation and timing",
-          "meta": "Sources: ID-ANIM"
-        },
-        {
-          "body": "Documented by InDesign. Affinity exports to Canva for live collaboration there, not browser review of the Affinity file.",
-          "heading": "Share for review with comments in a browser",
-          "meta": "Sources: ID-SFR"
-        },
-        {
-          "body": "Documented by InDesign.",
-          "heading": "Import PDF comments back into the layout",
-          "meta": "Sources: ID-PDFCOMM"
-        },
-        {
-          "body": "Documented by InDesign.",
+          "body": "Documented by InDesign. FormDesign has a partial version; DesignCraft has none.",
           "heading": "Cloud documents with version history",
           "meta": "Sources: ID-CLOUD, ID-VERSIONS, REV-TR-ID"
         },
         {
-          "body": "Documented by InDesign. Affinity add-ons are content packs, not plug-ins.",
+          "body": "Documented by InDesign. Affinity add-ons are content packs, not plug-ins. FormDesign has a partial version; DesignCraft has none.",
           "heading": "Plug-in or add-on marketplace",
           "meta": "Sources: ID-ADDONS, AF-ADDONS"
-        },
-        {
-          "body": "Documented by InDesign, Affinity. Affinity needs a Canva premium plan.",
-          "heading": "Generate or extend images with AI",
-          "meta": "Sources: ID-GENIMG, ID-EXTEND, AF-CANVAAI"
-        },
-        {
-          "body": "Documented by InDesign. Affinity has no in-app assistant; its AI Connector for Claude writes scripts from plain language.",
-          "heading": "Built-in AI assistant",
-          "meta": "Sources: ID-AIASSIST"
-        },
-        {
-          "body": "Documented by InDesign, Affinity. InDesign converts the PDF to an editable InDesign document; Affinity opens it for editing and saves a new PDF, not in place.",
-          "heading": "Edit PDF text and pictures in place",
-          "meta": "Sources: ID-CONVPDF, REV-TR-ID, AF-PDFIMP"
         }
       ],
       "shape": "cards",
@@ -5394,7 +5367,7 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormDesign 0.19.0 against InDesign and Affinity, and DesignCraft at f17397c. High means a gap two or more references document and FormDesign has nothing for, or one that stops FormDesign standing in for a rival; medium, a capability someone would look for within a week; low, polish. Open items name where in the tree they start when FormDesign has a partial version.",
+      "text": "Scored for FormDesign 0.84.5 against InDesign and Affinity, and DesignCraft at f17397c. High means a gap two or more references document and FormDesign has nothing for, or one that stops FormDesign standing in for a rival; medium, a capability someone would look for within a week; low, polish. Open items name where in the tree they start when FormDesign has a partial version.",
       "title": "Where FormDesign can improve"
     },
     {
@@ -5799,6 +5772,36 @@
           "body": "Closed in 0.25.4: File > Open a PDF as a layout (0.25.4): pages at their size, text as frames with mapped fonts, sizes, colours and alignment, pictures and simple shapes placed, anything else kept in a locked backdrop layer, with a fidelity report; then text and pictures edit in place. Rotated text, curves and gradients stay in the backdrop.",
           "heading": "Edit PDF text and pictures in place",
           "meta": "Closed"
+        },
+        {
+          "body": "Closed in 0.25.2: the Export dialog writes PDF/X-1a:2001, PDF/X-3:2002 and PDF/X-4 with an output intent, trim and bleed boxes; 0.84.4 restores the output profile in the desktop app.",
+          "heading": "Write PDF/X",
+          "meta": "Closed"
+        },
+        {
+          "body": "Closed in 0.25.2: interactive PDF writes AcroForm fields, video and audio as Screen annotations and each page's transition.",
+          "heading": "Write form fields, media and page transitions into PDF",
+          "meta": "Closed"
+        },
+        {
+          "body": "Closed in 0.23.0: Package copies every font the document uses into Document fonts/, leaving out and naming faces whose licence restricts embedding.",
+          "heading": "Copy fonts into Package",
+          "meta": "Closed"
+        },
+        {
+          "body": "Closed in 0.22.0: Window > Agent Connect names each agent, sets a policy per agent (Allow all, Ask for risky steps, Deny) and asks before steps Undo cannot take back.",
+          "heading": "Ask before an agent session",
+          "meta": "Closed"
+        },
+        {
+          "body": "Closed in 0.73.0: everything an agent changes while answering one request is one Undo Agent Turn step (native/formdesign-engine/src/session.rs, backend/app/services/agents.py).",
+          "heading": "Group an agent turn into one undo step",
+          "meta": "Closed"
+        },
+        {
+          "body": "Closed in 0.23.0 and 0.25.3: nested and GREP styles, paragraph rules and shading and gradient stops have row editors (features/attr-editors.ts, features/colour-tools.ts), and table and cell style options are forms (features/table-styles.ts). Commands with no dedicated editor keep a Parameters as JSON section.",
+          "heading": "Replace the JSON boxes with editors",
+          "meta": "Closed"
         }
       ],
       "shape": "list",
@@ -5808,34 +5811,24 @@
       "id": "improve-imp-ch",
       "items": [
         {
-          "body": "The PDF writer produces PDF/A-2a, 2b and PDF/UA-1 but not PDF/X, so a printer that requires PDF/X-1a or X-4 gets a plain PDF. PDF/X needs an output intent and trim and bleed boxes from the writer.",
-          "heading": "Write PDF/X",
-          "meta": "High · native/formdes-render/src/pdf.rs; native/formdes-engine/src/cmd/file.rs"
+          "body": ".qxd and .qxp are checked for their signature and handed to LibreOffice's libqxp, but no real QuarkXPress 3.1 to 4.1 file has been opened through the route, so the row cannot close.",
+          "heading": "Confirm QuarkXPress import on a real file",
+          "meta": "High · backend/app/services/layoutimport.py import_soffice, qxp_signature"
         },
         {
-          "body": "Buttons export as links, but form fields, video and audio and page transitions set in the Interactive panel do not reach the PDF; three rows that were full on DesignCraft's writer are partial.",
-          "heading": "Write form fields, media and page transitions into PDF",
-          "meta": "Medium · native/formdes-render/src/pdf.rs"
+          "body": ".pub, .pmd, .p65, .qxd and .qxp open only when the user has installed LibreOffice; without it Open stops with an error.",
+          "heading": "Remove the LibreOffice prerequisite for legacy layouts",
+          "meta": "Medium · backend/app/services/layoutimport.py soffice"
         },
         {
-          "body": "Package lists fonts in its report but does not copy them, so a packaged job is not self-contained.",
-          "heading": "Copy fonts into Package",
-          "meta": "Medium · native/formdes-engine/src/cmd/file.rs package"
+          "body": "PDF/X-1a, X-3 and X-4 are written with output intents and boxes but have not been checked with an independent validator.",
+          "heading": "Validate PDF/X output",
+          "meta": "Medium · native/formdesign-render/src/pdf.rs; native/formdesign-engine/src/cmd/file.rs"
         },
         {
-          "body": "The agent switch turns MCP on or off for every client; there is no per-session consent prompt.",
-          "heading": "Ask before an agent session",
-          "meta": "Medium · backend/app/routers/mcp.py"
-        },
-        {
-          "body": "set_slots and make_layout leave several undo steps; one agent turn should undo as one.",
-          "heading": "Group an agent turn into one undo step",
-          "meta": "Medium · backend/app/engine/core.py"
-        },
-        {
-          "body": "Nested styles, GREP styles, paragraph rules and shading, gradient stops and table and cell style attributes are entered as JSON in their dialogs.",
-          "heading": "Replace the JSON boxes with editors",
-          "meta": "Low · frontend/src/ui/command-form.ts; frontend/src/features/text-options.ts"
+          "body": "View > Renderer > Native (opt-in since 0.25.4) builds and starts on Linux; its on-screen output is still unconfirmed on a real desktop.",
+          "heading": "Confirm the native canvas renderer on a desktop",
+          "meta": "Low · native/formdesign-gpu; frontend/src/features/renderer.ts"
         }
       ],
       "shape": "list",
@@ -5845,29 +5838,34 @@
       "id": "improve-imp-ref",
       "items": [
         {
-          "body": "In InDesign, Affinity. FormDesign has nothing: No .indd reader in FormDesign or its engine; Open accepts .fdes, .fdoc and .idml (backend engine/documents.py, engine cmd/file.rs file.open).",
+          "body": "In InDesign, Affinity. FormDesign has nothing: .indd, .indt, .indb and .inx open a dialog that explains the IDML route (frontend/src/ui/open-layout.ts inddDialog); the format has no public reader.",
           "heading": "Open native .indd files",
           "meta": "High"
         },
         {
-          "body": "In InDesign, Affinity. FormDesign has nothing: Searched frontend, backend and engine for QuarkXPress, PageMaker and Publisher readers (qxp, pmd, pub): none.",
+          "body": "In InDesign, Affinity. FormDesign is partial: .pub and .pmd open as editable layouts through LibreOffice; .qxd and .qxp are wired for format versions 3.1 to 4.1 but unconfirmed, and every route needs LibreOffice installed.",
           "heading": "Open other layout formats (QuarkXPress, PageMaker, Publisher)",
-          "meta": "High"
+          "meta": "High · backend/app/services/layoutimport.py"
         },
         {
-          "body": "In InDesign, Affinity. FormDesign has nothing: No edit-original or pixel editing path in FormDesign or the engine commands.",
+          "body": "In InDesign, Affinity. FormDesign is partial: Edit Image, Retouch Image (healing, clone, red-eye) and live Adjustments edit a copy of a placed picture, but there is no background removal and no painting, selection or erase tool.",
           "heading": "Edit the pixels of a placed image in place",
-          "meta": "High"
+          "meta": "Medium · native/formdesign-engine/src/cmd/imaging.rs; frontend/src/features/image-retouch.ts"
         },
         {
-          "body": "In InDesign. FormDesign has nothing: No cloud documents or version history; only crash-recovery autosave (engine/documents.py _autosave_loop, file.recovery.save).",
+          "body": "In InDesign. FormDesign is partial: scale, recenter and object rules, pins and alternate layouts work, but there is no guide-based rule (declined for patent risk in 0.84.5) and no Flex Layout.",
+          "heading": "Liquid, flex or alternate layouts for other page sizes",
+          "meta": "Medium · native/formdesign-engine/src/cmd/prod.rs adapt_page"
+        },
+        {
+          "body": "In InDesign. FormDesign is partial: Save a Version and Version History keep versions in the local data folder; there are no cloud documents or sync.",
           "heading": "Cloud documents with version history",
-          "meta": "Medium"
+          "meta": "Medium · frontend/src/features/document/versions.ts"
         },
         {
-          "body": "In InDesign. FormDesign has nothing: No plug-in or add-on system or marketplace in frontend/src or backend/app; searched plugin, extension, marketplace.",
+          "body": "In InDesign. FormDesign is partial: sandboxed plug-ins install from an https catalogue or a file, but the bundled catalogue holds two first-party examples and there is no hosted public store.",
           "heading": "Plug-in or add-on marketplace",
-          "meta": "Medium"
+          "meta": "Low · backend/app/services/plugins.py; plugins/catalogue.json"
         }
       ],
       "shape": "list",
@@ -5877,94 +5875,9 @@
       "id": "improve-imp-c",
       "items": [
         {
-          "body": "DesignCraft is full: Table > Convert Cell Type > Graphic Cell (app.graphicCell, table.placeGraphic) with images clipped to the cell on screen and in PDF. FormDesign is none: No graphic cells: a cell holds text only and nothing places an image into a cell (engine table commands).",
-          "heading": "Graphics inside cells",
-          "meta": "High"
-        },
-        {
-          "body": "DesignCraft is partial: Object Layer Options shows/hides optional-content layers of placed PDFs (object.layerOptions, render pdf_layers.rs); PSD files place as a flat composite only. FormDesign is none: No layer visibility for placed PDFs or PSDs; they place as one composite.",
-          "heading": "Placed PSD and PDF layer visibility",
-          "meta": "High"
-        },
-        {
-          "body": "DesignCraft is full: Place and Place with Import Options (ui-egui menus.rs) over file.place for .docx, .rtf, .txt with styleMap and conflict handling (engine cmd/place_text.rs, designcraft-textimport). FormDesign is partial: Place takes .docx, .rtf, .txt, .md, .csv and .xlsx (file.place); Word styles come in by name, but no Import Options dialog maps them to document styles.",
-          "heading": "Place Word (.docx), RTF and plain text with style mapping",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Variable font named instances and axis sliders in the Character panel (ui-egui properties.rs variable_font_axes; fonts fontdb.rs variations); embedded in PDF. FormDesign is partial: Character panel style menu lists the font's named faces; variable font axes are not exposed.",
-          "heading": "Variable fonts",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Underline and Strikethrough Options (weight, offset, colour) in the Character panel (ui-egui properties.rs) over type.char; drawn in render text.rs and pdf text.rs. FormDesign is partial: Underline and strikethrough toggles in the Character panel and Character Options; no weight, offset or colour options.",
-          "heading": "Underline and strikethrough options",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Nested styles and nested line styles edited in Paragraph Style Options (ui-egui dialogs.rs) and composed (compose lib.rs nested_styles, nested_line_styles). FormDesign is partial: Paragraph Options carries nested styles as a JSON list (type.attrs nested) and the composer applies them; no nested line styles and no row-by-row editor.",
-          "heading": "Nested and line styles",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: GREP styles section in Paragraph Style Options with pattern check (ui-egui dialogs.rs regex_ok), composed in compose lib.rs grep_styles. FormDesign is partial: Paragraph Options carries GREP styles as a JSON list (type.attrs grep) and the composer applies them; no row-by-row editor.",
-          "heading": "GREP styles",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Table and cell styles created and applied from the Table panel (ui-egui panels/table.rs) over style.table.* and style.cell.*. FormDesign is partial: Table panel creates and applies table and cell styles; Table > Table Style Options and Cell Style Options (style.table.edit, style.cell.edit) take attributes as JSON.",
-          "heading": "Table and cell styles",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Merge/unmerge, split cells, row heights, column widths, fills and strokes from the Table menu and Table panel (ui-egui panels/table.rs) over table.*. FormDesign is partial: Merge and unmerge, row height, column width, distribute columns, cell fill and inset (features/table.ts); no split cell and no per-cell stroke editing.",
-          "heading": "Merge and split cells, row and column sizes, fills and strokes",
-          "meta": "Medium · features/table.ts"
-        },
-        {
-          "body": "DesignCraft is full: Effects panel and Object > Effects: shadows, glows, bevel, satin, feathers, opacity and blend modes (engine cmd/object.rs, render fx.rs), exported to PDF. FormDesign is partial: Object > Effects > Drop Shadow and Transparency dialogs set shadow, opacity and sixteen blend modes (object.dropShadow, object.opacity); no glow or feather.",
-          "heading": "Effects: drop shadow, glow, feather, opacity, blend modes",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Swatches, Color and Gradient panels (ui-egui panels/swatches.rs) with process/spot, tints, gradients and colour groups (swatch.*). FormDesign is partial: Swatches panel creates process and spot swatches and tints; Window > Color has New Tint Swatch and New Color Group dialogs, but gradient stops are entered as JSON (swatch.createGradient).",
-          "heading": "Swatches: process and spot, tints, gradients, colour groups",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Object > Captions > Static / Live Caption (object.caption, engine cmd/captions.rs) from name, alt text, ppi and dimensions. FormDesign is partial: Object > Captions > Generate Static Caption from the file name or metadata with a paragraph style (object.caption); no live captions.",
-          "heading": "Captions from image metadata",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Buttons and Forms panel over button.set (go to page, URL) and Page Transitions panel over page.transition (pdf transitions.rs). FormDesign is partial: Interactive panel sets button actions and page transitions (button.set, page.transition); PDF export writes buttons as links but no page transitions.",
-          "heading": "Buttons, actions and page transitions",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Buttons and Forms panel over form.set: text fields, check boxes, combo/list boxes, signature fields exported as AcroForm widgets (pdf forms.rs). FormDesign is partial: Interactive panel form.set names text, check box, combo, list and signature fields, but no export writes them: PDF, EPUB and HTML draw the frames without form fields.",
-          "heading": "Design PDF form fields in the layout",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: Media panel (ui-egui panels/interactive.rs media) over media.options; video/audio embedded in interactive PDF and EPUB; no in-app playback. FormDesign is partial: Interactive panel media options (play on load, loop, controls) and Place takes video and audio; the Website export plays them, PDF, EPUB and HTML show the frame only.",
-          "heading": "Video and audio in digital documents",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: File > Export PDF over file.exportPdf (krilla, pdf export.rs, pdfx.rs) with PDF/X-4 or PDF/A-2b, bleed and crop/bleed marks (pdf marks.rs). FormDesign is partial: Export dialog bleed, crop marks and PDF/A-2b, PDF/A-2a and PDF/UA-1 (file.exportPdf standard); no PDF/X output.",
-          "heading": "PDF export with PDF/X standards, marks and bleed",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: File > Export PDF (Interactive) (app.exportInteractivePdf) with links, bookmarks, buttons, forms, media and transitions. FormDesign is partial: Export dialog Interactive mode with opening view, full screen and bookmarks; buttons export as links, but no form fields, media or transitions in the PDF.",
-          "heading": "Interactive PDF export",
-          "meta": "Medium"
-        },
-        {
-          "body": "DesignCraft is full: File > Package (app.packageDialog, file.package in engine cmd/package.rs): links folder, fonts, IDML copy, optional PDF and report. FormDesign is partial: Package dialog (document/package.ts) over file.package writes the document, Links/, an IDML copy, optional PDF and a report; fonts are listed, not copied.",
-          "heading": "Package with fonts and links",
-          "meta": "Medium · document/package.ts"
+          "body": "DesignCraft is full: Liquid Layout panel (ui-egui panels/interactive.rs liquid) drives liquid.pageRule, liquid.object and layout.createAlternate (engine cmd/liquid.rs). FormDesign is partial: no guide-based rule (declined) and no Flex Layout.",
+          "heading": "Liquid, flex or alternate layouts for other page sizes",
+          "meta": "Medium · native/formdesign-engine/src/cmd/prod.rs"
         }
       ],
       "shape": "list",
@@ -6015,13 +5928,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormDesign 0.19.0 was traced row by row across its window (frontend/src), engine and MCP server (backend/app), core (native/formdes-core) and engine crates (native/formdes-*), and its menu entries were run against the shipped core to see what each does when chosen. DesignCraft at f17397c was read in full: commands, the egui window and the composer, with its README and ROADMAP checked against the code. A capability reachable only through a raw parameters box, MCP run_commands or a CLI, with no window control, counts as partial for every build.\n\nSourcing. Each reference mark comes from the vendor's help: Adobe's InDesign help and Affinity's current help articles, all read on October 10, 2026. 11 rows are corroborated by an independent review (TechRadar, CreativePro). Vendor pages establish what a product documents, not how well it works. Wikis, forums, AI summaries and sponsored content were excluded. Features documented by a reference but missing from the row set are listed under Should be added rather than scored.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 133 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform rows and the rows no reference offers are shown but not scored, so FormDesign's agent rows do not lift its score. PDF viewing and editing moved to FormPDF, a separate app, so those rows are not scored here.",
+      "text": "Code tracing. FormDesign 0.19.0 was traced row by row across its window (frontend/src), engine and MCP server (backend/app), core (native/formdes-core) and engine crates (native/formdes-*), and its menu entries were run against the shipped core to see what each does when chosen. DesignCraft at f17397c was read in full: commands, the egui window and the composer, with its README and ROADMAP checked against the code. A capability reachable only through a raw parameters box, MCP run_commands or a CLI, with no window control, counts as partial for every build.\n\nRe-grade at 0.84.5. The grades set at 0.25.4 were re-checked against FormDesign 0.84.5 (commit 2c07022) in code only: git log and the changelog from b8cad5d to HEAD for what landed, then the implementing code and the menu entry or panel that reaches it for every Partial and None row, and for every Full row a check that its cited files, engine commands and menu ids are still present (no engine command or menu id was removed; paths moved with the FormDesign to FormDesign rename). Nothing was run in a browser or against the shipped core at this release.\n\nSourcing. Each reference mark comes from the vendor's help: Adobe's InDesign help and Affinity's current help articles, all read on October 10, 2026. 11 rows are corroborated by an independent review (TechRadar, CreativePro). Vendor pages establish what a product documents, not how well it works. Wikis, forums, AI summaries and sponsored content were excluded. Features documented by a reference but missing from the row set are listed under Should be added rather than scored.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 133 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform rows and the rows no reference offers are shown but not scored, so FormDesign's agent rows do not lift its score. PDF viewing and editing moved to FormPDF, a separate app, so those rows are not scored here.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 10, 2026 from FormDesign v0.19.0 and DesignCraft at f17397c, against InDesign and Affinity by Canva (October 2026).",
+      "text": "Compiled October 23, 2026 from FormDesign v0.84.5 (2c07022) and DesignCraft at f17397c, against InDesign and Affinity by Canva (October 2026).",
       "title": "Compiled"
     }
   ],
@@ -8367,6 +8280,6 @@
       "url": "https://www.techradar.com/pro/software-services/adobe-indesign-2024-review"
     }
   ],
-  "tested_version": "0.19.0",
+  "tested_version": "0.84.5",
   "title": "FormDesign Parity Comparison"
 }

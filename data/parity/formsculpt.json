@@ -105,7 +105,7 @@
   "legacy_id": "sculptor",
   "product": "formsculpt",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -202,7 +202,7 @@
       "feature": "Pivot and focus gestures",
       "grades": {
         "m": {
-          "evidence": "F frames the active object; a double-click (with Orbit, or Alt with any brush) pivots the orbit on the picked point without moving the eye; no first-person mode (OrbitCamera.pivotAt, the pick command).",
+          "evidence": "F frames the active object; a double-click (with Orbit, or Alt with any brush) pivots the orbit on the picked point without moving the eye; Fly navigation (Shift+F) walks first-person with W A S D, and saved views keep named cameras (OrbitCamera.pivotAt, the pick command, ui/fly.ts).",
           "grade": "full"
         },
         "s": {
@@ -475,7 +475,7 @@
       "feature": "Flatten, planar and trim",
       "grades": {
         "m": {
-          "evidence": "flatten to each dab's plane, planar to the plane of the stroke's first dab, trim only what stands above each dab's plane (inverted, fills below); no clip or polish brush (fsc-sculpt stroke.rs).",
+          "evidence": "flatten to each dab's plane, planar to the plane of the stroke's first dab, trim only what stands above each dab's plane (inverted, fills below); polish cuts to a fitted plane and keeps creases, and clay strips lay flat-edged strips; no clip brush (fsc-sculpt stroke.rs, brush.rs).",
           "grade": "full"
         },
         "s": {
@@ -885,13 +885,14 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
+        "mvm": true,
         "nst": "full"
       },
       "feature": "Quad remesh",
       "grades": {
         "m": {
-          "evidence": "quad_remesh: an even quad-dominant mesh within about 6 percent of a target count, relaxed on the original surface, written as quads in OBJ; edge flow follows grid axes rather than curvature (not field-aligned) (fsc-topo quad.rs).",
-          "grade": "partial"
+          "evidence": "field_remesh: an all-quad remesh after Instant Meshes whose smoothed four-way direction field follows curvature and hard edges (hard_angle), near a target count, with red paint finer and blue coarser (density_from_paint); watertight with no open edges on a torus, cylinder and sphere run here. quad_remesh stays as the even grid remesh (fsc-topo field.rs field_remesh; fsc-commands model_cmds.rs; Field remesh in Topology).",
+          "grade": "full"
         },
         "s": {
           "evidence": "Instant Meshes based Quad Remesh, and the paid Quad Remesher add-on [Topology, Tools].",
@@ -913,13 +914,14 @@
       "confidence": "page",
       "dist": false,
       "extra": {
+        "mvm": true,
         "nst": "full"
       },
       "feature": "Guided quad remesh",
       "grades": {
         "m": {
-          "evidence": "quad_remesh takes guides (curves as point lists, along a limb or a jaw) and turns the quad grid so its edge loops run along their mean direction while flat sides stay square; one direction for the whole object, not a field that bends with each curve or follows curvature (fsc-topo quad.rs guide_frame, quad_remesh_aligned).",
-          "grade": "partial"
+          "evidence": "field_remesh takes guides (curves on the surface, sent from the Curve stroke tool with Curve as guide): edge loops run along each curve and the field blends between the guides and the hard edges elsewhere; one guide across a sphere steered 326 vertices here. retopo_patch's skeleton template holds the field along every bone (fsc-topo field.rs field_remesh_guided, field_remesh_steered; frontend app.ts remeshGuide).",
+          "grade": "full"
         },
         "s": {
           "evidence": "Not in the manual pages fetched.",
@@ -1306,7 +1308,7 @@
       "feature": "Multi-object scene",
       "grades": {
         "m": {
-          "evidence": "Objects with ids, select, delete, duplicate, rename, merge, split, transform, hide and isolate, filed in one-level folders (set_folder, saved in projects) that can be shown, hidden or isolated together; no nested hierarchy or live instances (fsc-commands object_cmds.rs, arrange_cmds.rs).",
+          "evidence": "Objects with ids, select, delete, duplicate, rename, merge, split, transform, hide and isolate, in a nested hierarchy of objects and groups (set_parent, add_group; rows dragged to reparent or reorder, transforms carrying children, saved in projects), and live instances that follow their original's shape (instance_object, sync_instances) (fsc-commands hierarchy_cmds.rs, place_cmds.rs, object_cmds.rs).",
           "grade": "full"
         },
         "s": {
@@ -1554,7 +1556,6 @@
       "confidence": "page",
       "dist": false,
       "extra": {
-        "mvm": true,
         "nst": "full"
       },
       "feature": "Hair and fibers",
@@ -1698,7 +1699,7 @@
       "feature": "Polygon modeling set",
       "grades": {
         "m": {
-          "evidence": "Extrude and inset of masked faces, edge loop insertion, bridge between borders, face deletion, manual quads, and a chamfer or round bevel of a chosen edge run (fsc-topo region.rs, loops.rs; fsc-commands sim_cmds.rs, cut_cmds.rs); no edge slide or the full ZModeler action menu.",
+          "evidence": "ZModeler-style actions aimed at a picked point on quad meshes: insert, delete, slide, align and inset edge loops, extrude open borders and close holes, inset, extrude and delete faces, slide, split and stitch points, crease and uncrease (the ZModeler tool with a hover highlight; zmodel_edge, zmodel_face, zmodel_point), plus bridges and a chamfer or round bevel of a chosen edge run (fsc-commands zmodel_cmds.rs, cut_cmds.rs; fsc-topo zmodel.rs, loops.rs); no panel loops.",
           "grade": "full"
         },
         "s": {
@@ -1813,7 +1814,7 @@
       "feature": "Retopology",
       "grades": {
         "m": {
-          "evidence": "Automatic (quad_remesh, then multires_divide and project_detail) and manual: retopo_face lays quads a face at a time snapped onto the sculpt and joined to their neighbours (the Retopo quad tool in the window), with insert_edge_loop, delete_faces and bridge to refine the new topology (fsc-commands sim_cmds.rs, fsc-topo loops.rs). Quads are placed one at a time, not painted in strips or patches.",
+          "evidence": "Automatic (field_remesh or quad_remesh, then multires_divide and project_detail) and manual: retopo_face lays quads a face at a time snapped onto the sculpt (the Retopo quad tool), and retopo_patch lays grids, strips, eye and mouth loops, discs and whole-object sphere, head and skeleton templates (the Retopo patch tool), with insert_edge_loop, delete_faces and bridge to refine (fsc-commands sim_cmds.rs, patch_cmds.rs; fsc-topo patches.rs, templates.rs, loops.rs). No brush that paints quad strips.",
           "grade": "full"
         },
         "s": {
@@ -1841,7 +1842,7 @@
       "feature": "Automatic UVs",
       "grades": {
         "m": {
-          "evidence": "uv_unwrap in one call: charts by facing direction, each laid flat by least-squares conformal maps and packed; it reports angle distortion, a mean of about 1.01 on a sphere and torus against 1.2 for the box projection it replaced (fsc-paint uv.rs). Charts are not curvature-aware and seams cannot be placed by hand.",
+          "evidence": "uv_unwrap in one call: charts by facing direction, or disc-shaped charts grown by normal angle (seams charts), each laid flat by least-squares conformal maps and packed, with angle distortion reported; seams can also be cut by hand along a path (uv_cut) (fsc-paint uv.rs, charts.rs; fsc-commands uv_seam_cmds.rs).",
           "grade": "full"
         },
         "s": {
@@ -1869,7 +1870,7 @@
       "feature": "Manual UV editor",
       "grades": {
         "m": {
-          "evidence": "A UV section shows the layout; islands are chosen with a click, dragged, turned, scaled and packed (uv_transform, uv_pack), single UV points are dragged with Shift (or their neighbourhood with falloff, uv_move_point), and seams follow face groups painted or made automatically (fsc-paint uv.rs, fsc-commands cut_cmds.rs). No edge or face selection modes, stitch or pin-and-relax.",
+          "evidence": "A UV section shows the layout; islands are chosen, dragged, turned, scaled and packed (uv_transform, uv_pack), single UV points dragged with Shift (uv_move_point), seams cut along a path, islands sewn to a neighbour, chains straightened, UVs relaxed with pinned points, texel density evened, and islands spread over UDIM tiles (fsc-paint uv.rs; fsc-commands uv_seam_cmds.rs, uv_relax_cmds.rs, uv_straighten_cmds.rs, udim_cmds.rs). No edge or face selection modes.",
           "grade": "full"
         },
         "s": {
@@ -1949,13 +1950,14 @@
       "confidence": "page",
       "dist": false,
       "extra": {
+        "mvm": true,
         "nst": "full"
       },
       "feature": "Texture-map painting",
       "grades": {
         "m": {
-          "evidence": "Texture maps come from baking vertex paint, not from painting on the texture directly (fsc-paint bake.rs).",
-          "grade": "partial"
+          "evidence": "texture_create makes a texture blank or baked from vertex paint (256 to 4096), and the paint brush and paint_fill with target texture paint straight into it, finer than the mesh, its roughness, metalness and opacity driving lit shading per texel; Paint into texture, Make texture and an Eyedropper in the window, used by GLB export and bake_maps and saved in projects; a texture's emissive is not drawn (fsc-commands texture_cmds.rs, fsc-core texture.rs; frontend app.ts paintTexture).",
+          "grade": "full"
         },
         "s": {
           "evidence": "Textures come from imports or bakes, not painted directly [Painting].",
@@ -2176,7 +2178,7 @@
       "feature": "Production renderer",
       "grades": {
         "m": {
-          "evidence": "A CPU path tracer (get_view render path; Path render in the window): sky and sun light with soft shadows, added directional lights, depth of field from a thin lens, depth, normal and ambient occlusion passes, bounced light, glossy metal and smooth paint, painted glow as light and see-through paint, 1 to 1,024 samples (fsc-paint render.rs path_trace_with); no area or point lights and no NPR.",
+          "evidence": "A CPU path tracer (get_view render path; Path render in the window): sky and sun light with soft shadows, added directional and spot lights with colour temperature, depth of field from a thin lens, depth, normal and ambient occlusion passes, refraction through glass, a denoiser, sizes up to 4K, 1 to 1,024 samples (fsc-paint render.rs path_trace_with, denoise.rs); no area lights and no NPR.",
           "grade": "full"
         },
         "s": {
@@ -2310,7 +2312,6 @@
       "confidence": "page",
       "dist": false,
       "extra": {
-        "mvm": true,
         "nst": "full"
       },
       "feature": "Posing and rigging",
@@ -2429,7 +2430,7 @@
       "feature": "OBJ",
       "grades": {
         "m": {
-          "evidence": "Import (objects split on o and g, polygons triangulated) and export from the panel and import_mesh and export_mesh; geometry only, as formsculpt has no UVs or groups yet (fsc-io formats.rs).",
+          "evidence": "Import (objects split on o and g, polygons triangulated, the MTL's diffuse colours kept as paint) and export with UVs, quads kept unless Export triangles is set, from the File panel and import_mesh and export_mesh (fsc-io formats.rs).",
           "grade": "full"
         },
         "s": {
@@ -2509,13 +2510,14 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
+        "mvm": true,
         "nst": "full"
       },
       "feature": "STL",
       "grades": {
         "m": {
-          "evidence": "Import of binary and ASCII STL with vertex welding, and binary export (fsc-io formats.rs).",
-          "grade": "full"
+          "evidence": "Import of binary and ASCII STL with vertex welding works; binary export panics since the 1.18.0 rename (write_stl copies the 18-byte header \"formsculpt binary \" into a 20-byte slot), and the release engine is built with panic = abort, so Export to STL ends the engine; the repo's own every_format_round_trips_the_triangles test fails on it (fsc-io formats.rs write_stl).",
+          "grade": "partial"
         },
         "s": {
           "evidence": "Import and export [Files].",
@@ -2598,7 +2600,7 @@
       "feature": "Bridges to other apps",
       "grades": {
         "m": {
-          "evidence": "Send to NodeMode (the scene as GLB with a rendered preview), and a two-way file bridge: bridge_send writes an object for any app that opens OBJ or GLB, and its saves come back into the same object (synced every 3 seconds in the window); the other app is opened by hand, not launched as GoZ does (fsc-commands file_cmds.rs, backend/app/routers/nodemode.py).",
+          "evidence": "Send to NodeMode (the scene as GLB with a rendered preview), a two-way file bridge (bridge_send), a live two-way link with Blender through its add-on (link_pull, link_push), and GoF hand-offs to Blender, Unreal Engine, Unity, FormSurface and a Substance 3D Painter package with edits coming back (gof_send); no GoZ (fsc-commands file_cmds.rs, link_cmds.rs, gof_cmds.rs; backend/app/routers/gof.py, nodemode.py).",
           "grade": "full"
         },
         "s": {
@@ -2655,7 +2657,7 @@
       "feature": "3D print tools",
       "grades": {
         "m": {
-          "evidence": "print_check reports watertightness, non-manifold edges, inside-out volume, size, volume and area in millimetres and sampled wall thickness against a minimum; repair_mesh fixes topology; STL and 3MF export (fsc-commands file_cmds.rs).",
+          "evidence": "print_check reports watertightness, non-manifold edges, inside-out volume, size, volume and area in millimetres and sampled wall thickness against a minimum; Set real size makes it measure, and exports write millimetres, at the object's true size; repair_mesh fixes topology; 3MF export works, while STL export is broken at 1.18.2 (see STL) (fsc-commands file_cmds.rs).",
           "grade": "full"
         },
         "s": {
@@ -2685,7 +2687,7 @@
       "feature": "Scripting",
       "grades": {
         "m": {
-          "evidence": "Python scripting: ./formsculpt script runs a file with fsc.call(command, **args) over every registry command, on the running engine (the window follows) or its own; the same 84 commands are MCP tools for Claude Code, Codex and Cursor (setup/run_script.py, backend scripting.py).",
+          "evidence": "Python scripting: ./formsculpt script runs a file with fsc.call(command, **args) over every registry command, on the running engine (the window follows) or its own; all 184 registry commands are also MCP tools for Claude Code, Codex and Cursor (setup/run_script.py, backend scripting.py).",
           "grade": "full"
         },
         "s": {
@@ -2771,7 +2773,7 @@
       "feature": "Undo history",
       "grades": {
         "m": {
-          "evidence": "Undo and redo of every edit, 200 steps, by key, button or MCP, and a History list in the panel (get_history and history_go_to over MCP) that jumps to any step and back; no memory limit setting (fsc-commands history.rs).",
+          "evidence": "Undo and redo of every edit by key, button or MCP, with Max steps (1 to 10000, 200 by default) and a Memory limit, each step's memory and camera shown, a History list that jumps to any step, and Replay History (fsc-commands history.rs, arrange_cmds.rs set_history_limits; frontend ui/history-replay.ts).",
           "grade": "full"
         },
         "s": {
@@ -2822,13 +2824,12 @@
       "confidence": "vendor",
       "dist": true,
       "extra": {
-        "mvm": true,
         "nst": "full"
       },
       "feature": "Windows and macOS",
       "grades": {
         "m": {
-          "evidence": "The Linux AppImage, deb and rpm rebuilt at 0.30.0 and the AppImage launched here under Xvfb on its own bundled engine (selfcheck: 114 commands; the window connected and ran bevel_edge and clip_plane), with a native save dialog; the CI matrix builds macOS and Windows bundles, but none was run here.",
+          "evidence": "Release bundles for macOS, Windows and Linux are now built by formcompiler outside this repository (1.17.1), and ./build_app builds a disk image, an msi and nsis installer or a deb locally; none was built or launched for this grading, and the Linux AppImage was last launched here at 0.31.0.",
           "grade": "partial"
         },
         "s": {
@@ -2941,7 +2942,7 @@
       "feature": "Stylus and touch",
       "grades": {
         "m": {
-          "evidence": "Pen pressure through a curve into strength or size, pen tilt turning the brush alpha, and touch: one finger sculpts or orbits, two fingers pan and pinch-zoom without leaving a dab (viewport/viewport.ts).",
+          "evidence": "Pen pressure through a curve into strength or size, pen tilt turning the brush alpha, pen barrel, eraser and gamepad bindings with tap and hold, and touch: one finger sculpts or orbits, two fingers pan and pinch-zoom, two- and three-finger taps undo and redo (viewport/viewport.ts, ui/bindings.ts).",
           "grade": "full"
         },
         "s": {
@@ -2969,7 +2970,7 @@
       "feature": "Interface customization",
       "grades": {
         "m": {
-          "evidence": "Dark and light profiles and the saved NodeMode accent; every panel section folds, the panel sits on either side in three sizes, any panel button pins to the tool rail as a custom toolbar, and keys remap over the registry (frontend/src/ui/layout.ts, ui/hotkeys.ts).",
+          "evidence": "Dark, light and high-contrast themes and translucent panels; three layouts (the panel, the tablet layout and the ZUI Layout after ZBrush's classic interface, with LightCube); folding sections, a tool rail, floating toolbars, layout files and keys remapped over the registry (frontend/src/ui/layout.ts, zbrush-layout.ts, tablet-layout.ts, toolbars.ts, hotkeys.ts).",
           "grade": "full"
         },
         "s": {
@@ -2994,13 +2995,13 @@
     "h1": "FormSculpt and Nomad Sculpt, measured against ZBrush",
     "rows": [
       {
-        "full": 90,
+        "full": 92,
         "key": "m",
         "n": 97,
         "name": "FormSculpt",
         "none": 0,
-        "partial": 7,
-        "pts": 93.5
+        "partial": 5,
+        "pts": 94.5
       },
       {
         "full": 56,
@@ -3017,14 +3018,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "FormSculpt is graded at every release, so its column is honest about how far it has to go. FormSculpt was traced in its own tree at 0.31.0, which adds posing by the skeleton with automatic weights and fiber grooming, and rebuilt desktop bundles; 0.30.0 added a guided quad remesh, a chamfer or round bevel on chosen edges, planar clips and slices, ZSphere-style joint editing, single UV point moves, the Substance round trip, and lights, depth of field and passes in the path render. ZBrush and Nomad Sculpt are closed, so their sides come from Maxon's own pages and help navigation, the Nomad Sculpt manual, store listings and named-editor trade press, all fetched on October 11, 2026 under a no-memory rule. Maxon's help pages returned their navigation but not their body text, so many ZBrush rows rest on a page title alone and are marked so. Prices, downloads and user counts play no part in any grade.",
+      "text": "FormSculpt is graded at every release, so its column is honest about how far it has to go. It was re-traced in its own tree at 1.18.2, 447 commits after the 0.31.0 grading: a field-aligned quad remesh that follows curvature, hard edges and guide curves, painting straight into texture maps, ZModeler-style edge, face and point actions, retopology patches, a scene hierarchy with instances, spot lights and a denoiser in the path render, a layout after ZBrush's, a live Blender link and GoF hand-offs. The 1.18.0 release also broke STL export. ZBrush and Nomad Sculpt are closed, so their sides come from Maxon's own pages and help navigation, the Nomad Sculpt manual, store listings and named-editor trade press, all fetched on October 11, 2026 under a no-memory rule. Maxon's help pages returned their navigation but not their body text, so many ZBrush rows rest on a page title alone and are marked so. Prices, downloads and user counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.31.0 at f9ea5ed, 12 October 2026, Apache-2.0, a Rust engine workspace, a vanilla TypeScript client and a FastAPI service in a Tauri 2 shell",
+          "body": "v1.18.2 at 31cda1f, 23 October 2026, formerly FormSculptor, Apache-2.0, a Rust engine workspace, a vanilla TypeScript client and a FastAPI service in a Tauri 2 shell",
           "heading": "FormSculpt"
         },
         {
@@ -3043,7 +3044,7 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "0.31.0 adds a rig from the skeleton and fiber grooming, 93.5 of 97, and rebuilds the Linux desktop bundles now the 95 percent line is passed. 0.30.0 closed the partials it could close in one pass: guided quads, a bevel on chosen edges, planar clips, joint editing, UV point moves, the Substance round trip and a fuller renderer, reaching 92.5 of 97. 0.29.0 took on the former non-goals: cloth draping, posing, grown fibers and a path-traced render, with manual retopology, edge loops and bridges and a Substance Painter package. 0.28.0 made booleans exact, with a Live boolean preview in the window. 0.27.0 built the engine to WebAssembly, so the window sculpts, paints, remeshes and saves with no service behind it, and reads and writes USD as text. 0.26.0 added opacity and emissive paint channels through the viewport, GLB and bakes, and UV editing: seams along face groups, a layout view, and islands moved, turned, scaled and packed. 0.25.0 added ZBrush-style dynamic subdivision as a smooth preview and a conformal unwrap. 0.24.0 added binary FBX import and export checked against assimp, subsurface scattering with real thickness and refractive transmission, and a 3D mouse. 0.23.0 closed rows toward the owner's bar of 95 percent before compiled apps: a volumetric bevel for convex and concave edges, editable tubes and lathes, a two-way file bridge, and plugin fields and tools. 0.22.0 opened the phase that follows parity: the Linux AppImage, deb and rpm rebuilt and launched on their own bundled engine, and 41 tests (21 engine, 10 service, 10 window checks) that hold the behaviour the grades rest on. 0.21.0 passed the 80 percent mark with an insert brush that strings copies along a stroke, face groups by paint and UV and a group brush, a keyframed timeline of camera moves and layer morphs, an undo history movie, and glTF read and written with its .bin beside it. 0.20.0 added vector displacement stamps that overhang (built in or captured from a sculpted plane), solid 3D text and extruded vector outlines, booleans with a filleted seam that fuse parts, and lasso cuts and trims straight through an object; it also fixes cube and plane primitives that had been wound inward. 0.19.0 added shadow-box solids from front, side and top outlines, mirror and curve arrays, linked copies, and a panel that folds, moves and pins any button to the tool rail; 0.18.0 images projected from the view or tiled triplanar into paint, reference image planes, Python scripting and plugins; 0.17.0 a movable key light casting soft shadows with up to three added lights, a ground shadow catcher, a noise editor (value, ridged, turbulence, cells and tiled alpha noise) and primitives that stay editable until changed; 0.16.0 an on-canvas transform gizmo, lattice deformation, two-finger pan and pinch zoom, and pen tilt turning the brush alpha; 0.15.0 image-based lighting from four built-in environments or a loaded .hdr, with rotation, exposure, tone mapping and an optional background, and post effects (ambient occlusion, bloom, depth of field, vignette, grain); 0.14.0 paint layers over a base, each with a blend mode, opacity and visibility, painted by brush, fill and smudge, reordered, merged down or flattened and saved in projects; 0.13.0 curve strokes drawn on the surface with handles to drag before any brush runs along them, spray strokes, drag dot, a drawn falloff curve and a pen pressure curve for strength or size; 0.12.0 alphas on every brush (seven built in, any PNG loaded) upright, turned or rolled along the stroke, a drag stamp, a smudge brush for paint, image matcaps with shading per object, and custom hotkeys over the registry keys; 0.11.0 face groups (automatic by angle or parts, from the mask) shown in colour and used to mask and to hide faces, hidden faces that strokes and picks pass through, arrays, insert mesh, one-level folders, trackball rotation, a see-through reference image, sharp-border subdivision and turntable recording; 0.10.0 five brushes, masks by shape, topology, cavity and colour, hide and isolate, align and distribute, view controls and an undo history list; 0.9.0 the desktop build, Send to NodeMode and get_view; earlier, the skeleton tool, quad remesh, UVs and bakes, vertex paint, file formats, booleans, layers, multiresolution, dynamic topology and an MCP server whose 116 tools work with or without the window. Still missing: edge loops, bevels on chosen edges and HD geometry.",
+          "body": "1.18.2, 447 commits on from 0.31.0, reaches 94.5 of 97: field remesh makes quad remesh and guided quad remesh full, and painting into textures makes texture-map painting full, while STL drops to partial because the rename made its export crash the engine. 0.31.0 added a rig from the skeleton and fiber grooming, 93.5 of 97, and rebuilds the Linux desktop bundles now the 95 percent line is passed. 0.30.0 closed the partials it could close in one pass: guided quads, a bevel on chosen edges, planar clips, joint editing, UV point moves, the Substance round trip and a fuller renderer, reaching 92.5 of 97. 0.29.0 took on the former non-goals: cloth draping, posing, grown fibers and a path-traced render, with manual retopology, edge loops and bridges and a Substance Painter package. 0.28.0 made booleans exact, with a Live boolean preview in the window. 0.27.0 built the engine to WebAssembly, so the window sculpts, paints, remeshes and saves with no service behind it, and reads and writes USD as text. 0.26.0 added opacity and emissive paint channels through the viewport, GLB and bakes, and UV editing: seams along face groups, a layout view, and islands moved, turned, scaled and packed. 0.25.0 added ZBrush-style dynamic subdivision as a smooth preview and a conformal unwrap. 0.24.0 added binary FBX import and export checked against assimp, subsurface scattering with real thickness and refractive transmission, and a 3D mouse. 0.23.0 closed rows toward the owner's bar of 95 percent before compiled apps: a volumetric bevel for convex and concave edges, editable tubes and lathes, a two-way file bridge, and plugin fields and tools. 0.22.0 opened the phase that follows parity: the Linux AppImage, deb and rpm rebuilt and launched on their own bundled engine, and 41 tests (21 engine, 10 service, 10 window checks) that hold the behaviour the grades rest on. 0.21.0 passed the 80 percent mark with an insert brush that strings copies along a stroke, face groups by paint and UV and a group brush, a keyframed timeline of camera moves and layer morphs, an undo history movie, and glTF read and written with its .bin beside it. 0.20.0 added vector displacement stamps that overhang (built in or captured from a sculpted plane), solid 3D text and extruded vector outlines, booleans with a filleted seam that fuse parts, and lasso cuts and trims straight through an object; it also fixes cube and plane primitives that had been wound inward. 0.19.0 added shadow-box solids from front, side and top outlines, mirror and curve arrays, linked copies, and a panel that folds, moves and pins any button to the tool rail; 0.18.0 images projected from the view or tiled triplanar into paint, reference image planes, Python scripting and plugins; 0.17.0 a movable key light casting soft shadows with up to three added lights, a ground shadow catcher, a noise editor (value, ridged, turbulence, cells and tiled alpha noise) and primitives that stay editable until changed; 0.16.0 an on-canvas transform gizmo, lattice deformation, two-finger pan and pinch zoom, and pen tilt turning the brush alpha; 0.15.0 image-based lighting from four built-in environments or a loaded .hdr, with rotation, exposure, tone mapping and an optional background, and post effects (ambient occlusion, bloom, depth of field, vignette, grain); 0.14.0 paint layers over a base, each with a blend mode, opacity and visibility, painted by brush, fill and smudge, reordered, merged down or flattened and saved in projects; 0.13.0 curve strokes drawn on the surface with handles to drag before any brush runs along them, spray strokes, drag dot, a drawn falloff curve and a pen pressure curve for strength or size; 0.12.0 alphas on every brush (seven built in, any PNG loaded) upright, turned or rolled along the stroke, a drag stamp, a smudge brush for paint, image matcaps with shading per object, and custom hotkeys over the registry keys; 0.11.0 face groups (automatic by angle or parts, from the mask) shown in colour and used to mask and to hide faces, hidden faces that strokes and picks pass through, arrays, insert mesh, one-level folders, trackball rotation, a see-through reference image, sharp-border subdivision and turntable recording; 0.10.0 five brushes, masks by shape, topology, cavity and colour, hide and isolate, align and distribute, view controls and an undo history list; 0.9.0 the desktop build, Send to NodeMode and get_view; earlier, the skeleton tool, quad remesh, UVs and bakes, vertex paint, file formats, booleans, layers, multiresolution, dynamic topology and an MCP server whose 116 tools work with or without the window. Still missing: HD geometry, cloth brushes and self-collision, binary USD, a working STL export, and a 3D mouse checked on hardware.",
           "heading": "FormSculpt: brushes, topology and agents"
         },
         {
@@ -3057,8 +3058,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "The previous edition graded FormSculpt 0.30.0 at 92.5 of 97. The changes below are FormSculpt's own, from 0.30.0 to 0.31.0; ZBrush and Nomad Sculpt were not re-read, and rows that moved are marked in the matrix.",
-      "title": "What changed in FormSculpt since v0.30.0"
+      "text": "The previous edition graded 0.31.0 (5bc38dc) at 93.5 of 97; FormSculpt 1.18.2 (31cda1f) stands at 94.5. The changes below are FormSculpt's own, from 0.31.0 to 1.18.2; ZBrush and Nomad Sculpt were not re-read, and rows that moved are marked in the matrix. Many rows already full also gained ground (ZModeler actions, retopology patches, a scene hierarchy, spot lights); their evidence is updated, but a full grade cannot rise.",
+      "title": "What changed in FormSculpt since v0.31.0"
     },
     {
       "id": "parity",
@@ -3077,13 +3078,13 @@
       "rows": [
         [
           "Where the mesh lives",
-          "Planned: structure-of-arrays buffers in Rust, shared with the viewport through WASM memory.",
+          "Flat Rust buffers of positions, normals, indices, paint, UVs, groups and creases per object (fsc-core mesh.rs), handed to the WebGL2 viewport by the WebAssembly engine in the page or by the service.",
           "Not published.",
           "Not published; SubTools hold subdivision levels and HD geometry."
         ],
         [
           "Who can drive it",
-          "The interface, keys and outside agents through the same registry (MCP from Phase 3).",
+          "The interface, keys, Python scripts and plugins, and outside agents over MCP through the same registry, with Claude Code and Chat docked in the window.",
           "The interface.",
           "The interface, ZScript and plugins."
         ],
@@ -3110,6 +3111,16 @@
           "body": "From 0.2.0 to 0.26.0 the WASM engine was a plan: the build machine could not fetch the wasm32 target. At 0.27.0 the engine builds to a 2.4 MB WebAssembly module (fsc-wasm) by compiling the standard library from source, and the window runs on it whenever no engine service answers, with no request to the service at all; the service remains for agents, plugins, autosave and the bridge. The module has no threads, so heavy operations run single-threaded in the page.",
           "heading": "FormSculpt: the WASM engine landed at 0.27.0",
           "meta": "native/crates/fsc-wasm; frontend/src/engine/wasm.ts"
+        },
+        {
+          "body": "The 1.18.0 rename changed write_stl's header text from \"formsculptor binary \" (20 bytes) to \"formsculpt binary \" (18 bytes) but kept the 20-byte slot it is copied into, so every binary STL export panics, and the release profile aborts on a panic, so the engine stops when a user exports STL. The changelog for 1.18.0 to 1.18.2 lists only renames and notices, and the repo's own round-trip test fails on it. 3D printing still has 3MF.",
+          "heading": "FormSculpt: STL export broke with the rename",
+          "meta": "native/crates/fsc-io/src/formats.rs write_stl; native/Cargo.toml [profile.release] panic = \"abort\""
+        },
+        {
+          "body": "The README's highlights say the same crates are planned to compile to WASM for the window; fsc-wasm has been built and used by the window since 0.27.0.",
+          "heading": "FormSculpt's README still calls the WASM engine a plan",
+          "meta": "README.md; native/crates/fsc-wasm"
         },
         {
           "body": "Maxon's support article for 2026.2.1 of June 17 has an address naming 2025.0.1. The content is 2026.2.1; the date rests on that one article.",
@@ -3144,34 +3155,34 @@
       "id": "zbrush",
       "items": [
         {
-          "body": "ZModeler's edge, polygon and curve actions, bevels and panel loops. Nomad has no polygon editing tool; FormSculpt's arrives in Phase 8.",
-          "heading": "Polygon modeling",
-          "meta": "Sources: ZZM, CG0"
-        },
-        {
-          "body": "ZSpheres, ZSketch and Unified Skin build a base mesh from a skeleton. Neither build has one yet.",
-          "heading": "Skeleton base meshes",
+          "body": "Sculpting levels too heavy to keep loaded, region by region. FormSculpt's dynamic subdivision is a display smooth only; not found in Nomad's manual.",
+          "heading": "HD geometry",
           "meta": "Sources: ZNAV"
         },
         {
-          "body": "BPR, NPR and Redshift, with a KeyShot bridge. Both builds stop at viewport PBR.",
-          "heading": "A production renderer",
+          "body": "Cloth Simulation with cloth brushes. FormSculpt drapes an object by command, with no cloth brushes, wind or self-collision; not found in Nomad's manual.",
+          "heading": "Cloth dynamics",
+          "meta": "Sources: ZNAV"
+        },
+        {
+          "body": "BPR, NPR and Redshift, with a KeyShot bridge. FormSculpt's CPU path tracer has no NPR or area lights; Nomad stops at its viewport.",
+          "heading": "NPR and Redshift rendering",
           "meta": "Sources: ZNAV, Z1"
         },
         {
-          "body": "FiberMesh and groom brushes, cloth simulation, rigging and Proxy Pose. Out of FormSculpt's first plan; not found in Nomad's manual.",
-          "heading": "Hair, cloth and posing",
-          "meta": "Sources: ZNAV"
+          "body": "ZModeler's panel loops along polygroup borders. FormSculpt's ZModeler-style actions have none; Nomad has no polygon editing tool.",
+          "heading": "Panel loops",
+          "meta": "Sources: ZZM, CG0"
         },
         {
-          "body": "ZScript, Python from 2026.0 and a plugin palette. FormSculpt's agent registry is a different answer to the same need.",
-          "heading": "Scripting and plugins",
-          "meta": "Sources: ZZS, CG0"
+          "body": "GoZ, and USD import and export. FormSculpt reads and writes USD as text only and has not built GoZ (its 0.92.0 notes wait on Maxon's SDK terms); Nomad's manual lists USD export only.",
+          "heading": "GoZ and binary USD",
+          "meta": "Sources: Z4"
         },
         {
-          "body": "VDM brushes and Alpha 3D. Not in either build.",
-          "heading": "Vector displacement brushes",
-          "meta": "Sources: ZNAV"
+          "body": "Native from 2026.2. Neither build has an Arm target in the sources read.",
+          "heading": "Windows on Arm",
+          "meta": "Sources: CG2, Z1"
         }
       ],
       "shape": "cards",
@@ -3180,7 +3191,7 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormSculpt v0.31.0 against ZBrush 2026.2.1 and Nomad Sculpt 2.9.24. High means a gap that stops FormSculpt standing in for either; medium, a capability someone would look for within a week; low, polish or production extras. Every open item names the DEV_PLAN phase or the place in the tree where it starts.",
+      "text": "Scored for FormSculpt v1.18.2 against ZBrush 2026.2.1 and Nomad Sculpt 2.9.24. High means a gap that stops FormSculpt standing in for either; medium, a capability someone would look for within a week; low, polish or production extras. Every open item names the DEV_PLAN phase or the place in the tree where it starts.",
       "title": "Where FormSculpt can improve"
     },
     {
@@ -3370,10 +3381,65 @@
           "body": "A level stack with detail kept across levels and rebuilt lower levels; dyntopo edge collapse with brush, constant and screen detail; BVH refit of only the touched nodes.",
           "heading": "Multiresolution and full dyntopo (0.4.1)",
           "meta": "Closed · native/crates/fsc-core multires.rs; native/crates/fsc-topo"
+        },
+        {
+          "body": "Painting face groups by stroke, and making groups from UV islands or painted colours.",
+          "heading": "A group-painting brush and grouping by UVs or paint",
+          "meta": "Closed · native/crates/fsc-commands group_cmds.rs; frontend/src/app.ts"
+        },
+        {
+          "body": "A nested hierarchy, an insert-mesh brush, and mesh-exact booleans with live preview.",
+          "heading": "Nested folders and exact booleans",
+          "meta": "Closed · Phase 5 remainder"
+        },
+        {
+          "body": "FBX import, glTF with outside buffers, and PBR materials once paint exists.",
+          "heading": "FBX and materials in glTF",
+          "meta": "Closed · Phase 6 remainder · native/crates/fsc-io"
+        },
+        {
+          "body": "Placing, dragging and posing skeleton spheres in the viewport, and tube, lathe and stroke curves that stay editable.",
+          "heading": "Interactive skeletons and editable curves",
+          "meta": "Closed · frontend/src/app.ts; native/crates/fsc-topo build.rs"
+        },
+        {
+          "body": "A field-aligned quad remesh with guide curves, manual retopology, bevel, edge loops, bridge, face groups.",
+          "heading": "Field-aligned remesh and edge tools",
+          "meta": "Closed · Phase 8 remainder"
+        },
+        {
+          "body": "Where Nomad was still ahead, a field-aligned quad remesh, landed at 0.62.0.",
+          "heading": "Everything Nomad sculpts with",
+          "meta": "Closed · native/crates/fsc-topo/src/field.rs"
+        },
+        {
+          "body": "The owner's low-poly planar bust in the Form family colours replaced the 0.1.0 drawn bust at 1.14.1.",
+          "heading": "A designed app icon",
+          "meta": "Closed · assets/formsculpt_icon.png"
+        },
+        {
+          "body": "Textures made blank or from paint, painted by brush and fill, drawn in the viewport, used by GLB export and bakes.",
+          "heading": "Painting into texture maps (0.53.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/texture_cmds.rs; native/crates/fsc-core/src/texture.rs"
+        },
+        {
+          "body": "field_remesh after Instant Meshes, following curvature, hard edges, paint density and guide curves, and held along bones for skeleton figures.",
+          "heading": "Field-aligned remesh with guides (0.62.0 to 0.66.0)",
+          "meta": "Closed · native/crates/fsc-topo/src/field.rs; native/crates/fsc-commands/src/model_cmds.rs, patch_cmds.rs"
+        },
+        {
+          "body": "Edge, face and point actions with creases, patch and template retopology, and UV sew, cut, relax, straighten, density and UDIM tiles.",
+          "heading": "ZModeler, retopology patches, UV tools (0.40.0 to 0.66.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/zmodel_cmds.rs, patch_cmds.rs, uv_seam_cmds.rs, udim_cmds.rs"
+        },
+        {
+          "body": "Nested groups and instances, the ZUI and tablet layouts, a live Blender link and GoF to Blender, Unreal, Unity and FormSurface.",
+          "heading": "Hierarchy, instances, layouts and hand-offs (0.82.0 to 1.13.0)",
+          "meta": "Closed · native/crates/fsc-commands/src/hierarchy_cmds.rs, link_cmds.rs, gof_cmds.rs; frontend/src/ui/zbrush-layout.ts"
         }
       ],
       "shape": "list",
-      "title": "Where FormSculpt can improve · Landed by v0.31.0"
+      "title": "Where FormSculpt can improve · Landed by v1.18.2"
     },
     {
       "id": "improve-imp-ps",
@@ -3389,34 +3455,14 @@
           "meta": "Medium · native/crates/fsc-sculpt; frontend/src/app.ts"
         },
         {
-          "body": "Painting face groups by stroke, and making groups from UV islands or painted colours.",
-          "heading": "A group-painting brush and grouping by UVs or paint",
-          "meta": "Medium · native/crates/fsc-commands group_cmds.rs; frontend/src/app.ts"
-        },
-        {
-          "body": "A nested hierarchy, an insert-mesh brush, and mesh-exact booleans with live preview.",
-          "heading": "Nested folders and exact booleans",
-          "meta": "Medium · Phase 5 remainder"
-        },
-        {
-          "body": "FBX import, glTF with outside buffers, and PBR materials once paint exists.",
-          "heading": "FBX and materials in glTF",
-          "meta": "Medium · Phase 6 remainder · native/crates/fsc-io"
-        },
-        {
-          "body": "A field-aligned quad remesh with guide curves, manual retopology, bevel, edge loops, bridge, face groups.",
-          "heading": "Field-aligned remesh and edge tools",
-          "meta": "Medium · Phase 8 remainder"
-        },
-        {
-          "body": "Placing, dragging and posing skeleton spheres in the viewport, and tube, lathe and stroke curves that stay editable.",
-          "heading": "Interactive skeletons and editable curves",
-          "meta": "Low · frontend/src/app.ts; native/crates/fsc-topo build.rs"
-        },
-        {
-          "body": "Cloth brushes and self-collision, painted weights, a curvature-following quad field, HD geometry, painting straight into texture maps, binary USD.",
+          "body": "Cloth brushes, wind and self-collision; HD geometry sculpted region by region; binary USD (usdc, usdz) and prim transforms; painted weights for posing.",
           "heading": "Cloth and the last partials",
-          "meta": "Low · fsc-commands sim_cmds.rs; fsc-topo quad.rs"
+          "meta": "Medium · fsc-commands sim_cmds.rs; fsc-core multires.rs; fsc-io usd.rs"
+        },
+        {
+          "body": "The WebHID driver has only met a stand-in device and depends on the browser; check it on a SpaceMouse and in each desktop webview.",
+          "heading": "A 3D mouse on hardware and in the desktop shell",
+          "meta": "Low · frontend/src/ui/spacemouse.ts; src-tauri"
         }
       ],
       "shape": "list",
@@ -3425,11 +3471,6 @@
     {
       "id": "improve-imp-s",
       "items": [
-        {
-          "body": "Where Nomad is still ahead: a field-aligned quad remesh.",
-          "heading": "Everything Nomad sculpts with",
-          "meta": "High · Phases 2 to 5"
-        },
         {
           "body": "Nomad runs on iPhone and Android; FormSculpt's web build may reach them later, unplanned.",
           "heading": "Phones",
@@ -3443,9 +3484,14 @@
       "id": "improve-imp-ch",
       "items": [
         {
-          "body": "The 0.1.0 icon is a simple drawn bust.",
-          "heading": "A designed app icon",
-          "meta": "Low · assets/formsculpt_icon.png"
+          "body": "Write the 80-byte header from padded text instead of a fixed 20-byte slice, and run the round-trip test before a release so a rename cannot break a format again; until then exporting STL ends the engine.",
+          "heading": "Fix STL export",
+          "meta": "High · native/crates/fsc-io/src/formats.rs write_stl"
+        },
+        {
+          "body": "It still calls the WASM engine a plan.",
+          "heading": "Bring the README up to date",
+          "meta": "Low · README.md"
         }
       ],
       "shape": "list",
@@ -3455,9 +3501,14 @@
       "id": "improve-imp-add",
       "items": [
         {
-          "body": "Taking a model back from NodeMode after it changes there, as GoZ does between ZBrush and other apps; Send to NodeMode goes one way today.",
+          "body": "Taking a model back from NodeMode after it changes there, as GoF and the Blender link already do for other apps; Send to NodeMode goes one way today (the router has status and send only).",
           "heading": "A round trip with NodeMode",
           "meta": "Medium · backend/app/routers/nodemode.py; frontend/src/host.ts"
+        },
+        {
+          "body": "Launch the formcompiler bundles on Windows and macOS, and add a Windows on Arm target.",
+          "heading": "Windows, macOS and Arm bundles checked",
+          "meta": "Low · src-tauri; formcompiler's release page"
         }
       ],
       "shape": "list",
@@ -3466,13 +3517,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormSculpt v0.31.0 (f9ea5ed) was read from its own tree and its test suites run (51 engine tests through the command registry, the browser engine's 14 checks in Node, 18 service tests, a 10-check window smoke run, all passing; its FBX files were also read and written by assimp 5): the engine workspace in native/ (eight crates, 116 registered commands), the PyO3 module, the FastAPI service with its stroke socket and MCP server, the viewport and the Tauri shell. Its topology commands were run on every primitive and checked for watertightness, its level stack for exact round trips, undo and redo, its booleans for watertightness and inclusion-exclusion volumes, its project file for a byte-identical reopen, its paint through levels, dyntopo, remesh, booleans and export, its baked GLB in the Khronos validator and in three.js its EXR in OpenEXR, and its quad remesh, extract, extrude and inset for watertightness, and every format for a triangle-exact round trip, with the GLB checked by the Khronos validator; it was driven in Chromium on SwiftShader WebGL2 (dyntopo with screen detail, draw, clay, mask and grab strokes, divide, level steps, rebuild lower, remesh, decimate, duplicate, union, bend, a layer at 50 percent, STL import, print check, save, export and open, paint strokes in matcap and PBR shading, unwrap, bake and map download, quad remesh, project, extract and extrude, undo) at 4x CPU with layout shift 0, and through its MCP server with and without a window. Rows are graded from that code, not from the plan.\n\nZBrush. Every ZBrush fact was fetched on October 11, 2026: Maxon's product, what's new, iPad and supported-formats pages, its release notes, and its help site, whose pages returned their navigation tree and meta description but not body text. A feature confirmed only by a help page's title is marked as such; a capability no fetched Maxon source confirmed is marked not confirmed rather than absent. CG Channel (Jim Thacker) is the independent source for versions and new features.\n\nNomad Sculpt. Graded from its official manual (tools, topology, files, stroke, symmetry, layers, painting, shading, scene, camera, history, settings, materials, post-process), its home page and its store listings, with 80.lv and CGWorld for 2.9.24. Store snapshots looked stale (2.8, December 2025) and the 2.9.24 date differs between the two trade sources.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category. Rows are ZBrush's capabilities, so anything ZBrush lacks cannot raise a score and appears in its own table. Wikis, forums, Reddit, blogs and AI summaries were excluded.",
+      "text": "Code tracing. FormSculpt v1.18.2 (31cda1f, 23 October 2026) was re-graded in code against the 0.31.0 grading (5bc38dc): every row's cited command, file and window control was found again at HEAD, and the 447 commits since were read through the changelog and then the implementing code. The engine workspace's Rust suites were run (51 of 52 pass; every_format_round_trips_the_triangles fails on STL export), and a small probe drove the registry directly: field_remesh on a torus, cylinder and sphere (all quads, no open edges; one guide curve on the sphere steered 326 vertices), a paint stroke into a texture read back with pick_paint, and export_mesh to every format (STL panics; OBJ, PLY, 3MF, GLB, FBX and USDA write). The window was not driven in a browser at this version, and no desktop bundle was built or launched. Earlier editions: v0.31.0 was read from its own tree and its test suites run (51 engine tests through the command registry, the browser engine's 14 checks in Node, 18 service tests, a 10-check window smoke run, all passing; its FBX files were also read and written by assimp 5): the engine workspace in native/ (eight crates, 116 registered commands), the PyO3 module, the FastAPI service with its stroke socket and MCP server, the viewport and the Tauri shell. Its topology commands were run on every primitive and checked for watertightness, its level stack for exact round trips, undo and redo, its booleans for watertightness and inclusion-exclusion volumes, its project file for a byte-identical reopen, its paint through levels, dyntopo, remesh, booleans and export, its baked GLB in the Khronos validator and in three.js its EXR in OpenEXR, and its quad remesh, extract, extrude and inset for watertightness, and every format for a triangle-exact round trip, with the GLB checked by the Khronos validator; it was driven in Chromium on SwiftShader WebGL2 (dyntopo with screen detail, draw, clay, mask and grab strokes, divide, level steps, rebuild lower, remesh, decimate, duplicate, union, bend, a layer at 50 percent, STL import, print check, save, export and open, paint strokes in matcap and PBR shading, unwrap, bake and map download, quad remesh, project, extract and extrude, undo) at 4x CPU with layout shift 0, and through its MCP server with and without a window. Rows are graded from the code, not from the plan or the changelog.\n\nZBrush. Every ZBrush fact was fetched on October 11, 2026: Maxon's product, what's new, iPad and supported-formats pages, its release notes, and its help site, whose pages returned their navigation tree and meta description but not body text. A feature confirmed only by a help page's title is marked as such; a capability no fetched Maxon source confirmed is marked not confirmed rather than absent. CG Channel (Jim Thacker) is the independent source for versions and new features.\n\nNomad Sculpt. Graded from its official manual (tools, topology, files, stroke, symmetry, layers, painting, shading, scene, camera, history, settings, materials, post-process), its home page and its store listings, with 80.lv and CGWorld for 2.9.24. Store snapshots looked stale (2.8, December 2025) and the 2.9.24 date differs between the two trade sources.\n\nScoring. Full counts 1, partial one half, none 0, over the rows outside the platform category. Rows are ZBrush's capabilities, so anything ZBrush lacks cannot raise a score and appears in its own table. Wikis, forums, Reddit, blogs and AI summaries were excluded.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 12, 2026 from FormSculpt v0.31.0 (f9ea5ed), against ZBrush 2026.2.1 of June 17, 2026 and Nomad Sculpt 2.9.24 of August 2026.",
+      "text": "Compiled October 23, 2026 from FormSculpt v1.18.2 (31cda1f), against ZBrush 2026.2.1 of June 17, 2026 and Nomad Sculpt 2.9.24 of August 2026.",
       "title": "Compiled"
     }
   ],
@@ -3730,6 +3781,6 @@
       "url": "https://help.maxon.net/zbr/en-us/Content/html/user-guide/customizing-zbrush/zscripting/zscripting.html"
     }
   ],
-  "tested_version": "0.31.0",
+  "tested_version": "1.18.2",
   "title": "FormSculpt against ZBrush"
 }

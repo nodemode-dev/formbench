@@ -65,7 +65,7 @@
   "legacy_id": "ref",
   "product": "formref",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -89,7 +89,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Pointer and Space pan, cursor-centred zoom, fit all or selection.",
+          "evidence": "Pointer and Space pan, cursor-centred zoom, fit all or selection. Since v0.5.3 the view can also be flipped horizontally or vertically without changing the board (Flip View Horizontally and Vertically, frontend/src/app/commands/canvas.ts).",
           "grade": "full"
         }
       },
@@ -193,7 +193,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Focus mode (Tab) and a slideshow (Shift+S) over selected or all images, with a seconds-per-image setting and a fade or no transition; the next image decodes before it shows (frontend/src/ui/reference-view.ts).",
+          "evidence": "Focus mode (Tab) and a slideshow (Shift+S) over selected or all images, with a seconds-per-image setting and a fade or no transition; the next image decodes before it shows (frontend/src/ui/reference-view.ts). v0.37.2 adds Timed Practice for drawing sessions, with breaks, class plans and a Practice Log (frontend/src/app/practice.ts, backend/app/routers/practice.py).",
           "grade": "full"
         }
       },
@@ -263,7 +263,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "iStack's right-click menu in its order and labels (File, Edit, Canvas with Snap Grid, Organize, Images, Layer, Lock, Add Note, Draw Mode, Slideshow, Delete), plus an Insert submenu and Ask Agent; keyboard navigable, submenus flip at screen edges (frontend/src/app/menu.ts, frontend/src/ui/context-menu.ts). Rotate 90 and Sort by Similarity run from it changed the engine board in a throttled browser. v0.4.9 to v0.5.1 had a bug that kept the menu from opening unless an image was selected; v0.5.2 fixes it, and a failing command check now reads as disabled instead of stopping the menu. Re-driven in a throttled browser: right-click on empty canvas after switching panels opened the full menu.",
+          "evidence": "iStack's right-click menu in its order and labels (File, Edit, Canvas with Snap Grid, Organize, Images, Layer, Lock, Add Note, Draw Mode, Slideshow, Delete), plus an Insert submenu and Ask Agent; keyboard navigable, submenus flip at screen edges (frontend/src/app/menu.ts, frontend/src/ui/context-menu.ts; since v0.6.1 the commands live in one registry split per menu group under frontend/src/app/commands/). Rotate 90 and Sort by Similarity run from it changed the engine board in a throttled browser. v0.4.9 to v0.5.1 had a bug that kept the menu from opening unless an image was selected; v0.5.2 fixes it, and a failing command check now reads as disabled instead of stopping the menu. Re-driven in a throttled browser: right-click on empty canvas after switching panels opened the full menu. At v0.37.2 the menu still builds from that registry; the v0.37.2 check was a code trace.",
           "grade": "full"
         }
       },
@@ -294,7 +294,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Multi-file picker and drop; originals kept content-addressed.",
+          "evidence": "Multi-file picker and drop; originals kept content-addressed. Since v0.5.3: PDF pages to images (PDF Pages to Images, backend/app/core/pdf_pages.py), BeeRef .bee boards opened from the import picker (backend/app/core/beeref.py import_bee), keywords and star ratings read from picture files on import (backend/app/core/keywords.py), and ./formref import from a terminal (backend/app/cli.py).",
           "grade": "full"
         }
       },
@@ -403,7 +403,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "GIFs play on the board and, in the reference view, get PureRef-style frame controls: pause, step, scrub, speed and Keep frame to put a frame on the board as an image (frontend/src/ui/gif-player.ts); video cards play, seek, autoplay and loop. Sampling and board exports still use a GIF's first frame. Frame controls need ImageDecoder (Chrome, Edge). Paused, stepped, scrubbed and kept a frame in a throttled browser.",
+          "evidence": "GIFs play on the board and, in the reference view, get PureRef-style frame controls: pause, step, scrub, speed and Keep frame to put a frame on the board as an image (frontend/src/ui/gif-player.ts); video cards play, seek, autoplay and loop. Sampling and board exports still use a GIF's first frame. Frame controls need ImageDecoder (Chrome, Edge). Paused, stepped, scrubbed and kept a frame in a throttled browser. Since v0.5.3 video references have in and out points, frame stepping and a speed setting (Set Video In Point, Next Frame, Set Video Speed; frontend/src/app/video.ts).",
           "grade": "full"
         }
       },
@@ -439,7 +439,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Handles for move, resize and free rotation; Rotate 90 (R) turns each item about its own centre, run from the context menu in a browser.",
+          "evidence": "Handles for move, resize and free rotation; Rotate 90 (R) turns each item about its own centre, run from the context menu in a browser. Rotate Selection turns a whole selection about its centre by any angle (frontend/src/app/transform-tools.ts registerTransformTools).",
           "grade": "full"
         }
       },
@@ -477,7 +477,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Crop stored as a normalised rectangle checked to fit the source; a crop command sets or resets it in one step.",
+          "evidence": "Crop stored as a normalised rectangle checked to fit the source; a crop command sets or resets it in one step. Since v0.5.3 also Crop on Canvas with handles on the image and Lasso Crop for a freeform outline (frontend/src/app/crop-mode.ts startCrop, frontend/src/app/lasso.ts startLasso).",
           "grade": "full"
         }
       },
@@ -552,7 +552,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Per-image grayscale toggled as one step through the image command, and whole-canvas grayscale in settings.",
+          "evidence": "Per-image grayscale toggled as one step through the image command, and whole-canvas grayscale in settings. v0.37.2 adds a Value Study view, picture adjustments and a side-by-side, onion-skin, swipe or difference Compare (frontend/src/app/study.ts, adjust.ts, compare.ts).",
           "grade": "full"
         }
       },
@@ -664,7 +664,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Samples original pixels; swatch cards with HEX, RGB and HSV.",
+          "evidence": "Samples original pixels; swatch cards with HEX, RGB and HSV. Since v0.5.3: Extract Palette makes swatches from a picture, and Find by Color and Find This Swatch Color filter the board by colour (frontend/src/app/study.ts, color-find.ts; backend/app/core/palette.py, color_find.py).",
           "grade": "full"
         }
       },
@@ -771,7 +771,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Sort by Filename, Aspect Ratio and Similarity in the context menu, inspector and palette over the engine command; similarity from colour and layout vectors of the original pixels. Run from the menu in a browser.",
+          "evidence": "Sort by Filename, Aspect Ratio, Similarity, Color and Rating in the Organize menu and palette over the engine command; similarity from colour and layout vectors of the original pixels, and Find Similar Pictures filters by it (frontend/src/app/commands/organize.ts, similar-find.ts; native/formref-core/src/commands/arrange.rs). Run from the menu in a browser at v0.5.3; Color and Rating traced in code at v0.37.2.",
           "grade": "full"
         }
       },
@@ -804,7 +804,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "By width, height or area.",
+          "evidence": "By width, height or area, over a selection or within each group (Normalize Sizes Within Each Group, frontend/src/app/group-normalize.ts).",
           "grade": "full"
         }
       },
@@ -908,7 +908,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Group and ungroup; selection expands to the group.",
+          "evidence": "Group and ungroup; selection expands to the group. Since v0.5.3 a group can be named (a titled dashed frame), collapsed into one stack card (Alt+G) and expanded again, and connected as one node (frontend/src/app/commands/organize.ts collapseGroup; native/formref-core/src/model.rs).",
           "grade": "full"
         }
       },
@@ -943,7 +943,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Locked items refuse edits.",
+          "evidence": "Locked items refuse edits; Unlock All, and Lock Stacking Order keeps layer order fixed (frontend/src/app/visibility.ts, transform-tools.ts).",
           "grade": "full"
         }
       },
@@ -1186,7 +1186,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Click two references to connect them.",
+          "evidence": "Click two references to connect them, or Connect Selected (Ctrl/Cmd+Shift+L) to chain a selection; groups connect as single nodes. Since v0.5.3 lines can be solid, dashed or dotted, carry arrowheads at either end, take a colour, reverse direction and route as a curve, straight or elbow (frontend/src/app/connect-selection.ts, connection-style.ts).",
           "grade": "full"
         }
       },
@@ -1252,7 +1252,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Column containers that hold cards.",
+          "evidence": "Column containers that hold cards; cards can be dragged into a column, and a column can be locked against drops (frontend/src/app/drop-into.ts).",
           "grade": "full"
         }
       },
@@ -1494,7 +1494,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Text search and kind filter over titles, text, URLs and tags.",
+          "evidence": "Text search and kind filter over titles, text, URLs, tags, comments and tables, accent-insensitive, plus words inside PDFs. Since v0.5.3: saved searches for one board or all boards, rating and picture-shape filters, a tag cloud, Find by Color and Find Similar (frontend/src/app/saved-search.ts, tag-cloud.ts, pdf-text.ts; backend/app/routers/searches.py).",
           "grade": "full"
         }
       },
@@ -1528,7 +1528,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Coloured labels defined once per board and put on any item from the inspector; renaming or recolouring changes every item, deleting removes it everywhere in one step; pills on each item and Find matches label names. Free-text tags remain (native/formref-core/src/model.rs, frontend/src/app/labels.ts). Defined, applied to two items, renamed and deleted in a throttled browser; defined and applied over MCP.",
+          "evidence": "Coloured labels defined once per board and put on any item from the inspector; renaming or recolouring changes every item, deleting removes it everywhere in one step; pills on each item and Find matches label names. Free-text tags remain (native/formref-core/src/model.rs, frontend/src/app/labels.ts). Defined, applied to two items, renamed and deleted in a throttled browser; defined and applied over MCP. Since v0.5.3 tags can be renamed, merged or removed from a tag cloud, are suggested while typing, are read from picture files' keywords and are written into exported pictures and SVG, Markdown, PDF and phone-viewer exports (frontend/src/app/tag-cloud.ts, tag-suggest.ts; backend/app/core/keywords.py, xmp_write.py).",
           "grade": "full"
         }
       },
@@ -1727,7 +1727,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Atomic JSON boards with content-addressed assets. Opt-in Google Drive and Dropbox storage, ported from FormCut, saves a board (as a FormRef archive, PNG or Markdown) and opens one back, with the person's own app credentials; checked against a local stand-in for both services.",
+          "evidence": "Atomic JSON boards with content-addressed assets. Opt-in Google Drive and Dropbox storage, ported from FormCut, saves a board (as a FormRef archive, PNG or Markdown) and opens one back, with the person's own app credentials; checked against a local stand-in for both services. Since v0.5.3 a board also saves as and opens from a BeeRef .bee file (backend/app/core/beeref.py export_bee, import_bee).",
           "grade": "full"
         }
       },
@@ -1840,7 +1840,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "PNG and SVG export.",
+          "evidence": "PNG and SVG export, and since v0.5.3 PDF (whole board, one page per item, or tiled at 100%) and a self-contained phone viewer page, from the Export dialog (backend/app/core/exports.py svg_export, pdf_export; backend/app/core/viewer.py viewer_export).",
           "grade": "full"
         }
       },
@@ -1877,7 +1877,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Export All Images, Export Selected and Save Image As download the original files; the portable archive and PNG and SVG exports remain.",
+          "evidence": "Export All Images, Export Selected and Save Image As download the original files; the All pictures ZIP writes tags and star ratings into each file as XMP, and Alt-drag takes an image out to other applications (backend/app/core/xmp_write.py, frontend/src/app/drag-out.ts); the portable archive and PNG and SVG exports remain.",
           "grade": "full"
         }
       },
@@ -1945,7 +1945,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "The desktop shell (./formref desktop) offers always on top, always on bottom (each switches the other off), frameless, fullscreen and a transparent window with a window opacity slider from 20 to 100 percent, set from the Window controls (src-tauri/src/main.rs, frontend/src/app/bindings.ts). The shell was compiled and run on Linux; stacking and opacity need a window manager and compositor, which the build workspace lacks, so they were set but not seen. PureRef's on top of one chosen application is not offered.",
+          "evidence": "The desktop shell (./formref desktop) offers always on top, always on bottom (each switches the other off), frameless, fullscreen and a transparent window with a window opacity slider from 20 to 100 percent, set from the Window controls (src-tauri/src/main.rs, frontend/src/app/bindings.ts). The shell was compiled and run on Linux; stacking and opacity need a window manager and compositor, which the build workspace lacks, so they were set but not seen. PureRef's on top of one chosen application is not offered. Since v0.5.3 the shell adds a tray icon, Ctrl+Alt+F to show or hide FormRef from any app, and a window layout saved with each board (src-tauri/src/main.rs, frontend/src/app/window-layout.ts); traced in code at v0.37.2.",
           "grade": "full"
         }
       },
@@ -2016,7 +2016,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "The shortcut sheet (?) is generated from the one command table and every key in it can be changed: click, press new keys, a key already in use moves over with a note, browser keys are refused, Reset All restores defaults; changes persist in the data folder (frontend/src/app/bindings.ts, /api/preferences). Reassigned, refused, stolen, reloaded and reset in a throttled browser.",
+          "evidence": "The shortcut sheet (?) is generated from the one command table and every key in it can be changed: click, press new keys, a key already in use moves over with a note, browser keys are refused, Reset All restores defaults; changes persist in the data folder (frontend/src/app/bindings.ts, frontend/src/app/keys.ts, /api/preferences). Reassigned, refused, stolen, reloaded and reset in a throttled browser.",
           "grade": "full"
         }
       },
@@ -2058,7 +2058,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "A right-dock Agent panel: runner picker (Claude Code, Codex, Cursor, Ollama) showing what is installed, tool calls as cards, Stop, Undo This Turn, a Confirm card before the agent removes items or moves 10 or more at once, a board picture for vision models, and a prompt the first time an outside agent is refused (frontend/src/ui/panels/agent.ts, backend/app/agent). Real Claude Code turns: a declined removal left the board untouched and the agent did not retry; an allowed pack went through and the agent described the board from get_board_image. Partial until Codex, Cursor and Ollama are run; they were not installed here.",
+          "evidence": "A right-dock Agent panel: runner picker (Claude Code, Codex, Cursor, Ollama) showing what is installed, tool calls as cards, Stop, Undo This Turn, a Confirm card before the agent removes items or moves 10 or more at once, a board picture for vision models, and a prompt the first time an outside agent is refused (frontend/src/ui/panels/agent.ts, backend/app/agent). Real Claude Code turns: a declined removal left the board untouched and the agent did not retry; an allowed pack went through and the agent described the board from get_board_image. Since v0.6.0 a terminal dock under the canvas also runs Claude Code and a Chat tab against FormRef's MCP tools (backend/app/agent/terminal.py, chat.py; frontend/src/ui/terminal-dock.ts). Partial until Codex, Cursor and Ollama are run; they were not installed here.",
           "grade": "partial"
         }
       },
@@ -2091,7 +2091,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Official SDK server with 32 tools over the same engine, including get_board_image, create_table, capture_from_web, labels, comments, templates and the trash; outside agents are refused with 403 until allowed, and the first refusal opens a prompt in FormRef (backend/app/main.py, backend/app/mcp_server.py). Discovered over the SDK client and used to create a table with a formula.",
+          "evidence": "Official SDK server with 47 tools over the same engine, now also over streamable HTTP at /mcp, including list_commands, describe_command, run_command and run_commands that reach every window command, get_board_image, create_table, capture_from_web, labels, tags, comments, templates and the trash; outside agents are refused with 403 until allowed, and the first refusal opens a prompt in FormRef (backend/app/main.py, backend/app/mcp_server.py). Discovered over the SDK client at v0.5.3; the v0.37.2 tool list was read from the code.",
           "grade": "full"
         }
       },
@@ -2189,7 +2189,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Browser app on Linux, macOS and Windows. The Tauri desktop shell compiles and runs on Linux; signed macOS and Windows installers are not built.",
+          "evidence": "Browser app on Linux, macOS and Windows. The Tauri desktop shell compiles and runs on Linux and loads the interface from the local service; it does not bundle its own interface (bundle inactive in src-tauri/tauri.conf.json), and signed macOS and Windows installers are not built.",
           "grade": "partial"
         }
       },
@@ -2283,14 +2283,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Every FormRef cell was graded from its code at v0.5.3: the Rust engine, the FastAPI service, the TypeScript shell, the Tauri desktop shell and the clipper extension. This edition brought FormCut's background models and its opt-in cloud storage into FormRef, ran the models on real photographs, drove the Google Drive and Dropbox flows against a local stand-in that checks PKCE, and re-ran every earlier probe. Rows exercised that way are marked probed. BeeRef was graded from its own site, README and release notes, not its code, because it is GPL-3.0. PureRef and Milanote come from their own documentation, fetched on October 11, 2026 under a no-memory rule.",
+      "text": "Every FormRef cell was re-graded from its code at v0.37.2 (commit 4d524ff): the Rust engine, the FastAPI service, the TypeScript shell, the Tauri desktop shell and the clipper extension. This edition traced each row in the code and diffed it against v0.5.3 (a1f44f6e74); nothing was run. Rows marked probed at v0.5.3 were exercised by running FormRef in the previous edition, and their code was confirmed still present at v0.37.2. BeeRef was graded from its own site, README and release notes, not its code, because it is GPL-3.0. PureRef and Milanote come from their own documentation, fetched on October 11, 2026 under a no-memory rule.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.5.3 of 11 October 2026, Apache-2.0, a Rust engine under a Python FastAPI service and a vanilla TypeScript and Vite canvas in the Form family shell, with ONNX Runtime background models, opt-in Google Drive and Dropbox storage, a Tauri 2 desktop shell compiled on Linux and a Chrome and Firefox clipper extension; runs in the browser on loopback or in the desktop window",
+          "body": "v0.37.2 of 23 October 2026, Apache-2.0, a Rust engine under a Python FastAPI service and a vanilla TypeScript and Vite canvas in the Form family shell, with ONNX Runtime background models, opt-in Google Drive and Dropbox storage, a terminal dock with Claude Code, an interface in 26 languages, a Tauri 2 desktop shell compiled on Linux and a Chrome and Firefox clipper extension; runs in the browser on loopback or in the desktop window",
           "heading": "FormRef"
         },
         {
@@ -2333,13 +2333,13 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "Each edition lists what moved since the one before. v0.5.3 brought FormCut's background models (U2Net built in, Person, IS-Net, Auto and SAM 2.1) and its opt-in Google Drive and Dropbox storage into FormRef, and made the command palette run on Enter.",
-      "title": "What changed in this edition"
+      "text": "Between v0.5.3 (11 October) and v0.37.2 (23 October) FormRef took 265 commits: one command registry, connection styles and routes, named and collapsible groups, saved searches, tags and ratings read from and written to picture files, PDF and phone-viewer exports, BeeRef .bee files, drawing-practice tools, optional vector tools and 26 interface languages. No graded row changed grade; the rows below gained capability while staying where they were.",
+      "title": "What changed since v0.5.3"
     },
     {
       "id": "parity",
       "shape": "text",
-      "text": "Full means implemented and reachable from the interface through to the engine, files or output. Partial means present but narrower than the references', or not reachable from the interface. None means nothing was found. FormRef paths are under native/formref-core/src, backend/app or frontend/src. Platform and price rows, and rows neither reference documents (the iStack menu, iStack import, session restore, the embedded agent, MCP), are shown but not scored. Rows marked probed were checked by running FormRef in this edition, not only by reading it; 33 are probed.",
+      "text": "Full means implemented and reachable from the interface through to the engine, files or output. Partial means present but narrower than the references', or not reachable from the interface. None means nothing was found. FormRef paths are under native/formref-core/src, backend/app or frontend/src. Platform and price rows, and rows neither reference documents (the iStack menu, iStack import, session restore, the embedded agent, MCP), are shown but not scored. Rows marked probed at v0.5.3 were checked by running FormRef in the previous edition; 33 are. At v0.37.2 every row was traced in code only.",
       "title": "Parity with the two references, line by line"
     },
     {
@@ -2418,7 +2418,7 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormRef v0.5.3 against PureRef and Milanote, and BeeRef v0.3.3. High means a gap the owner named as required, or one that stops FormRef standing in for PureRef; medium, a capability someone would look for within a week; low, a declared non-goal kept visible. Each item names the plan phase or the place in the tree where it starts.",
+      "text": "Scored for FormRef v0.37.2 against PureRef and Milanote, and BeeRef v0.3.3. High means a gap the owner named as required, or one that stops FormRef standing in for PureRef; medium, a capability someone would look for within a week; low, a declared non-goal kept visible. Each item names the plan phase or the place in the tree where it starts.",
       "title": "Where FormRef can improve"
     },
     {
@@ -2592,6 +2592,11 @@
           "meta": "Medium · backend/app/core/segment.py"
         },
         {
+          "body": "The Tauri shell loads the interface from the local service (frontendDist is http://127.0.0.1:8196 and bundling is off), so formcompiler cannot yet release FormRef as an installable app; bundling the built frontend is the step before signed macOS and Windows builds.",
+          "heading": "A desktop shell that bundles its interface",
+          "meta": "Medium · src-tauri/tauri.conf.json"
+        },
+        {
           "body": "The shell compiles on Linux; building, signing and running it on macOS and Windows, and seeing always on top and opacity under a real compositor, would move Platforms to full.",
           "heading": "Signed macOS and Windows desktop builds",
           "meta": "Low · src-tauri/"
@@ -2631,7 +2636,7 @@
       "id": "improve-imp-add",
       "items": [
         {
-          "body": "A right-dock Agent panel: runner picker (Claude Code, Codex, Cursor, Ollama) showing what is installed, tool calls as cards, Stop, Undo This Turn, a Confirm card before the agent removes items or moves 10 or more at once, a board picture for vision models, and a prompt the first time an outside agent is refused (frontend/src/ui/panels/agent.ts, backend/app/agent). Real Claude Code turns: a declined removal left the board untouched and the agent did not retry; an allowed pack went through and the agent described the board from get_board_image. Partial until Codex, Cursor and Ollama are run; they were not installed here.",
+          "body": "A right-dock Agent panel: runner picker (Claude Code, Codex, Cursor, Ollama) showing what is installed, tool calls as cards, Stop, Undo This Turn, a Confirm card before the agent removes items or moves 10 or more at once, a board picture for vision models, and a prompt the first time an outside agent is refused (frontend/src/ui/panels/agent.ts, backend/app/agent). Real Claude Code turns: a declined removal left the board untouched and the agent did not retry; an allowed pack went through and the agent described the board from get_board_image. Since v0.6.0 a terminal dock under the canvas also runs Claude Code and a Chat tab against FormRef's MCP tools (backend/app/agent/terminal.py, chat.py; frontend/src/ui/terminal-dock.ts). Partial until Codex, Cursor and Ollama are run; they were not installed here.",
           "heading": "Embedded AI agent",
           "meta": "High · Phase 6"
         }
@@ -2642,13 +2647,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormRef v0.5.3 was read from its repository: native/formref-core/src, backend/app, frontend/src, src-tauri/src and clipper, beside FormCut v2.8.8, from which the models and cloud code were ported. Over HTTP: the built-in U2Net small, then Person cutout and IS-Net downloaded from GitHub and matched to FormCut's pinned SHA-256, run on four real photographs; SAM 2.1's download failed (Hugging Face blocked) and its import refused a file that missed its pin. The cloud flows ran against a local stand-in for Google and Dropbox that checks PKCE: sign-in, a replayed callback, the token file's permissions, saves, listing, opening as a board and onto a board, a pasted Dropbox code, a token refresh, agent requests and disconnect. In Chromium at 4x CPU slowdown, 150 ms latency and 400 kbit/s: methods chosen by keyboard, Person and IS-Net cutouts, SAM points picked and sent, the Google sign-in tab, Save Board to Cloud from the palette and Open from Cloud, with layout shifts and console errors recorded. Every earlier probe was re-run.\n\nSourcing. Each reference mark comes from a fetched page: the PureRef handbook, shortcut and settings pages, download page and changelog (2.1.3 back to 2.0.0), the Milanote help centre, and BeeRef's site, README and GitHub release notes. CG Channel's PureRef 2.0 and 2.1 articles corroborate several PureRef rows. Wikipedia and other wikis, forums, AI summaries, personal blogs and sponsored listicles were excluded. BeeRef is GPL-3.0, so no BeeRef source file was opened; its grades describe what its own pages say. Milanote's pricing page did not load, so its plan limits come from help pages. Absences are inferred from documentation not describing a feature, which is weaker evidence than a page that says so.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 54 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform and price rows and the rows no reference offers are shown but not scored, so FormRef's agent and MCP server do not lift its score.",
+      "text": "Code tracing. FormRef v0.37.2 (commit 4d524ff, 23 October 2026) was read from its repository: native/formref-core/src, backend/app, frontend/src, src-tauri/src and clipper, and diffed against v0.5.3 (commit a1f44f6e74) with git log and git diff. For each of the 62 rows the implementing code and the command, menu or dialog that reaches it were found at HEAD; gaps were searched for new code (sharing, collaboration, clipper packaging, desktop bundling). Nothing was built or run for this edition, so no row was newly probed. The probes recorded at v0.5.3 (background models on real photographs, Google Drive and Dropbox against a local stand-in that checks PKCE, and the throttled-Chromium runs) are kept in the evidence and labelled probed at v0.5.3.\n\nSourcing. Each reference mark comes from a fetched page: the PureRef handbook, shortcut and settings pages, download page and changelog (2.1.3 back to 2.0.0), the Milanote help centre, and BeeRef's site, README and GitHub release notes. CG Channel's PureRef 2.0 and 2.1 articles corroborate several PureRef rows. Wikipedia and other wikis, forums, AI summaries, personal blogs and sponsored listicles were excluded. BeeRef is GPL-3.0, so no BeeRef source file was opened; its grades describe what its own pages say. Milanote's pricing page did not load, so its plan limits come from help pages. Absences are inferred from documentation not describing a feature, which is weaker evidence than a page that says so.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 54 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform and price rows and the rows no reference offers are shown but not scored, so FormRef's agent and MCP server do not lift its score.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 11, 2026 from FormRef v0.5.3 and BeeRef v0.3.3 documentation, against PureRef 2.x and Milanote.",
+      "text": "Compiled October 23, 2026 from FormRef v0.37.2 and BeeRef v0.3.3 documentation, against PureRef 2.x and Milanote.",
       "title": "Compiled"
     }
   ],
@@ -3086,6 +3091,6 @@
       "url": "https://www.cgchannel.com/2026/02/pureref-2-1-is-out/"
     }
   ],
-  "tested_version": "0.5.3",
+  "tested_version": "0.37.2",
   "title": "FormRef Parity Comparison"
 }

@@ -91,7 +91,7 @@
   "legacy_id": "portal",
   "product": "formai",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -373,7 +373,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Preferences, General, Language (0.41.0): English or a Spanish draft; the desktop app opens directly in the chosen language (verified under Xvfb) and switching loads the other page, as Creative Cloud restarts. Partial: the Spanish has not been reviewed by a speaker, and notices, engine messages and some run-time text are still English.",
+          "evidence": "Preferences, General, Language (0.41.0): English or a Spanish draft; the desktop app opens directly in the chosen language (verified under Xvfb) and switching loads the other page, as Creative Cloud restarts. From 0.46.1 notices and run-time text follow the chosen language too; only error text from the engine itself stays English. Partial: the Spanish has not been reviewed by a speaker.",
           "grade": "partial"
         },
         "sa": {
@@ -956,7 +956,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "CHANGELOG.md carries FormPortal's notes per version, and the desktop workflow drafts a GitHub release per version; each app's own notes show under Details, What's new.",
+          "evidence": "CHANGELOG.md carries FormPortal's notes per version; from 0.44.3 the release itself is drafted on formcompiler's release page as formportal-v[version] (setup/package_release.py RELEASES, built outside this repository), and each app's own notes show under Details, What's new.",
           "grade": "full"
         },
         "sa": {
@@ -1058,8 +1058,8 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "formai.dev's catalogue carries up to five earlier stable releases per app (formai_dev 0.27.0, HISTORY), so a previous major version is offered only while it is among the last five releases.",
-          "grade": "partial"
+          "evidence": "Other versions offers the release history the catalogue carries (core/src/lib.rs Release history, Catalog::versions), each with its date from 0.46.1. From formcompiler 0.4.2 the default catalogue (cli/src/ops.rs DEFAULT_SOURCE) keeps the five newest earlier stable releases plus the newest release of every older major line, 0.minor while the major is 0 (scripts/catalog.py kept_history), so every previous major version stays offered with no cutoff. Traced in code and run on sample version lists; formcompiler had published no releases when this was graded.",
+          "grade": "full"
         },
         "sa": {
           "evidence": "Not found.",
@@ -1828,8 +1828,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
-          "grade": "none"
+          "evidence": "Files, Share (0.48.0, core/src/share.rs share_folder): a Files folder becomes a private repository formportal-library-[name] in the person's own GitHub account (no FormPortal server; the GitHub app is the family's, formcompiler docs/ACCOUNTS.md), its changed files are sent, and the GitHub users named are invited, which GitHub notifies by email and in the app; also the share command and MCP tool. Partial: one permission level (GitHub collaborator), files go up when the person runs Share again rather than continuously, and it was run against a stand-in GitHub with two accounts, not yet against github.com (no client ID until the owner registers the app).",
+          "grade": "partial"
         },
         "sa": {
           "evidence": "Apps use their own sync.",
@@ -1877,8 +1877,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
-          "grade": "none"
+          "evidence": "Files, Shared with you (0.48.0, core/src/share.rs shares, share_accept, share_pull): invitations to formportal-library repositories are listed, Accept downloads the library into Shared in the projects folder and lists it in Files, Get the latest brings what changed; also the shares, share-accept and share-pull commands and MCP tools. Partial: updates arrive when the person asks rather than live, and it was run against a stand-in GitHub, not yet against github.com.",
+          "grade": "partial"
         },
         "sa": {
           "evidence": "Apps use their own sync.",
@@ -2123,8 +2123,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "No cloud: the Form apps keep work on the person's disk, and FormPortal's Files (0.37.0) has no cloud equivalent for this row.",
-          "grade": "none"
+          "evidence": "Files, Public link (0.48.0, core/src/share.rs publish, unpublish): any project file gets a github.com link anyone can open, kept in the public repository formportal-public in the person's account, and the link can be removed; also the publish command and MCP tool. Partial: no comments or feedback on the link (GitHub's own file view only), and it was run against a stand-in GitHub, not yet against github.com.",
+          "grade": "partial"
         },
         "sa": {
           "evidence": "Apps use their own sync.",
@@ -3099,7 +3099,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Interface language selection (0.41.0): two languages, English and a Spanish draft, from a string table keyed by the English text; layout shift 0 in both and on switching. Partial until a speaker reviews the Spanish and the remaining run-time strings are converted.",
+          "evidence": "Interface language selection (0.41.0): two languages, English and a Spanish draft, from a string table keyed by the English text, which every notice and run-time string goes through from 0.46.1 (engine error text excepted); layout shift 0 in both and on switching. Partial until a speaker reviews the Spanish.",
           "grade": "partial"
         },
         "sa": {
@@ -3199,8 +3199,8 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Preferences, General, When FormPortal opens (0.41.0): Home or where you left off, decided before the first frame (verified: only the remembered screen is shown before any module runs, layout shift 0). No launch at login, by design, where the rivals have one; Creative Cloud's own launch settings were not captured in the sources, so this stays Partial.",
-          "grade": "partial"
+          "evidence": "Preferences, General, When FormPortal opens (0.41.0): Home or where you left off, decided before the first frame (verified: only the remembered screen is shown before any module runs, layout shift 0). From 0.46.0, Open FormPortal when I log in, off by default, opens the window and nothing else (core/src/login.rs: an XDG autostart file on Linux, a LaunchAgent on macOS, the per-user Run value on Windows; also the preferences command and MCP tool). The Linux login item was run here; macOS and Windows are traced in code only.",
+          "grade": "full"
         },
         "sa": {
           "evidence": "Login items, no explicit switch found.",
@@ -3253,7 +3253,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Windows x64 and Windows ARM builds in the desktop workflow (windows-latest, windows-11-arm, NSIS); neither run on Windows yet, so not full.",
+          "evidence": "Windows x64 and ARM: setup/build_windows_app.bat builds NSIS and msi on the host it runs on, and setup/package_release.py writes windows-x86_64 and windows-aarch64 update entries. From 0.44.3 the release builds run in formcompiler, outside this repository (the repository's desktop workflow was removed); none has been run on Windows yet, so not full.",
           "grade": "partial"
         },
         "sa": {
@@ -3309,7 +3309,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "macOS 12 or later (tauri.conf.json); the workflow builds Apple silicon (macos-latest) and Intel (macos-15-intel) from 0.32.0, ad hoc signed, not notarised; not yet run on a Mac, so not full.",
+          "evidence": "macOS 12 or later (tauri.conf.json minimumSystemVersion), ad hoc signed (signingIdentity -), not notarised; setup/build_macos_app (./formportal desktop build on a Mac) builds for the host's chip, and from 0.44.3 the Apple silicon and Intel release builds run in formcompiler, outside this repository. Not yet run on a Mac, so not full.",
           "grade": "partial"
         },
         "sa": {
@@ -3358,7 +3358,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "A native Windows ARM build in the desktop workflow from 0.32.0 (windows-11-arm); not yet run on an ARM machine.",
+          "evidence": "A native Windows ARM build comes from setup/build_windows_app.bat run on an ARM machine, with package_release.py's windows-aarch64 entry; the windows-11-arm job moved with the release builds to formcompiler in 0.44.3 and could not be checked from this repository. Not yet run on an ARM machine.",
           "grade": "partial"
         },
         "sa": {
@@ -3546,7 +3546,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "AppImage and deb for x64 and ARM (ubuntu-22.04, ubuntu-22.04-arm); the window was opened on Linux under Xvfb at 0.32.0, and driven in formai_dev 0.16.0 to 0.18.0.",
+          "evidence": "AppImage and deb from setup/build_linux_app (./formportal desktop build, 0.44.1, which built both on a clean Linux checkout); ARM and x64 release builds run in formcompiler from 0.44.3. The window was opened on Linux under Xvfb at 0.32.0, and driven in formai_dev 0.16.0 to 0.18.0.",
           "grade": "full"
         },
         "sa": {
@@ -3674,7 +3674,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "./formportal mcp: nineteen tools for Claude Code, Codex and Cursor, with the formportal-harness skill; and from 0.36.0 each installed app's own MCP server connected to those clients in one step, following the app's updates. Verified end to end here, Claude Code included.",
+          "evidence": "./formportal mcp: 33 tools (cli/src/mcp.rs) for Claude Code, Codex and Cursor, with the formportal-harness skill; and from 0.36.0 each installed app's own MCP server connected to those clients in one step, following the app's updates. Verified end to end at 0.44.0, Claude Code included; the tool code is unchanged at 0.44.5.",
           "grade": "full"
         },
         "sa": {
@@ -3749,13 +3749,13 @@
     "h1": "FormPortal, JetBrains Toolbox, Setapp and Autodesk Access, measured against the Creative Cloud desktop app",
     "rows": [
       {
-        "full": 44,
+        "full": 46,
         "key": "m",
         "n": 71,
         "name": "FormPortal",
-        "none": 12,
-        "partial": 15,
-        "pts": 51.5
+        "none": 9,
+        "partial": 16,
+        "pts": 54.0
       },
       {
         "full": 16,
@@ -3790,14 +3790,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "71 capabilities of Adobe's Creative Cloud desktop app (version 6.11.0.478.2, its rollout still in progress), each traced in Adobe's own help, release notes and developer documentation, read on 11 October 2026; 2 also carry an independent source. Four more rows Adobe documents are obligations or limits rather than capabilities (sign-in, the early termination fee, two platform limits) and are listed below, not scored. FormPortal's cells are traces through its code at 0.44.0 (the core, the command line and MCP server, the shell and the interface), with what was run here noted. JetBrains Toolbox, Setapp and Autodesk Access were graded from their makers' documentation and release notes, with reseller and press articles where they exist. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds.",
+      "text": "71 capabilities of Adobe's Creative Cloud desktop app (version 6.11.0.478.2, its rollout still in progress), each traced in Adobe's own help, release notes and developer documentation, read on 11 October 2026; 2 also carry an independent source. Four more rows Adobe documents are obligations or limits rather than capabilities (sign-in, the early termination fee, two platform limits) and are listed below, not scored. FormPortal's cells are traces through its code at 0.44.5 (commit 28c42ec, 23 October 2026; rows 6, 19, 66 and 68 re-graded at 0.46.1, commit b012018, 24 October 2026; rows 37, 38 and 43 at 0.48.0, commit 2cd33aa, 25 October 2026; the core, the command line and MCP server, the shell and the interface), re-checked in code from the grading at 0.44.0, with what was run here noted. JetBrains Toolbox, Setapp and Autodesk Access were graded from their makers' documentation and release notes, with reseller and press articles where they exist. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "0.44.0, 11 October 2026, Apache-2.0, Rust core, Tauri 2 shell, TypeScript interface, command line and MCP server",
+          "body": "0.48.0, 25 October 2026, Apache-2.0, Rust core, Tauri 2 shell, TypeScript interface, command line and MCP server",
           "heading": "FormPortal"
         },
         {
@@ -3828,7 +3828,7 @@
           "heading": "Creative Cloud: the reference"
         },
         {
-          "body": "Traced in code at 0.44.0. Strong on install, update all, updates that never touch an open app, side by side betas, rollback and openness (no account, Linux, signed catalogue, an MCP server); behind on automatic and scheduled updates, older versions, extension installs, language, notifications and organisation deployment, and absent on purpose from cloud files, fonts, stock and the social feed.",
+          "body": "Traced in code at 0.44.5, four rows at 0.46.1 and three at 0.48.0. Strong on install, automatic, scheduled and update-all updates that never touch an open app, side by side betas, older versions and rollback, extensions, fonts and openness (no account, Linux, signed catalogue, an MCP server); behind on the interface language, beta settings, file versions and previews, organisation deployment and the untried Windows and macOS builds, and absent on purpose from cloud sharing, generative AI, plans and the social feed.",
           "heading": "FormPortal"
         },
         {
@@ -3891,13 +3891,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "FormPortal. Each cell is a trace through the FormPortal tree at 0.44.0: core/src (install, verify, rollback, uninstall, launch, catalogue), cli/src (the commands and MCP tools), src-tauri and frontend. The MCP server was driven end to end here against a local two-release catalogue (install, open, update, rollback, remove) and refused a tampered hash and an unsigned catalogue. The macOS and Windows builds were not run. The build was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nCompetitors. JetBrains Toolbox, Setapp and Autodesk Access were not run. Each cell rests on the cited vendor documentation, release notes or download page; reseller articles (IMAGINiT) stand in for press on Autodesk. None means not found in those sources, so their scores are lower bounds. Setapp's version date comes from a tracker timestamp; Autodesk's newest vendor release notes read stop at 2.17 (August 2025).\n\nCreative Cloud. Adobe's help center, the desktop app's release notes (latest 6.11.0.478.2, rollout in progress), the Admin Console and Remote Update Manager guides and the UXP developer documentation, read on 11 October 2026, with university IT knowledge bases, trade press and the US Department of Justice where they corroborate. Most rows are Adobe's word alone. Wikis, forums (including Adobe's community forums), AI summaries and sponsored pages were not used.\n\nScoring. Full counts 1, Partial one half, None 0, over all 71 rows.",
+      "text": "FormPortal. Rows 6, 19, 66 and 68 were re-graded from code at 0.46.1 (commit b012018, 24 October 2026), with formcompiler 0.4.2 for row 19, and rows 37, 38 and 43 at 0.48.0 (commit 2cd33aa, 25 October 2026) against a stand-in GitHub, and run where each row says; the other cells stand as graded below. Each cell was graded at 0.44.0 and re-checked at 0.44.5 (commit 28c42ec): the fourteen commits since change no app behaviour beyond the default catalogue address, FormPortal's own update feed and the release links, which now point at formcompiler, so the re-grade was traced in code only and nothing new was run. Each cell is a trace through the FormPortal tree: core/src (install, verify, rollback, uninstall, launch, catalogue), cli/src (the commands and MCP tools), src-tauri and frontend. At 0.44.0 the MCP server was driven end to end here against a local two-release catalogue (install, open, update, rollback, remove) and refused a tampered hash and an unsigned catalogue. The macOS and Windows builds were not run. The build was graded by the people who wrote it, so treat its cells as claims to check; each names the file to check them in.\n\nCompetitors. JetBrains Toolbox, Setapp and Autodesk Access were not run. Each cell rests on the cited vendor documentation, release notes or download page; reseller articles (IMAGINiT) stand in for press on Autodesk. None means not found in those sources, so their scores are lower bounds. Setapp's version date comes from a tracker timestamp; Autodesk's newest vendor release notes read stop at 2.17 (August 2025).\n\nCreative Cloud. Adobe's help center, the desktop app's release notes (latest 6.11.0.478.2, rollout in progress), the Admin Console and Remote Update Manager guides and the UXP developer documentation, read on 11 October 2026, with university IT knowledge bases, trade press and the US Department of Justice where they corroborate. Most rows are Adobe's word alone. Wikis, forums (including Adobe's community forums), AI summaries and sponsored pages were not used.\n\nScoring. Full counts 1, Partial one half, None 0, over all 71 rows.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled 11 October 2026 from FormPortal 0.44.0 and the sources listed, against the Creative Cloud desktop app 6.11.0.478.2.",
+      "text": "Compiled 23 October 2026 from FormPortal 0.44.5, four rows re-graded 24 October 2026 at FormPortal 0.46.1 and three on 25 October 2026 at 0.48.0, and the sources listed (competitor and Creative Cloud sources as read on 11 October 2026), against the Creative Cloud desktop app 6.11.0.478.2.",
       "title": "Compiled"
     }
   ],
@@ -4632,6 +4632,6 @@
       "url": "https://blog.jetbrains.com/toolbox-app/2023/06/toolbox-app-2-0-beta/"
     }
   ],
-  "tested_version": "0.44.0",
+  "tested_version": "0.48.0",
   "title": "FormPortal, JetBrains Toolbox, Setapp and Autodesk Access against Creative Cloud"
 }

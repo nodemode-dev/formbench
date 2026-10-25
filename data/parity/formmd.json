@@ -173,7 +173,7 @@
   "legacy_id": "md",
   "product": "formmd",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -278,7 +278,7 @@
       "feature": "Page icons and covers",
       "grades": {
         "m": {
-          "evidence": "Icons come from a set of 99 drawn glyphs with ten tints or an uploaded picture, and covers from twelve gradients or an upload; emoji are refused by the server on purpose, and there is no stock photo source or image link (internal/icon/icon.go, ui/pickers.ts).",
+          "evidence": "Icons come from a set of 98 drawn glyphs with ten tints or an uploaded picture, and covers from twelve gradients or an upload; emoji are still refused by the server on purpose, and there is no stock photo source or image link (internal/icon/icon.go Valid, ui/pickers.ts).",
           "grade": "partial"
         },
         "s": {
@@ -401,7 +401,7 @@
       "feature": "Page templates",
       "grades": {
         "m": {
-          "evidence": "The sidebar's Templates entry opens a gallery of nine starters written for Form.md (meeting notes, project brief, weekly review, team wiki, task tracker, reading list, content calendar, customer contacts, places to visit), documents and databases with their views and sample rows, beside the workspace's own templates; any page can be saved as a template from its menu, a database keeps row templates with a default for its New button, and a Template button block inserts a chosen chunk of blocks each time it is pressed; there is no marketplace (internal/templates/, internal/collection/templates.go, ui/templates-dialog.ts).",
+          "evidence": "The Templates gallery holds 90 templates in eleven categories with previews: 61 documents and databases in nine everyday categories (meetings, docs and wikis, projects, engineering, product, marketing, sales, team, personal), 15 data and chart templates and 14 example projects, built with their views and sample rows, beside the workspace's own templates; any page can be saved as a template from its menu, a database keeps row templates with a default for its New button, and a Template button block inserts a chosen chunk of blocks each time it is pressed; there is no marketplace (internal/templates/catalog.go, internal/collection/templates.go, ui/templates-dialog.ts).",
           "grade": "full"
         },
         "s": {
@@ -460,7 +460,7 @@
       "feature": "Block editor with a slash menu",
       "grades": {
         "m": {
-          "evidence": "A ProseMirror editor with stable block ids; typing / opens a filtered menu of 31 block, layout and media entries plus the inline database, which also turns the current line into another type (extensions/blocks/triggers.ts, extensions/blocks/catalog.ts).",
+          "evidence": "A ProseMirror editor with stable block ids; typing / opens a filtered menu of 32 block, layout and media entries (a moodboard among them) plus the inline database, which also turns the current line into another type (extensions/blocks/triggers.ts, extensions/blocks/catalog.ts).",
           "grade": "full"
         },
         "s": {
@@ -703,7 +703,7 @@
       "feature": "Synced blocks",
       "grades": {
         "m": {
-          "evidence": "A synced block keeps its content in its own root of the original page's CRDT document; Copy and sync puts it on the clipboard, a pasted copy opens the original's document and edits live in both directions with undo scoped to the block, readers without access to the original see a notice, and Unsync turns one copy into blocks while Unsync all releases every copy; there is no slash menu inside a synced block yet (extensions/blocks/synced.ts, internal/doc/synced.go).",
+          "evidence": "A synced block keeps its content in its own root of the original page's CRDT document; Copy and sync puts it on the clipboard, a pasted copy opens the original's document and edits live in both directions with undo scoped to the block, readers without access to the original see a notice, and Unsync turns one copy into blocks while Unsync all releases every copy; the interface calls it a Mirrored block, and inside it the slash menu, format bar and other people's cursors work, though the block handle does not (extensions/blocks/synced.ts, internal/doc/synced.go).",
           "grade": "full"
         },
         "s": {
@@ -733,7 +733,7 @@
       "feature": "Image, video, audio, file and PDF blocks",
       "grades": {
         "m": {
-          "evidence": "Image, video, audio and file blocks from upload, drop or paste with progress, sizes reserved before load, a lightbox and inline PDFs; any media link is imported by the server as a file with its size, and images in pasted web pages or pasted as data are imported in place, all through a fetcher that refuses private addresses; there are no stock photos (extensions/blocks/links.ts, internal/files/fetch.go, internal/netguard/netguard.go).",
+          "evidence": "Image, video, audio and file blocks from upload, drop or paste with progress, sizes reserved before load, a lightbox and inline PDFs; any media link is imported by the server as a file with its size, and images in pasted web pages or pasted as data are imported in place, and pictures linked in Markdown written by agents or the API are imported by the server after the write, all through a fetcher that refuses private addresses; there are no stock photos (extensions/blocks/links.ts, internal/doc/remote.go importRemote, internal/files/fetch.go, internal/netguard/netguard.go).",
           "grade": "full"
         },
         "s": {
@@ -764,7 +764,7 @@
       "feature": "Embeds and link cards",
       "grades": {
         "m": {
-          "evidence": "Pasting a lone link offers link, card or embed; cards are filled by the server with title, description, site, preview image and icon (both imported as files); eighteen providers (YouTube, Vimeo, Loom, Figma, Miro, Google Docs and Maps, Spotify, CodePen and more) embed through their players, any other https page embeds in a sandboxed frame when its headers allow framing and becomes a card when they do not, and embeds resize by their lower edge (internal/unfurl/unfurl.go, internal/doc/embed.go, extensions/blocks/links.ts).",
+          "evidence": "Pasting a lone link offers link, card or embed; cards are filled by the server with title, description, site, preview image and icon (both imported as files); 23 providers (YouTube, Vimeo, Loom, Figma, Miro, Canva, Google Docs and Maps, Spotify, Apple Music, CodePen, Sketchfab and more) embed through their players, any other https page embeds in a sandboxed frame when its headers allow framing and becomes a card when they do not, and embeds resize by their lower edge (internal/unfurl/unfurl.go, internal/doc/embed.go, extensions/blocks/links.ts).",
           "grade": "full"
         },
         "s": {
@@ -1064,7 +1064,7 @@
       "feature": "Board view",
       "grades": {
         "m": {
-          "evidence": "The board groups by status, select, multi-select, person, relation or checkbox, with sub-groups as lanes; cards drag within and across columns, which writes the order and the value, and the order held after a reload in another browser in the exit test (extensions/database/views/board.ts, internal/collection/service.go).",
+          "evidence": "The board groups by status, select, multi-select, person, relation or checkbox, with sub-groups as lanes; cards drag within and across columns, which writes the order and the value, and the order held after a reload in another browser in the exit test; columns show counts and totals, take limits and fold, and cards edit in place and can show a progress bar or ring (extensions/database/views/board.ts, internal/collection/service.go).",
           "grade": "full"
         },
         "s": {
@@ -1187,7 +1187,7 @@
       "feature": "Chart view",
       "grades": {
         "m": {
-          "evidence": "A chart view draws vertical and horizontal bars, lines, donuts and a single number from a database, grouped by any property (dates by day, week, month or year), measured by count, sum, average, median, minimum or maximum, split into stacked or side-by-side series, with cumulative and smooth lines; the figures are computed on the server through the same filters and access rules as the table, update live, and export as PNG or a standalone SVG; a dashboard view combines several chart cards (internal/collection/chart.go, extensions/database/views/chart.ts, views/dashboard.ts).",
+          "evidence": "A chart view draws vertical and horizontal bars, lines, areas, donuts, radial bars, gauges, histograms, dot plots, period comparisons, matrix and calendar heatmaps and a single number from a database, grouped by any property (dates by day, week, month or year), measured by count, sum, average, median, minimum or maximum, split into stacked or side-by-side series, with cumulative and smooth lines; the figures are computed on the server through the same filters and access rules as the table, update live, and export as PNG or a standalone SVG; a dashboard view combines chart and KPI cards that resize and drag (internal/collection/chart.go, extensions/database/views/chart.ts, views/dashboard.ts).",
           "grade": "full"
         },
         "s": {
@@ -1219,7 +1219,7 @@
       "feature": "Forms",
       "grades": {
         "m": {
-          "evidence": "A form view builds questions from the properties with labels, help, required flags and conditions on earlier answers, checked again on the server; it is filled inside the workspace or through a public link that needs no account, can be anonymous or closed, and is rate limited per address (extensions/database/views/form.ts, internal/collection/forms.go).",
+          "evidence": "A form view builds questions from the properties with labels, help, required flags and conditions on earlier answers, checked again on the server; it is filled inside the workspace or through a public link that needs no account, can be anonymous or closed, and is rate limited per address; each submission is kept whole as one response record on its row, and automations can fire when a response is received (extensions/database/views/form.ts, internal/collection/forms.go, internal/collection/response.go).",
           "grade": "full"
         },
         "s": {
@@ -1279,7 +1279,7 @@
       "feature": "Database automations",
       "grades": {
         "m": {
-          "evidence": "Each database has automations that fire when a row is added, when chosen properties change (optionally only for rows matching a filter) or on a schedule, and then edit rows, add rows, notify people in the inbox, send mail to members through the instance's SMTP or post a webhook signed with a per-workspace key; rapid edits fire once, an automation's own changes never trigger another, and each run records what happened or why it failed. Changes by people, buttons, API tokens and agents fire them. No Slack action and no Gmail sending (internal/automation/, extensions/database/automations.ts).",
+          "evidence": "Each database has automations that fire when a row is added, when a form response is received, when chosen properties change (optionally only for rows matching a filter) or on a schedule, and then edit rows, add rows, notify people in the inbox, send mail to members through the instance's SMTP or post a webhook signed with a per-workspace key; rapid edits fire once, an automation's own changes never trigger another, and each run records what happened or why it failed. Changes by people, buttons, API tokens and agents fire them. No Slack action and no Gmail sending (internal/automation/, extensions/database/automations.ts).",
           "grade": "full"
         },
         "s": {
@@ -1371,7 +1371,7 @@
       "feature": "Full-text search",
       "grades": {
         "m": {
-          "evidence": "SQLite FTS5 over titles, body passages with their heading paths and database property text, accent folding and the sharp s, indexed in the background; a palette (Ctrl+K) with recents, title-only, creator, inside-a-page and edited or created date filters, relevance or date sorts and an action mode, answering broad queries on 10,000 pages in under 50 ms of server time; PDF text is not indexed yet (internal/search/search.go, ui/search.ts).",
+          "evidence": "SQLite FTS5 over titles, body passages with their heading paths and database property text, accent folding and the sharp s, indexed in the background; a palette (Ctrl+K) with recents, title-only, creator, inside-a-page and edited or created date filters, relevance or date sorts and an action mode, answering broad queries on 10,000 pages in under 50 ms of server time; the text of up to four PDF files a page references is indexed with the page (internal/search/search.go, internal/search/pdf.go pdfParts, ui/search.ts).",
           "grade": "full"
         },
         "s": {
@@ -1579,7 +1579,7 @@
       "feature": "Publish to the web",
       "grades": {
         "m": {
-          "evidence": "A page and its subpages publish as a site at /s/ and a slug or on a custom domain, rendered by the server from the editor's own markup with title, description and image fields for search and link previews, light, dark or automatic themes, three fonts, an optional password, an indexing switch that adds a sitemap, and robots.txt; admins can turn publishing off for a workspace; custom domains get TLS from a proxy or by adding them to the built-in ACME domains, and a published database shows its first view as a table (internal/site/, ui/publish-dialog.ts).",
+          "evidence": "A page and its subpages publish as a site at /s/ and a slug or on a custom domain, rendered by the server from the editor's own markup with title, description and image fields for search and link previews, light, dark or automatic themes, three fonts, an optional password, an indexing switch that adds a sitemap, and robots.txt; admins can turn publishing off for a workspace; custom domains get TLS from a proxy or by adding them to the built-in ACME domains, published pages keep their page style and uploaded fonts, and a published database keeps a board or gallery first view as cards and shows other views as a table (internal/site/, ui/publish-dialog.ts).",
           "grade": "full"
         },
         "s": {
@@ -1640,8 +1640,8 @@
       "feature": "Offline editing",
       "grades": {
         "m": {
-          "evidence": "The app starts with no connection in any browser or as an installed web app: a service worker keeps the client and a shell with the current workspace's sidebar, every page opened is kept in IndexedDB as a CRDT, and Available offline keeps a page with all its subpages; kept pages open and stay editable after a cold restart offline and merge when the server returns. Databases show up to 100 rows of a table or list first view, read-only, and pictures only if already loaded; database row pages and pages of other workspaces open blank, and search, comments, AI and uploads need the server (web/public/sw.js, web/src/ui/offline.ts, web/src/engine/doc/docs.ts).",
-          "grade": "partial"
+          "evidence": "The app starts with no connection in any browser or as an installed web app: a service worker keeps the client and a shell with the current workspace's sidebar, every page opened is kept in IndexedDB as a CRDT, Available offline keeps a page with all its subpages, and the 20 most recently opened pages and databases are kept by default; kept pages open and stay editable after a cold restart offline and merge when the server returns. A kept database keeps up to 1000 rows for its table, list, calendar, timeline, map and graph views, the first page of board, gallery and feed views and the answers of chart and dashboard views, plus the row pages with their bodies; rows added, edited or deleted offline wait in an outbox per account and are sent when the browser or the live connection comes back. Schema changes, search, comments, AI and uploads need the server, as most of them do in Notion (web/public/sw.js, web/src/ui/offline.ts keep and keepRows, web/src/engine/collections.ts replay).",
+          "grade": "full"
         },
         "s": {
           "evidence": "A service worker caches only the app shell, and an open editor keeps typing into its in-memory Yjs document while disconnected and pushes the full state on reconnect; nothing is stored locally, so closing the tab while offline loses unsynced edits and no page can be opened offline. (web/public/sw.js, web/src/collab.ts)",
@@ -1734,7 +1734,7 @@
       "feature": "An agent that works across the workspace",
       "grades": {
         "m": {
-          "evidence": "A workspace agent in a side pane works through the same 24 tools MCP clients get (search, read and edit pages by block, create databases, add and change rows, comment), streams each step, reads the workspace rules, an instructions page the person picks and the open page, keeps facts with a remember tool, and makes each turn one undoable run. Custom agents carry their own instructions and model and run on a schedule (once, every few minutes or hours, daily, weekly), when a database gets a new or changed row, when a page changes, or on demand, as their creator and recorded as agents, with a transcript and undo per run; they reach no outside apps and cannot hand work to sub-agents (internal/agent/, ui/agent-pane.ts, ui/workspace-agents.ts).",
+          "evidence": "A workspace agent in a side pane works through the same tools MCP clients get (search, read and edit pages by block, create databases, add and change rows, comment), streams each step, reads the workspace rules, an instructions page the person picks and the open page, keeps facts with a remember tool, and makes each turn one undoable run. Custom agents carry their own instructions and model and run on a schedule (once, every few minutes or hours, daily, weekly), when a database gets a new or changed row, when a page changes, or on demand, as their creator and recorded as agents, with a transcript and undo per run; they reach no outside apps and cannot hand work to sub-agents; a dock also runs Claude Code in an embedded terminal and chat inside the app (internal/agent/, ui/agent-pane.ts, ui/workspace-agents.ts, internal/claudecode/).",
           "grade": "full"
         },
         "s": {
@@ -1803,7 +1803,7 @@
       "feature": "MCP server for outside AI tools",
       "grades": {
         "m": {
-          "evidence": "An MCP server at /mcp built to the 2026-07-28 revision (stateless, header checks, older clients that initialize still answered) with 24 tools for pages, block-addressed edits that merge with live typing and show as a named cursor, databases, rows, comments, undoable runs and rule proposals; results are framed against prompt injection and writes take idempotency keys. Clients sign in with OAuth 2.1 (dynamic registration or client ID metadata documents, PKCE, consent per workspace, rotating refresh tokens revoked as a family on reuse) or a personal token, and a skill bundle describes the tools; tested with probes written to the spec, not yet from Claude Code itself (internal/mcp/, internal/oauth/).",
+          "evidence": "An MCP server at /mcp built to the 2026-07-28 revision (stateless, header checks, older clients that initialize still answered) with 34 tools for pages, block-addressed edits that merge with live typing and show as a named cursor, databases, rows, comments, undoable runs, rule proposals, context packs, a knowledge bank, sibling form apps and the open window's commands; results are framed against prompt injection and writes take idempotency keys. Clients sign in with OAuth 2.1 (dynamic registration or client ID metadata documents, PKCE, consent per workspace, rotating refresh tokens revoked as a family on reuse) or a personal token, a skill bundle describes the tools, and Connected apps gives ready configurations for Claude Code, Codex and Cursor; tested with probes written to the spec, and this re-grade found no logged run from a live Claude Code session (internal/mcp/, internal/oauth/).",
           "grade": "full"
         },
         "s": {
@@ -1836,7 +1836,7 @@
       "feature": "AI search across connected apps",
       "grades": {
         "m": {
-          "evidence": "Ask AI in the search palette answers questions from the workspace's own pages with numbered, linked sources, drawing only on pages the asker can read; there are no web results and no connectors to Slack, Drive or other apps (internal/answer/answer.go, internal/search/sources.go, ui/search.ts).",
+          "evidence": "Ask AI in the search palette answers questions from the workspace's own pages with numbered, linked sources, drawing only on pages the asker can read, and when an admin sets a SearXNG or Brave-compatible search service the asker can include the web for one question (three result pages fetched through the guarded fetcher and cited by address); there are no connectors to Slack, Drive or other apps (internal/answer/answer.go, internal/answer/web.go gather, ui/search.ts, ui/admin-ai.ts).",
           "grade": "partial"
         },
         "s": {
@@ -1936,7 +1936,7 @@
       "feature": "Importers from other tools",
       "grades": {
         "m": {
-          "evidence": "Imports run in the background from Notion exports (Markdown and CSV, nested part zips, typed databases with row pages), Evernote, Trello boards, WorkFlowy and OPML, Confluence space exports, Asana CSV, Word, Excel, CSV and TSV, HTML, Markdown, plain text and PDF text, singly or in a zip, with progress and a report; page trees, links between pages and pictures are kept. Not covered: Quip, Dropbox Paper, Monday.com, Google Docs by connection (its Word download imports), ODS and EPUB (internal/transfer/, ui/transfer-dialog.ts).",
+          "evidence": "Imports run in the background from Notion exports (Markdown and CSV, nested part zips, typed databases with row pages), Evernote, Trello boards, WorkFlowy and OPML, Confluence space exports, Asana CSV, Word, Excel, CSV and TSV, HTML, Markdown, plain text and PDF text, singly or in a zip, with progress and a report, the dialog naming each source by its file format; page trees, links between pages and pictures are kept. Not covered: Quip, Dropbox Paper, Monday.com, Google Docs by connection (its Word download imports), ODS and EPUB (internal/transfer/formats.go, ui/transfer-dialog.ts).",
           "grade": "full"
         },
         "s": {
@@ -2181,7 +2181,7 @@
       "feature": "Web app",
       "grades": {
         "m": {
-          "evidence": "The web client is built into the binary and served with a strict content security policy, dark by default (embed.go, internal/static/static.go).",
+          "evidence": "The web client is built into the binary and served with a strict content security policy, following the system's light or dark setting by default with theme profiles, accent, density and contrast in Preferences, in 26 languages (embed.go, internal/static/static.go, engine/prefs.ts).",
           "grade": "full"
         },
         "s": {
@@ -2206,14 +2206,14 @@
       "confidence": "vendor",
       "dist": true,
       "extra": {
-        "mvm": false,
+        "mvm": true,
         "nst": "full"
       },
       "feature": "Desktop apps",
       "grades": {
         "m": {
-          "evidence": "No desktop app yet (planned after Phase 14).",
-          "grade": "none"
+          "evidence": "A Tauri 2 window for macOS, Linux and Windows starts the same form-md binary as a sidecar on 127.0.0.1 with its own data folder and opens signed in, with a splash, a macOS menubar that runs the page's commands, downloads and file drops; it cannot open a team's server, it is built with ./build_app (release bundles now come from a separate formcompiler repository), and only the Linux build is logged as run (src-tauri/src/main.rs, src-tauri/src/menu.rs).",
+          "grade": "partial"
         },
         "s": {
           "evidence": "An Electron 33 shell (a window onto a server you run, no offline copy) is built for macOS as arm64 and x64 DMGs, signed and notarised in CI only when Apple secrets are present, and for Linux as unsigned AppImage and deb; Windows is deliberately not built and the only desktop tag so far is desktop-v0.1.0-beta. (desktop/package.json, desktop/src/main.js, .github/workflows/desktop.yml)",
@@ -2241,7 +2241,7 @@
       "feature": "Phone and tablet apps",
       "grades": {
         "m": {
-          "evidence": "No native apps; the web app has a phone layout with a drawer sidebar (styles/shell.css).",
+          "evidence": "No native apps; the web app has a phone layout with a drawer sidebar, a block toolbar above the on-screen keyboard and long-press drag in the tree (styles/shell.css, extensions/blocks/handle.ts, ui/tree.ts).",
           "grade": "partial"
         },
         "s": {
@@ -2299,7 +2299,7 @@
       "confidence": "vendor",
       "dist": false,
       "extra": {
-        "mvm": true,
+        "mvm": false,
         "nst": "partial"
       },
       "feature": "Encryption",
@@ -2330,13 +2330,13 @@
     "h1": "Form.md and salt.md, measured against Notion",
     "rows": [
       {
-        "full": 63,
+        "full": 64,
         "key": "m",
         "n": 67,
         "name": "Form.md",
         "none": 0,
-        "partial": 4,
-        "pts": 65
+        "partial": 3,
+        "pts": 65.5
       },
       {
         "full": 30,
@@ -2353,14 +2353,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Every build cell on this page was traced in code: the schema, the command, the interface that exposes it, and the server path that stores or serves it. Form.md was read from its own tree after its Phase 11 exit test passed; salt.md was read from its public source at the newest tag. README, wiki and changelog claims were checked against the code, not counted. Notion is closed and hosted, so its side comes from Notion's own documentation and independent reporting, fetched on October 8, 2026 and tiered by provenance; nothing about Notion was taken from memory. Stars, downloads, funding and user counts play no part in any grade.",
+      "text": "Every build cell on this page was traced in code: the schema, the command, the interface that exposes it, and the server path that stores or serves it. Form.md was re-read from its own tree at v0.47.0 for this edition; salt.md was read from its public source at the newest tag. README, wiki and changelog claims were checked against the code, not counted. Notion is closed and hosted, so its side comes from Notion's own documentation and independent reporting, fetched on October 8, 2026 and tiered by provenance; nothing about Notion was taken from memory. Stars, downloads, funding and user counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.11.0 at acc5f68, 9 October 2026, Apache-2.0, one Go binary with SQLite and a server-side CRDT, a vanilla TypeScript client on ProseMirror and Yjs",
+          "body": "v0.47.0 at 76e0628, 23 October 2026, Apache-2.0, one Go binary with SQLite and a server-side CRDT, a vanilla TypeScript client on ProseMirror and Yjs",
           "heading": "Form.md"
         },
         {
@@ -2379,8 +2379,8 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Phase 11 added encryption of the data directory at rest with an operator-held key, an app that starts with no connection and keeps whole subtrees editable offline, and the operations list: built-in ACME, backup and restore, doctor, a supervised Cloudflare tunnel, Gmail and Microsoft Graph mail, German throughout, an installer, a container image and CI. What is still partial: emoji icons (refused by design), the map view (country outlines and coordinates rather than streets and addresses), AI search beyond the workspace, and offline, where database row pages do not yet open without a connection.",
-          "heading": "Form.md: encrypted at rest, starting offline, ready to install"
+          "body": "Since v0.11.0, kept databases open offline with their rows, row pages and every view, and rows added, edited or deleted offline are sent when the server returns. The same stretch added thirteen chart kinds, heatmap and graph views, 90 templates, PDF text in search, web results in AI answers, 34 MCP tools, 26 languages and a desktop window. What is still partial: emoji icons (refused by design), the map view (country outlines and coordinates rather than streets and addresses), and AI search, which reaches the web but no connected apps.",
+          "heading": "Form.md: offline in full, and wider everywhere else"
         },
         {
           "body": "It has a version of most of Notion's surface: databases with seven views, search, history, comments, public links, importers and 33 agent tools. Many are narrower than Notion's (arithmetic-only formulas, AND-only filters, page-only comments), its server cannot read the documents it stores, and server-side writes discard typing.",
@@ -2393,8 +2393,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "The previous edition of this page graded Form.md v0.10.1 at 64.5 of 67. The changes below are Form.md's own, from v0.10.1 to v0.11.0; salt.md and Notion were not re-read, and rows that moved are marked in the matrix.",
-      "title": "What changed in Form.md since v0.10.1"
+      "text": "The previous edition of this page graded Form.md v0.11.0 at 65 of 67. The changes below are Form.md's own, from v0.11.0 to v0.47.0; salt.md and Notion were not re-read, and rows that moved are marked in the matrix.",
+      "title": "What changed in Form.md since v0.11.0"
     },
     {
       "id": "parity",
@@ -2425,7 +2425,7 @@
         ],
         [
           "Offline",
-          "IndexedDB in any browser; the app needs a connection to start.",
+          "IndexedDB in any browser, a service worker that starts the app offline, and an outbox for database rows.",
           "In memory only.",
           "A persistent SQLite cache in the desktop and mobile apps, with offline pages moved to a CRDT [BOFF]."
         ],
@@ -2504,11 +2504,6 @@
           "meta": "DEV_PLAN Phase 4 and Phase 6; web/src/sandbox/main.ts; internal/netguard/netguard.go"
         },
         {
-          "body": "The reference study marks Form.md as beating salt.md on collections, search, history, MCP and webhooks. Collections (v0.5.0), search (v0.6.0), history and webhooks (v0.7.0) and the MCP edit model (v0.8.0) now hold up, though salt.md still indexes PDF text and offers more MCP tools (33 to 24). The study also missed one salt.md capability, the calendar subscription feed, which Form.md added in v0.9.0.",
-          "heading": "Form.md: the study's Beat column is still partly plans",
-          "meta": "REFERENCE_STUDY.md (Matched, beaten, or deliberately not built); salt.md server/ics.go"
-        },
-        {
           "body": "The probes behind the v0.2.0 to v0.5.0 claims ran a packaged Chromium whose flags turn off same-origin and CORS rules. Re-run with web security on at the Phase 7 exit, they found a 0.002 layout shift on app load (the sidebar version line and the top bar's page actions) despite the README's CLS 0 claim, and a member made viewer keeping a writable editor until reload, which the Phase 7 access levels had broken. Both were fixed before v0.7.0 was tagged and every earlier suite now passes with web security on.",
           "heading": "Form.md: earlier browser checks ran with web security off",
           "meta": "BUILD_NOTES.md (What is stubbed or unverified); web/src/styles/pages.css, web/src/engine/index.ts"
@@ -2517,6 +2512,11 @@
           "body": "Every AI row graded here was exercised against a local server that speaks the OpenAI and Anthropic wire formats and answers from scripted replies, because the build environment has no provider keys. The prompts, streaming, tool calls, limits and refusals are verified; how well real models do the work is not, and the MCP server has not yet been connected to Claude Code itself.",
           "heading": "Form.md: its AI was tried against a stand-in, not a live model",
           "meta": "BUILD_NOTES.md (What is stubbed or unverified)"
+        },
+        {
+          "body": "v0.32.0 and v0.33.0 said board, gallery, calendar, timeline, map and chart views open offline. The project's own log at v0.37.0 says those checks used a browser offline switch that never reaches the service worker, and that with the server process stopped none of the views opened; the keeper's requests bypassed the worker and databases opened after its pass were never kept. v0.37.0 routed the requests through the worker and re-checked with the server stopped.",
+          "heading": "Form.md: offline views were announced two releases before they worked",
+          "meta": "web/HASHOUT_LOG.md (v0.32.0, v0.33.0, v0.37.0); web/public/sw.js, web/src/ui/offline.ts"
         }
       ],
       "shape": "cards",
@@ -2536,12 +2536,12 @@
           "meta": "Sources: HMTG, RSK, TCMN"
         },
         {
-          "body": "Enterprise Search answers from the workspace plus Slack, Google Drive, GitHub, Microsoft Teams, SharePoint, Gmail, Linear and others, citing sources, on Business and Enterprise. Form.md answers from its own workspace only, and salt.md has no AI search.",
+          "body": "Enterprise Search answers from the workspace plus Slack, Google Drive, GitHub, Microsoft Teams, SharePoint, Gmail, Linear and others, citing sources, on Business and Enterprise. Form.md answers from its own workspace and, when an admin sets a search service, the web, but has no connectors; salt.md has no AI search.",
           "heading": "AI search across connected apps",
           "meta": "Sources: HES, NP, RMN, TCMN"
         },
         {
-          "body": "Notion ships Mac and Windows desktop apps, iOS and Android apps and a separate Notion Agents iOS app, with offline downloads in the desktop and mobile apps. salt.md has an Electron shell for macOS and Linux; Form.md has none yet.",
+          "body": "Notion ships Mac and Windows desktop apps, iOS and Android apps and a separate Notion Agents iOS app, with offline downloads in the desktop and mobile apps. salt.md has an Electron shell for macOS and Linux; Form.md has a desktop window around its own local server for macOS, Linux and Windows and no phone apps.",
           "heading": "Native apps on every major platform",
           "meta": "Sources: PDT, PMOB, RSK, HOFF"
         },
@@ -2562,53 +2562,68 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for Form.md v0.11.0 against Notion 3.7 and salt.md v1.1.0. Items closed in this turn are listed first and no longer count. High means a gap that stops Form.md standing in for Notion or salt.md; medium, a capability someone would look for within a week; low, polish. Every open item names where in the tree or the plan it starts.",
+      "text": "Scored for Form.md v0.47.0 against Notion 3.7 and salt.md v1.1.0. Items closed since v0.11.0 are listed first and no longer count. High means a gap that stops Form.md standing in for Notion or salt.md; medium, a capability someone would look for within a week; low, polish. Every open item names where in the tree or the plan it starts.",
       "title": "Where Form.md can improve"
     },
     {
       "id": "improve-imp-done",
       "items": [
         {
-          "body": "XTS-AES-256 for database pages through a SQLite shim VFS, chunked AES-256-GCM for files and secrets, an operator-held key, encrypted backups.",
-          "heading": "Encryption at rest",
-          "meta": "Closed · internal/crypt/; internal/cryptvfs/"
+          "body": "Kept databases bring up to 1000 rows in every view type and their row pages with bodies; rows added, edited or deleted offline wait in an outbox per account and are sent when the server returns.",
+          "heading": "Row pages and row edits offline",
+          "meta": "Closed · web/src/ui/offline.ts; web/src/engine/collections.ts"
         },
         {
-          "body": "A service worker with the client, the signed-in shell, kept pages that edit after a cold start, Available offline for subtrees and the first rows of databases.",
-          "heading": "Starting offline",
-          "meta": "Closed · web/public/sw.js; web/src/ui/offline.ts"
+          "body": "The text of up to four PDF files a page references is indexed with the page.",
+          "heading": "PDF text in search",
+          "meta": "Closed · internal/search/pdf.go"
         },
         {
-          "body": "ACME, backup and restore, doctor, the tunnel, Gmail and Graph mail, German, installer, container image, CI and an operator wiki.",
-          "heading": "The ship list",
-          "meta": "Closed · internal/ops/; internal/tunnel/; .docs/wiki/"
+          "body": "A Tauri window for macOS, Linux and Windows around a local form-md server; it does not yet open a team's server (listed below).",
+          "heading": "A desktop app",
+          "meta": "Closed · src-tauri/"
         },
         {
-          "body": "A database snapshot loaded while its schema changed could be cached with the old schema; loads now retry when the cache was invalidated meanwhile.",
-          "heading": "A stale schema after a change",
-          "meta": "Closed · internal/collection/cache.go"
+          "body": "Pictures linked in Markdown from agents or the API are imported by the server after the write.",
+          "heading": "Remote pictures written over the API",
+          "meta": "Closed · internal/doc/remote.go"
+        },
+        {
+          "body": "The slash menu, format bar and other people's cursors now work inside a synced block; the block handle still does not.",
+          "heading": "Editor chrome inside synced blocks",
+          "meta": "Closed · web/src/extensions/blocks/synced.ts"
+        },
+        {
+          "body": "With a SearXNG or Brave-compatible service set by an admin, an answer can draw on three web pages as well as the workspace.",
+          "heading": "AI answers from the web",
+          "meta": "Closed · internal/answer/web.go"
         }
       ],
       "shape": "list",
-      "title": "Where Form.md can improve · Closed in v0.11.0"
+      "title": "Where Form.md can improve · Closed since v0.11.0"
     },
     {
       "id": "improve-imp-ps",
       "items": [
         {
-          "body": "Answers draw on the workspace only; Notion adds the web and connectors such as Slack and Drive.",
-          "heading": "AI answers from the web and connected apps",
+          "body": "Answers draw on the workspace and, optionally, the web; Notion adds connectors such as Slack, Drive and GitHub.",
+          "heading": "AI answers from connected apps",
           "meta": "Medium · internal/answer/"
         },
         {
-          "body": "Database row pages open blank with no connection, and only table or list first views bring rows; Notion's downloaded databases bring openable rows.",
-          "heading": "Row pages offline",
-          "meta": "Medium · v0.11.1"
+          "body": "The desktop window runs its own server on 127.0.0.1 with its own data; Notion's desktop apps open the team's workspace.",
+          "heading": "A desktop app for a shared server",
+          "meta": "Medium · src-tauri/src/main.rs"
         },
         {
           "body": "Custom agents work inside the workspace; Notion's connect to Slack, calendars and other MCP servers and hand work to sub-agents.",
           "heading": "Agents that reach outside tools",
           "meta": "Low · internal/agent/"
+        },
+        {
+          "body": "The web app has a phone layout and a block toolbar above the keyboard, but there is no native app or offline download on phones.",
+          "heading": "Phone and tablet apps",
+          "meta": "Low · src-tauri/ (Tauri 2 also targets mobile)"
         }
       ],
       "shape": "list",
@@ -2618,19 +2633,9 @@
       "id": "improve-imp-s",
       "items": [
         {
-          "body": "salt.md indexes the text of uploaded PDFs; Form.md imports PDFs as pages with their text but does not index attachments.",
-          "heading": "PDF text in search",
-          "meta": "Medium · internal/search/ (the extractor is in internal/transfer/pdftext.go)"
-        },
-        {
-          "body": "salt.md's MCP has 33 tools to Form.md's 24, including uploads, revision restore, URL import jobs and sharing; Form.md's block edits merge with live typing where salt.md's reset the document.",
+          "body": "Form.md now has 34 tools to salt.md's 33, but salt.md's include uploads, revision restore, URL import jobs and sharing; Form.md's block edits merge with live typing where salt.md's reset the document.",
           "heading": "MCP",
           "meta": "Low · internal/mcp/"
-        },
-        {
-          "body": "salt.md has one; it follows Phase 14 here.",
-          "heading": "A desktop shell",
-          "meta": "Low · after Phase 14"
         },
         {
           "body": "salt.md keeps before and after values for property edits and reverts one in a click; Form.md's history covers page bodies only.",
@@ -2650,28 +2655,18 @@
           "meta": "Medium · internal/auth/saml.go; internal/scim/"
         },
         {
-          "body": "Every AI feature was verified against a local stand-in with scripted replies; none has run against Anthropic, OpenAI or Gemini keys, and the MCP server has not been connected from Claude Code.",
+          "body": "The logged AI checks ran against a local stand-in with scripted replies; this re-grade found no logged run against Anthropic, OpenAI or Gemini keys, and Connected apps now gives Claude Code, Codex and Cursor configurations without a logged live session.",
           "heading": "AI has not met a live provider",
           "meta": "Medium · internal/ai/; internal/mcp/"
         },
         {
-          "body": "Every reader was checked against sample files written for this project; none has yet run on a large Notion, Evernote or Confluence export.",
-          "heading": "Importers have not met large real exports",
+          "body": "The Notion-export reader was fixed against twelve real exports at v0.40.0; the ENEX, HTML space, board JSON and project CSV readers have still only met sample files written for this project.",
+          "heading": "Most importers have not met real exports",
           "meta": "Medium · internal/transfer/"
         },
         {
-          "body": "Inside a synced block there is no slash menu, block handle or selection toolbar yet; Markdown shortcuts, list keys, undo and mark shortcuts work.",
-          "heading": "Synced blocks lack the editor chrome",
-          "meta": "Low · web/src/extensions/blocks/synced.ts"
-        },
-        {
-          "body": "They show as placeholders and are never loaded by the browser, but they are only imported by an editor, not by the server on write.",
-          "heading": "Remote images in Markdown written over the API stay remote until a writer opens the page",
-          "meta": "Low · a server-side import on write (with URL ingest)"
-        },
-        {
-          "body": "A published database renders its first view as a table; boards, galleries and calendars are flattened.",
-          "heading": "Published databases show only a table",
+          "body": "A published database keeps a board or gallery first view as cards; calendars, timelines, charts and the other views are shown as a table.",
+          "heading": "Published databases flatten most views",
           "meta": "Low · internal/site/render.go"
         },
         {
@@ -2680,9 +2675,14 @@
           "meta": "Low · internal/auth/saml.go"
         },
         {
-          "body": "246 of 250 KB compressed; importers and exporters must load on demand, and the Ask AI panel could too if Phase 10 needs room.",
-          "heading": "The up-front script is near its budget",
-          "meta": "Low · web/src/extensions/blocks/ai.ts"
+          "body": "The build check now fails above 268 KB of gzipped JavaScript up front, up from 250 KB at v0.11.0; the current size was not measured in this re-grade.",
+          "heading": "The up-front script budget keeps rising",
+          "meta": "Low · tools/bundlecheck/main.go"
+        },
+        {
+          "body": "The daily update check and install.sh now read a latest.json on formcompiler's release page, which the commit moving them says does not exist yet.",
+          "heading": "The update check reads a feed that is not published yet",
+          "meta": "Low · internal/app/update.go; install.sh"
         }
       ],
       "shape": "list",
@@ -2733,13 +2733,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. Form.md v0.11.0 was read from its own tree after the Phase 11 exit test. Encryption has its own probe (28 of 28: no page or file text anywhere in the data directory while running, after shutdown or in a backup; ranged reads across chunk boundaries; missing and wrong keys refused; restore with and without the key; a plain directory converted), and an independent audit graded it full. Offline has a browser probe that passes 20 of 20 unthrottled and at CPU 4x, 500 kbps and 400 ms with web security on (a never-opened kept subpage, a visited page and a full reload of the kept parent open with the server stopped, the kept page is editable after a cold reload and the edit reaches the server when it returns, a kept database opens with its rows, no layout shift); an independent re-audit with a relaunched browser profile confirmed the fixes and kept the row at partial for database row pages. A Pebble-issued certificate was served over TLS, and the Phase 4 to 10 suites were re-run and pass. salt.md v1.1.0 (92254c4) was not re-read for this edition.\n\nNotion. Every Notion fact was fetched on October 8, 2026 under a no-memory rule: Notion's help centre, release notes, pricing, developer documentation and engineering blog count as Notion's own claim, and a row is marked as independently supported only when an editorial outlet reports the same capability. AI summaries, wikis, forums, blogs, listicles and competitors' comparison pages were excluded. 20 rows have an independent source, 50 rest on Notion's own documents, none on a single outside source; three loose matches were downgraded or noted (calendar view, timeline, cursors).\n\nScoring. Full counts 1, partial one half, none 0, over the 67 rows outside the platform category. Rows are Notion's capabilities, so anything Notion lacks (self-hosting, an open licence, a graph) cannot raise a score and appears in its own table. Where Notion's own version is partial (cursors, suggested edits, offline, encryption), a build can still be graded full against the capability as described.\n\nLimits. Notion's monthly prices came from price data in the pricing page's HTML because the visible text defaults to yearly billing. No Notion feature was used hands-on; Notion's side describes what its documents and reporters say it does, not how well it works.",
+      "text": "Code tracing. Form.md v0.47.0 (76e0628) was re-graded in code for this edition. The tree was diffed from the v0.11.0 tag (7c2ef86; the acc5f68 named in the previous edition is not in the uploaded history) through 225 commits, every row's cited code was confirmed at HEAD, and every partial row was traced again from the interface to the server. No build was run and the browser probes of the previous edition were not repeated; where the project logs its own checks (offline with the server stopped, the desktop build on Linux) they are named as such and were not counted as evidence. The v0.11.0 edition's probes (encryption 28 of 28, offline 20 of 20 with web security on, a Pebble-issued certificate over TLS) stand for the rows they covered. salt.md v1.1.0 (92254c4) was not re-read for this edition.\n\nNotion. Every Notion fact was fetched on October 8, 2026 under a no-memory rule: Notion's help centre, release notes, pricing, developer documentation and engineering blog count as Notion's own claim, and a row is marked as independently supported only when an editorial outlet reports the same capability. AI summaries, wikis, forums, blogs, listicles and competitors' comparison pages were excluded. 20 rows have an independent source, 50 rest on Notion's own documents, none on a single outside source; three loose matches were downgraded or noted (calendar view, timeline, cursors).\n\nScoring. Full counts 1, partial one half, none 0, over the 67 rows outside the platform category. Rows are Notion's capabilities, so anything Notion lacks (self-hosting, an open licence, a graph) cannot raise a score and appears in its own table. Where Notion's own version is partial (cursors, suggested edits, offline, encryption), a build can still be graded full against the capability as described.\n\nLimits. Notion's monthly prices came from price data in the pricing page's HTML because the visible text defaults to yearly billing. No Notion feature was used hands-on; Notion's side describes what its documents and reporters say it does, not how well it works.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 9, 2026 from Form.md v0.11.0 (acc5f68) and salt.md v1.1.0 at 92254c4, against Notion 3.7 of September 15, 2026, with 108 Notion sources.",
+      "text": "Compiled October 23, 2026 from Form.md v0.47.0 (76e0628) and salt.md v1.1.0 at 92254c4, against Notion 3.7 of September 15, 2026, with 108 Notion sources.",
       "title": "Compiled"
     }
   ],
@@ -2889,9 +2889,9 @@
       "url": "https://developers.notion.com/reference/webhooks"
     },
     {
-      "date_read": "v0.11.0 at acc5f68, read October 9, 2026",
+      "date_read": "v0.47.0 at 76e0628, read October 23, 2026",
       "kind": "code",
-      "note": "Every Form.md cell was traced in this tree: the schema, the command, the interface that exposes it and the server path that stores or serves it. Phase 11 passed its exit test (with the server stopped a visited page and a never-opened kept page reloaded with tree and body; no page text in the database, WAL or files of an encrypted instance; a wrong or missing key stopped the start; a Pebble-issued certificate served) before grading, and the two newly graded rows were audited independently.",
+      "note": "Every Form.md cell was traced in this tree: the schema, the command, the interface that exposes it and the server path that stores or serves it. For this edition the tree was diffed from the v0.11.0 tag (7c2ef86) to v0.47.0 and every row re-read in code at HEAD; no build was run and no browser probe was repeated.",
       "publisher": "nodemode-ai (this build)",
       "tag": "FMD",
       "title": "Form.md source tree",
@@ -3735,6 +3735,6 @@
       "url": "https://www.techrepublic.com/article/notion-review/"
     }
   ],
-  "tested_version": "0.11.0",
+  "tested_version": "0.47.0",
   "title": "form.md against Notion"
 }

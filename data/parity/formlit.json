@@ -64,7 +64,7 @@
   "legacy_id": "lit",
   "product": "formlit",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -77,7 +77,7 @@
       "feature": "Import dialog",
       "grades": {
         "m": {
-          "evidence": "Add, copy, move, Copy as DNG, second copy, rename and develop presets, keywords on import (services/importer.py).",
+          "evidence": "Add, copy, move, Copy as DNG, second copy, rename and develop presets, keywords on import (services/importer.py import_files; library/importer.ts).",
           "grade": "full"
         },
         "p": {
@@ -107,7 +107,7 @@
       "feature": "Raw coverage",
       "grades": {
         "m": {
-          "evidence": "LibRaw through rawpy into linear Rec. 2020, CR3 and compressed formats included (services/decode.py).",
+          "evidence": "LibRaw through rawpy into linear Rec. 2020, CR3 and compressed formats included (services/decode.py RAW_EXTS, _raw_linear).",
           "grade": "full"
         },
         "p": {
@@ -137,7 +137,7 @@
       "feature": "Other formats",
       "grades": {
         "m": {
-          "evidence": "JPEG, TIFF, PNG, PSD, HEIC, AVIF, JPEG XL, WebP, ICC-aware (decode.py).",
+          "evidence": "JPEG, TIFF, PNG, PSD, HEIC, AVIF, JPEG XL, WebP, ICC-aware (services/decode.py IMAGE_EXTS, _pil_linear).",
           "grade": "full"
         },
         "p": {
@@ -167,7 +167,7 @@
       "feature": "Folders, synchronize, missing files",
       "grades": {
         "m": {
-          "evidence": "folder.synchronize imports new, removes missing, rescans metadata.",
+          "evidence": "folder.synchronize imports new, removes missing, rescans metadata; library.findMissing, photo.relink (engine/cmd_library.py; library/folder-sync.ts).",
           "grade": "full"
         },
         "p": {
@@ -197,7 +197,7 @@
       "feature": "Previews and smart previews",
       "grades": {
         "m": {
-          "evidence": "2560 px float16 smart previews used when the original is offline (services/previews.py).",
+          "evidence": "2560 px float16 previews used when the original is offline, now named Intelligent Previews (services/previews.py, core/config.py PREVIEW_LONG; library.buildSmartPreviews).",
           "grade": "full"
         },
         "p": {
@@ -227,7 +227,7 @@
       "feature": "Duplicates, auto import, tethering",
       "grades": {
         "m": {
-          "evidence": "Suspected duplicates by quick hash, watched folders, gphoto2 and digiCamControl tethering.",
+          "evidence": "Suspected duplicates by quick hash, watched folders, gphoto2 and digiCamControl tethering, tethered sessions (services/importer.py quick_hash, watch.py, tether.py; engine/cmd_sessions.py).",
           "grade": "full"
         },
         "p": {
@@ -257,7 +257,7 @@
       "feature": "XMP sidecars",
       "grades": {
         "m": {
-          "evidence": "Writes, checks conflicts, auto-writes crs settings (services/xmpwrite.py).",
+          "evidence": "Writes, checks conflicts, auto-writes crs settings (services/xmpwrite.py write, check; xmp_presets.py to_crs).",
           "grade": "full"
         },
         "p": {
@@ -287,7 +287,7 @@
       "feature": "Ratings, flags, labels",
       "grades": {
         "m": {
-          "evidence": "photo.rate, photo.flag, photo.label with label sets.",
+          "evidence": "photo.rate, photo.flag, photo.label with label sets (engine/cmd_library.py; shared/actions.ts).",
           "grade": "full"
         },
         "p": {
@@ -317,7 +317,7 @@
       "feature": "Collections, sets, smart collections",
       "grades": {
         "m": {
-          "evidence": "Collections, sets, smart collections with rule validation.",
+          "evidence": "Collections, sets, smart collections (now called Intelligent Collections) with rule validation and a looks-like rule (engine/query.py compile_rules; library/smart.ts).",
           "grade": "full"
         },
         "p": {
@@ -347,7 +347,7 @@
       "feature": "Hierarchical keywords",
       "grades": {
         "m": {
-          "evidence": "Hierarchy, synonyms, person keywords, merge, painter.",
+          "evidence": "Hierarchy, synonyms, person keywords, merge, painter (keyword.create, keyword.merge; library/keyword-list.ts, painter.ts).",
           "grade": "full"
         },
         "p": {
@@ -377,7 +377,7 @@
       "feature": "Metadata panel and presets",
       "grades": {
         "m": {
-          "evidence": "Metadata views and presets (library/inspect.ts).",
+          "evidence": "Metadata views and presets, code replacements and caption variables (library/inspect.ts META_VIEWS, metadata-presets.ts; services/codes.py).",
           "grade": "full"
         },
         "p": {
@@ -407,7 +407,7 @@
       "feature": "Stacks and virtual copies",
       "grades": {
         "m": {
-          "evidence": "stack.group, stack.auto, photo.virtualCopy.",
+          "evidence": "stack.group, stack.auto, photo.virtualCopy (engine/cmd_library.py).",
           "grade": "full"
         },
         "p": {
@@ -437,7 +437,7 @@
       "feature": "Filter bar",
       "grades": {
         "m": {
-          "evidence": "Text, attribute, metadata columns with presets.",
+          "evidence": "Text, Describe, Attribute and Metadata tabs with presets (library/filterbar.ts; engine/query.py parse_text, FACETS).",
           "grade": "full"
         },
         "p": {
@@ -467,7 +467,7 @@
       "feature": "Batch rename and capture time",
       "grades": {
         "m": {
-          "evidence": "Rename tokens, photo.rename, photo.setCaptureTime.",
+          "evidence": "Rename tokens, photo.rename, photo.setCaptureTime (services/rename.py TOKENS, expand).",
           "grade": "full"
         },
         "p": {
@@ -497,7 +497,7 @@
       "feature": "People",
       "grades": {
         "m": {
-          "evidence": "YuNet and SFace face finding, naming, confirmation.",
+          "evidence": "YuNet and SFace face finding, naming, confirmation (ai/nets.py; people.name; library/people.ts).",
           "grade": "full"
         },
         "p": {
@@ -527,7 +527,7 @@
       "feature": "Map module",
       "grades": {
         "m": {
-          "evidence": "Map styles, search, drag to tag, GPX track log, saved locations.",
+          "evidence": "Map styles, search, drag to tag, GPX track log, saved locations (output/map.ts; location.save).",
           "grade": "full"
         },
         "p": {
@@ -557,7 +557,7 @@
       "feature": "Grid",
       "grades": {
         "m": {
-          "evidence": "ThumbGrid with badges and sorts.",
+          "evidence": "ThumbGrid with badges and sorts (ui/grid.ts ThumbGrid; engine/query.py SORTS).",
           "grade": "full"
         },
         "p": {
@@ -587,7 +587,7 @@
       "feature": "Loupe and navigator",
       "grades": {
         "m": {
-          "evidence": "Fit, Fill, 1:1, 2:1 with navigator.",
+          "evidence": "Fit, Fill, 1:1, 2:1 with navigator (ui/viewer.ts; library/navigator.ts; develop/render.py render_region).",
           "grade": "full"
         },
         "p": {
@@ -617,7 +617,7 @@
       "feature": "Compare and survey",
       "grades": {
         "m": {
-          "evidence": "Compare with linked focus and survey.",
+          "evidence": "Compare with linked focus and survey (library/index.ts).",
           "grade": "full"
         },
         "p": {
@@ -647,7 +647,7 @@
       "feature": "Before and after",
       "grades": {
         "m": {
-          "evidence": "develop.before, setBefore, side by side and split.",
+          "evidence": "develop.before, setBefore, side by side and split, plus Reference View (develop/view.ts Compare).",
           "grade": "full"
         },
         "p": {
@@ -677,7 +677,7 @@
       "feature": "Filmstrip, second window, slideshow",
       "grades": {
         "m": {
-          "evidence": "Filmstrip, second window modes, impromptu slideshow.",
+          "evidence": "Filmstrip, second window modes, impromptu slideshow (ui/filmstrip.ts; second.ts; library.impromptuSlideshow).",
           "grade": "full"
         },
         "p": {
@@ -707,7 +707,7 @@
       "feature": "Histogram, clipping, soft proofing",
       "grades": {
         "m": {
-          "evidence": "Histogram, clipping overlay, soft proof with ICC.",
+          "evidence": "Histogram, clipping overlay, soft proof with ICC (develop/render.py histogram, proof; finish.py clipping_overlay; output/icc.py soft_proof).",
           "grade": "full"
         },
         "p": {
@@ -737,7 +737,7 @@
       "feature": "Basic and auto",
       "grades": {
         "m": {
-          "evidence": "Basic panel, Auto Settings, White Balance Selector (rewritten in 0.4.0).",
+          "evidence": "Basic panel, Auto Settings, White Balance Selector on the 0.4.0 engine (develop/panels.ts; develop/auto.py; develop.whiteBalancePick).",
           "grade": "full"
         },
         "p": {
@@ -767,7 +767,7 @@
       "feature": "Presence",
       "grades": {
         "m": {
-          "evidence": "Texture, Clarity, Dehaze, Vibrance with skin protection (rewritten).",
+          "evidence": "Texture, Clarity, Dehaze, Vibrance with skin protection (develop/planes.py _texture, _clarity, _haze; finish.py VIB_SKIN).",
           "grade": "full"
         },
         "p": {
@@ -797,7 +797,7 @@
       "feature": "Tone curve, targeted adjustment",
       "grades": {
         "m": {
-          "evidence": "Parametric and point curves with Refine Saturation and a targeted tool.",
+          "evidence": "Parametric and point curves with Refine Saturation and a targeted tool (develop/curves.py parametric_lut, point_lut; finish.py refine; develop/tools.ts TatTool).",
           "grade": "full"
         },
         "p": {
@@ -827,7 +827,7 @@
       "feature": "Colour mixer and point colour",
       "grades": {
         "m": {
-          "evidence": "Eight-band mixer and Point Color with variance and range.",
+          "evidence": "Eight-band mixer and Point Color with variance and range, plus Skin Tone uniformity (develop/colorops.py mixer_table, point_table; develop/skin.py).",
           "grade": "full"
         },
         "p": {
@@ -857,7 +857,7 @@
       "feature": "Colour grading",
       "grades": {
         "m": {
-          "evidence": "Shadows, midtones, highlights and global wheels with blending and balance.",
+          "evidence": "Shadows, midtones, highlights and global wheels with blending and balance (develop/colorops.py grading_table, grading_weights; develop/wheel.ts).",
           "grade": "full"
         },
         "p": {
@@ -887,7 +887,7 @@
       "feature": "B&W",
       "grades": {
         "m": {
-          "evidence": "B&W treatment with mix and Auto B&W.",
+          "evidence": "B&W treatment with mix and Auto B&W (develop/colorops.py bw_table; develop.autoBw).",
           "grade": "full"
         },
         "p": {
@@ -917,7 +917,7 @@
       "feature": "Profiles and browser",
       "grades": {
         "m": {
-          "evidence": "Looks as 3D tables with Amount, camera styles per maker, Adobe RGB-table and DCP import.",
+          "evidence": "Looks as 3D tables with Amount, camera styles per maker, Adobe RGB-table and DCP import (develop/profiles.py table_of, catalogue; camera_styles.py; dcp.py; develop/profile-browser.ts).",
           "grade": "full"
         },
         "p": {
@@ -947,7 +947,7 @@
       "feature": "Calibration",
       "grades": {
         "m": {
-          "evidence": "Shadows tint and primaries hue and saturation.",
+          "evidence": "Shadows tint and primaries hue and saturation (develop/colorops.py calibration, shadow_tint).",
           "grade": "full"
         },
         "p": {
@@ -977,7 +977,7 @@
       "feature": "Presets",
       "grades": {
         "m": {
-          "evidence": "Develop presets with amount, xmp and lrtemplate import.",
+          "evidence": "Develop presets with amount; xmp, lrtemplate and zip pack import, group export; 978 built-ins (engine/presets.py PACK_TYPES; preset_library*.py).",
           "grade": "full"
         },
         "p": {
@@ -1007,7 +1007,7 @@
       "feature": "History, snapshots, reset",
       "grades": {
         "m": {
-          "evidence": "History, snapshots, reset.",
+          "evidence": "History, snapshots, reset (develop.history, snapshot.*, develop.reset; develop/left.ts).",
           "grade": "full"
         },
         "p": {
@@ -1037,7 +1037,7 @@
       "feature": "Copy, paste, sync",
       "grades": {
         "m": {
-          "evidence": "Copy, paste, sync, auto sync, match exposure.",
+          "evidence": "Copy, paste, sync, auto sync, match exposure (develop.sync, develop.matchExposure; state/develop.ts).",
           "grade": "full"
         },
         "p": {
@@ -1067,7 +1067,7 @@
       "feature": "Sharpening",
       "grades": {
         "m": {
-          "evidence": "Amount, radius, detail, masking, scale-aware (rewritten).",
+          "evidence": "Amount, radius, detail, masking, scale-aware (develop/finish.py prepare; planes.py sharp_detail).",
           "grade": "full"
         },
         "p": {
@@ -1097,7 +1097,7 @@
       "feature": "Noise reduction",
       "grades": {
         "m": {
-          "evidence": "Luminance and colour NR, scale-aware (rewritten), plus AI denoise.",
+          "evidence": "Luminance and colour NR, scale-aware (develop/planes.py denoise), plus AI denoise.",
           "grade": "full"
         },
         "p": {
@@ -1127,7 +1127,7 @@
       "feature": "Lens corrections",
       "grades": {
         "m": {
-          "evidence": "Lensfun profiles, DNG opcodes, manual distortion, vignetting, CA, defringe.",
+          "evidence": "Lensfun profiles, DNG opcodes, manual distortion, vignetting, CA, defringe (develop/geometry.py, lensprofile.py, fringe.py; services/lensdb.py).",
           "grade": "full"
         },
         "p": {
@@ -1157,7 +1157,7 @@
       "feature": "Upright and transform",
       "grades": {
         "m": {
-          "evidence": "Auto, Level, Vertical, Full, Guided; manual transform (rewritten).",
+          "evidence": "Auto, Level, Vertical, Full, Guided; manual transform (ai/upright.py; develop.upright, develop.uprightGuides).",
           "grade": "full"
         },
         "p": {
@@ -1187,7 +1187,7 @@
       "feature": "Crop and straighten",
       "grades": {
         "m": {
-          "evidence": "Aspects, overlays, Straighten tool, Auto Straighten (direction fixed in 0.4.0).",
+          "evidence": "Aspects, overlays, Straighten tool, Auto Straighten (develop/tools.ts CropTool; develop.autoStraighten).",
           "grade": "full"
         },
         "p": {
@@ -1217,7 +1217,7 @@
       "feature": "Vignette and grain",
       "grades": {
         "m": {
-          "evidence": "Post-crop vignette with three styles, grain (rewritten).",
+          "evidence": "Post-crop vignette with three styles, grain (develop/finish.py vignette_weight, grain_field).",
           "grade": "full"
         },
         "p": {
@@ -1247,7 +1247,7 @@
       "feature": "Brush, linear, radial, combine",
       "grades": {
         "m": {
-          "evidence": "Brush, linear, radial with add, subtract, intersect (rewritten).",
+          "evidence": "Brush, linear, radial with add, subtract, intersect and an edge-snapping brush (develop/masks.py _linear, _radial, _alpha, _snap; develop/masks.ts).",
           "grade": "full"
         },
         "p": {
@@ -1277,7 +1277,7 @@
       "feature": "Range masks",
       "grades": {
         "m": {
-          "evidence": "Luminance, colour and depth ranges.",
+          "evidence": "Luminance, colour, depth (click to pick a distance) and edge ranges (develop/masks.py _luminance_range, _color_range, _depth_range, _edge_range).",
           "grade": "full"
         },
         "p": {
@@ -1307,7 +1307,7 @@
       "feature": "Local sliders",
       "grades": {
         "m": {
-          "evidence": "18 local controls plus local curve and Point Color.",
+          "evidence": "18 local controls plus local curve and Point Color, and adjustment layers with the full toolset (shared/controls.json local; develop/layers.py; develop/layers.ts).",
           "grade": "full"
         },
         "p": {
@@ -1337,7 +1337,7 @@
       "feature": "Spot removal, heal, clone",
       "grades": {
         "m": {
-          "evidence": "Heal in the gradient domain, clone, auto source (rewritten).",
+          "evidence": "Heal in the gradient domain, clone, auto source (develop/retouch.py apply_spots, auto_source; develop/tools.ts SpotTool).",
           "grade": "full"
         },
         "p": {
@@ -1367,7 +1367,7 @@
       "feature": "Red eye and pet eye",
       "grades": {
         "m": {
-          "evidence": "Red eye and pet eye (rewritten).",
+          "evidence": "Red eye and pet eye (develop/retouch.py apply_red_eye; develop/tools.ts RedEyeTool).",
           "grade": "full"
         },
         "p": {
@@ -1397,7 +1397,7 @@
       "feature": "AI masks",
       "grades": {
         "m": {
-          "evidence": "Subject, sky, background, objects, people, landscape parts.",
+          "evidence": "Subject, sky, background, objects, people, landscape parts, with Refine Edge, Shift Edge, Feather and edge points (engine/cmd_ai.py develop.aiMask; develop/masks.py _edges).",
           "grade": "full"
         },
         "p": {
@@ -1427,7 +1427,7 @@
       "feature": "Generative and content-aware remove",
       "grades": {
         "m": {
-          "evidence": "LaMa fill with variations and Detect Objects; reflection removal still waits on a model.",
+          "evidence": "LaMa fill with variations, Detect Objects, Shadows and Reflections of the object, Sample from and Keep Lines; removing reflections on glass is still missing (engine/cmd_ai.py develop.removeFill; ai/shadows.py; ai/lines_fill.py).",
           "grade": "partial"
         },
         "p": {
@@ -1457,7 +1457,7 @@
       "feature": "Denoise and super resolution",
       "grades": {
         "m": {
-          "evidence": "AI denoise and super resolution.",
+          "evidence": "AI denoise (SCUNet) and super resolution (ai/enhance.py denoise, superres; ai.denoise, ai.superResolution).",
           "grade": "full"
         },
         "p": {
@@ -1487,7 +1487,7 @@
       "feature": "HDR and panorama merge",
       "grades": {
         "m": {
-          "evidence": "HDR and panorama merges with boundary warp.",
+          "evidence": "HDR and panorama merges with boundary warp (ai/merge.py hdr, pano, boundary_warp; ai.hdrMerge, ai.panoMerge).",
           "grade": "full"
         },
         "p": {
@@ -1517,7 +1517,7 @@
       "feature": "Lens blur",
       "grades": {
         "m": {
-          "evidence": "Depth map and bokeh shapes.",
+          "evidence": "Depth map and bokeh shapes (develop/lensblur.py _kernel; ai.depth; develop/lensblur-tool.ts).",
           "grade": "full"
         },
         "p": {
@@ -1547,7 +1547,7 @@
       "feature": "Assisted culling",
       "grades": {
         "m": {
-          "evidence": "Sharpness, eyes and grouping scores.",
+          "evidence": "Sharpness, eyes and grouping scores, and a Cull view with per-face eye scores (ai/cull.py scores, groups; library/cull-view.ts).",
           "grade": "full"
         },
         "p": {
@@ -1577,7 +1577,7 @@
       "feature": "Export",
       "grades": {
         "m": {
-          "evidence": "JPEG, PNG, TIFF, PSD, JPEG XL, AVIF, DNG with sharpening and watermark.",
+          "evidence": "JPEG, PNG, TIFF, PSD, JPEG XL, AVIF, DNG with sharpening and watermark, FTP or SFTP after export (output/encode.py FORMATS; output/export.py export_one).",
           "grade": "full"
         },
         "p": {
@@ -1607,7 +1607,7 @@
       "feature": "Print",
       "grades": {
         "m": {
-          "evidence": "Print module with layouts and ICC.",
+          "evidence": "Print module with layouts and ICC (output/pages.py write_pdf, send_to_printer; output/print.ts).",
           "grade": "full"
         },
         "p": {
@@ -1637,7 +1637,7 @@
       "feature": "Book",
       "grades": {
         "m": {
-          "evidence": "Spreads, covers, Blurb and PDF.",
+          "evidence": "Spreads, covers, Blurb, PDF and PDF/X-1a for print-on-demand printers (output/layout.py; output/pdfx.py; output/book.ts).",
           "grade": "full"
         },
         "p": {
@@ -1667,7 +1667,7 @@
       "feature": "Slideshow",
       "grades": {
         "m": {
-          "evidence": "Slideshow with music, clips and video export.",
+          "evidence": "Slideshow with music, clips and video export (output/slideshow.py write_video; output/slideshow.ts Player).",
           "grade": "full"
         },
         "p": {
@@ -1697,7 +1697,7 @@
       "feature": "Web",
       "grades": {
         "m": {
-          "evidence": "Web galleries with FTP upload.",
+          "evidence": "Web galleries with FTP and SFTP upload (output/web.py write_site, _sftp_send; output/web.ts).",
           "grade": "full"
         },
         "p": {
@@ -1727,7 +1727,7 @@
       "feature": "Publish services",
       "grades": {
         "m": {
-          "evidence": "Publish services with plug-in SDK.",
+          "evidence": "Publish services with plug-in SDK (output/publish.py, publish_sdk.py; library/publish.ts).",
           "grade": "full"
         },
         "p": {
@@ -1757,7 +1757,7 @@
       "feature": "Edit in another app",
       "grades": {
         "m": {
-          "evidence": "Edit In with copies, original or layered PSD.",
+          "evidence": "Edit In with copies, original or layered PSD (photo.editIn; output/encode.py psd_layers).",
           "grade": "full"
         },
         "p": {
@@ -1787,7 +1787,7 @@
       "feature": "HDR and video output",
       "grades": {
         "m": {
-          "evidence": "HDR AVIF, JPEG XL, TIFF, Ultra HDR gain maps.",
+          "evidence": "HDR AVIF, JPEG XL, TIFF, Ultra HDR gain maps (output/gainmap.py; output/encode.py encode_hdr; develop/hdr.ts).",
           "grade": "full"
         },
         "p": {
@@ -1847,14 +1847,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Fifty-eight Lightroom Classic capabilities, the rows of FormLit's own parity audit, graded Full, Partial or None found for three open builds. FormLit's cells come from its source tree and its parity audit. darktable's come from its 5.6.0 release notes and the processing-module list of its user manual, fetched for this page; where a cell rests on the manual's wider structure and was not fetched again, it says so in grey. LightCraft's come from the feature-status table in its README at 5cee0c0, checked against its crate list but not traced function by function. Lightroom's side is Adobe's own documentation. Stars, downloads and marketing claims play no part in any grade.",
+      "text": "Fifty-eight Lightroom Classic capabilities, the rows of FormLit's own parity audit, graded Full, Partial or None found for three open builds. FormLit's cells come from its source tree at v0.46.5, traced in code. darktable's come from its 5.6.0 release notes and the processing-module list of its user manual, fetched for this page; where a cell rests on the manual's wider structure and was not fetched again, it says so in grey. LightCraft's come from the feature-status table in its README at 5cee0c0, checked against its crate list but not traced function by function. Lightroom's side is Adobe's own documentation. Stars, downloads and marketing claims play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "v0.5.0, 8 October 2026, Apache-2.0, TypeScript and Vite over a Python engine (FastAPI, numpy, numba), in a Tauri 2 shell, with an MCP server",
+          "body": "v0.46.5, 23 October 2026, Apache-2.0, TypeScript and Vite over a Python engine (FastAPI, numpy, numba), in a Tauri 2 shell, with an MCP server",
           "heading": "FormLit"
         },
         {
@@ -1877,7 +1877,7 @@
       "id": "overview-verdict",
       "items": [
         {
-          "body": "Every module Lightroom Classic has, from People and Map to Book, Publish and HDR output, with the develop engine rewritten in 0.4.0. Its grades predate that rewrite: the next audit has to confirm the new sliders.",
+          "body": "Every module Lightroom Classic has, from People and Map to Book, Publish and HDR output, now with adjustment layers and 26 languages. Every row was traced again in the 0.46.5 code; whether each rewritten slider matches Lightroom's strength is still unmeasured.",
           "heading": "FormLit: Lightroom's shape, end to end"
         },
         {
@@ -1895,32 +1895,32 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "The develop engine was rewritten from published standards, papers and Lightroom's documented controls, in five versions on 8 October 2026.",
-      "title": "What changed in FormLit since v0.3.4"
+      "text": "No row changed grade: 61 releases between 12 and 23 October 2026 deepened rows that were already Full, and the one Partial row is still Partial.",
+      "title": "What changed in FormLit since v0.5.0"
     },
     {
       "id": "changes-1",
       "items": [
         {
-          "body": "Colour and white balance, output profiles, the settings table, the geometry frame and Upright, tone, detail and colour, the render stage and its compiled kernel, built-in looks, Auto, the camera look, masks, heal, clone and red eye.",
-          "heading": "Engine rewritten (0.4.0)"
+          "body": "None. Generative and content-aware remove stays Partial (before and now): Remove gained Sample from, Same Surface, Same Depth, Keep Lines and the object's own shadow and reflection, but removing reflections on glass, windows and water still has no model.",
+          "heading": "Rows that moved"
         },
         {
-          "body": "Tint ran backwards (positive went green) and Auto Straighten rotated the wrong way. Both were found by black-box comparison during the rewrite; both now behave as Lightroom does.",
-          "heading": "Two old defects fixed"
+          "body": "AI masks gained Refine Edge, Shift Edge, Feather and edge points, Lightroom 15.5's Feather and Edge in FormLit's form; an Edge Range mask, depth picked by clicking, an edge-snapping brush, and adjustment layers with the full develop toolset.",
+          "heading": "Masks and layers"
         },
         {
-          "body": "The tone curve editor draws the engine's own monotone spline and parametric regions; Colour Mixer tracks take their colours from the control table.",
-          "heading": "Interface follows the engine (0.5.0)"
+          "body": "A Cull view with per-face eye and sharpness scores, search by description (SigLIP), tethered sessions, code replacements for captions, 978 built-in presets with zip packs, and smart collections and previews renamed Intelligent.",
+          "heading": "Library and culling"
         },
         {
-          "body": "On the sample raws, an edited 1600-pixel render took 0.2 to 0.7 s after the first, and 1:1 region renders 0.01 to 0.04 s. The first start compiles the kernel in about a minute.",
-          "heading": "Speed on the new engine",
-          "meta": "Measured in this session on a 2-core VM."
+          "body": "Focus Stack, Astro Stack, Flash and Window Blend, Retouch Skin, Apply My Style, client proofing galleries, PDF/X-1a books for print-on-demand printers, FTP and SFTP after export, and the interface in 26 languages.",
+          "heading": "New beyond the rows",
+          "meta": "Taken from the code at v0.46.5; none of it was run for this page."
         }
       ],
       "shape": "cards",
-      "title": "What changed in FormLit since v0.3.4"
+      "title": "What changed in FormLit since v0.5.0"
     },
     {
       "id": "parity",
@@ -1939,13 +1939,13 @@
       "rows": [
         [
           "Leadsbeyond the rows",
-          "formlitEvery Lightroom output module, People, assisted culling, lens blur, generative remove, Ultra HDR gain maps, and an MCP server that drives all of it.",
+          "formlitEvery Lightroom output module, People, assisted culling, lens blur, generative remove, Ultra HDR gain maps, adjustment layers, focus and astro stacking, and an MCP server that drives all of it.",
           "Liquify, negative inversion (negadoctor), tone equalizer, filmic, sigmoid and AgX tone mappers, astrophoto denoise, colour harmonizer, a Lua scripting API.",
           "A pure-Rust GPU pipeline that it says matches its CPU within 1/255, and the same app in the browser through WebAssembly."
         ],
         [
           "Gapsby their own sources",
-          "formlitReflection removal waits on a learned model; slider strengths of the rewritten engine are not yet compared with Lightroom side by side.",
+          "formlitReflection removal waits on a learned model; slider strengths of the rewritten engine are not yet compared with Lightroom side by side; no Render to DNG or automatic duplicate stacking.",
           "No people, generative remove, lens blur or assisted culling; no red-eye module; Apple ProRAW and some compressed raws unsupported.",
           "Neutral colour for non-DNG raws, CR3 and compressed Fujifilm and Olympus as previews only, no AI masks or denoise, no Print, Book or Map."
         ]
@@ -1970,7 +1970,7 @@
         ],
         [
           "AI",
-          "formlitLocal ONNX models downloaded on first use and checked by hash: masks, denoise, super resolution, fill, depth, faces.",
+          "formlitLocal ONNX models downloaded on first use and checked by hash: masks, people and hair parsing, denoise (SCUNet), super resolution, fill, depth, faces, and SigLIP search by description.",
           "Optional ONNX Runtime build, off by default: an AI object mask (SAM 2.1 or SegNext) and neural restore for denoise and upscale.",
           "Classical heuristics for subject and sky; AI masks, denoise and super resolution not started."
         ],
@@ -2007,7 +2007,7 @@
           "meta": "Single source: darktable's own release notes. The independent report found could not be fetched."
         },
         {
-          "body": "That score was earned by the v0.3.4 engine. The rows still exist after the rewrite, but whether each slider still behaves like Lightroom's has to be graded again.",
+          "body": "Traced again at v0.46.5, every row still holds in code. Its own docs/PARITY.md still says v0.3.0, and many of its traces name functions the 0.4.0 rewrite removed (curve_luts, shape_alpha, vignette_params, calibration_matrix); the engine log in backend/HASHOUT_LOG.md does the same. Slider strengths have still not been compared with Lightroom.",
           "heading": "FormLit at 57.5 of 58"
         }
       ],
@@ -2018,27 +2018,27 @@
       "id": "improve",
       "items": [
         {
-          "body": "Run an independent parity audit on 0.5.0 with side-by-side renders against Lightroom for every develop slider, and retune the built-in camera styles, whose offsets were set against the old engine.",
-          "heading": "Re-audit the rewritten engine",
+          "body": "Render every develop slider side by side with Lightroom and retune the built-in camera styles (backend/app/develop/camera_styles.py), whose offsets were set against the old engine. The develop engine has not changed since 0.5.0 apart from masks and layers.",
+          "heading": "Measure the rewritten engine",
           "meta": "High"
         },
         {
-          "body": "The one Partial row. Lightroom 15.6 improved its version again; FormLit needs a learned model with a permissive licence.",
+          "body": "The one Partial row. Lightroom 15.6 improved its version again; docs/PARITY.md names DSRNet (Apache-2.0) converted to ONNX for the model downloader in backend/app/ai/nets.py.",
           "heading": "Reflection removal",
           "meta": "High"
         },
         {
-          "body": "Mask Feather and Edge sliders, Render to DNG, crop overlay opacity, a Faces panel with eye scores, and automatic duplicate stacking.",
+          "body": "Render to DNG (the DNG export in backend/app/output/export.py writes the raw or linear data with settings, not a rendered file), crop overlay opacity (develop/tools.ts CropTool), and automatic duplicate stacking (import only skips duplicates, services/importer.py).",
           "heading": "Lightroom 15.4 to 15.6 additions",
           "meta": "Medium"
         },
         {
-          "body": "The engine log, the wiki's Pipeline page and the agent pipeline reference still describe the v0.3.4 engine.",
+          "body": "docs/PARITY.md and the engine log (backend/HASHOUT_LOG.md) still name pre-rewrite functions; the wiki's Pipeline page now describes the new engine.",
           "heading": "Design notes",
           "meta": "Medium"
         },
         {
-          "body": "Ship the compiled kernel cache in the desktop bundle so the first launch does not spend a minute compiling.",
+          "body": "Ship the compiled kernel cache in the desktop bundle (setup/freeze_backend) so the first launch does not spend a minute compiling.",
           "heading": "First start",
           "meta": "Low"
         }
@@ -2049,13 +2049,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Lightroom Classic. Adobe, \"What's new in Lightroom Classic\" (helpx.adobe.com), read for this page: 15.6 (September 2026), 15.5 (August 2026) and 15.4 (June 2026). Every Lightroom cell is Adobe's own claim; no independent corroboration was gathered for this page.\n\ndarktable. darktable.org, \"darktable 5.6.0 released\", and the darktable user manual's processing-module reference (docs.darktable.org), both read for this page. Cells marked \"not re-fetched this session\" rest on the manual's wider structure (views, utility modules, export storages) and were not fetched again; two fetches of those pages failed. An independent report on 5.6.0 (9to5linux) refused automated reading.\n\nLightCraft. README.md and the crate list at commit 5cee0c0 (github.com/storytold/lightcraft). Grades follow its own feature-status table; a row it does not mention is None found.\n\nFormLit. docs/PARITY.md and the source tree at v0.5.0. Grades are from the last independent audit (v0.3.x engine); rows the rewrite touched are noted.\n\nScoring. Full 1, Partial 0.5, None found 0, over 58 rows; the percentage is points over rows.",
+      "text": "Lightroom Classic. Adobe, \"What's new in Lightroom Classic\" (helpx.adobe.com), read for this page: 15.6 (September 2026), 15.5 (August 2026) and 15.4 (June 2026). Every Lightroom cell is Adobe's own claim; no independent corroboration was gathered for this page.\n\ndarktable. darktable.org, \"darktable 5.6.0 released\", and the darktable user manual's processing-module reference (docs.darktable.org), both read for this page. Cells marked \"not re-fetched this session\" rest on the manual's wider structure (views, utility modules, export storages) and were not fetched again; two fetches of those pages failed. An independent report on 5.6.0 (9to5linux) refused automated reading.\n\nLightCraft. README.md and the crate list at commit 5cee0c0 (github.com/storytold/lightcraft). Grades follow its own feature-status table; a row it does not mention is None found.\n\nFormLit. The source tree at v0.46.5 (commit 391224a, 23 October 2026), diffed from v0.5.0 (151666a). Each row was re-graded by tracing the implementing code and the interface command or panel that reaches it; nothing was run or rendered for this re-grade, and docs/PARITY.md and the changelog were used only as pointers.\n\nScoring. Full 1, Partial 0.5, None found 0, over 58 rows; the percentage is points over rows.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "FormLit comparison · 8 October 2026 · grades are evidence-based and may change with each release.",
+      "text": "FormLit comparison · 23 October 2026 · grades are evidence-based and may change with each release.",
       "title": "Compiled"
     }
   ],
@@ -2070,6 +2070,6 @@
       "url": ""
     }
   ],
-  "tested_version": "0.5.0",
+  "tested_version": "0.46.5",
   "title": "formlit vs Lightroom Classic"
 }

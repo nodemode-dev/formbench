@@ -121,7 +121,7 @@
   "legacy_id": "vfx",
   "product": "formvfx",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -387,7 +387,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "FormVFX's side: a composition is served as a live clip, no render, from the open project (unsaved edits included) or from any saved project through a side engine that reopens the file when it changes (GET /api/link/frame.png, /api/link/audio, /api/link/info, backend/app/engine/link.py); Export Dynamic Link Clip in the Project panel, link.export and the dynamic_link MCP tool write the .fvxlink descriptor. The editor side (placing a .fvxlink on a FormCut timeline) is not built yet. Since 0.24.0 an editor's cut travels both ways as Final Cut Pro XML, FCPXML, OTIO or a CMX 3600 EDL (file.importTimeline, file.exportTimeline) Verified: frames and audio, live and side engine, reload after save; FormCut's FCPXML, EDL, XML and OTIO imported with every clip cut at its frames, and FormVFX's exports read back by FormCut's importers.",
+          "evidence": "FormVFX's side: a composition is served as a live clip, no render, from the open project (unsaved edits included) or from any saved project through a side engine that reopens the file when it changes (GET /api/link/frame.png, /api/link/audio, /api/link/info, backend/app/engine/link.py); Export Live Link Clip in the Project panel, link.export and the dynamic_link MCP tool write the .fvxlink descriptor; since 0.36.0 links survive moved and renamed projects by a stable project id, with check, Render and Replace and status (POST /api/link/check, /api/link/render, GET /api/link/status) and a Window > Dynamic Link panel (frontend/src/panels/dynamic-link.ts). The editor side (placing a .fvxlink on a FormCut timeline) is still not built. Since 0.24.0 an editor's cut travels both ways as Final Cut Pro XML, FCPXML, OTIO or a CMX 3600 EDL (file.importTimeline, file.exportTimeline) Verified (recorded): frames and audio, live and side engine, reload after save; 0.36.0: a renamed and a moved project relinked by id, Render and Replace writing a 180-frame H.264 movie.",
           "grade": "partial"
         },
         "nk": {
@@ -565,7 +565,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "comp.flowchart opens the Flowchart panel (ui.flowchart): nested comps, footage and solids, optionally layers and effects, left to right or top to bottom; double-click opens a comp, Cmd or Ctrl-click reveals; agents read it with get_comp {flowchart: true} Verified: yes.",
+          "evidence": "comp.flowchart opens the Flowchart panel (ui.flowchart): nested comps, footage and solids, optionally layers and effects, left to right or top to bottom; double-click opens a comp, Cmd or Ctrl-click reveals; agents read it with get_comp {flowchart: true}; since 0.34.0 a node editor (frontend/src/panels/flowchart.ts): dragging a layer's port onto another sets its parent or track matte (layer.setParent, layer.setTrackMatte), and since 0.37.0 effects are nodes, reordered by drag, added from the chart, layer references wired Verified: yes; 0.34.0: parent and alpha matte set by drag and undone.",
           "grade": "full"
         },
         "nk": {
@@ -626,7 +626,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "essential.* and the Essential Graphics panel (Window menu): properties, comments and groups as controllers of a primary composition, renamed and reordered; each precomp layer of it gets Essential Properties that override per instance and follow the master until changed (Revert to Master); templates exported and imported as FormVFX's own .fvxtemplate (the composition, what it uses, its media and a poster frame) and browsed in the panel; the scripting calls (addToMotionGraphicsTemplate, motionGraphicsTemplateName, exportAsMotionGraphicsTemplate, essentialProperty); since 0.27.0 Media Replacement, mirrored controls, Link Property to Control, Push Override Values to Source, Solo Supported Properties and per-instance values from the command line, and .mogrt written beside .fvxtemplate and read back; an After Effects or Premiere Pro .mogrt has its name, thumbnail and controls read, and since 0.29.0 an After Effects .mogrt opens as a working template through the .aep project inside it (compositions, layers, keyframes, expressions, effects, text animators, controls linked), while Premiere Pro's .prgraphic stays closed Verified: a lower third with text, colour and opacity controllers on two instances: one overridden blue, the other following red then green, Revert to Master, rename, reorder, remove and undo reaching instances; exported with its image, imported into a fresh project with the image moved, rendered; the panel used under throttling; 0.27.0: one instance's picture swapped and box dimmed, then pushed to the master for both; a .mogrt exported and reopened in a fresh session; a hand-made .mogrt with an .aegraphic read for its three controls and refused with the reason; 0.28.0: a real After Effects .mogrt read for its name, frame size, duration, frame rate, fonts and its grouped controls with their types and slider ranges; 0.29.0: a title template made in After Effects opened, its poster frame within a few pixels of the template's thumbnail, its timing and controls changed on two instances and rendered.",
+          "evidence": "essential.* and the Essential Graphics panel (labelled Template Controls since 0.51.3; frontend/src/panels/essential.ts, Window menu): properties, comments and groups as controllers of a primary composition, renamed and reordered; each precomp layer of it gets Essential Properties that override per instance and follow the master until changed (Revert to Master); templates exported and imported as FormVFX's own .fvxtemplate (the composition, what it uses, its media and a poster frame) and browsed in the panel; the scripting calls (addToMotionGraphicsTemplate, motionGraphicsTemplateName, exportAsMotionGraphicsTemplate, essentialProperty); since 0.27.0 Media Replacement, mirrored controls, Link Property to Control, Push Override Values to Source, Solo Supported Properties and per-instance values from the command line, and .mogrt written beside .fvxtemplate and read back; an After Effects or Premiere Pro .mogrt has its name, thumbnail and controls read, and since 0.29.0 an After Effects .mogrt opens as a working template through the .aep project inside it (compositions, layers, keyframes, expressions, effects, text animators, controls linked), while Premiere Pro's .prgraphic stays closed Verified: a lower third with text, colour and opacity controllers on two instances: one overridden blue, the other following red then green, Revert to Master, rename, reorder, remove and undo reaching instances; exported with its image, imported into a fresh project with the image moved, rendered; the panel used under throttling; 0.27.0: one instance's picture swapped and box dimmed, then pushed to the master for both; a .mogrt exported and reopened in a fresh session; a hand-made .mogrt with an .aegraphic read for its three controls and refused with the reason; 0.28.0: a real After Effects .mogrt read for its name, frame size, duration, frame rate, fonts and its grouped controls with their types and slider ranges; 0.29.0: a title template made in After Effects opened, its poster frame within a few pixels of the template's thumbnail, its timing and controls changed on two instances and rendered.",
           "grade": "full"
         },
         "nk": {
@@ -1416,7 +1416,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "anim.savePreset, anim.applyPreset; FormVFX's own .fvxpreset document; since 0.29.0 After Effects .ffx presets apply (effects, transform, text animators, keyframes from the current time, expressions), checked only on a preset assembled from a project's own chunks, so Partial until real .ffx files are checked",
+          "evidence": "anim.savePreset, anim.applyPreset; FormVFX's own .fvxpreset document; since 0.29.0 After Effects .ffx presets apply through the .aep reader (native/fvx-core/src/engine/cmd/aep.rs: effects, transform, text animators, keyframes from the current time, expressions), still checked only on a preset assembled from a project's own chunks at 0.51.5, so Partial until real .ffx files are checked",
           "grade": "partial"
         },
         "nk": {
@@ -2079,7 +2079,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "roto.* with the Classic model, MobileSAM propagated by optical flow, or since 0.29.0 SAM 2.1 tiny (Apache-2.0), a video segmentation model with memory across frames, at 512 pixels or full resolution, on FormVFX's own runtime Verified: 0.29.0: SAM 2 matching the PyTorch reference masks on the same frames (IoU 1.0 at full resolution), a stroke propagated through Roto Brush at 0.98 IoU to the reference at full resolution and 0.91 at 512, under a second a frame at 512.",
+          "evidence": "roto.* (the tool and effect labelled Roto Paint since 0.51.3; native/fvx-core/src/render/sam2.rs) with the Classic model, MobileSAM propagated by optical flow, or since 0.29.0 SAM 2.1 tiny (Apache-2.0), a video segmentation model with memory across frames, at 512 pixels or full resolution, on FormVFX's own runtime Verified: 0.29.0: SAM 2 matching the PyTorch reference masks on the same frames (IoU 1.0 at full resolution), a stroke propagated through Roto Brush at 0.98 IoU to the reference at full resolution and 0.91 at 512, under a second a frame at 512.",
           "grade": "full"
         },
         "nk": {
@@ -2324,7 +2324,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "305 effects: 301 in the Effect menu and Effects and Presets across the 20 categories (effects.md), with Face Track Points, Face Measurements, Paint and Roto Brush & Refine Edge added by their tools; the 3D Channel set (3D Channel Extract, Depth Matte, Depth of Field, EXtractoR, Fog 3D, ID Matte, IDentifier, Cryptomatte) reads depth, ids, normals, UVs, coverage and Cryptomatte layers from OpenEXR footage; Camera-Shake Deblur, Rolling Shutter Repair and Pixel Motion Blur on optical flow Verified: all 300 listed applied and rendered, none failed; the 3D Channel set on an EXR with depth, ids, normals, coverage and a Cryptomatte layer (hashing checked against mmh3), the three flow effects on moving footage.",
+          "evidence": "306 effects in 21 categories in the Effect menu and Effects and Presets (the effect registry; the generated list in .claude/skills/formvfx-harness/references/effects.md), Face Track Points, Face Measurements, Paint and Roto Paint & Refine Edge among them (their tools also add them); the 3D Channel set (3D Channel Extract, Depth Matte, Depth of Field, EXtractoR, Fog 3D, ID Matte, IDentifier, Cryptomatte) reads depth, ids, normals, UVs, coverage and Cryptomatte layers from OpenEXR footage; Camera-Shake Deblur, Rolling Shutter Repair and Pixel Motion Blur on optical flow Verified: all 300 listed applied and rendered, none failed; the 3D Channel set on an EXR with depth, ids, normals, coverage and a Cryptomatte layer (hashing checked against mmh3), the three flow effects on moving footage.",
           "grade": "full"
         },
         "nk": {
@@ -2453,7 +2453,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "fx.color.*, the OCIO transforms Verified: OCIO within 0.2% of OpenColorIO 2.6; Lumetri Look and Apply Color LUT.",
+          "evidence": "fx.color.* (Lumetri Color labelled Color Grade since 0.45.0), the OCIO transforms Verified: OCIO within 0.2% of OpenColorIO 2.6; Lumetri Look and Apply Color LUT.",
           "grade": "full"
         },
         "nk": {
@@ -2521,7 +2521,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "fx.distort.*, track.warpStabilizer, liquify.* Verified: Warp Stabilizer 0.00 px against 42.5 px raw; Liquify stroke and clear.",
+          "evidence": "fx.distort.*, track.warpStabilizer (labelled Wrap Stabilization since 0.51.3), liquify.* Verified: Warp Stabilizer 0.00 px against 42.5 px raw; Liquify stroke and clear.",
           "grade": "full"
         },
         "nk": {
@@ -2694,7 +2694,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "WebAssembly effect plug-ins (effect.plugins.load, effect.plugins.list, the Plug-ins folder, Effect > Load Plug-in...) with their own parameters in the Effect menu and Effects and Presets, sandboxed (memory limit, fuel limit, no file or network access); the ABI in docs/PLUGINS.md and an example in native/plugins/radial-tint; no After Effects SDK plug-ins Verified: a Rust plug-in and a hand-written `.wat` plug-in loaded, applied, saved, reopened and rendered; an endless plug-in stopped and reported.",
+          "evidence": "WebAssembly effect plug-ins (effect.plugins.load, effect.plugins.list, the Plug-ins folder, Effect > Load Plug-in...) with their own parameters in the Effect menu and Effects and Presets, sandboxed (memory limit, fuel limit, no file or network access); the ABI in docs/PLUGINS.md and an example in native/plugins/radial-tint; since 0.40.0 an OpenFX 1.4 host (native/fvx-core/src/effects/ofx.rs): .ofx.bundle image effects in the filter, general and generator contexts load as effects with their parameters, Load Plug-in accepting .ofx (frontend/src/app/ctx.ts), instances reused across frames, regions of definition, identity skips and other-frame reads (0.41.0), and draw-suite overlays drawn and dragged in the Composition viewer (effect.ofxOverlay, frontend/src/panels/viewer.ts, 0.42.0); no After Effects SDK plug-ins (declined), and no OpenGL overlays or GPU rendering for OpenFX Verified (recorded): a Rust and a .wat plug-in loaded, applied, saved, reopened and rendered; the OpenFX project's Gain, Choice Param, Rectangle, Invert and DrawSuite examples built outside the tree, applied, rendered and dragged.",
           "grade": "partial"
         },
         "nk": {
@@ -2921,7 +2921,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "not supported",
+          "evidence": "not supported: .sbsar needs Adobe's closed material engine (declined). Since 0.43.0 the open alternative, MaterialX: Layer > Material > Import MaterialX... (material.importMaterialX, native/fvx-core/src/render/materialx.rs) reads standard_surface, OpenPBR, UsdPreviewSurface and glTF PBR materials onto models, primitives and extruded layers, but that is not Substance, so the row stays None",
           "grade": "none"
         },
         "nk": {
@@ -3074,8 +3074,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "not Maxon's renderer: extruded and bevelled text and shape layers in the Advanced 3D renderer, Layer > Geometry Options (layer.geometryOptions: Bevel Style None, Angular, Concave or Convex, Bevel Depth, Hole Bevel Depth, Extrusion Depth, side colour or the fill), meshed by FormVFX's own builder (render/extrude.rs) and lit, shadowed and depth-tested with other 3D layers and models; After Effects' bevel material, reflections and transparency on extruded layers are not built Verified: 0.26.0: text with a convex bevel and a side colour against flat, bevel against none, zero depth matching flat, undo, Classic 3D drawing it flat; a star extruded at three angles; the extruded word in the throttled interface.",
-          "grade": "partial"
+          "evidence": "not Maxon's renderer: extruded and bevelled text and shape layers in the Advanced 3D renderer, Layer > Geometry Options (layer.geometryOptions: Bevel Style None, Angular, Concave or Convex, Bevel Depth, Hole Bevel Depth, Extrusion Depth), meshed by FormVFX's own builder (native/fvx-core/src/render/extrude.rs) and lit, shadowed and depth-tested with other 3D layers and models; since 0.38.0 the front, bevel and side each take their own colour (Geometry Options Bevel Color; Front, Bevel and Side Color text animator properties, render/textanim.rs) and Material Options add Reflection Sharpness, Reflection Rolloff, Transparency, Transparency Rolloff and Index of Refraction (material.set, model/prop.rs; refraction in render/three.rs); since 0.39.0 reflective layers mirror other 3D layers with Appears in Reflections on, ray-traced through a bounding volume hierarchy with Sharpness as a cone of rays (native/fvx-core/src/render/mirror.rs, Mirror::trace) Verified (recorded in docs/PARITY.md): 0.38.0: separate front, bevel and side colours, per-character colour animators, refraction only above index 1.0; 0.39.0: extruded text reflecting a card beside it, a floor mirroring both, the text leaving the reflection with Appears in Reflections off.",
+          "grade": "full"
         },
         "nk": {
           "evidence": "Hydra render delegates such as RenderMan and MoonRay preview in the viewer; no Cinema 4D renderer.",
@@ -3607,7 +3607,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "/api/viewer range streaming, Preview panel, /api/audio Verified: yes.",
+          "evidence": "/api/viewer range streaming, Preview panel, /api/audio; since 0.35.0 Cache Frames When Idle fills the RAM cache, the time ruler shows a cache bar, cached scrubbing and Adaptive Resolution (frontend/src/panels/viewer.ts, timeline.ts) Verified: yes; 0.35.0: 180 frames cached and the bar drawn, scrubbing inside the cache sending no requests.",
           "grade": "full"
         },
         "nk": {
@@ -4216,7 +4216,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "view.* commands; guides (also dragged from the rulers), grid, rulers, safe zones, channels, region of interest, Take and Show Snapshot; extra views and a locked viewer (view.splitLockedViewer, View > New Viewer); since 0.28.0 exposure, custom channels, Fast Previews (Adaptive, Draft, Fast Draft, Wireframe), guides moved and removed by command, Share View Options, an Extended Viewer window and the Lumetri scopes as numbers (scopes.analyze) Verified: rulers, guides, snapshot, locked viewer; 0.28.0: exposure and channels changing the viewer and never the render, a known frame's scope values, the Extended Viewer drawing the frame in its own window.",
+          "evidence": "view.* commands; guides (also dragged from the rulers), grid, rulers, safe zones, channels, region of interest, Take and Show Snapshot; extra views and a locked viewer (view.splitLockedViewer, View > New Viewer); since 0.28.0 exposure, custom channels, Fast Previews (Adaptive, Draft, Fast Draft, Wireframe), guides moved and removed by command, Share View Options, an Extended Viewer window and the scopes as numbers (scopes.analyze), since 0.31.0 a dockable scopes panel (frontend/src/panels/scopes.ts, Color Scopes since 0.45.0) Verified: rulers, guides, snapshot, locked viewer; 0.28.0: exposure and channels changing the viewer and never the render, a known frame's scope values, the Extended Viewer drawing the frame in its own window.",
           "grade": "full"
         },
         "nk": {
@@ -4240,13 +4240,13 @@
     "h1": "FormVFX, EffectCraft, Fusion, Nuke, Flame and Autograph, measured against After Effects",
     "rows": [
       {
-        "full": 67,
+        "full": 68,
         "key": "m",
         "n": 72,
         "name": "FormVFX",
         "none": 1,
-        "partial": 4,
-        "pts": 69
+        "partial": 3,
+        "pts": 69.5
       },
       {
         "full": 59,
@@ -4299,14 +4299,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "The same 72 After Effects rows as before: FormVFX and EffectCraft, now with four professional competitors beside them. EffectCraft's cells are carried over from the 0.12.1 page (its command surface at rev 3af4649). FormVFX's cells are its code traces from docs/PARITY.md at 0.29.0. Fusion, Nuke, Flame and Autograph were graded from their makers' pages and documentation, cross-checked against independent trade reporting (CG Channel, Digital Production) where it exists. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds, not proof of absence.",
+      "text": "The same 72 After Effects rows as before: FormVFX and EffectCraft, now with four professional competitors beside them. EffectCraft's cells are carried over from the 0.12.1 page (its command surface at rev 3af4649). FormVFX's cells were re-graded at 0.51.5 by tracing the code at commit 173373d, starting from docs/PARITY.md. Fusion, Nuke, Flame and Autograph were graded from their makers' pages and documentation, cross-checked against independent trade reporting (CG Channel, Digital Production) where it exists. A competitor cell marked None means the capability was not found in the sources read, so their scores are lower bounds, not proof of absence.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "0.29.0, 10 October 2026, Apache-2.0, FormVFX's own Rust engine (fvx-core) under a TypeScript interface and a Python engine service, in a Tauri 2 shell",
+          "body": "0.51.5, 23 October 2026 (commit 173373d), Apache-2.0, FormVFX's own Rust engine (fvx-core) under a TypeScript interface and a Python engine service, in a Tauri 2 shell",
           "heading": "FormVFX"
         },
         {
@@ -4345,7 +4345,7 @@
           "heading": "After Effects: the reference"
         },
         {
-          "body": "Traced in code at 0.29.0 on its own engine. It trails on outside formats and ecosystems (After Effects .mogrt projects, .ffx, After Effects SDK plug-ins and panels, Substance) and on the extruded layers' bevel material and reflections.",
+          "body": "Traced in code at 0.51.5 on its own engine. It trails only on outside formats and ecosystems: the editor side of Dynamic Link, real .ffx presets, After Effects SDK plug-ins (OpenFX is hosted instead) and Substance materials (MaterialX instead).",
           "heading": "FormVFX"
         },
         {
@@ -4375,8 +4375,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "FormVFX moved from 0.28.0 to 0.29.0, the last release of the command-surface work: the effect entries (Curl Noise added; Paint, Roto Brush, Face Track Points and Face Measurements listed; Mocha shape and Screen Key declined), 683 commands and 306 effects. FormVFX now reads After Effects projects: an After Effects .mogrt opens as a working template through the .aep inside it, a bare .aep imports, and .ffx presets apply. Roto Brush gains SAM 2.1 tiny, a video segmentation model with memory across frames, run on FormVFX's own runtime and matching the reference masks. Rows 9 and 36 reach Full; row 24 stays Partial until real .ffx files are checked. FormVFX goes from 68 to 69 of 72. The competitors and the 72-row baseline are unchanged.",
-      "title": "What changed since the 0.28.0 page"
+      "text": "FormVFX moved from 0.29.0 (commit 99dc225, 10 October 2026) to 0.51.5 (commit 173373d, 23 October 2026), 121 commits and 29 releases: behaviours, two-bone IK, 2D physics and cloners, the interface in 26 languages, a Flowchart node editor, idle preview caching, Dynamic Link relinking, extruded-layer materials and ray-traced reflections, an OpenFX host, MaterialX import, embedded Claude Code and a terminal dock, and own labels for several borrowed feature names (command ids unchanged). The engine has 699 commands and 306 effects. Row 53 reaches Full; rows 5, 24, 46 and 50 move forward but keep their grades. No row went down. FormVFX goes from 69 to 69.5 of 72. The competitors and the 72-row baseline are unchanged.",
+      "title": "What changed since v0.29.0"
     },
     {
       "id": "parity",
@@ -4393,13 +4393,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "FormVFX. Each cell is the trace recorded in docs/PARITY.md at 0.29.0: the engine command, the interface that exposes it and the render or export path, with the end-to-end checks noted.\n\nCompetitors. Fusion, Nuke, Flame and Autograph were not run. Each cell rests on the cited vendor page or documentation; a release-level independent report (CG Channel, Digital Production) was read for every product to cross-check what the vendor says. A cell with a single source says so through its tag. None means not found in those sources, so competitor scores are lower bounds: these are mature tools and some None cells will be capabilities their sources do not mention.\n\nAfter Effects. Unchanged from the earlier page: Adobe's What's new and documentation, corroborated by CG Channel and Digital Production where possible.\n\nScoring. Full counts 1, Partial one half, None 0, over all 72 rows.",
+      "text": "FormVFX. Re-graded at 0.51.5 (commit 173373d) against the 0.29.0 grading (commit 99dc225): every row was traced in code at HEAD, through the engine command registry (native/fvx-core/src/engine/registry.rs, where none of the 683 commands of 0.29.0 was removed), the render path and the interface that reaches it, with the commits since 0.29.0 read for what landed. Rows that changed were read in the implementing code. The end-to-end checks named in the cells are the ones recorded in docs/PARITY.md and the commit messages; they were not rerun for this page, and the app was not run.\n\nCompetitors. Fusion, Nuke, Flame and Autograph were not run. Each cell rests on the cited vendor page or documentation; a release-level independent report (CG Channel, Digital Production) was read for every product to cross-check what the vendor says. A cell with a single source says so through its tag. None means not found in those sources, so competitor scores are lower bounds: these are mature tools and some None cells will be capabilities their sources do not mention.\n\nAfter Effects. Unchanged from the earlier page: Adobe's What's new and documentation, corroborated by CG Channel and Digital Production where possible.\n\nScoring. Full counts 1, Partial one half, None 0, over all 72 rows.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled 10 October 2026 from FormVFX 0.29.0 and the sources listed, against After Effects 26.5.",
+      "text": "Compiled 23 October 2026 from FormVFX 0.51.5 (commit 173373d) and the sources listed, against After Effects 26.5.",
       "title": "Compiled"
     }
   ],
@@ -4549,6 +4549,6 @@
       "url": "https://www.maxon.net/en/autograph"
     }
   ],
-  "tested_version": "0.29.0",
+  "tested_version": "0.51.5",
   "title": "FormVFX, EffectCraft, Fusion, Nuke, Flame and Autograph against After Effects"
 }

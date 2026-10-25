@@ -65,7 +65,7 @@
   "legacy_id": "dam",
   "product": "formdam",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -193,7 +193,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Imports can copy, move or Add in Place: referenced items keep their absolute path, are never deleted by DAM, are copied into the library before they can be made private, and Consolidate copies them in later (moving is engine-only); Browse Disk shows folders without importing (services/libraryfs.py import_one reference, consolidate; routers/library.py; routers/trash.py _purge_row; vaultcrypt._protect). Probed: referenced import, purge kept the outside file, consolidate.",
+          "evidence": "Imports can copy, move or Add in Place: referenced items keep their absolute path, are never deleted by FormDAM, are copied into the library before they can be made private, and Consolidate copies them in later (moving is engine-only); Browse Disk shows folders without importing (services/libraryfs.py import_one reference, consolidate; routers/library.py; routers/trash.py _purge_row; vaultcrypt._protect). Probed: referenced import, purge kept the outside file, consolidate.",
           "grade": "full"
         }
       },
@@ -310,7 +310,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "pillow-heif's opener is registered once at engine start, so HEIC gets dimensions, EXIF capture dates, thumbnails, faces, OCR, duplicates and CLIP; HEIC is also an export format (backend/app/mediacodecs.py, services/outputsvc.py). Probed with Pillow 12.3.0 and pillow-heif 1.8.0.",
+          "evidence": "pi-heif's opener (since v1.27.4 the decode-only build of the same libheif bindings, in place of pillow-heif, whose wheels carried the GPL x265 encoder) is registered once at engine start, so HEIC gets dimensions, EXIF capture dates, spatial detection, thumbnails, faces, OCR, duplicates and CLIP (backend/app/mediacodecs.py register, services/exifmeta.py _image_kinds). Probed at v1.24.0 with pillow-heif 1.8.0; the switch to pi-heif 1.4.0 keeps the same register_heif_opener and open_heif calls and was read, not run, here. HEIC is no longer a working export format (see Exporting with conversion).",
           "grade": "full"
         }
       },
@@ -672,7 +672,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Every Photos type is a card with a count: Videos, Live Photos, Selfies, Portrait, Panoramas, Slo-mo, Bursts, RAW, Screenshots, Screen Recordings, plus Time-lapse, Cinematic and Spatial read from QuickTime and HEIC tags, Animated from frame counts, and Long Exposure for Live Photos given that effect in DAM, computed from the paired video's aligned frames (services/exifmeta.py _image_kinds, _video_kinds; services/editsvc.py long_exposure; routers/browse.py MEDIA_TYPES). Probed on tagged fixtures; the tag rules were not checked against iPhone originals, and a Long Exposure set in Apple Photos is not read.",
+          "evidence": "Every Photos type is a card with a count: Videos, Live Photos, Selfies, Portrait, Panoramas, Slo-mo, Bursts, RAW, Screenshots, Screen Recordings, plus Time-lapse, Cinematic and Spatial read from QuickTime and HEIC tags, Animated from frame counts, and Long Exposure for Live Photos given that effect in FormDAM, computed from the paired video's aligned frames (services/exifmeta.py _image_kinds, _video_kinds; services/editsvc.py long_exposure; routers/browse.py MEDIA_TYPES). Probed on tagged fixtures; the tag rules were not checked against iPhone originals, and a Long Exposure set in Apple Photos is not read.",
           "grade": "full"
         }
       },
@@ -1349,7 +1349,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "One vault passkey (scrypt-hashed) unlocks Hidden and Recently Deleted for 30 minutes, the pages relock whenever you leave them, and the desktop app can unlock with Touch ID by keeping the passkey in the Keychain (routers/trash.py, app/vault.py, ui/components/trash.ts, src-tauri/src/main.rs bio_evaluate).",
+          "evidence": "One vault passkey (scrypt-hashed) unlocks Hidden and Recently Deleted for 30 minutes, the pages relock whenever you leave them, and the desktop app can unlock with the system's own check by keeping the passkey in the system's store: Touch ID and the Keychain on macOS, and since v1.26.0 Windows Hello and Credential Manager on Windows, polkit sign-in and the Secret Service on Linux (routers/trash.py device_labels, bio_unlock; app/vault.py; ui/components/trash.ts; src-tauri/src/main.rs bio_evaluate, kc_read). The Windows and Linux unlock paths were read, not compiled or run.",
           "grade": "full"
         }
       },
@@ -1385,7 +1385,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Deleting stamps the item instead of removing it; Recently Deleted shows days left and offers restore, delete forever and empty, and items older than DAM_TRASH_DAYS (30) are purged (routers/trash.py). The purge runs when the engine starts, not while it keeps running.",
+          "evidence": "Deleting stamps the item instead of removing it; Recently Deleted shows days left and offers restore, delete forever and empty, and items older than FORMDAM_TRASH_DAYS (30; the old DAM_ name still works) are purged (routers/trash.py, config.py trash_retention_days). The purge runs when the engine starts, not while it keeps running.",
           "grade": "full"
         }
       },
@@ -2330,7 +2330,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Rating, label, title, description, alt text, IPTC fields, hierarchical keywords, GPS and people are written to XMP sidecars beside originals (automatically when enabled) and embedded in exports; DAM-only state uses its own namespace (services/xmpsvc.py, routers/output.py). Probed: a sidecar round-tripped into a second import. Originals are never rewritten in place.",
+          "evidence": "Rating, label, title, description, alt text, IPTC fields, hierarchical keywords, GPS and people are written to XMP sidecars beside originals (automatically when enabled) and embedded in exports; FormDAM-only state uses its own namespace (services/xmpsvc.py, routers/output.py). Probed: a sidecar round-tripped into a second import. Originals are never rewritten in place.",
           "grade": "full"
         }
       },
@@ -2434,7 +2434,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Edit With opens a working copy of a photo (the current version rendered when edited) in a chosen app, watches it, and brings each save back as a revertible edit that later adjustments sit on top of; Revert to Original removes it (services/extedit.py, routers/edit.py edit-with, ui/components/organize.ts startEditWith). Probed with a stand-in editor. Photos only, not videos; a save made after DAM restarts or under a new name is not picked up; no editing extensions inside the editor.",
+          "evidence": "Edit With opens a working copy of a photo (the current version rendered when edited) in a chosen app, watches it, and brings each save back as a revertible edit that later adjustments sit on top of; Revert to Original removes it (services/extedit.py, routers/edit.py edit-with, ui/components/organize.ts startEditWith). Probed with a stand-in editor. Photos only, not videos; a save made after FormDAM restarts or under a new name is not picked up; no editing extensions inside the editor.",
           "grade": "full"
         }
       },
@@ -2506,8 +2506,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Export renders edits at full resolution to JPEG, HEIC, PNG, TIFF or WebP with quality, long or short edge, width or height, naming tokens, date, month, place or album subfolders, all, copyright-only or no metadata, with or without location, and an XMP sidecar (services/outputsvc.py, ui/components/outputs.ts exportFlow). Probed.",
-          "grade": "full"
+          "evidence": "Export renders edits at full resolution to JPEG, PNG, TIFF or WebP with quality, long or short edge, width or height, naming tokens, date, month, place or album subfolders, all, copyright-only or no metadata, with or without location, and an XMP sidecar (services/outputsvc.py export_one, export_job; ui/components/outputs.ts exportFlow). The HEIC choice is still offered, but since v1.27.4 the engine loads pi-heif, which only decodes: Pillow then has no HEIF writer, so img.save(target, \"HEIF\") raises KeyError and export_job counts every item as skipped. Checked here by making that call with pi-heif 1.4.0 and Pillow 12.3.0, the pinned versions. Photos documents HEIC as an export kind, so the row is partial until HEIC export returns. The rest was probed at v1.24.0.",
+          "grade": "partial"
         }
       },
       "id": "formdam.r069",
@@ -2578,7 +2578,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Share as Encrypted Package writes a WinZip AES-256 zip with a generated or chosen password, random member names and an encrypted manifest; location is scrubbed losslessly unless included; Mail, Messages and AirDrop on the Mac or any other channel; the recipient drops it into DAM and enters the password to get an album or stack; Web Gallery writes a static site (services/packagesvc.py, services/gpsscrub.py, routers/packages.py, ui/components/packages.ts). Probed between two libraries with right and wrong passwords. By the owner's design there are no links: nothing stays online, and the recipient needs DAM or a zip tool that reads AES; zip AES's PBKDF2-SHA1 is weak against short passwords, so chosen ones need 16 characters.",
+          "evidence": "Share as Encrypted Package writes a WinZip AES-256 zip with a generated or chosen password, random member names and an encrypted manifest; location is scrubbed losslessly unless included; Mail, Messages and AirDrop on the Mac or any other channel; the recipient drops it into FormDAM and enters the password to get an album or stack; Web Gallery writes a static site (services/packagesvc.py, services/gpsscrub.py, routers/packages.py, ui/components/packages.ts). Probed between two libraries with right and wrong passwords. By the owner's design there are no links: nothing stays online, and the recipient needs FormDAM or a zip tool that reads AES; zip AES's PBKDF2-SHA1 is weak against short passwords, so chosen ones need 16 characters.",
           "grade": "partial"
         }
       },
@@ -2650,7 +2650,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "A Shared Library runs only between DAM apps on the local network that hold the same share key: an HMAC-authenticated UDP beacon finds peers, requests are signed and replay-checked, responses sealed with AES-GCM, non-private addresses refused, off by default; items moved in reach every participant, edits and deletions flow both ways, only the contributor can move one back to Personal (services/familynet.py, familyserver.py, services/syncsvc.py shared channel). Probed with three engines and two keys. It works only on the same network, and there are no setup rules, suggestions or participant management beyond the key; members sync only while on the same network at the same time.",
+          "evidence": "A Shared Library runs only between FormDAM apps on the local network that hold the same share key: an HMAC-authenticated UDP beacon finds peers, requests are signed and replay-checked, responses sealed with AES-GCM, non-private addresses refused, off by default; items moved in reach every participant, edits and deletions flow both ways, only the contributor can move one back to Personal (services/familynet.py, familyserver.py, services/syncsvc.py shared channel). Probed with three engines and two keys. It works only on the same network, and there are no setup rules, suggestions or participant management beyond the key; members sync only while on the same network at the same time.",
           "grade": "partial"
         }
       },
@@ -2834,7 +2834,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "A Tauri 2 shell on macOS 12 and later with a frozen engine, menu-bar agent and Touch ID; the build ad-hoc signs the bundle (or uses a Developer ID when one is in the keychain) but does not notarize it. Windows and Linux run the same engine and UI in a browser from DAM.bat or ./DAM (src-tauri/tauri.conf.json, setup/build_macos_app).",
+          "evidence": "A Tauri 2 shell with a frozen engine now builds on all three systems: macOS 12 and later (app and dmg, menu-bar agent, Touch ID), Windows (NSIS and MSI installers, Windows Hello) and Linux (a .deb with a polkit action for the unlock prompt); ./build_app or build_app.bat runs the build start to finish, and the app reports the build version (src-tauri/tauri.conf.json, build_app, setup/build_macos_app, setup/build_windows_app.bat, setup/build_linux_app, backend/app/config.py _build_version). The Mac bundle is ad-hoc signed (or with a Developer ID when one is in the keychain) but not notarized, the Windows installers are not code-signed, and iPhone import stays Mac-only. None of these builds was run here.",
           "grade": "partial"
         }
       },
@@ -3120,13 +3120,13 @@
     "h1": "FormDAM and Immich, measured against Apple Photos and Adobe Bridge",
     "rows": [
       {
-        "full": 72,
+        "full": 71,
         "key": "m",
         "n": 77,
         "name": "FormDAM",
         "none": 0,
-        "partial": 5,
-        "pts": 74.5
+        "partial": 6,
+        "pts": 74.0
       },
       {
         "full": 39,
@@ -3143,14 +3143,14 @@
     {
       "id": "overview",
       "shape": "text",
-      "text": "Every build cell on this page was traced in code: the endpoint, the interface that reaches it, and the catalog, file or vault path behind it. FormDAM (the repository and app are named DAM) was re-read at zip v1.24.0, five feature commits on top of v1.23.0 that rebuilt sharing and the family library around privacy, put agents behind a user switch and added on-device models to Clean Up and Look Up, and its engine and interface were run here on test libraries: RAW, HEIC, GPS-tagged and video files, a 28-photo set for Look Up, object selection and removal, encrypted packages between two libraries, and a family library across three engines with two keys, with every interface path driven at 4x CPU and a slow network. The rows, references, sources and Immich cells are unchanged from the v1.21.2, v1.22.0 and v1.23.0 comparisons, so the two scores are directly comparable. Immich was read from its source at v3.3.1. The two references come from Apple's and Adobe's own documentation and independent reporting, fetched on October 10, 2026 under a no-memory rule. Stars, downloads and user counts play no part in any grade.",
+      "text": "Every build cell on this page was traced in code: the endpoint, the interface that reaches it, and the catalog, file or vault path behind it. FormDAM (whose app, engine and launchers were still named DAM at v1.24.0 and carry the FormDAM name since v1.25.0) was re-graded at zip v1.27.5, 28 commits on top of v1.24.0 that renamed it, added desktop builds for Windows and Linux with Windows Hello and Linux sign-in unlock, put the app and the zip on one version number and swapped the HEIC library for a decode-only one. This re-grade was traced in code at HEAD: every row was checked against the current tree, and one codec call was run to confirm that HEIC export now fails. The engine and interface were last run on test libraries (RAW, HEIC, GPS-tagged and video files, Look Up, Clean Up, encrypted packages and a family library across three engines) at v1.24.0, and the code behind those probes changed only in names since then. The rows, references, sources and Immich cells are unchanged from the v1.21.2 to v1.24.0 comparisons, so the two scores are directly comparable. Immich was read from its source at v3.3.1. The two references come from Apple's and Adobe's own documentation and independent reporting, fetched on October 10, 2026 under a no-memory rule. Stars, downloads and user counts play no part in any grade.",
       "title": "About this comparison"
     },
     {
       "id": "overview-builds",
       "items": [
         {
-          "body": "zip v1.24.0 of 10 October 2026 (the app reports 1.13.9), MIT, a FastAPI engine on SQLite under a vanilla TypeScript window in a Tauri 2 shell, macOS app plus a browser build on Windows and Linux, a loopback engine with encrypted-package sharing, a LAN-only family library and opt-in folder sync",
+          "body": "zip v1.27.5 at de80293 of 23 October 2026 (the app reports 1.27.5; app and zip share one number since 1.27.0, where v1.24.0 shipped app 1.13.9), MIT, a FastAPI engine on SQLite under a vanilla TypeScript window in a Tauri 2 shell, desktop builds for macOS, Windows and Linux plus a browser build, a loopback engine with encrypted-package sharing, a LAN-only family library and opt-in folder sync",
           "heading": "FormDAM"
         },
         {
@@ -3173,11 +3173,11 @@
           "heading": "The baseline: two references, 77 capabilities"
         },
         {
-          "body": "Of the 77 capabilities, FormDAM is full on 72, partial on 5 and has nothing for 0. It now reads and writes the metadata Photos and Bridge use, decodes HEIC and RAW, organizes with ratings, labels, keywords, smart albums and stacks, searches by what is in a photo with a local CLIP model, maps and groups places and trips, edits non-destructively, exports, prints, builds memories and manages several libraries, all offline. Since v1.24.0 it shares through encrypted packages instead of a server, keeps the family library on the local network behind a shared key, and refuses agents until the user allows them. What remains short of full: Identifying landmarks, plants and animals; Sharing to other people and links; Shared albums; A library shared with family; Syncing the library across devices.",
+          "body": "Of the 77 capabilities, FormDAM is full on 71, partial on 6 and has nothing for 0. It now reads and writes the metadata Photos and Bridge use, decodes HEIC and RAW, organizes with ratings, labels, keywords, smart albums and stacks, searches by what is in a photo with a local CLIP model, maps and groups places and trips, edits non-destructively, exports, prints, builds memories and manages several libraries, all offline. It shares through encrypted packages instead of a server, keeps the family library on the local network behind a shared key, and refuses agents until the user allows them. Since v1.24.0 it builds as a desktop app on Windows and Linux too, but its switch to a decode-only HEIC library broke HEIC export. What remains short of full: Identifying landmarks, plants and animals; Exporting with conversion, resizing and naming options; Sharing to other people and links; Shared albums; A library shared with family; Syncing the library across devices.",
           "heading": "FormDAM: a private, local Photos and Bridge"
         },
         {
-          "body": "On the same 77 rows Immich scores 65 percent to FormDAM's 97, and leads on 4 of them (Sharing to other people and links; Shared albums; A library shared with family; Syncing the library across devices). It has no desktop app, does not encrypt anything at rest, edits only with crop, rotate and mirror, and finds faces and duplicates in video from one frame.",
+          "body": "On the same 77 rows Immich scores 65 percent to FormDAM's 96, and leads on 4 of them (Sharing to other people and links; Shared albums; A library shared with family; Syncing the library across devices). It has no desktop app, does not encrypt anything at rest, edits only with crop, rotate and mirror, and finds faces and duplicates in video from one frame.",
           "heading": "Immich: the broad self-hosted library"
         }
       ],
@@ -3187,19 +3187,19 @@
     {
       "id": "overview-3",
       "shape": "text",
-      "text": "On what each can do, FormDAM covers 97 percent of the baseline traced here and Immich 65 percent, over 77 scored rows. FormDAM has no version at all of 0 of them; Immich has none of 16. Every scored capability now has at least a version in one of the two builds. On the same rows FormDAM scored 33 percent at v1.21.2, 92 percent at v1.22.0 and 96 percent at v1.23.0.",
+      "text": "On what each can do, FormDAM covers 96 percent of the baseline traced here and Immich 65 percent, over 77 scored rows. FormDAM has no version at all of 0 of them; Immich has none of 16. Every scored capability now has at least a version in one of the two builds. On the same rows FormDAM scored 33 percent at v1.21.2, 92 percent at v1.22.0, 96 percent at v1.23.0 and 97 percent at v1.24.0.",
       "title": "About this comparison"
     },
     {
       "id": "changes",
       "shape": "text",
-      "text": "This is the fourth FormDAM comparison. The third, at zip v1.23.0, scored 96 percent with six partial rows. At the owner's direction this build replaced share links with encrypted packages, limited the family library to the local network and a shared key, put agents and scripts behind a user switch, and added on-device models to Clean Up and Look Up.",
-      "title": "What changed since v1.23.0"
+      "text": "This is the fifth FormDAM comparison. The fourth, at zip v1.24.0 (app 1.13.9), scored 97 percent with five partial rows. The 28 commits since went to the FormDAM name, desktop builds for Windows and Linux, device unlock on both, one version number for app and zip, CI, and licence clean-up; that clean-up replaced the HEIC library with a decode-only one, which costs one row. One grade moved, down; no grade moved up.",
+      "title": "What changed since v1.24.0"
     },
     {
       "id": "parity",
       "shape": "text",
-      "text": "Full means implemented and wired from the interface through to the catalog, files or output. Partial means present but narrower than the references', or not reachable from the interface. None means nothing was found. File names are where each trace ended; FormDAM paths are under backend/app or frontend/src. The four platform rows and the five rows no reference documents (private albums, encryption on disk, faces and duplicates in video, several users) are shown but not scored. Rows marked probed were checked by running FormDAM, not only by reading it.",
+      "text": "Full means implemented and wired from the interface through to the catalog, files or output. Partial means present but narrower than the references', or not reachable from the interface. None means nothing was found. File names are where each trace ended; FormDAM paths are under backend/app or frontend/src. The four platform rows and the five rows no reference documents (private albums, encryption on disk, faces and duplicates in video, several users) are shown but not scored. Rows marked probed were checked by running FormDAM at v1.24.0, not only by reading it; at v1.27.5 every row was traced again in code.",
       "title": "Parity with the two references, line by line"
     },
     {
@@ -3238,7 +3238,7 @@
         ],
         [
           "Getting photos in",
-          "Folders, a disk browser, file and folder drops (onto albums too), referenced folders, XMP sidecars, on macOS an iPhone over ImageCaptureCore with a camera-roll grid, encrypted packages from other DAM users, family members' DAM apps on the same network, and other computers through a sync folder.",
+          "Folders, a disk browser, file and folder drops (onto albums too), referenced folders, XMP sidecars, on macOS an iPhone over ImageCaptureCore with a camera-roll grid, encrypted packages from other FormDAM users, family members' FormDAM apps on the same network, and other computers through a sync folder.",
           "Web uploads, a CLI, watched external libraries and phone backup from the mobile app."
         ]
       ],
@@ -3248,7 +3248,7 @@
     {
       "id": "claims",
       "shape": "text",
-      "text": "This build's own claims, checked against the code and by running it, with the qualifiers they need. Immich's own README and docs claims were checked the same way; three did not hold (mobile tags exist despite the README table, and the XMP sidecar page names a photoshop:DateCreated write and a title field that the code does not have).",
+      "text": "This build's own claims, checked against the code (and, up to v1.24.0, by running it), with the qualifiers they need. Immich's own README and docs claims were checked the same way; three did not hold (mobile tags exist despite the README table, and the XMP sidecar page names a photoshop:DateCreated write and a title field that the code does not have).",
       "title": "Claims checked"
     },
     {
@@ -3277,7 +3277,7 @@
         {
           "body": "The first version trusted the browser's Sec-Fetch-Site header, which a script can forge; the audit used that to turn automation on and read the family key. Now the launcher passes a per-launch key in the window address, the window trades it for an HttpOnly cookie, and the key leaves the engine's environment. Probed: forged headers, another browser and a script all got 403; the connected window, its reloads and new tabs kept working; a token issued from Settings worked until revoked and could not rotate or re-enable itself.",
           "heading": "Agents and scripts need the user's switch (holds, after an audit fix)",
-          "meta": "security.py; routers/automation.py session; frontend engine/session.ts; src-tauri main.rs; setup/DAM_boot"
+          "meta": "security.py; routers/automation.py session; frontend engine/session.ts; src-tauri main.rs; setup/formDAM_boot"
         },
         {
           "body": "A read-only pass over this round's work found the forgeable window check, Edit With versions and Live Photo videos leaving with GPS, no size caps when opening a zip, one bad manifest field aborting an import, a crafted edit breaking rendering, a package able to change photos already in the library, and weak zip key stretching for short passwords; plus replayable family responses and beacons. All were fixed and re-probed with the audit's own scripts before this page was built, and the grades here are the audit's: it kept Look Up at partial.",
@@ -3293,6 +3293,16 @@
           "body": "On a 28-photo set it named Fly Agaric, Bald Eagle, Monarch butterfly, American Robin, Red Fox, Vicugna and Annual sunflower with scientific names, Mona Lisa, The Starry Night and Girl with a Pearl Earring with artists, croissant, Pizza Margherita and a burger, Taj Mahal, Sydney Opera House and Temple Bar without GPS, and Eiffel Tower and Colosseum with GPS; a street, a crowd and a car got nothing. It missed the Colosseum without GPS (too close to Verona Arena) and Hokusai's wave, and named sushi only as seafood.",
           "heading": "Look Up names far more (qualified)",
           "meta": "services/species.py; services/lookup.py; app/data/lookup_world.json.gz"
+        },
+        {
+          "body": "The README still lists HEIC among the export formats and the export dialog still offers it, while BUILD_NOTES for 1.27.4 says FormDAM only decodes HEIC. The code agrees with the notes: with pi-heif loaded, saving as HEIF raises KeyError, the export job swallows the error and reports the items as skipped, so the user gets a count rather than a reason.",
+          "heading": "Export to HEIC (does not hold at v1.27.5)",
+          "meta": "README.md Output; services/outputsvc.py FORMATS, export_job; ui/components/outputs.ts; mediacodecs.py"
+        },
+        {
+          "body": "The shell asks Windows Hello through UserConsentVerifier for the app's window and keeps the passkey in Credential Manager; on Linux it runs pkcheck against a polkit action the .deb installs and keeps the passkey in the Secret Service. The engine labels the method per system and the window follows it. Neither was compiled or run here, so these are code readings only.",
+          "heading": "Device unlock on Windows and Linux (read, not run)",
+          "meta": "src-tauri/src/main.rs bio_available, bio_evaluate, kc_write; src-tauri/linux/ai.nodemode.formdam.policy; routers/trash.py device_labels"
         }
       ],
       "shape": "cards",
@@ -3328,44 +3338,17 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormDAM zip v1.24.0 against Photos and Bridge, and Immich v3.3.1. Closed lists what the v1.23.0 comparison asked for and this build delivered. High means a gap that stops FormDAM standing in for Photos, or a defect that breaks a feature it already has; medium, a capability someone would look for within a week; low, polish. Every item names where in the tree it starts when there is a place to start.",
+      "text": "Scored for FormDAM zip v1.27.5 against Photos and Bridge, and Immich v3.3.1. Closed lists what the v1.24.0 comparison asked for and this build delivered: none of its eleven open items closed, so the list is empty, and the new HEIC export defect heads Should change. High means a gap that stops FormDAM standing in for Photos, or a defect that breaks a feature it already has; medium, a capability someone would look for within a week; low, polish. Every item names where in the tree it starts when there is a place to start.",
       "title": "Where FormDAM can improve"
-    },
-    {
-      "id": "improve-imp-done",
-      "items": [
-        {
-          "body": "Done in 050ea69: EfficientSAM-Ti selection, YOLOX-s distraction suggestions, face pixelation from YuNet boxes.",
-          "heading": "Clean Up object picking and face pixelation",
-          "meta": "Medium · services/cleanmodels.py; ui/components/editor.ts"
-        },
-        {
-          "body": "Done in ef7d103 at the owner's direction: encrypted packages replace links and the guest server.",
-          "heading": "Sharing without a server",
-          "meta": "Medium · services/packagesvc.py"
-        },
-        {
-          "body": "Done in 6f8d1e3: only DAM apps holding the share key, only on the local network.",
-          "heading": "A keyed family library",
-          "meta": "Medium · services/familynet.py"
-        },
-        {
-          "body": "Done in 4727fd9.",
-          "heading": "Automation off by default",
-          "meta": "Medium · security.py; routers/automation.py"
-        },
-        {
-          "body": "Done in 0f85a4e: BioCLIP species, Wikidata landmarks, artworks and foods. Signs and an open object vocabulary are still to come.",
-          "heading": "Wider Look Up",
-          "meta": "Low · services/species.py; services/lookup.py"
-        }
-      ],
-      "shape": "list",
-      "title": "Where FormDAM can improve · Closed"
     },
     {
       "id": "improve-imp-ch",
       "items": [
+        {
+          "body": "Since v1.27.4 choosing HEIC in Export skips every item without saying why. Either add an encoder whose licence fits (or ship HEIC export only where the system provides one) or drop HEIC from the format list and the README, and make export_job report the error instead of a bare skipped count.",
+          "heading": "Restore HEIC export, or stop offering it",
+          "meta": "High · services/outputsvc.py FORMATS, export_job; ui/components/outputs.ts; mediacodecs.py"
+        },
         {
           "body": "app.css still carries numeric z-index values from earlier rounds; new CSS uses the token scale.",
           "heading": "Move the last raw z-index values to tokens",
@@ -3377,6 +3360,11 @@
           "meta": "Medium · backend/app/macshare.py"
         },
         {
+          "body": "The new desktop builds, Windows Hello and polkit unlock were written but, by the build notes and here, not run end to end; notarize the Mac app and sign the Windows installers before release.",
+          "heading": "Run the Windows and Linux builds and unlock on hardware",
+          "meta": "Medium · setup/build_windows_app.bat; setup/build_linux_app; setup/package_dmg; src-tauri/src/main.rs"
+        },
+        {
           "body": "Recent Days, People and Albums strips and the search OCR card still rebuild their containers on refresh.",
           "heading": "Patch the older strips in place",
           "meta": "Low · ui/components/collections.ts; ui/components/search.ts"
@@ -3385,6 +3373,11 @@
           "body": "It asserts the plain-file behaviour that vault encryption replaced.",
           "heading": "Fix or retire test_trash",
           "meta": "Low · backend/tests/test_trash.py"
+        },
+        {
+          "body": "The Shared Albums section on Collections still says sharing is not built and arrives with sync, though album packages and sync both shipped.",
+          "heading": "Retire the Sharing Not Built Yet card",
+          "meta": "Low · ui/components/collections.ts SECTIONS shared"
         }
       ],
       "shape": "list",
@@ -3449,13 +3442,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormDAM zip v1.24.0 was traced for every row: the engine's routers and services (backend/app), the TypeScript window (frontend/src) and the Tauri shell. Its backend suite and frontend checks were re-run. Each new capability was probed through the engine on copies of test libraries (Nikon NEF and Canon CR2 RAW, iPhone-style HEIC and GPS fixtures, an 18-photo mixed set from a public image-fixtures dataset for CLIP, XMP written and read back, exports in five formats, PDFs, two libraries, object selection and removal on a street photo and a 92-face crowd, Look Up on 28 photos of species, art, food and landmarks with and without GPS, encrypted packages opened with right and wrong passwords and sent back to merge, a family library across three engines with two keys, and the automation gate from a script, the window and a token) and driven in headless Chromium at 4x CPU and a slow network. An independent read-only pass checked every full grade against the code before publishing. The Mac desktop build itself was not rebuilt here, so the Mac-only Mail, Messages and AirDrop path for packages was read, not run, and the Tauri shell's key was compiled standalone rather than in a full cargo build. Immich v3.3.1 (db6e11e) was shallow-cloned and read; nothing in it was installed or run, so its grades describe the code, not a running server.\n\nSourcing. Each reference mark comes from a fetched page: Apple's Photos User Guide for Mac, Apple support and newsroom pages, and Adobe's Bridge help and release notes, with independent corroboration from AppleInsider, Macworld, MacRumors, 9to5Mac, The Phoblographer, Envato Tuts+ and ProVideo Coalition where it exists. Wikipedia and other wikis, forums, AI summaries, personal blogs and sponsored listicles were excluded. Photos is graded as documented for macOS 27, which shipped on September 14, 2026; star ratings, Captured by Me and full-resolution shared albums are new there. Extend and Reframe appear step by step in Apple's macOS 27 guide while Macworld reports they arrive in a later 27.x update; no row depends on them. Absences are inferred from the vendor's documentation not describing a feature, which is weaker evidence than a page that says so. Vendor pages establish what a product documents, not how well it works; no reference feature was used hands-on.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 77 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform rows and the rows no reference offers are shown but not scored, so FormDAM's encryption and private albums do not lift its score, and Immich's multi-user server does not lift its.",
+      "text": "Code tracing. FormDAM zip v1.27.5 (de80293) was re-traced for every row in its git tree, read only: the 28 commits since v1.24.0 (0becffe) were read in full, every file and symbol cited on this page was confirmed to exist at HEAD, and the engine's routers and services (backend/app), the TypeScript window (frontend/src) and the Tauri shell were read where they changed. The suites were not re-run at v1.27.5 (no test changed), no build was made, and the Windows and Linux shells were not compiled. One call was run: Pillow 12.3.0 saving as HEIF with pi-heif 1.4.0 registered, which raised KeyError. The earlier round, at v1.24.0, re-ran the backend suite and frontend checks and probed each new capability through the engine on copies of test libraries (Nikon NEF and Canon CR2 RAW, iPhone-style HEIC and GPS fixtures, an 18-photo mixed set from a public image-fixtures dataset for CLIP, XMP written and read back, exports in five formats, PDFs, two libraries, object selection and removal on a street photo and a 92-face crowd, Look Up on 28 photos of species, art, food and landmarks with and without GPS, encrypted packages opened with right and wrong passwords and sent back to merge, a family library across three engines with two keys, and the automation gate from a script, the window and a token) and driven in headless Chromium at 4x CPU and a slow network. An independent read-only pass checked every full grade against the code before publishing. The Mac desktop build itself was not rebuilt here, so the Mac-only Mail, Messages and AirDrop path for packages was read, not run, and the Tauri shell's key was compiled standalone rather than in a full cargo build. Immich v3.3.1 (db6e11e) was shallow-cloned and read; nothing in it was installed or run, so its grades describe the code, not a running server.\n\nSourcing. Each reference mark comes from a fetched page: Apple's Photos User Guide for Mac, Apple support and newsroom pages, and Adobe's Bridge help and release notes, with independent corroboration from AppleInsider, Macworld, MacRumors, 9to5Mac, The Phoblographer, Envato Tuts+ and ProVideo Coalition where it exists. Wikipedia and other wikis, forums, AI summaries, personal blogs and sponsored listicles were excluded. Photos is graded as documented for macOS 27, which shipped on September 14, 2026; star ratings, Captured by Me and full-resolution shared albums are new there. Extend and Reframe appear step by step in Apple's macOS 27 guide while Macworld reports they arrive in a later 27.x update; no row depends on them. Absences are inferred from the vendor's documentation not describing a feature, which is weaker evidence than a page that says so. Vendor pages establish what a product documents, not how well it works; no reference feature was used hands-on.\n\nScoring. Full counts 1, partial one half, none 0. The headline score runs over the 77 capabilities at least one reference documents; each reference's score uses only the rows that reference documents. Platform rows and the rows no reference offers are shown but not scored, so FormDAM's encryption and private albums do not lift its score, and Immich's multi-user server does not lift its.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 10, 2026 from FormDAM zip v1.24.0 and Immich v3.3.1 at db6e11e, against Photos for macOS 27 and Adobe Bridge 16.0.6.",
+      "text": "Compiled October 23, 2026 from FormDAM zip v1.27.5 (app 1.27.5) at de80293 and Immich v3.3.1 at db6e11e, against Photos for macOS 27 and Adobe Bridge 16.0.6.",
       "title": "Compiled"
     }
   ],
@@ -4559,6 +4552,6 @@
       "url": "https://helpx.adobe.com/bridge/desktop/workspaces-and-panels/overview-of-the-workspace.html"
     }
   ],
-  "tested_version": "1.24.0",
+  "tested_version": "1.27.5",
   "title": "FormDAM Parity Comparison"
 }

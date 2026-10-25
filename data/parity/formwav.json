@@ -188,7 +188,7 @@
   "legacy_id": "wav",
   "product": "formwav",
   "refs": [],
-  "revision": "v3.1",
+  "revision": "v5.16",
   "rows": [
     {
       "added_in": null,
@@ -372,7 +372,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Recording with Loop on keeps every pass as a take on one clip (Clip.takes in engine/document.ts); take lanes show each take and a drag across one comps that range into the track (comp-range command, ui/lanes.ts), one undo step.",
+          "evidence": "Recording with Loop on keeps every pass as a take on one clip (Clip.takes in engine/document.ts); take lanes show each take and a drag across one comps that range into the track (comp-range command, ui/lanes.ts), one undo step. Since 2.16.7 a track's other playlists show as lanes under it and comp the same way.",
           "grade": "full"
         },
         "p": {
@@ -459,7 +459,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Punch over a range, and since 1.35.0 pre-roll for punch and roll and lead-in recording, the player moved back to the roll point (ui/record.ts).",
+          "evidence": "Punch over a range with pre-roll for punch and roll and lead-in recording, the player moved back to the roll point; since 2.16.6 a post-roll after the out point, and since 2.16.7 punch in and out on the fly by pressing Record while playing (ui/record.ts).",
           "grade": "full"
         },
         "p": {
@@ -655,7 +655,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "A room since 2.10.8: devices paired to the engine by a one-time code join at /room, each records its own microphone losslessly and sends its take when the desktop stops, and each take lands on its own track by its measured start (routers/remote.py, room.py; ui/room.ts). The pairing and room tests ran here and pass. Partial because guests must be on the same network or a VPN, where Descript and Adobe Podcast send a link that works from anywhere. The listener is off by default.",
+          "evidence": "A room since 2.10.8: devices paired to the engine by a one-time code join at /room, each records its own microphone losslessly and sends its take when the desktop stops, and each take lands on its own track by its measured start (routers/remote.py, room.py; ui/room.ts). Since 2.18.9 a second switch gives guests a link from anywhere: the engine starts the user's own cloudflared as a quick tunnel to a loopback listener that admits pairing and the room only (services/tunnel.py; routers/remote.py). Still partial: cloudflared must be installed by the user, the quick tunnel is the account-free testing kind, and the project measured the path only against a stand-in for cloudflared. The listeners are off by default.",
           "grade": "partial"
         },
         "p": {
@@ -1682,7 +1682,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "A strip per track, bus and VCA and a Master strip, with sends, automation write modes and a 5.1 meter. Since 2.14.1 solo safe and solo alone, input trim and polarity ahead of the inserts, a pan law as a session setting, automation Off, bypass by kind of insert, a peak hold and clip light on each meter, and gain reduction shown on a dynamics card (ui/mixer.ts; native/formwav-dsp/src/render.rs). The mixer tests, judged in the export, ran here and pass.",
+          "evidence": "A strip per track, bus and VCA and a Master strip, with sends, automation write modes, solo safe and solo alone, input trim and polarity ahead of the inserts, a pan law as a session setting, a peak hold and clip light on each meter and gain reduction on a dynamics card. Since 2.15.4 faders linked by Cmd or Ctrl-click, a polarity button on every strip and the master's integrated LUFS; since 2.16.3 track groups whose faders, mutes and solos follow one another (ui/mixer.ts; engine/document.ts; native/formwav-dsp/src/render.rs).",
           "grade": "full"
         },
         "p": {
@@ -1784,7 +1784,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Buses with their own effects, a folder view, VCAs, and since 1.46.0 post-fader sends from a track to a bus at a level, in playback and in exports (Track.sends in engine/document.ts; audio/player.ts; backend/app/services/render.py). A compressor on a track routed to a bus is still not placed in export, by the code's own comment.",
+          "evidence": "Buses with their own effects, a folder view and VCAs; since 2.16.3 every send with its own level, Pre, mute and pan, and buses playing into later buses with an Output menu that refuses loops, in playback and export (Track.sends in engine/document.ts; audio/player.ts; backend/app/services/render.py; ui/mixer.ts). Since 2.18.5 a compressor, reverb or processor on a track routed to a user bus is heard and exported, which the v13 page found missing.",
           "grade": "full"
         },
         "p": {
@@ -1892,7 +1892,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Volume and pan lanes, and since 1.38.0 automation of a realtime effect's parameters, drawn and edited the same way and identical in the browser, native output and export; Touch, Latch, Write and Trim modes on the mixer fader; a drawn time track that exports follow since 1.47.0 (native/formwav-dsp/src/fx.rs, render.rs; ui/mixer.ts).",
+          "evidence": "Volume and pan lanes, automation of a realtime effect's parameters, Touch, Latch, Write and Trim modes, and a time track that exports. Since 2.16.2 mute and trim lanes, a lane on each VCA, on each send and on the master, Coalesce VCA, Thin automation and Glide, all identical in playback and export (engine/document.ts; native/formwav-dsp/src/fx.rs, render.rs; ui/mixer.ts, lanes.ts). Hosted plug-in parameters ramp along a clip offline, not live.",
           "grade": "full"
         },
         "p": {
@@ -2016,7 +2016,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Nineteen stage kinds run live on clips, tracks, buses and the master and render the same in export. Since 2.14.0 so do 24 studio processors on tracks, buses and the master: a seven-band EQ, a compressor with knee, sidechain filter and lookahead, an expander, a de-esser, a maximizer, a channel strip, room and plate reverbs, a pitch shifter and others, from SoundCraft's library, vendored (native/soundcraft-dsp; native/formwav-dsp/src/fx.rs). The library's own 57 tests and FormWav's check that each processor in the core equals the library sample for sample ran here and pass. Processors do not run on a clip, and a delaying stage is still late on the master. Hosted plug-ins render offline, which the next row counts.",
+          "evidence": "Nineteen stage kinds and 24 studio processors (a seven-band EQ, a compressor with knee, sidechain filter and lookahead, an expander, a de-esser, a maximizer, a channel strip, room and plate reverbs, a pitch shifter and others) run live on tracks, buses and the master and render the same in export (native/formwav-studio; native/formwav-dsp/src/fx.rs). Since 2.18.5 every delaying stage is cancelled wherever it sits, a clip, a track, a bus into a bus or the master, and a CLAP plug-in can run live as a track insert. Processors and live effects reach a clip by rendering into it (2.16.8). The core's tests and the studio crate's ran here and pass.",
           "grade": "full"
         },
         "p": {
@@ -2134,7 +2134,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "CLAP, VST3, LADSPA and LV2 plug-ins in separate host processes, Vamp analysis, and Audacity's own Nyquist runtime. Since 2.5.0 Audio Unit effects, compiled for macOS and by the notes not yet run on a Mac. Since 2.10.6 ARA 2 through CLAP: a clip analysed and rendered from the Clip tab, the plug-in's state kept on the clip and saved with the session, checked by the project against the ARA SDK's test plug-in and no shipping one (native/formwav-host/src/au.rs, ara.rs; services/plugins.py; ui/clip-tab.ts). All of it still offline: no hosted plug-in runs as a realtime insert, and VST3 on macOS is still unrun.",
+          "evidence": "CLAP, VST3, LADSPA and LV2 plug-ins in separate host processes, Vamp analysis, Nyquist (its GPL plug-ins downloaded on request since 2.20.4), Audio Unit effects compiled for macOS and unrun on a Mac, and ARA 2 through CLAP. Since 2.18.3 to 2.18.6 a CLAP or VST3 plug-in's state is kept in the session and its parameters ramp along a clip, notes play VST3 instruments, a CLAP plug-in's own editor opens on Linux, and a CLAP effect runs live as a track insert with the fader after it (native/formwav-dsp/src/plugin.rs; native/formwav-host/src/instrument.rs; services/plugins.py; ui/inspector-pane.ts). Still partial: only CLAP runs live, and only through native output and export, not in the browser's player; VST3, LV2 and Audio Units stay offline, live parameters cannot be automated, and VST3 and LV2 editors are not built.",
           "grade": "partial"
         },
         "p": {
@@ -2247,7 +2247,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "BS.1770 integrated loudness in the core with live momentary, short-term and integrated readings, normalization of clips to a target, and peak and LUFS on every export. Since 2.14.2 the export also reports a 4x oversampled true peak, by SoundCraft's meter, and can normalise the mix to a peak (native/formwav-dsp/src/loudness.rs; services/export.py).",
+          "evidence": "BS.1770 integrated loudness in the core with live momentary, short-term and integrated readings, the master strip's LUFS since 2.15.4, normalization of clips to a target, and peak and LUFS on every export; the export also reports a 4x oversampled true peak and can normalise the mix to a peak (native/formwav-dsp/src/loudness.rs; services/export.py).",
           "grade": "full"
         },
         "p": {
@@ -2346,7 +2346,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "A six-channel bus with a 5.1 panner, an LFE send, a 5.1 export and a stereo fold-down, first-order ambisonics, and an Objects export as ADM BWF in which, since 2.12.0, objects move along a path and a 5.1 bed sits beside them (services/adm.py, surround.py; native/formwav-dsp/src/render.rs). The repository's ADM tests ran here against the EBU ADM Renderer and pass. Still partial: the objects cannot be heard through a renderer inside FormWav, and the file has not met Dolby's tools.",
+          "evidence": "Since 2.18.1 the master takes thirteen layouts from stereo to 9.1.6 and ambisonics, the panner has divergence, centre and height, a placed track keeps its place through its effects, and the export writes any layout with its speaker mask; an Objects export as ADM BWF carries moving objects beside a bed; since 2.18.2 View > Renderer shows every speaker of the layout with its live level (native/formwav-dsp/src/layout.rs, pan.rs; services/surround.py, adm.py; ui/renderer-panel.ts). Still partial: the browser plays a fold-down, there is no binaural monitoring, the ADM objects are never heard through an object renderer inside FormWav, and the file has not met Dolby's tools.",
           "grade": "partial"
         },
         "p": {
@@ -4248,7 +4248,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Spot heal repairs a box from its surroundings; Spectral repair replaces and fills gaps; a heal brush heals a painted stroke in one pass (effects.py _spot_heal, _spectral_repair; ui/lanes.ts; 1.14.0, 1.43.0, 1.47.0). Not learned or multi-resolution.",
+          "evidence": "Spot heal repairs a box from its surroundings; Spectral repair replaces and fills gaps. Since 2.21.0 the heal brush only paints a selection, and Heal (a button in the Inspector, Edit > Heal selection or Alt Shift H) repairs a box, lasso or painted selection as one undo step, with a second predictor from inside the painted run behind HEAL_SOURCE, off by default; agents reach it through formwav_heal_selection (effects.py _spot_heal, _spectral_repair, HEAL_SOURCE; routers/media.py heal-painted; ui/lanes.ts). Not learned or multi-resolution.",
           "grade": "full"
         },
         "p": {
@@ -5039,7 +5039,7 @@
         },
         "isnew": false,
         "music": false,
-        "mv": true
+        "mv": false
       },
       "feature": "Dialogue, music and effects separation",
       "grades": {
@@ -5242,7 +5242,7 @@
         },
         "isnew": false,
         "music": false,
-        "mv": false
+        "mv": true
       },
       "feature": "Regenerate and correct spoken words",
       "grades": {
@@ -5271,8 +5271,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "A time selection, or the selected words, regenerated as typed text in the speaker's voice and spliced in with crossfades: through ElevenLabs on the user's key, or since 2.11.1 on this machine through Pocket TTS or Chatterbox cloning, installed on request (services/providers.py, local_speech.py). A splice fault that doubled a clip rewritten from its first word was found and fixed at 2.11.2. Neither path has produced a real cloned voice in the project's build: there is no key, and the cloning engines need PyTorch, which its machine lacks.",
-          "grade": "partial"
+          "evidence": "A time selection, or the selected words, regenerated as typed text in the speaker's voice and spliced in with crossfades: through ElevenLabs on the user's key, or on this machine through Chatterbox or Pocket TTS, installed on request (services/local_speech.py regenerate; routers/providers.py local-speech; ui/models-pane.ts). Since 2.18.8 the project has installed Chatterbox with a CPU build of PyTorch and run it: a regenerated whole clip at 0.971 cosine to the speaker by a speaker embedding, every word right by Whisper. A 1.44 s inserted piece reached only 0.177, too short to judge, so how a few replaced words sound is still unmeasured. Pocket TTS and the ElevenLabs path are unrun.",
+          "grade": "full"
         },
         "p": {
           "evidence": "None found in the pages read.",
@@ -5364,7 +5364,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Through ElevenLabs' dubbing on the user's key, now with the dub's translated subtitles, or since 2.11.6 on this machine: Whisper's words in sentences, Argos Translate, and Kokoro's voices placed at each sentence, in Spanish, French, Italian and Portuguese (services/local_dub.py, providers.py). The project ran the local path and measured its Spanish against a human translation. Partial: four languages and a stock voice, not the speaker's; the ElevenLabs path is unrun.",
+          "evidence": "Through ElevenLabs' dubbing on the user's key, with the dub's translated subtitles, or on this machine: Whisper's words in sentences, Argos Translate, and Kokoro's voices or, since 2.18.8, the speaker's own voice through Chatterbox, placed at each sentence (services/local_dub.py dub, LANGS; providers.py; ui/models-pane.ts). The project ran the own-voice path in Spanish, French and Italian, at 0.37 to 0.52 cosine to the speaker with every translated word read back right. Partial: four target languages from English on this machine, and the ElevenLabs path is unrun.",
           "grade": "partial"
         },
         "p": {
@@ -5473,7 +5473,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "An Agent column with thirty tools on the open session, since 2.11.2 including transcript edits (delete words, remove fillers, rewrite), and an MCP server with 28 tools that Settings > Agents adds to Claude Code, Codex, Cursor or Claude Desktop in one click (ui/agent-pane.ts; backend/formwav_mcp; routers/agents.py). The MCP tests, through the MCP SDK's own client, and the in-app chain test ran here and pass. Still partial for one reason: by the project's record no real model has yet driven either, and every run so far is a scripted stand-in.",
+          "evidence": "An Agent column and a dock under the timeline (2.17.1) that run either a model on the user's API key with 34 tools on the open session, transcript edits among them, or the user's own Claude Code on their own login, streamed with each tool it calls; a command registry of every menu item (ui/commands.ts); and an MCP server with 35 tools that edits the open session, reached from Claude Code, Codex, Cursor or Claude Desktop, with outside agents asked first (ui/agent-pane.ts, dock.ts; services/claude_code.py; backend/formwav_mcp/server.py; routers/agents.py). Still partial for one reason: by the README, Claude Code in FormWav has been checked only with a stand-in claude program and the API path with a stand-in model; no real model's run is recorded.",
           "grade": "partial"
         },
         "p": {
@@ -5542,7 +5542,7 @@
         },
         "isnew": false,
         "music": false,
-        "mv": false
+        "mv": true
       },
       "feature": "Sound-effect generation",
       "grades": {
@@ -5571,8 +5571,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Sound effects from a prompt through ElevenLabs, now with looping and prompt influence, or through fal (services/providers.py; ui/models-pane.ts). The requests are held to ElevenLabs' API document by a stand-in, which ran here. No real key has been used, and there is no local path: the open models need PyTorch.",
-          "grade": "partial"
+          "evidence": "Sound effects from a prompt through ElevenLabs, with looping and prompt influence, or through fal, and since 2.19.2 on this machine through EzAudio, installed on request with its code and checkpoints pinned and hashed (services/local_sfx.py generate; POST /api/providers/local-sfx/generate in routers/providers.py; ui/models-pane.ts). The project ran six descriptions through its own route on two CPU cores, about 150 s each, and each effect matched its own description best by LAION-CLAP. Up to 10 s on this machine; looping only through ElevenLabs, whose path has met only a stand-in.",
+          "grade": "full"
         },
         "p": {
           "evidence": "None found in the pages read.",
@@ -5639,7 +5639,7 @@
         },
         "isnew": false,
         "music": false,
-        "mv": false
+        "mv": true
       },
       "feature": "Voice changer",
       "grades": {
@@ -5668,8 +5668,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Since 2.10.9 a clip is re-voiced through ElevenLabs' speech to speech on the user's key (routers/providers.py voice-changer; ui/models-pane.ts). The request is held to ElevenLabs' API document by a stand-in, which ran here. Never run with a real key, and there is no local path.",
-          "grade": "partial"
+          "evidence": "A clip re-voiced through ElevenLabs' speech to speech on the user's key, or since 2.18.8 on this machine through Chatterbox, in the voice of a second clip chosen in Sounds > Models (POST /api/providers/local-speech/chatterbox/voice-changer in routers/providers.py; services/local_speech.py; ui/models-pane.ts). Run by the project: a reader re-voiced as another speaker came out at 0.365 cosine to the target against 0.204 to the reader, every word kept. Real and modest; the ElevenLabs path is still unrun with a key.",
+          "grade": "full"
         },
         "p": {
           "evidence": "None found in the pages read.",
@@ -5784,7 +5784,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "A piano roll whose grid follows the session's tempo and meter, with triplets; a click adds a note, a drag selects a band, arrow runs move the selection as one step; an event list editing each note; the Event menu's quantize with strength, swing and triplets (takes too), velocity and duration operations, transpose, duplicates removed, notes split to a track and chords named as markers; real-time duration and delay; MIDI files with the tempo and meter (engine/midi.ts, ui/note-events.ts, ui/piano-roll.ts; tests/test_midi_editing.py ran here and passes). Note clips with an editor, MIDI import and export, and since 1.76.0 live MIDI input that plays the instrument and records into a note clip, through Web MIDI or the engine's own device reader, with non-destructive MIDI effects on note tracks (ui/piano-roll.ts; native/formwav-dsp; 1.78.0, 1.91.0). The project confirmed MIDI input on the owner's Mac.",
+          "evidence": "A piano roll whose grid follows the session's tempo and meter map, with triplets; a click adds a note, a drag selects a band, arrow runs move the selection as one step; an event list; the Event menu's quantize with strength, swing and triplets, velocity and duration operations, transpose, notes split to a track and chords named. Since 2.16.1 a MIDI file comes in whole (formats 0, 1 and 2, SMPTE, a note track per track with its controllers), every note track exports as one format 1 file or a MusicXML 4.0 score, and step input lands notes from a keyboard at a cursor (engine/midi.ts, smf.ts, score.ts; services/midi.py; ui/note-events.ts, piano-roll.ts, score.ts). Live MIDI input plays the instrument and records into a note clip, through Web MIDI or the engine's own device reader.",
           "grade": "full"
         },
         "p": {
@@ -5895,7 +5895,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Since 1.80.0 a note track chooses its instrument: the built-in synthesizer, which also plays live, a sampler that re-pitches a session file per note, or a CLAP instrument plug-in (native/formwav-dsp/src/synth.rs; native/formwav-host). CLAP instruments are rendered from the notes, not played live.",
+          "evidence": "A note track chooses its instrument: the built-in synthesizer, since 2.16.8 a Subtractive synth and a General MIDI Drum synth, all played live and rendered alike, a sampler that re-pitches a session file per note, or a CLAP or, since 2.18.6, VST3 instrument plug-in (native/formwav-dsp/src/synth.rs, instruments.rs; frontend/src/engine/instruments.ts; native/formwav-host/src/instrument.rs). Plug-in instruments are rendered from the notes, not played live.",
           "grade": "full"
         },
         "p": {
@@ -6102,7 +6102,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "A session tempo with a bars and beats ruler and snapping, transient and tempo detection, quantize, and since 1.50.0 warp markers that re-time audio piecewise; Remix cuts or repeats bars to reach a length (ui/lanes.ts; effects.py warp; backend/app/services/remix.py). One tempo for the session, and warps are rendered.",
+          "evidence": "Since 2.16.4 tempo, meter and key maps with x/8 meters, ramps, Scale and Stretch, and Tempo, Meter, Key and Chords rulers that the bars, grid, snapping and counters follow; transient and tempo detection, quantize, warp markers that re-time audio piecewise, and Remix to a length (frontend/src/engine/tempo.ts; ui/ruler.ts, lanes.ts; effects.py warp; backend/app/services/remix.py). Warps are rendered, not realtime.",
           "grade": "full"
         },
         "p": {
@@ -6272,7 +6272,7 @@
         },
         "isnew": false,
         "music": true,
-        "mv": false
+        "mv": true
       },
       "feature": "Singing-voice synthesis",
       "grades": {
@@ -6301,8 +6301,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "None as this row means it. Songs with sung lyrics can be generated through ACE-Step or ElevenLabs, which the Music generation row counts; neither generator is graded as singing synthesis in its own column here, and nothing in FormWav sings notes and words you write.",
-          "grade": "none"
+          "evidence": "Since 2.19.6 to 2.19.9 notes carry lyrics and phonemes (a lyric lane, the CMU Pronouncing Dictionary, pronunciation edited in place), and Event > Sing this clip renders the note clip through SoulX-Singer, installed on request, onto a track of its own, sung again by phrase after an edit; Event > Singer chooses a stock soprano or baritone or a singer made from a recording once the person's permission is confirmed (services/singing.py sing, g2p.py; routers/midi.py; ui/sing.ts, note-events.ts). The project measured it on a CPU: fourteen notes within 50 cents, every word but one heard by Whisper, about 200 s. Partial: English only, two stock voices, minutes per phrase, and no drawn pitch, vibrato or tone parameters, where ACE Studio sings many languages and voices with those controls.",
+          "grade": "partial"
         },
         "p": {
           "evidence": "None found in the pages read.",
@@ -6500,7 +6500,7 @@
         },
         "isnew": false,
         "music": true,
-        "mv": false
+        "mv": true
       },
       "feature": "Music generation from text or lyrics",
       "grades": {
@@ -6529,8 +6529,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Songs from a prompt and lyrics through ACE-Step 1.5's own server on this machine, or through ElevenLabs Music or fal (services/acestep.py, providers.py; ui/models-pane.ts). The requests are held to ACE-Step's API.md and ElevenLabs' API document by stand-ins, which ran here. FormWav hosts no music model itself, and by its README neither path has been run against a real server or key.",
-          "grade": "partial"
+          "evidence": "Songs from a prompt and lyrics through ACE-Step 1.5, either its own server or, since 2.19.3, built on this machine through acestep.cpp at a pinned commit with five pinned GGUF weights, used when no server address is set; or through ElevenLabs Music or fal (services/acestep_local.py generate, acestep.py, providers.py; ui/models-pane.ts). Run by the project on one CPU thread: a 30 s song asked at 120 BPM in C came out at 118 BPM with 26 of its 28 lyric words heard, in 321 s. The ACE-Step server and ElevenLabs paths have met only stand-ins.",
+          "grade": "full"
         },
         "p": {
           "evidence": "None found in the pages read.",
@@ -6608,7 +6608,7 @@
         },
         "isnew": false,
         "music": true,
-        "mv": false
+        "mv": true
       },
       "feature": "Generative editing: extend, inpaint, cover, add a layer",
       "grades": {
@@ -6637,8 +6637,8 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "Since 2.11.0 ACE-Step's tasks act on a clip through ACE-Step's own local server: repaint a range, cover, add a layer, extract a part and complete (services/acestep.py; ui/models-pane.ts). The requests are held to ACE-Step's API.md by a stand-in, which ran here. Never run against the real server, by the README, so how it sounds is unknown.",
-          "grade": "partial"
+          "evidence": "ACE-Step's tasks act on a clip: repaint a range, extend, cover, add a layer, extract a part and complete, through ACE-Step built on this machine since 2.19.3 or its own server (services/acestep_local.py, acestep.py; ui/models-pane.ts). Run by the project on a generated song: a repaint new inside its range and the source sample for sample outside, an extension to 45 s, a cover, drums extracted and a bass layer added, each in 9 to 20 minutes on one CPU thread. Whether the extracted part is drums and the layer bass was not judged.",
+          "grade": "full"
         },
         "p": {
           "evidence": "None found in the pages read.",
@@ -6889,7 +6889,7 @@
           "grade": "partial"
         },
         "m": {
-          "evidence": "Twelve formats since 2.14.2: WAV, AIFF and FLAC at their depths, AIFF-C float, MP3 at two bitrates, OGG and M4A; stems, multichannel with a channel order, 5.1 and ambisonics; a time range that keeps the effects' tails; a dither switch; the session's timecode in a WAV's bext chunk; RF64 past 4 GiB (backend/app/services/export.py, surround.py). The bounce tests, read back by ffprobe and ffmpeg, ran here and pass. A mix is still rendered in memory, so a very long export needs as much.",
+          "evidence": "Twelve formats: WAV, AIFF and FLAC at their depths, AIFF-C float, MP3, OGG and M4A; stems, multichannel with a channel order, 5.1, any layout to 9.1.6 since 2.18.1, and ambisonics; a time range that keeps the effects' tails; a dither switch; the session's timecode in a WAV's bext chunk; RF64 past 4 GiB (backend/app/services/export.py, surround.py; ui/export.ts). A mix is still rendered in memory, so a very long export needs as much.",
           "grade": "full"
         },
         "p": {
@@ -7014,7 +7014,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "Since 1.79.0 a Picture panel shows a local video in step with the transport, its own sound muted, re-synced when it drifts more than 80 ms, with a timecode ruler, a session timecode start and 29.97 drop-frame (ui/picture.ts, ui/shell.ts). One video in a panel, not video clips on a track.",
+          "evidence": "A Picture panel shows a local video in step with the transport, re-synced when it drifts, with a timecode ruler and drop-frame. Since 2.16.9 the movie is kept with the session by reference and relinked on open, ProRes and Motion JPEG play through an H.264 proxy, a picture lane shows its frames under the ruler, and it can start at any timecode with the session's timecode burnt in (services/picture.py; ui/picture.ts, picture-lane.ts). One movie, not video clips on a track.",
           "grade": "full"
         },
         "p": {
@@ -7130,7 +7130,7 @@
           "grade": "none"
         },
         "m": {
-          "evidence": "AAF in and out, Audacity .aup3 from a copy, and .aup projects that since 1.75.0 carry clip envelopes and aliased audio, checked by the project against Audacity's own render (services/aaf.py, audacity.py). Still no OMF reader, and the AAF path is untried against another editor here.",
+          "evidence": "AAF in and out through pyaaf2; since 2.19.4 and 2.19.5 OMF 2 in and out through FormWav's own reader and writer, audio embedded; since 2.15.3 the timeline as an OpenTimelineIO .otioz, read back by the reference library in the project's tests; .aup and .aup3 projects (services/aaf.py, omf.py, otio.py, aup_project.py; routers/projects.py; ui/export.ts, import.ts). Still partial: AAF and OMF have only been read back by FormWav itself, apart from one public OMF sample whose audio was replaced by stand-ins; AAF reaches embedded audio only; clip gain, fades and effects are not carried; nothing reads an .otioz back.",
           "grade": "partial"
         },
         "p": {
@@ -7472,7 +7472,7 @@
           "grade": "full"
         },
         "m": {
-          "evidence": "A Tauri shell over the frozen engine with the plug-in hosts bundled. Run on the owner's Mac; built as a .deb and run on Linux; compiled for Windows and not yet run there. Since 2.12.5 a workflow is written to build a .dmg, a .deb and a Windows installer on every release, and has never run on GitHub. No signed installer and nothing to download.",
+          "evidence": "A Tauri shell over the frozen engine with the plug-in hosts bundled, a splash, the native menu and the title bar of each system since 2.20.1. Since 2.18.7 the scripts build a .deb, an .rpm, an AppImage and a tarball on Linux, and sign on macOS and Windows when given certificates; since 2.20.2 releases are built by a separate project, formcompiler, not in this repository (build_linux_app, build_macos_app, build_windows_app.ps1; src-tauri). By the README there is still no signed installer and no release to download, and the Windows build has not run on Windows.",
           "grade": "partial"
         },
         "p": {
@@ -7873,13 +7873,13 @@
     "h1": "FormWav, measured against thirteen audio tools and SoundCraft: editors, workstations, repair suites and generators",
     "rows": [
       {
-        "full": 57,
+        "full": 62,
         "key": "m",
         "n": 70,
         "name": "FormWav",
-        "none": 1,
-        "partial": 12,
-        "pts": 63
+        "none": 0,
+        "partial": 8,
+        "pts": 66
       },
       {
         "full": 22,
@@ -8019,8 +8019,8 @@
     {
       "id": "changes",
       "shape": "text",
-      "text": "FormWav was re-examined at 2.14.6, two releases after the 2.14.4 the v12.3 page graded, and SoundCraft joins as a fourteenth product, graded from its source. The rows and the thirteen other columns are the same. Lines marked v13 are this page's changes; the rest are carried from the earlier pages. The one row that moved for FormWav since 2.13.0 is marked in the matrix.",
-      "title": "What changed since the v12.3 page"
+      "text": "FormWav was re-examined at 2.21.1, about forty releases after the 2.14.6 the v13 page graded. The rows and the fourteen other columns are the same. Lines marked v14 are this page's changes; the rest are carried from the earlier pages. The six rows that moved for FormWav since 2.14.6 are marked in the matrix.",
+      "title": "What changed since v2.14.6"
     },
     {
       "id": "parity",
@@ -8059,14 +8059,14 @@
           "meta": "backend/app/services/tiger_dnr.py, three_way.py; sidecar verification/verify_dnr_split.json"
         },
         {
-          "body": "About 7,100 lines of this release are its own studio processor library, copied in under its MIT or Apache-2.0 licence with its notices kept, and run by a new stage in FormWav's core. The library's own 57 tests pass here, and FormWav's test that each of the 24 processors in its core equals the library run directly, sample for sample, passes too. Other features were rebuilt from SoundCraft's behaviour, not its code: the editing commands, grid values and pan laws. It is a sound way to gain a seven-band EQ and a maximizer in a day, and the licence ledger says where they came from. It is not FormWav's code, and this page's size figures leave it out, as they do Audacity's Nyquist. SoundCraft itself was read only in the copy FormWav carries; it is not one of the thirteen.",
-          "heading": "FormWav: SoundCraft's code, vendored",
-          "meta": "native/soundcraft-dsp; NOTICE; sidecar PLAN_v13.md"
+          "body": "The v13 page read about 7,100 lines of FormWav's studio processors as SoundCraft's library, copied in under its licence. In the tree uploaded at 2.21.1 the same 24 processors sit in native/formwav-studio, which LICENSES.md lists as FormWav's own under Apache-2.0, and the rebuilt history of 1,102 commits mentions SoundCraft nowhere; since 2.17.0 the project names no other product in its code or logs. The crate's 15 tests ran here and pass. This page cannot settle from the tree alone where the code came from; the v13 reading stands as recorded there, and this page's size figures now count the crate as FormWav's.",
+          "heading": "FormWav: the processor library, now recorded as its own",
+          "meta": "native/formwav-studio; LICENSES.md; README.md v2.17.0"
         },
         {
-          "body": "The checks workflow was followed step for step on Linux again. The core: 32 unit tests with native audio enabled and 34 more over the realtime kinds, the processors, the mixer, fades and the bounce, all passing. The vendored library: its own 57, passing. The engine and the built interface in Chromium, with DeepFilterNet3 and the trained separator fetched: 414 cases passed, 12 were skipped for models not fetched here, and 6 strict expected failures still pin one known limit. New since the v12 page: tests that hold the README's counts to the code, a fit test of the interface at three widths, and tests of the processors, mixer, export and editing commands, the last run in Node as the interface runs them. The suite still does not reach the launcher, patterns, native capture or a room with real microphones, and the two workflows have still never run on GitHub.",
-          "heading": "FormWav's tests, run here as its CI would",
-          "meta": ".github/workflows/checks.yml; native/formwav-dsp/tests; backend/tests"
+          "body": "Only the Rust tests were run for this page: the audio core's 74 in its default build, across mixing, fades, stages, layouts and the new instruments, and the studio crate's 15, all passing. The engine's 238 test functions and the interface tests in a browser were not run, nor were any of the models the moved rows rest on. Those rows are graded on the code read and on the project's own recorded runs, each with its figures in the README's release entries. The six strict expected failures that pinned late de-click and de-reverb are gone from the suite, with the fault fixed in 2.18.5.",
+          "heading": "FormWav's tests, run here in part",
+          "meta": "native/formwav-dsp/tests; native/formwav-studio/tests; backend/tests"
         },
         {
           "body": "The sidecar holds two of the owner's recordings and Adobe Podcast's output of each. Enhance speech was run on both here at Adobe's strengths and all were scored with DNSMOS P.835. The poor recording went from 1.21 overall to 3.00 and 3.06, level-matched, against Adobe's 3.25 and 3.28; the better one from 2.90 to 3.37 against 3.51. The project's own figures were reproduced to within 0.02. The gap is in the voice: on the better recording FormWav cleared the background and left the speech score where it was, 3.60 against 3.61, while Adobe raised it to 3.72. This page grades the row full on that run, which is a step past the project's own record: it keeps its row partial until it matches Adobe. Two recordings, one metric, and a metric that is itself a model's estimate.",
@@ -8074,19 +8074,19 @@
           "meta": "sidecar spikes/adobe; backend/app/services/effects.py _enhance_speech, dnsmos.py"
         },
         {
-          "body": "PLAN_v12.md lists the thirteen rows the v12 page left short, what would close each, and a rule that a row is called closed only when it was run on the build machine and measured. One phase of it is released: the trained split. PLAN_v13.md came the same day, from a different order: take what SoundCraft has that FormWav lacks. It has eighteen phases, five released, and by the owner's word all eighteen run before the first plan resumes. So the next thirteen releases are aimed at depth inside rows this page already counts full, and the twelve partial rows wait. The first plan also records that its attempt to drive the agent with a local model was refused by the build session's own safety check, and leaves that run to the owner.",
-          "heading": "FormWav: two plans, one written from this page",
-          "meta": "sidecar PLAN_v12.md, PLAN_v13.md"
+          "body": "At 2.14.6 the owner had put PLAN_v13, features taken from SoundCraft, ahead of PLAN_v12, written from this page. Both have since been worked: PLAN_v13 closed at 2.18.7 with S18, packaging, and the releases after it name PLAN_v12's R2 to R7, R11 and R12, the model runs, OMF and remote guests that held six of this page's rows partial. Five of those rows moved. The plans themselves were not in this upload, only their phase names in the commits and the README.",
+          "heading": "FormWav: both plans worked through",
+          "meta": "git log afd4655..4909331; README.md Status"
         },
         {
-          "body": "By the build notes the owner ran 2.12.5 on his Mac in Firefox and judged it nothing at all like the agreed redesign; 2.13.0 rebuilt it. Since then a fit test at 1280, 1440 and 1710 wide has gone into the repository, shown by the project to fail on the layouts 2.13.0 fixed, and it passes here in Chromium. The owner's own run of the rebuilt interface is still to come, and five releases have added a Track menu, a Clip menu, a larger Export dialog and two dozen processor cards to it in the meantime. No row here grades the interface, and this page did not judge it.",
+          "body": "Since 2.14.6 the interface has taken the form family's look twice (2.18.0 and 2.20.0), a Home screen, a Preferences dialog and a dock for chat and terminals, and is translated into 25 languages, with a test that walks every language for missing strings, cut labels and sideways scrolling. The README records the owner's own use of 2.19.1 with two sessions he made with Claude. No row here grades the interface, and this page did not judge it.",
           "heading": "FormWav: the interface the owner saw",
-          "meta": "BUILD_NOTES.md Next steps 12; backend/tests/e2e/test_interface.py"
+          "meta": "README.md Status v2.16.0, v2.20.0, v2.20.1; backend/tests/e2e/test_interface.py"
         },
         {
-          "body": "The v11 page graded remote recording and cloud projects none, by design: the engine bound loopback only. That design changed. The engine can open a second listener on the network for devices paired by a one-time code, and can sign in to Google Drive or Dropbox with the user's own app credentials. Both are off until turned on, and the README's opening claim of no account and no upload still describes the default. This page read the pairing code and ran its tests; it did not review the listener's security.",
-          "heading": "FormWav: local first, with two doors now",
-          "meta": "backend/app/routers/remote.py, cloud.py"
+          "body": "The engine still binds loopback by default. It can open a listener on the network for devices paired by a one-time code, sign in to Google Drive or Dropbox with the user's own app credentials, and since 2.18.9 start the user's cloudflared as a quick tunnel to a loopback listener that admits pairing and the recording room only. Outside agents that call its MCP endpoint without the engine's token wait on the window's Allow, Always allow or Block. All of it is off until turned on. This page read the code; it did not review the listeners' or the tunnel's security.",
+          "heading": "FormWav: local first, with three doors now",
+          "meta": "backend/app/routers/remote.py, cloud.py; services/tunnel.py"
         },
         {
           "body": "On the v11 page eight stages were driven from a small program built against the core, and behaved as designed: echo repeats on the right samples, a limiter holding its ceiling, a gate closing by its range, the dialogue isolate reporting its 960-sample delay. None had a test of its own then. Since 2.12.5 the crate carries twenty tests over all nineteen kinds, held to the interface's catalogue, and they pass here. Writing them found two real faults, by the notes: de-click and de-reverb had been running 172 and 1,023 samples late on a track, and the earlier verification scripts had shifted their readings by hand.",
@@ -8099,9 +8099,9 @@
           "meta": "backend/app/services/repair_assistant.py, adm.py; frontend/src/ui/subtitles.ts"
         },
         {
-          "body": "One row moved, on a measurement made here. Everything else in six releases went into rows already marked full, where a count of rows cannot register it: the mixer, the Edit menu and the export are plainly deeper than at 2.13.0 and score the same. The method is the v12 page's: the commit log and both plans read in full, the new services and core stages read as code, the interface's new files read in part, and the project's whole test suite run, with its new tests covering each of the five SoundCraft phases. Grades follow the project's record except on enhancement, full here and partial there. The README's stated aim is a measured 90 percent on its own scoreboard, which is a different count from this one; that this page now also reads 90 is a coincidence of rounding from 63 of 70. The closed products are graded only on what their pages say, and none was run.",
-          "heading": "FormWav at 90 percent: what stands behind the number",
-          "meta": "method; sidecar PLAN_v12.md"
+          "body": "Six rows moved, five of them on runs of open models the project made on its own two-core machine: Chatterbox, EzAudio and ACE-Step through acestep.cpp. Each run is recorded with its numbers and its judge, a speaker embedding, Whisper or LAION-CLAP, and several are modest: a re-voiced speaker at 0.365 cosine, a short regenerated piece too short to judge, songs and edits taking minutes on a CPU. None was repeated for this page. The other rows that changed inside, OMF, the tunnel, live CLAP and layouts to 9.1.6, were held partial because each still lacks a run against the real thing or a part the field has. The closed products are graded only on what their pages say, and none was run.",
+          "heading": "FormWav at 94 percent: what stands behind the number",
+          "meta": "method; README.md Status v2.18.8 to v2.20.0"
         },
         {
           "body": "Both de-reverb tools were run on noise bursts through a synthetic decaying room. Suppression lowered the tail from -16.3 to -22.6 dB; the restoring mode lowered it to -19.4 dB; neither touched the direct sound. That is real and modest. The row is graded full on what the tools are, two methods with controls, as RX's and Audition's are graded on their makers' descriptions; a listener might rank them differently.",
@@ -8109,24 +8109,24 @@
           "meta": "backend/app/services/effects.py _dereverb, dereverb-restore"
         },
         {
-          "body": "The 150,000 lines this release appears to add are Audacity's Nyquist interpreter and its bundled plug-ins, compiled into a small runner. The licence ledger lists them. It is a sound way to get those effects and it is not FormWav's code; the size figures on this page leave it out.",
+          "body": "The Nyquist interpreter and its plug-ins, about 150,000 lines, are still vendored under native/formwav-nyquist and listed in the licence ledger. Since 2.20.4 the GPL plug-ins no longer travel inside the app; the Nyquist list downloads them from their publisher on request, each checked against a pinned hash. It is not FormWav's code; the size figures on this page leave it out.",
           "heading": "FormWav: Nyquist is Audacity's, vendored",
-          "meta": "native/formwav-nyquist; LICENSES.md"
+          "meta": "native/formwav-nyquist; backend/app/services/nyquist.py; LICENSES.md"
         },
         {
-          "body": "The opening describes 2.14.4. The bullet that said a file larger than memory could not play is corrected. And nine cases in the repository's suite now count the live effect kinds, catalogue effects, MCP tools, themes and export formats in the code and compare them with what the README says, so a stale count fails the tests. They ran here and pass. The Not built list remains the plainest statement of what is unrun.",
-          "heading": "FormWav README: held to the code by a test",
-          "meta": "README.md; backend/tests/test_claims.py"
+          "body": "The tests that hold the README's counts to the code are still in the suite. The prose of its Not built or not verified yet list has drifted twice, both times under the code: it says sound effects have no local path, though EzAudio has run on this machine since 2.19.2, and that recording latency has no in-app measurement, though the Latency field opens a measuring dialog (ui/latency-probe.ts). The release entries under Status are current, and the list remains the plainest statement of what is unrun.",
+          "heading": "FormWav README: the Not built list lags the code",
+          "meta": "README.md; frontend/src/ui/latency-probe.ts; backend/app/services/local_sfx.py"
         },
         {
-          "body": "COVERAGE.md at 2.14.4 says done 199 of 224, 88.8 percent, and 199 of 212 scoped, 93.9 percent, with 16 partial; the one row that moved is the trained split. Its partial list, behind the code on the v12 page, is current. Beside it sit PLAN_v12, tracking this page's rows, and PLAN_v13, tracking SoundCraft's features, each with its own rule for when something is closed. The status line names all three and is current.",
-          "heading": "FormWav: three ledgers",
-          "meta": "COVERAGE.md; sidecar PLAN_v12.md, PLAN_v13.md"
+          "body": "The v13 page checked COVERAGE.md, PARITY.md and the two plans in a planning sidecar. This upload is the tree and its history alone, so the project's own count of done and partial features was not available and is not reported here. Its CLAUDE.md and AGENTS.md now carry a model ledger, the local models it installs on request with their licences, which NOTICE and LICENSES.md repeat.",
+          "heading": "FormWav: no ledger in this upload",
+          "meta": "CLAUDE.md; NOTICE; LICENSES.md"
         },
         {
-          "body": "The same list as on the v12 page, less one: the trained separator has now been run, by the project and here. ElevenLabs, fourteen tasks, and ACE-Step, six, have met only stand-ins built from their API documents. The agent has met only a scripted model. Drive and Dropbox have met only fakes. The cloning engines for regeneration have not run. Native capture has not met a hardware interface, Audio Units and VST3 have not run on a Mac, the Windows build has not run on Windows, CI has not run on GitHub, and Isolate sound has not run on real weights.",
+          "body": "Shorter than at 2.14.6. Chatterbox, EzAudio, ACE-Step on this machine and SoulX-Singer have now run. Still unrun: ElevenLabs, fourteen tasks, and an ACE-Step server, met only by stand-ins; Claude Code in FormWav and the API agent, met only by a stand-in claude and a scripted model; Drive and Dropbox, met only by fakes; the guest tunnel, met only by a stand-in for cloudflared; Pocket TTS; Isolate sound on real weights; native capture on a hardware interface; Audio Units and VST3 on a Mac; the Windows build on Windows; CI on GitHub.",
           "heading": "FormWav: what is still unrun, by its own account",
-          "meta": "README.md Not built or not verified yet"
+          "meta": "README.md Not built or not verified yet, Status"
         },
         {
           "body": "The README now says Isolate sound is verified against a test double of the SAM-Audio package and not yet run on the real, gated weights, so how well it isolates is unmeasured. That is a fair statement of a real limit. The row stays partial on the wiring.",
@@ -8149,7 +8149,7 @@
           "meta": "docs.acestudio.ai; ACE-Step-1.5 README"
         },
         {
-          "body": "Nine rows are marked music only. FormWav is full on six, MIDI, instruments, the tempo grid, audio to MIDI, stems, and now pattern sequencing with clip launching, and partial on music generation and generative editing. Singing voices is its one empty row on the page.",
+          "body": "Nine rows are marked music only. FormWav is full on eight, MIDI, instruments, pattern sequencing with clip launching, the tempo grid, audio to MIDI, stems, music generation and generative editing, and partial on singing voices. It has no empty row on the page.",
           "heading": "Music rows and a speech editor",
           "meta": "method"
         },
@@ -8232,7 +8232,7 @@
           "meta": "Sources: EL, VD"
         },
         {
-          "body": "The only full mark on singing-voice synthesis, and the only product that turns a sung line into notes with its words attached.",
+          "body": "The only full mark on singing-voice synthesis. Turning a sung line into notes with its words attached it now shares with FormWav, whose Audio to MIDI has had a Sung mode since 2.20.0.",
           "heading": "ACE Studio: singing from notes and lyrics, and vocal to MIDI",
           "meta": "Sources: AS"
         },
@@ -8287,58 +8287,73 @@
     {
       "id": "improve",
       "shape": "text",
-      "text": "Scored for FormWav 2.14.6 against the fourteen products at the versions in the header. Items closed since 2.13.0, the version the v12 page graded, and in 2.14.5 and 2.14.6, are listed first and do not count. High means a gap that stops FormWav standing in for one of the fourteen at the thing that product is for, or that misleads the person reading its record; medium, a capability someone would look for within a week; low, polish or a row the plan already defers. Every open item names where in the tree it starts, where there is a place to start.",
+      "text": "Scored for FormWav 2.21.1 against the fourteen products at the versions in the header. Items closed since 2.14.6, the version the v13 page graded, are listed first and do not count. High means a gap that stops FormWav standing in for one of the fourteen at the thing that product is for, or that misleads the person reading its record; medium, a capability someone would look for within a week; low, polish or a row the plan already defers. Every open item names where in the tree it starts, where there is a place to start.",
       "title": "Where FormWav can improve"
     },
     {
       "id": "improve-imp-done",
       "items": [
         {
-          "body": "Quantize with strength, swing and triplets, velocity and duration operations, an event list, band selection, a new empty note clip, real-time duration and delay, split to a track, chord names: closed in 2.14.6.",
-          "heading": "MIDI editing (S7)",
-          "meta": "Closed · engine/midi.ts, ui/note-events.ts"
+          "body": "Chatterbox installed and run for regeneration, dubbing in the speaker's voice and a voice changer on this machine (2.18.8); EzAudio for sound effects on this machine (2.19.2). Three rows to full.",
+          "heading": "Cloning, a voice changer and sound effects that have run (R2 to R5)",
+          "meta": "Closed · backend/app/services/local_speech.py, local_sfx.py"
         },
         {
-          "body": "Timecode at fifteen rates, Feet+Frames, samples and Bars|Beats in the counters and stacked rulers; Consolidate, Commit and Make Inactive: closed in 2.14.5.",
-          "heading": "Time formats and counters (S6)",
-          "meta": "Closed · engine/timebase.ts, services/bounce.py"
+          "body": "Built on this machine through acestep.cpp and run for a song and five edits (2.19.3). Two rows to full.",
+          "heading": "ACE-Step run, songs and generative edits (R6, R7)",
+          "meta": "Closed · backend/app/services/acestep_local.py"
         },
         {
-          "body": "A medium item on the v12 page. TIGER-DnR now divides music from effects; run here.",
-          "heading": "A trained split for music and ambience",
-          "meta": "Closed · backend/app/services/tiger_dnr.py"
+          "body": "Delay compensation on clips, tracks, buses into buses and the master, and a track's effects heard through a user bus (2.18.5); the six expected failures are gone.",
+          "heading": "Live restoration on time everywhere, and effects on a bused track",
+          "meta": "Closed · native/formwav-dsp/src/render.rs"
         },
         {
-          "body": "Both brought to the code at 2.13.1.",
-          "heading": "COVERAGE's partial list, and one README line",
-          "meta": "Closed · COVERAGE.md; README.md"
+          "body": "Tempo, meter and key changes with ramps, and rulers for each (2.16.4).",
+          "heading": "Tempo and meter maps (S11)",
+          "meta": "Closed · frontend/src/engine/tempo.ts, ui/ruler.ts"
         },
         {
-          "body": "Part of the v12 page's item on tests: what the sidecar's audits checked by hand now fails the suite if it drifts.",
-          "heading": "The README's counts and the interface's fit, held by tests",
-          "meta": "Closed · backend/tests/test_claims.py; backend/tests/e2e/test_interface.py"
+          "body": "Track groups for faders, mutes and solos, edit groups, pre-fader and panned sends, bus to bus routing (2.16.3).",
+          "heading": "Mix and edit groups (S10)",
+          "meta": "Closed · frontend/src/engine/document.ts, ui/editing.ts"
+        },
+        {
+          "body": "Whole MIDI files in and out, MusicXML export, a Score panel and step input (2.16.1).",
+          "heading": "Notation and SMF of every track (S8)",
+          "meta": "Closed · frontend/src/engine/score.ts, smf.ts"
+        },
+        {
+          "body": "Layouts to 9.1.6 with divergence, centre and height, and a Renderer panel (2.18.1, 2.18.2).",
+          "heading": "Surround beyond 5.1 (S16)",
+          "meta": "Closed · native/formwav-dsp/src/layout.rs; frontend/src/ui/renderer-panel.ts"
+        },
+        {
+          "body": "OMF 2 in and out with embedded audio (2.19.4, 2.19.5).",
+          "heading": "An OMF reader (R11)",
+          "meta": "Closed · backend/app/services/omf.py"
         }
       ],
       "shape": "list",
-      "title": "Where FormWav can improve · Closed since 2.13.0"
+      "title": "Where FormWav can improve · Closed since 2.14.6"
     },
     {
       "id": "improve-imp-ch",
       "items": [
         {
-          "body": "Nothing on this list moved in six releases. Six partial rows still wait mainly on one real run each: the agent with a model, regeneration with a cloned voice, and ElevenLabs or ACE-Step with a real key or server for sound effects, the voice changer, music and generative editing. The plan now holds these until thirteen more phases of other work are released.",
-          "heading": "Run what has only been written",
-          "meta": "High · README.md Not built or not verified yet; sidecar PLAN_v12.md, PLAN_v13.md"
-        },
-        {
-          "body": "Unchanged. The two workflows have never run on GitHub, so macOS and Windows are untested anywhere. The launcher, patterns, native capture and a room with two guests are still outside the repository's suite; the plan schedules them last.",
+          "body": "The checks workflow has still not run on GitHub by the README, and builds moved to formcompiler, so macOS and Windows are untested anywhere in CI. The launcher, patterns, native capture and a room with two guests are still outside the suite.",
           "heading": "CI that has run, and tests for what the suite skips",
-          "meta": "Medium · .github/workflows; backend/tests"
+          "meta": "Medium · .github/workflows/checks.yml; backend/tests"
         },
         {
-          "body": "A fit test at three widths now sits in the repository and passes here in Chromium. The owner's own run of the rebuilt interface has still not happened, and five more releases have each added menus, dialogs and cards to it since.",
-          "heading": "Check the interface where the owner uses it",
-          "meta": "Medium · BUILD_NOTES.md Next steps; backend/tests/e2e/test_interface.py"
+          "body": "Five of the six model rows the v13 page held back have now run. What stays written only: ElevenLabs and an ACE-Step server, the agent with a real model, Drive and Dropbox, the guest tunnel, Pocket TTS and Isolate sound on real weights.",
+          "heading": "Run what has only been written",
+          "meta": "Medium · README.md Not built or not verified yet"
+        },
+        {
+          "body": "It still says sound effects have no local path and recording latency has no in-app measurement; both have since been built.",
+          "heading": "Bring the Not built list up to the code",
+          "meta": "Low · README.md Not built or not verified yet"
         }
       ],
       "shape": "list",
@@ -8359,13 +8374,13 @@
     {
       "id": "sources",
       "shape": "text",
-      "text": "Code tracing. FormWav at 9ae5407 (2.14.6) was examined in its tree with its git history; S6 and S7 were run here, the suite and the interface tests included. The change since 2.13.0 is 116 files and about 14,400 added lines, of which some 7,100 are SoundCraft's processor library, vendored and not read line by line. The commit log and the project's two plans for this stretch, PLAN_v12.md and PLAN_v13.md, were read in full; the trained separator's service, the core's processor stage and the new export and editing code were read as code; the interface's new menus and dialogs were read in part. A row is full here only where the code was found at each layer and the project's own record counts it done, with the one exception stated on the v12 page. Effects were recounted from the catalogue (114, 55 adjustable), the live kinds from the core (19) and the processors from its table (24).\n\nWhat was run. The repository's own checks, as its CI workflow sets them out, on Linux: the audio core's tests with native audio (66 pass); the vendored library's own (57 pass); the engine built with the core as the installer builds it; the MCP server's environment; the EBU ADM Renderer as judge of the ADM tests; the WebAssembly core and the interface build, which type-checks; then the engine's and interface's tests together, the interface in Chromium (414 passed, 12 skipped, 6 expected failures, with DeepFilterNet3 and TIGER-DnR fetched). Beyond the project's tests: TIGER-DnR installed through FormWav's own installer, and the three-way split run both ways, by rule and by the trained model, on two mixes with known parts. Not run: anything against ElevenLabs, ACE-Step, Google Drive, Dropbox or a model API; Whisper, Kokoro, Silero, Demucs, SAM-Audio and the cloning engines; the plug-in hosts; the desktop shell; the 196 verification scripts in the sidecar; anything on a Mac or on Windows. No other product on this page was run at all.\n\nAudacity and ACE-Step. The Audacity-4.0.0 tag (4c177d4) and the Audacity-3.7.9 tag (86d74c7) were fetched on September 29 and read as code: the effect folders, the Nyquist plug-ins shipped, the recording, editing, spectral, export and cloud code, and the menu models, where commented-out items in 4.0 show what is not there yet. ACE-Step 1.5 (ca1e85f) was cloned and its task types, interface and API read. Features were found by searching each tree for them by name, so a none means the search found nothing. Nothing was built, run or generated.\n\nClosed products. Not re-read for this page. Each vendor's own pages were fetched and read on September 29, with one or more independent sources from established publications for Pro Tools, Descript, RX 12, Audition, ElevenLabs, Suno, Ableton Live and FL Studio. None was read for Adobe Podcast or ACE Studio, so their cells are vendor-only, and most ElevenLabs and Suno cells are too, because the independent pieces cover only part of each. Several independent sources are old or were read only as search excerpts; the source list says which. Adobe's help site refused automated reading of most Audition pages; two were read in full and the rest are graded from the guide's index, with the cell saying so.\n\nWhat was excluded. Encyclopaedia pages anyone can edit, user-review aggregators, personal blogs, affiliate sites and AI-generated summaries were not used as evidence. The FormWav project's own inventory of 224 reference features was used to decide where to look and was itself checked; two of its rows did not hold.\n\nScoring. Full counts 1, partial one half, none 0, over the 70 rows outside the three unscored platform rows. Each product is scored against the whole field, so a specialist scores low by construction, and a generator scored against a field of editors lowest of all. 9 of the rows are music only, which a speech editor is not built to fill, so each card also gives the music-only count; the second figure on each card, how much of that product's own set FormWav covers, is the fairer reading of FormWav against it. RX is graded at Advanced, Pro Tools at Ultimate and Live at Suite, their top editions.\n\nLimits. None found means not found in the sources read. For Pro Tools in particular, repair and analysis tools that ship as AudioSuite plug-ins may exist and not appear on the pages read. FormWav's voice generation, stem separation, Isolate sound, dubbing, regeneration, plug-in hosts, cloud sign-in and desktop shell are graded on the code and the project's tests and were not run against the real thing; the security of its new network listener was not reviewed. One caution on the ranking: FormWav and the open projects are graded from their code, while a closed product is graded only on what its pages say, so features its maker does not advertise count as none found. FormWav leading this table does not mean it is the better editor than Audition or Pro Tools; see the first item under claims.",
+      "text": "Code tracing. FormWav at 4909331 (2.21.1) was examined in its tree with its git history, from 2.14.6, which this history holds at afd4655 rather than the 9ae5407 the v13 page cited. The change is 258 commits and 1,210 files, about 228,000 added lines, of which some 135,000 are a pronouncing dictionary and about 70,000 interface strings in 25 languages. The commit log was read in full, with the README's release entries from 2.14.7 to 2.21.1. For every partial and empty row the new code was traced from the interface to the route and the service: the local speech, sound-effect, ACE-Step and singing services, the guest tunnel, the OMF and OpenTimelineIO writers, the live CLAP insert, the layouts and the agent and MCP code. For the full rows the cited files and functions were found at the head and their paths brought up to date. A row moves to full here only where the code is reachable from the interface and the project records a run of the real model or service with its measurements; those runs were not repeated. No planning sidecar came with this upload, so the plans and the coverage ledger were not read.\n\nWhat was run. For this re-grade, only the Rust tests on Linux: the audio core's in its default build (74 pass) and the studio crate's (15 pass), built outside the tree. Not run for this page: the engine's and interface's tests, the interface itself, the native-audio build, any model (Chatterbox, EzAudio, ACE-Step, SoulX-Singer, TIGER-DnR, Whisper and the rest), the plug-in hosts, the tunnel, the desktop shell, and anything against ElevenLabs, Google Drive, Dropbox or a model API. The figures quoted for those are the project's own, from its README. The runs the v13 page made at 2.14.6, the suite and the trained split, are described in the change lines and claims carried from it. No other product on this page was run at all.\n\nAudacity and ACE-Step. The Audacity-4.0.0 tag (4c177d4) and the Audacity-3.7.9 tag (86d74c7) were fetched on September 29 and read as code: the effect folders, the Nyquist plug-ins shipped, the recording, editing, spectral, export and cloud code, and the menu models, where commented-out items in 4.0 show what is not there yet. ACE-Step 1.5 (ca1e85f) was cloned and its task types, interface and API read. Features were found by searching each tree for them by name, so a none means the search found nothing. Nothing was built, run or generated.\n\nClosed products. Not re-read for this page. Each vendor's own pages were fetched and read on September 29, with one or more independent sources from established publications for Pro Tools, Descript, RX 12, Audition, ElevenLabs, Suno, Ableton Live and FL Studio. None was read for Adobe Podcast or ACE Studio, so their cells are vendor-only, and most ElevenLabs and Suno cells are too, because the independent pieces cover only part of each. Several independent sources are old or were read only as search excerpts; the source list says which. Adobe's help site refused automated reading of most Audition pages; two were read in full and the rest are graded from the guide's index, with the cell saying so.\n\nWhat was excluded. Encyclopaedia pages anyone can edit, user-review aggregators, personal blogs, affiliate sites and AI-generated summaries were not used as evidence. At earlier readings the FormWav project's own inventory of 224 reference features was used to decide where to look and was itself checked; two of its rows did not hold. It was not in this upload.\n\nScoring. Full counts 1, partial one half, none 0, over the 70 rows outside the three unscored platform rows. Each product is scored against the whole field, so a specialist scores low by construction, and a generator scored against a field of editors lowest of all. 9 of the rows are music only, which a speech editor is not built to fill, so each card also gives the music-only count; the second figure on each card, how much of that product's own set FormWav covers, is the fairer reading of FormWav against it. RX is graded at Advanced, Pro Tools at Ultimate and Live at Suite, their top editions.\n\nLimits. None found means not found in the sources read. For Pro Tools in particular, repair and analysis tools that ship as AudioSuite plug-ins may exist and not appear on the pages read. FormWav's local models, its plug-in hosts, guest tunnel, cloud sign-in, agent and desktop shell are graded on the code and the project's own recorded runs, none repeated here; the security of its network listeners and tunnel was not reviewed. One caution on the ranking: FormWav and the open projects are graded from their code, while a closed product is graded only on what its pages say, so features its maker does not advertise count as none found. FormWav leading this table does not mean it is the better editor than Audition or Pro Tools; see the first item under claims.",
       "title": "Sources and method"
     },
     {
       "id": "colophon",
       "shape": "text",
-      "text": "Compiled October 8, 2026 from formwav_v2.14.6.zip (v2.14.6 at 9ae5407) and its planning sidecar, and SoundCraft at 3597f89 read in its source. The thirteen other products are as read on September 29 for the v3 page: Audacity 3.7.9 at 86d74c7 and 4.0.0 at 4c177d4, ACE-Step 1.5 at ca1e85f, and the vendor and independent sources listed above for Ableton Live 12, ACE Studio 2.0, Adobe Podcast, Adobe Audition 26.0, Descript, ElevenLabs, FL Studio 2026, Pro Tools 2026.4.1, iZotope RX 12 Advanced and Suno. Those columns are now nine days old. Numbered 13; it follows the v12.3 page and adds SoundCraft. Product names are trademarks of their owners and identify the products compared; no endorsement is implied.",
+      "text": "Compiled October 23, 2026 from FormWav v2.21.1 at 4909331 with its git history, and SoundCraft at 3597f89 as read in its source for the v13 page. The thirteen other products are as read on September 29 for the v3 page: Audacity 3.7.9 at 86d74c7 and 4.0.0 at 4c177d4, ACE-Step 1.5 at ca1e85f, and the vendor and independent sources listed above for Ableton Live 12, ACE Studio 2.0, Adobe Podcast, Adobe Audition 26.0, Descript, ElevenLabs, FL Studio 2026, Pro Tools 2026.4.1, iZotope RX 12 Advanced and Suno. Those columns are now twenty-four days old. Numbered 14; it follows the v13 page. Product names are trademarks of their owners and identify the products compared; no endorsement is implied.",
       "title": "Compiled"
     }
   ],
@@ -8668,6 +8683,6 @@
       "url": "https://www.verdict.co.uk/eleven-labs-raises-250m-via-series-c-round/"
     }
   ],
-  "tested_version": "2.14.6",
+  "tested_version": "2.21.1",
   "title": "formwav against fifteen"
 }
