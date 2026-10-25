@@ -2,8 +2,16 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.7.0
-Last updated: 2026-10-25 · the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.8.0
+Last updated: 2026-10-25 · no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## The header fits an admin's nav · _v0.8.0 (src/styles/fr-shell.css .nav-item, .search, the two compact-header media queries)
+
+The local owner is an admin, so the nav carries eight items (Moderation and Admin with the six everyone sees), and at 1280 to 1440 px they ran 86 px under the search box. Nav items now pad with `--sp-2`, the resting search box is 9.5rem (it still grows to 16rem on focus), and the compact header with the menu button starts at 1180 px instead of 900 px. Measured with the owner signed in at 1440, 1366 and 1280 px (10 px clear of the search box) and at 1180, 1100, 1000 and 901 px (compact header).
+
+## No sign out on a local owner · _v0.8.0 (src/modules/accounts/menu.ts, src/engine/types.ts PublicConfig.local)
+
+When `/api/config` says `local`, the account menu hides Sign out and the separator above it: the engine signs the owner in again on the next page, so the button would do nothing visible. The menu is a closed popover when the config arrives, so hiding the two nodes moves nothing on screen.
 
 ## The desktop build of the window · _v0.7.0 (vite.config.ts base and outDir)
 

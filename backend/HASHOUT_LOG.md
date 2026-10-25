@@ -2,8 +2,16 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.7.0
-Last updated: 2026-10-25 · the desktop engine (below); 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.8.0
+Last updated: 2026-10-25 · local first and MCP over stdio (below); the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## Local first · _v0.8.0 (app/auth/local.py, app/mcp_stdio.py, app/core/config.py LOCAL and OWNER_HANDLE, app/core/spa.py, app/main.py, desktop_engine.py) {#local-first}
+
+- FormRanker is single-user and local (owner, family plan Q7). `config.LOCAL` (`FR_LOCAL`, on unless `FR_ENV=production`) turns on a local owner: `local.owner` gets or makes the account `config.OWNER_HANDLE` (default `owner`) with the admin role, named after the computer's user; a startup hook (order 20) makes it before anything is served.
+- The role is admin, not the maintainer role the plan named: the parity import and export commands are admin-only, and v0.9.0's tracker importer needs them; on one person's computer the owner is every role.
+- `spa.serve` calls `local.sign_in` on every page it renders: with no valid session cookie it starts an ordinary session for the owner (method `local`). Nothing else about sign-in changes, so the window header requirement, `_cross_site` in the commands router and the same-site cookie still guard every command; a request without the cookie is still anonymous. `main.py` imports `app.auth.local` so the startup hook registers.
+- `mcp_stdio.py` is what `./formranker mcp` always pointed at and was missing: it loads the commands, runs the startup hooks (database, seeding, owner), and serves `mcp_server.build` over stdio with every call dispatched as the owner (or as a visitor, read-only, when `LOCAL` is off). Each command runs in a worker thread, as the HTTP route does. Live events from MCP calls stay in that process; the window sees the change on its next read.
+- `desktop_engine.py` now fills in its own defaults (`FR_ENV` desktop, base `/`, the data folder per platform, and the `data` and `window` resources found from the frozen program's place: `../lib/FormRanker` on Linux, `../Resources` on macOS, its own folder on Windows), so `formranker-engine mcp` works when formMCP or FormPortal start it with no `FR_*` variables. `--collect-submodules mcp` is not used: it imports `mcp.cli`, which exits without its optional dependencies; static analysis finds `mcp.server.stdio`.
 
 ## desktop_engine.py · _v0.7.0 {#desktop-engine}
 

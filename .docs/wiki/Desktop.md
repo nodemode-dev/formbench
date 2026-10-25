@@ -21,6 +21,14 @@ Releases are built by formcompiler (`nodemode-ai/formcompiler`, `apps/formranker
 
 The registry and the parity grades in `data/` ship inside the app, read-only. The web build (`./formranker build` and `serve`, under `/ranker`) is unchanged and keeps using `frontend/dist`.
 
+## No sign-in
+
+The desktop app is single-user. On its first start the engine makes one owner account (handle `owner`, the computer's user name as its display name, the admin role), and the first page the window loads signs it in with an ordinary session. The usual protections stay: commands need the window's header, cross-site requests are refused, and the cookie is same-site. Sign out is hidden, since the next page would sign the owner in again. `FR_LOCAL` turns this on everywhere but `FR_ENV=production`; `FR_OWNER_HANDLE` names the account.
+
+## MCP
+
+`formranker mcp` on the installed app (or `formranker-engine mcp`, or `./formranker mcp` in a checkout) serves FormRanker's commands as MCP tools over stdio, acting as the local owner, with the same database as the window. It needs no settings: the engine finds its data folder and the data shipped in the app by itself. formMCP reaches a checkout through `./formranker mcp`; reaching an install through FormPortal waits on the family's launcher field (family plan, Q9). Changes made through MCP show in the window on its next refresh, not live, since the two run as separate processes.
+
 ## When it does not start
 
 The start-up screen says why and names `engine.log` in the data folder. The engine starts with strict imports, so a module the frozen build left out is reported there instead of a FormRanker with missing commands.

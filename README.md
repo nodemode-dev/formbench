@@ -4,10 +4,10 @@
 
 <h1 align="center">FormRanker</h1>
 
-<p align="center"><b>Parity, testing & feedback for the Form app family, in one internal site.</b></p>
+<p align="center"><b>Parity, testing & feedback for the Form app family, in one desktop app on your own computer.</b></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.7.0-f97316" alt="version v0.7.0" />
+  <img src="https://img.shields.io/badge/version-v0.8.0-f97316" alt="version v0.8.0" />
   <img src="https://img.shields.io/badge/Tauri-2-24C8DB" alt="Tauri 2" />
   <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+" />
   <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3" />
@@ -16,7 +16,7 @@
 
 ## What it is
 
-FormRanker measures how close each Form desktop app is to the software it replaces & lets the people who test the apps say so. Every app has a comparison: capability rows graded Full, Partial or None for the Form app & for each rival measured beside it, with the score & the strongest rival on an overview. Testers run sessions & record what they see on the current release, propose grade changes w/ evidence, file bugs, features & ideas, vote & comment; maintainers accept or reject. It is internal: every read needs a signed-in account.
+FormRanker measures how close each Form desktop app is to the software it replaces & lets the people who test the apps say so. Every app has a comparison: capability rows graded Full, Partial or None for the Form app & for each rival measured beside it, with the score & the strongest rival on an overview. Testers run sessions & record what they see on the current release, propose grade changes w/ evidence, file bugs, features & ideas, vote & comment; maintainers accept or reject. It is local and single-user: the desktop app keeps everything on this computer and signs its owner in by itself, with no account to make.
 
 **Stack:** Python FastAPI engine w/ SQLAlchemy & Alembic · vanilla TypeScript & Vite window · **Scale:** 75 engine commands, 19 parity comparisons in `data/parity/`
 
@@ -24,8 +24,8 @@ FormRanker measures how close each Form desktop app is to the software it replac
 
 - **One command registry** every action is an engine command (`@command` in `backend/app/engine/cmd_*.py`), discovered at boot, so the window, the command line & agents call the same thing
 - **Official grades stay official** verified tester results show beside the grades & never change them; a grade moves only through an accepted proposal, & every change keeps its reason in the row history
-- **Agent ready** `./formranker mcp` serves the commands as MCP tools for Claude Code, Codex & Cursor, scoped by personal access tokens
-- **Signed in or nothing** a signed-out caller gets 401 for everything but `system.info`, `settings.get` & `account.me`; `FR_OPEN_READ=1` lifts that, off by default bc the grades name other companies' products
+- **Agent ready** `./formranker mcp`, or `formranker mcp` on the installed app, serves the commands as MCP tools over stdio for Claude Code, Codex, Cursor & formMCP, acting as the local owner
+- **Local owner** with `FR_LOCAL` on (everywhere but `FR_ENV=production`) the engine keeps one owner account (`FR_OWNER_HANDLE`, default `owner`) & signs the window in as it on the first page; a production web deployment keeps sign-in, where a signed-out caller gets 401 for everything but `system.info`, `settings.get` & `account.me`
 - **GitHub issues** reports connect to GitHub issues in an app's repository through a GitHub App, when one is configured (`backend/app/tickets/github.py`)
 - **Modules, not edits** backend modules register commands, hooks & routes; frontend modules register views & panels (`.docs/wiki/Contracts.md`)
 
@@ -57,7 +57,7 @@ formranker.bat
 ./formranker serve        # serve the built window from the engine
 ./formranker cli list     # every engine command from the terminal
 ./formranker import       # import the archived v3.1 tracker into data/parity/*.json
-./formranker mcp          # MCP server over stdio
+./formranker mcp          # MCP server over stdio, as the local owner (.mcp.json runs it for Claude Code)
 ./formranker doctor       # toolchain, installs & ports
 ```
 

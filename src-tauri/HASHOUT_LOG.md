@@ -49,5 +49,8 @@ src-tauri/
 ### One window
 `tauri-plugin-single-instance` focuses the open window when FormRanker is opened again, so two engines never share one database.
 
+### `formranker mcp` · v0.8.0
+`serve_mcp` runs before any window exists: the engine program with `mcp`, stdin, stdout and stderr inherited, and the app exits with the engine's code. So the installed app is its own MCP launcher, as formMCP's is; the engine finds its data folder and resources by itself (`backend/HASHOUT_LOG.md`, local first).
+
 ### `FORMRANKER_ENGINE`
 Points the shell at another engine program, for trying a newly frozen engine without bundling it.
