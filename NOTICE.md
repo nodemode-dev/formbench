@@ -26,6 +26,7 @@ FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and windo
 | Inter (`frontend/public/fonts/`, licence in `LICENSE-Inter.txt`) | SIL OFL 1.1 | interface type |
 | Vite, TypeScript, @types/markdown-it (build only) | MIT, Apache-2.0 | building the window; not shipped |
 | pytest 9.1.1 (with iniconfig, packaging, pluggy, pygments) | MIT (pytest, iniconfig, pluggy), Apache-2.0 OR BSD-2-Clause (packaging), BSD-2-Clause (pygments) | runs `backend/tests` in CI (`backend/requirements-test.txt`); development only, never installed in the app |
+| Playwright for Python 1.63.0 | Apache-2.0 | runs the window smoke in `frontend/tests/window` in CI; development only, never installed in the app |
 | Tauri 2 (`tauri`, `tauri-build`) and its Rust dependencies | MIT or Apache-2.0 | the desktop app's shell and window (`src-tauri/`) |
 | tauri-plugin-single-instance | MIT or Apache-2.0 | one FormRanker window per computer: opening it again focuses the open one |
 | Tauri CLI (`@tauri-apps/cli`, build only) | MIT or Apache-2.0 | bundling the desktop app and making its icons from `assets/`; not shipped |
