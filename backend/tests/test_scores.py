@@ -1,0 +1,156 @@
+import json
+
+import pytest
+from sqlalchemy import delete
+
+from conftest import REPO
+
+FILES = sorted((REPO / "data" / "parity").glob("*.json"))
+
+
+def as_owner(command, **params):
+    from app.engine.commands import Identity, dispatch
+
+    return dispatch(command, params, Identity(operator=True))
+
+
+def cell(grade):
+    return {"grade": grade, "evidence": "test"}
+
+
+def row(product, n, grades, scored=True):
+    return {"id": f"{product}.r{n:03d}", "position": n, "cat": 0, "feature": f"feature {n}", "baseline_note": "", "sources": [],
+            "confidence": "", "scored": scored, "beyond": False, "dist": False, "added_in": None,
+            "grades": {lane: cell(g) for lane, g in grades.items()}, "extra": {}}
+
+
+def make_product(db, product, name, lanes, rows):
+    from app.models.parity import Comparison, Product, Row
+
+    db.add(Product(id=product, name=name, ranker_group="active", sort=9000, status="available"))
+    db.flush()
+    comp =Comparison(product_id=product, title=name, lanes=lanes, categories=[{"name": "All", "short": "All"}], baseline_name="Baseline")
+    db.add(comp)
+    db.flush()
+    for r in rows:
+        db.add(Row(comparison_id=comp.id, product_id=product, **r))
+
+
+@pytest.fixture
+def two_comparisons(client):
+    from app.core.db import new_session
+    from app.models.parity import Comparison, Product, Row
+
+    db = new_session()
+    lanes_one = [{"key": "m", "kind": "form", "name": "Zed One"}, {"key": "a", "kind": "rival", "name": "Rival A"}, {"key": "b", "kind": "rival", "name": "Rival B"}]
+    make_product(db, "zzone", "Zed One", lanes_one, [
+        row("zzone", 1, {"m": "full", "a": "full", "b": "none"}),
+        row("zzone", 2, {"m": "full", "a": "partial", "b": "partial"}),
+        row("zzone", 3, {"m": "partial", "a": "partial", "b": "full"}),
+        row("zzone", 4, {"m": "none", "a": "full", "b": "none"}),
+        row("zzone", 5, {"m": "full", "a": "full", "b": "full"}, scored=False),
+    ])
+    lanes_two = [{"key": "m", "kind": "form", "name": "Zed Two"}, {"key": "r", "kind": "rival", "name": "Rival R"}]
+    make_product(db, "zztwo", "Zed Two", lanes_two, [
+        row("zztwo", 1, {"m": "full", "r": "full"}),
+        row("zztwo", 2, {"m": "full", "r": "partial"}),
+    ])
+    db.commit()
+    db.close()
+    yield
+    db = new_session()
+    db.execute(delete(Row).where(Row.product_id.in_(["zzone", "zztwo"])))
+    db.execute(delete(Comparison).where(Comparison.product_id.in_(["zzone", "zztwo"])))
+    db.execute(delete(Product).where(Product.id.in_(["zzone", "zztwo"])))
+    db.commit()
+    db.close()
+
+
+def test_lane_score_counts_scored_rows_only():
+    from app.parity.importer import lane_score
+
+    rows = [
+        {"scored": True, "grades": {"m": cell("full")}},
+        {"scored": True, "grades": {"m": cell("full")}},
+        {"scored": True, "grades": {"m": cell("partial")}},
+        {"scored": True, "grades": {"m": cell("none")}},
+        {"scored": False, "grades": {"m": cell("full")}},
+        {"scored": True, "grades": {}},
+    ]
+    assert lane_score(rows, "m") == {"pts": 2.5, "n": 4, "full": 2, "partial": 1, "none": 1, "pct": 62.5}
+    assert lane_score([], "m") == {"pts": 0.0, "n": 0, "full": 0, "partial": 0, "none": 0, "pct": 0.0}
+
+
+def test_an_unrecorded_cell_counts_as_none():
+    from app.parity.importer import lane_score
+
+    rows = [{"scored": True, "grades": {"m": cell("full")}}, {"scored": True, "grades": {"m": cell("unknown")}}]
+    assert lane_score(rows, "m")["pct"] == 50.0
+    assert lane_score(rows, "m")["none"] == 1
+
+
+def test_a_comparisons_scores_and_strongest_rival_match_hand_computed_values(two_comparisons):
+    one = as_owner("products.get", product="zzone")
+    assert one["official"] == {"pts": 2.5, "n": 4, "full": 2, "partial": 1, "none": 1, "pct": 62.5}
+    assert one["best_rival"] == {"name": "Rival A", "pct": 75.0, "pts": 3.0, "n": 4}
+    scores = as_owner("comparisons.get", product="zzone")["scores"]
+    assert scores["a"]["pct"] == 75.0
+    assert scores["b"] == {"pts": 1.5, "n": 4, "full": 1, "partial": 1, "none": 2, "pct": 37.5}
+    two = as_owner("products.get", product="zztwo")
+    assert two["official"]["pct"] == 100.0
+    assert two["best_rival"] == {"name": "Rival R", "pct": 75.0, "pts": 1.5, "n": 2}
+
+
+def test_the_overview_adds_both_comparisons_and_places_them_ahead_and_behind(client):
+    before = as_owner("overview.get")
+    from app.core.db import new_session
+    from app.models.parity import Comparison, Product, Row
+
+    db = new_session()
+    try:
+        lanes_one = [{"key": "m", "kind": "form", "name": "Zed One"}, {"key": "a", "kind": "rival", "name": "Rival A"}]
+        make_product(db, "zzone", "Zed One", lanes_one, [
+            row("zzone", 1, {"m": "full", "a": "full"}),
+            row("zzone", 2, {"m": "none", "a": "partial"}),
+        ])
+        make_product(db, "zztwo", "Zed Two", [{"key": "m", "kind": "form", "name": "Zed Two"}, {"key": "r", "kind": "rival", "name": "Rival R"}], [
+            row("zztwo", 1, {"m": "full", "r": "partial"}),
+            row("zztwo", 2, {"m": "full", "r": "none"}),
+        ])
+        db.commit()
+        after = as_owner("overview.get")
+        assert after["built"] == before["built"] + 2
+        assert after["rows"] == before["rows"] + 4
+        assert after["pts"] == before["pts"] + 3.0
+        assert "zztwo" in after["ahead"]
+        assert "zzone" not in after["ahead"]
+        assert {"product": "zzone", "rival": "Rival A"} in after["behind"]
+    finally:
+        db.execute(delete(Row).where(Row.product_id.in_(["zzone", "zztwo"])))
+        db.execute(delete(Comparison).where(Comparison.product_id.in_(["zzone", "zztwo"])))
+        db.execute(delete(Product).where(Product.id.in_(["zzone", "zztwo"])))
+        db.commit()
+        db.close()
+
+
+def independent(comp, lane):
+    pts = n = 0
+    for r in comp["rows"]:
+        if not r["scored"] or lane not in r["grades"]:
+            continue
+        n += 1
+        pts += {"full": 1.0, "partial": 0.5}.get(r["grades"][lane]["grade"], 0.0)
+    return round(pts / n * 100, 1) if n else 0.0
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_shipped_scores_equal_a_recount_of_the_data_file(client, path):
+    comp = json.loads(path.read_text(encoding="utf-8"))
+    served = as_owner("comparisons.get", product=comp["product"])
+    for lane in comp["lanes"]:
+        assert served["scores"][lane["key"]]["pct"] == independent(comp, lane["key"]), lane["name"]
+    rivals = [lane for lane in comp["lanes"] if lane["kind"] == "rival"]
+    best = max(independent(comp, lane["key"]) for lane in rivals)
+    got = served["product"]["best_rival"]
+    assert got["pct"] == best
+    assert got["name"] in [lane["name"] for lane in rivals if independent(comp, lane["key"]) == best]
