@@ -14,7 +14,13 @@
       d.setAttribute("data-signed-in", "");
       d.setAttribute("data-role", parts[1] || "tester");
     } else {
-      d.setAttribute("data-role", "visitor");
+      var owner = document.querySelector('meta[name="fr-owner"]');
+      if (owner) {
+        d.setAttribute("data-signed-in", "");
+        d.setAttribute("data-role", owner.getAttribute("content") || "admin");
+      } else {
+        d.setAttribute("data-role", "visitor");
+      }
     }
     if (localStorage.getItem("formranker-nav") === "folded") d.setAttribute("data-nav", "folded");
   } catch (e) {

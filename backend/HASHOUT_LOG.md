@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.5
 Last updated: 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## Local pages say the owner is signed in · _v0.9.6 (app/core/spa.py _tags) {#owner-meta}
+
+- In local mode `spa._tags` adds `<meta name="fr-owner" content="admin">` (`local.ROLE`) to every page, so the window's `prepaint.js` can paint the signed-in top bar in the first frame on a first launch, when `localStorage` holds no session yet (ledger FB-172; the reasoning and the check are in `frontend/HASHOUT_LOG.md`). Production pages carry no such tag.
+
 ## LocalGuard refuses cross-site requests that carry no Origin · _v0.9.5 (app/core/local_guard.py LocalGuard._permitted) {#local-guard-g4}
 
 - The family agent-stack standard, rule G4 (`AGENT_STACK_STANDARD.md` v0.2.0, owner decision D4, ledger FB-035, formai_dev sidecar). The entry below let a request with no Origin through once its Host was local, so a web page could still make the engine answer a GET by pointing an `<img>` or a link at `http://127.0.0.1:<port>/...`: browsers send no Origin on those, and any GET route with a side effect would run, as the signed-in local owner. Proven on formsculpt 1.18.6, where such a GET answered 200 and its side effect ran.

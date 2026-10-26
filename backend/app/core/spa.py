@@ -28,6 +28,8 @@ def _tags(meta: dict[str, str]) -> str:
     parts = [f'<meta property="og:title" content="{title}">', f'<meta property="og:description" content="{desc}">',
              f'<meta property="og:url" content="{url}">', '<meta property="og:site_name" content="FormRanker">',
              f'<meta name="description" content="{desc}">', '<meta name="twitter:card" content="summary_large_image">']
+    if config.LOCAL:
+        parts.append(f'<meta name="fr-owner" content="{local.ROLE}">')
     if meta.get("image"):
         parts.append(f'<meta property="og:image" content="{html.escape(meta["image"])}">')
     return "".join(parts)
