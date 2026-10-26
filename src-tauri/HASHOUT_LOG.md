@@ -52,5 +52,8 @@ src-tauri/
 ### `formranker mcp` · v0.8.0
 `serve_mcp` runs before any window exists: the engine program with `mcp`, stdin, stdout and stderr inherited, and the app exits with the engine's code. So the installed app is its own MCP launcher, as formMCP's is; the engine finds its data folder and resources by itself (`backend/HASHOUT_LOG.md`, local first).
 
+### Release profile: no stripping · v0.9.6 (Cargo.toml)
+- The crate had no `[profile.release]`, and Cargo's default release profile strips debug info, which fails macOS builds (family owner rule, FAMILY_TEST_PLAN section 9). `[profile.release]` and `[profile.release.build-override]` now set `strip = false`, as formtxt, formwav, formcut, formencoder and formlit do (the build-override covers procedural macros on macOS 27). Ledger FB-170; F9 guards it. `cargo metadata --locked --offline` resolves.
+
 ### `FORMRANKER_ENGINE`
 Points the shell at another engine program, for trying a newly frozen engine without bundling it.
