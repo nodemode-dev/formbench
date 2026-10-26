@@ -10,8 +10,9 @@
 .pv-ov-body.pv-await > * { visibility: hidden; }
 .pv-wait { display: flex; align-items: center; gap: var(--sp-3); padding-block: var(--sp-3); color: var(--ink-soft); font: 500 0.75rem/1.3 var(--font-mono); }
 .pv-wait-bar { inline-size: var(--sp-8); block-size: 3px; border-radius: var(--radius-pill); background: var(--grid); overflow: hidden; position: relative; }
-.pv-wait-bar::after { content: ""; position: absolute; inset-block: 0; inline-size: 40%; background: var(--accent); animation: pv-slide 1.1s var(--ease-out) infinite; }
-@keyframes pv-slide { from { inset-inline-start: -40%; } to { inset-inline-start: 100%; } }
+.pv-ov-stage > .pv-wait { position: absolute; inset-block-start: 0; inset-inline: 0; }
+.pv-wait-bar::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 40%; background: var(--accent); animation: pv-slide 1.1s var(--ease-out) infinite; }
+@keyframes pv-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes pv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes pv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 

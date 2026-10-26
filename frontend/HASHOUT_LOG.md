@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## The overview's loading line no longer moves the page · _v0.9.6 (src/modules/parity/parity.css .pv-ov-stage > .pv-wait, pv-slide) {#overview-wait}
+
+- Found by the window smoke (F7, ledger FB-171): under 4x CPU and a slow network the delayed loading line (`waitIndicator`, shown after a short delay while the overview loads) was an in-flow row above `.pv-ov-body`, so the body moved down 40 px when the line appeared and back up when it left, two shifts of 0.0074 on every cold load (the 0.0149 the v0.9.4 and v0.9.5 notes recorded and left alone). It is now positioned over the top of the stage (`position: absolute` in `.pv-ov-stage`, which is `position: relative`), above the hidden body that already reserves the height, so it takes no room. Its bar slid with `inset-inline-start`, which the browser counts as a layout shift of about 1e-7 per frame; `pv-slide` now moves it with `transform`. The comparison page's `waitIndicator` inside `.pv-matrix-host` was not changed (F7 does not open it).
+
 ## Family tools · _v0.9.0 (src/engine/types.ts RankerGroup, src/modules/parity/data.ts pendingLabel)
 
 The registry from tracker v5.16 has a fourth group, `tools` (Family tools: FormCompiler, FormRanker, FormTray, formMCP, formskills). A family tool with no comparison reads "Not compared for parity", as in the tracker, instead of "Built, comparison pending".
