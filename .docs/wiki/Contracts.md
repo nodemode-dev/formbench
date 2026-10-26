@@ -10,7 +10,7 @@ The seams every FormRanker module builds against. Backend modules register comma
 - **Icons.** Inline `currentColor` SVG only, through `icon()` / `iconHTML()` in `frontend/src/ui/icons.ts`. No icon packages, no brand logos.
 - **No emoji anywhere** (code, UI copy, markdown, commit messages). **No U+2014 em dash in markdown**; use the interpunct `·` or restructure.
 - **Near-zero comments.** No commented-out code. Rationale goes in `HASHOUT_LOG.md` (the orchestrator folds module notes in).
-- **No self-authored tests.** No test files, harnesses or runners in the repo. Verification is done by running the app; scratch scripts live outside the repo.
+- **Tests live in `tests/` folders and run in CI.** `backend/tests/` (pytest) and `frontend/tests/window/` (the window smoke); write only tests the family test plan or its successor names. Scratch scripts still live outside the repo.
 - **Tokens only.** Colours, spacing, radii and type come from `design/tokens.css` (vendored unchanged from formai_dev) and `frontend/src/styles/fr-tokens.css`.
 - **Versions** are `v*.*.*` with dots. Dependencies are pinned and license-cleared; do not add one without the orchestrator.
 - **CI.** GitHub Actions runs checks (frontend typecheck and build, backend compile and boot probe, shell syntax, an em dash and emoji scan) on main, on pull requests and on `compile_v*` branches.

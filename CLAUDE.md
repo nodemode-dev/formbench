@@ -16,7 +16,7 @@ Rules for agents working in this repository. The seams and laws are in `.docs/wi
 - The window paints its final layout in the first frame and nothing moves after: check the header and any new panel under 4x CPU throttling with the owner signed in (an admin, so the longest nav).
 - Vite stays on `localhost` (`server.host: false`). The desktop window is built with `FR_WINDOW_BASE=/` into `frontend/dist-desktop`; the web build stays under `/ranker` in `frontend/dist`.
 - Every new dependency, binary, font or data file gets a row in `NOTICE.md` before it is used, and every new product a comparison names joins its trademark lines.
-- No emoji, and no em dash in Markdown. No self-written tests: cases go into the sidecar's TEST_PLAN.md.
+- No emoji, and no em dash in Markdown. Tests live in `tests/` folders (`backend/tests/`, `frontend/tests/window/`) and run in CI; write only tests the family test plan or its successor names.
 
 ## Commits
 
