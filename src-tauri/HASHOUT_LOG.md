@@ -62,5 +62,9 @@ src-tauri/
 - No network entitlements: the app is not sandboxed (no `com.apple.security.app-sandbox`), so the engine's loopback port and the window's connection to it need none.
 - `signingIdentity` stays `-` for local and unsigned builds; `APPLE_SIGNING_IDENTITY` in the build environment overrides it.
 
+### The Tauri CLI is pinned · v0.9.7 (build_app, build_app.bat, formranker)
+- `build_app`, `build_app.bat` and `./formranker desktop` ran `npx --yes @tauri-apps/cli@2`, which takes whatever 2.x npm has that day, so two release runs of one commit could bundle with different CLIs. They now run `@tauri-apps/cli@2.12.3`. The frontend does not depend on the CLI (no `@tauri-apps/cli` in `frontend/package.json`), so this pin is the one place its version lives; move all five calls together.
+- Both build scripts already pass every argument but `--no-install` on to `tauri build`, so formcompiler's `--config FILE` (`$FORMCOMPILER_CONFIG_ARG`, `%FORMCOMPILER_CONFIG_ARG%`) reaches the build when the registry adds it. `build_app.bat` splits its arguments with `for %%a in (%*)`, so a config path must hold no spaces, commas, semicolons or equals signs; formcompiler's `RUNNER_TEMP` path holds none.
+
 ### `FORMRANKER_ENGINE`
 Points the shell at another engine program, for trying a newly frozen engine without bundling it.

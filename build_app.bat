@@ -29,7 +29,7 @@ copy /y build\pyinstaller\dist\formranker-engine.exe src-tauri\binaries\formrank
 
 if not exist src-tauri\icons\icon.png (
   pushd src-tauri
-  call npx --yes @tauri-apps/cli@2 icon ..\assets\formranker_icon.png || exit /b 1
+  call npx --yes @tauri-apps/cli@2.12.3 icon ..\assets\formranker_icon.png || exit /b 1
   popd
 )
 
@@ -37,6 +37,6 @@ echo [formranker] the desktop app
 pushd src-tauri
 set EXTRA=
 for %%a in (%*) do if /i not "%%~a"=="--no-install" call set EXTRA=%%EXTRA%% %%a
-call npx --yes @tauri-apps/cli@2 build --bundles msi,nsis %EXTRA% || exit /b 1
+call npx --yes @tauri-apps/cli@2.12.3 build --bundles msi,nsis %EXTRA% || exit /b 1
 popd
 echo [formranker] built into %CD%\src-tauri\target\release\bundle

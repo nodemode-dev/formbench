@@ -60,7 +60,7 @@ case "$cmd" in
     if [ "${1:-}" = "build" ]; then shift; exec ./build_app "$@"; fi
     triple="$(rustc -vV | sed -n 's/^host: //p')"
     [ -f "src-tauri/binaries/formranker-engine-$triple" ] && [ -f frontend/dist-desktop/index.html ] || { printf '[formranker] run ./formranker desktop build once first\n' >&2; exit 1; }
-    cd src-tauri && exec npx --yes @tauri-apps/cli@2 dev "$@" ;;
+    cd src-tauri && exec npx --yes @tauri-apps/cli@2.12.3 dev "$@" ;;
   serve)
     need_backend
     [ -f frontend/dist/index.html ] || { printf '[formranker] run ./formranker build first\n' >&2; exit 1; }
