@@ -2,8 +2,8 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.9.7
-Last updated: 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.9.8
+Last updated: 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
 ## .js, .mjs and .css keep their types on Windows · _v0.9.8 (app/main.py, the three mimetypes.add_type calls after the last import; app/core/spa.py serve reads guess_type) {#windows-mime}
 

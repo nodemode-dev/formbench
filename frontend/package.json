@@ -1,7 +1,7 @@
 {
   "name": "formranker",
   "private": true,
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "FormRanker · parity, testing, feedback and rankings for the Form app family",
   "license": "Apache-2.0",
   "type": "module",
