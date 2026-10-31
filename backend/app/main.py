@@ -1,6 +1,7 @@
 import asyncio
 import inspect
 import logging
+import mimetypes
 from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -11,6 +12,10 @@ from app.auth import local
 from app.core import config, db, events, lifecycle, spa
 from app.core.local_guard import LocalGuard
 from app.engine import discovery
+
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("text/css", ".css")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("formranker")
