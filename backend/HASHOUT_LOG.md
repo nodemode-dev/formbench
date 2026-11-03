@@ -2,8 +2,15 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.9.8
-Last updated: 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.10.0
+Last updated: 2026-11-03 · the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## The rebrand to FormBench · _v0.10.0 (every module; data/registry.json; data/legacy/) {#rebrand}
+
+- The app, its scripts (`./formbench`, `formbench_oc_install`), its crate, identifier (`ai.nodemode.formbench`), sidecar (`formbench-engine`), loggers, client header (`x-formbench-client`), MCP scheme (`formbench://`), database file (`formbench.db`), site id, registry format (`formbench-registry`) and localStorage keys read formbench. Words about ranking (the `ranker` kind, the tracker's legacy id `ranker`, `/ranker` base path, `ranker_group`) are not the brand and stay.
+- The desktop data folder follows the identifier, so an install made before the rebrand keeps its data in the folder of the old identifier, copied over by hand if wanted.
+- The passkey user handle is an HMAC over `formbench-webauthn-user:<handle>`; passkeys made before the rebrand no longer match and are made again.
+- A database with reports or polls on the old site id needs those rows moved to `formbench`.
 
 ## .js, .mjs and .css keep their types on Windows · _v0.9.8 (app/main.py, the three mimetypes.add_type calls after the last import; app/core/spa.py serve reads guess_type) {#windows-mime}
 
