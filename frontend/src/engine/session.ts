@@ -2,7 +2,7 @@ import { cmd, events } from './client';
 import type { Me, Role } from './types';
 
 const RANK: Record<Role, number> = { banned: -1, visitor: 0, tester: 1, verified: 2, maintainer: 3, admin: 4 };
-const WHO_KEY = 'formranker-who';
+const WHO_KEY = 'formbench-who';
 
 type Listener = (me: Me | null) => void;
 

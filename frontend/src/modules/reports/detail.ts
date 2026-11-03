@@ -136,7 +136,7 @@ registerView({
       kindIcon.replaceChildren(icon(meta0.icon));
       setText(eyebrow, meta0.label);
       setText(title, r.title);
-      document.title = `${r.title} · FormRanker`;
+      document.title = `${r.title} · FormBench`;
       meta.replaceChildren(...[productBadge(r), statusPill(r.status), accountLink(r.author), timeEl(r.created_at),
         r.release ? h('span', { class: 'rp-muted', text: `on ${r.release}` }) : null,
         r.severity ? h('span', { class: 'chip rp-sev', 'data-sev': r.severity, text: `${r.severity} severity` }) : null].filter((x): x is HTMLElement => !!x));

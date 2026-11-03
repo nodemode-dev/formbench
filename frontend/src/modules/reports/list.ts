@@ -14,7 +14,7 @@ import { errMsg, KINDS, kindMeta } from './parts';
 
 export function productBadge(r: Pick<ReportDTO, 'product' | 'site'>): HTMLElement {
   if (r.product) return productChip({ id: r.product, name: productSync(r.product)?.name ?? r.product });
-  return h('span', { class: 'chip', text: r.site === 'formai.dev' ? 'formai.dev' : 'FormRanker' });
+  return h('span', { class: 'chip', text: r.site === 'formai.dev' ? 'formai.dev' : 'FormBench' });
 }
 
 function counter(iconName: string, label: string): { el: HTMLElement; set: (n: number) => void } {

@@ -13,7 +13,7 @@ interface Reply<T> {
   error?: string;
 }
 
-export const CLIENT_HEADER = 'x-formranker-client';
+export const CLIENT_HEADER = 'x-formbench-client';
 
 export async function cmd<T>(id: string, params: Record<string, unknown> = {}): Promise<T> {
   let res: Response;
@@ -25,16 +25,16 @@ export async function cmd<T>(id: string, params: Record<string, unknown> = {}): 
       body: JSON.stringify(params),
     });
   } catch {
-    throw new EngineError('FormRanker could not be reached. Check your connection and try again.', id, 0);
+    throw new EngineError('FormBench could not be reached. Check your connection and try again.', id, 0);
   }
   let body: Reply<T>;
   try {
     body = await res.json();
   } catch {
-    throw new EngineError(`FormRanker answered ${res.status} without JSON`, id, res.status);
+    throw new EngineError(`FormBench answered ${res.status} without JSON`, id, res.status);
   }
   if (!res.ok || !body.ok) {
-    const err = new EngineError(body.error || `FormRanker answered ${res.status}`, id, res.status);
+    const err = new EngineError(body.error || `FormBench answered ${res.status}`, id, res.status);
     if (res.status === 401) window.dispatchEvent(new CustomEvent('fr:auth-required', { detail: { command: id, message: err.message } }));
     throw err;
   }

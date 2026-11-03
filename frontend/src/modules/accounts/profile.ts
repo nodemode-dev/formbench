@@ -178,7 +178,7 @@ registerView({
         .catch((err: unknown) => {
           if (mine !== seq) return;
           active = '';
-          setText(missing, err instanceof EngineError && err.status === 404 ? `No one on FormRanker goes by @${key}.` : (err as Error).message);
+          setText(missing, err instanceof EngineError && err.status === 404 ? `No one on FormBench goes by @${key}.` : (err as Error).message);
           reveal(null);
         })
         .finally(done);

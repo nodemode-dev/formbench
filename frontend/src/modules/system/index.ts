@@ -9,7 +9,7 @@ const LABELS: Record<string, { label: string; hint: string }> = {
   'verify.agent_counts': { label: 'Agent runs by verified testers count as an independent account', hint: 'The run must attach its transcript.' },
   'roles.verified_threshold': { label: 'Reputation that promotes a tester to verified tester', hint: '' },
   'tickets.auto_open': { label: 'Open a GitHub issue automatically when a bug is verified', hint: '' },
-  'tickets.labels': { label: 'Labels added to every issue FormRanker opens', hint: 'Comma separated.' },
+  'tickets.labels': { label: 'Labels added to every issue FormBench opens', hint: 'Comma separated.' },
   'polls.min_role': { label: 'Lowest role that can start a poll', hint: 'tester, verified, maintainer or admin.' },
   'reports.edit_window_minutes': { label: 'Minutes an author can edit their report', hint: '' },
   'site.announcement': { label: 'Announcement shown on the overview', hint: 'Leave empty for none.' },
