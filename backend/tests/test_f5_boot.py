@@ -15,7 +15,7 @@ def test_engine_reports_the_repository_version(engine, repo_version):
 
 
 def test_engine_uses_the_data_folder_it_was_given(engine):
-    assert (engine["data"] / "formranker.db").is_file()
+    assert (engine["data"] / "formbench.db").is_file()
     assert (engine["data"] / "uploads").is_dir()
     home = engine["data"].parent / "home"
     assert not [p.name for p in home.iterdir() if p.name.lower().startswith(APP_ID.lower())]

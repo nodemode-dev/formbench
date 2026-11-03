@@ -26,7 +26,7 @@ def _tags(meta: dict[str, str]) -> str:
     desc = html.escape(meta.get("description", ""))
     url = html.escape(meta.get("url", config.PUBLIC_URL))
     parts = [f'<meta property="og:title" content="{title}">', f'<meta property="og:description" content="{desc}">',
-             f'<meta property="og:url" content="{url}">', '<meta property="og:site_name" content="FormRanker">',
+             f'<meta property="og:url" content="{url}">', '<meta property="og:site_name" content="FormBench">',
              f'<meta name="description" content="{desc}">', '<meta name="twitter:card" content="summary_large_image">']
     if config.LOCAL:
         parts.append(f'<meta name="fr-owner" content="{local.ROLE}">')
@@ -48,14 +48,14 @@ def _meta_for(route: str) -> dict[str, str]:
             found = None
         if found:
             return found
-    return {"title": "FormRanker", "description": "How close each Form product is to the software it aims to replace, tested and ranked by the people who use them.",
+    return {"title": "FormBench", "description": "How close each Form product is to the software it aims to replace, tested and ranked by the people who use them.",
             "url": config.PUBLIC_URL + route}
 
 
 def serve(request: Request, path: str) -> Response:
     dist = config.static_dir()
     if dist is None:
-        return HTMLResponse("<!doctype html><title>FormRanker</title><p>The frontend is not built. Run ./formranker build, or open the dev server on port "
+        return HTMLResponse("<!doctype html><title>FormBench</title><p>The frontend is not built. Run ./formbench build, or open the dev server on port "
                             f"{config.FRONTEND_PORT}.</p>", status_code=503)
     if path and not path.startswith(RESERVED):
         candidate = (dist / path).resolve()

@@ -146,7 +146,7 @@ def build(template: tracker.Tracker, comparisons: dict[str, dict[str, Any]], lan
         report = PageReport(product=pid, legacy_id=legacy_id)
         result.pages.append(report)
         if comp is None:
-            report.skipped = "FormRanker has no comparison for it"
+            report.skipped = "FormBench has no comparison for it"
             continue
         html = all_pages[legacy_id]
         scores = template.scores.get(legacy_id, {})

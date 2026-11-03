@@ -46,7 +46,7 @@ def clean_links(value: list) -> list[dict[str, str]]:
         if not url:
             raise CommandError(f"Add a web address for the link {label}", 422)
         if not _web_address(url):
-            raise CommandError(f"{url[:80]} is not a web address FormRanker can link to; use one that starts with https://", 422)
+            raise CommandError(f"{url[:80]} is not a web address FormBench can link to; use one that starts with https://", 422)
         if not label:
             label = (urlsplit(url).hostname or url).removeprefix("www.")
         if len(label) > MAX_LABEL:

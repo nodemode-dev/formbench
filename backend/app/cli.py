@@ -9,8 +9,8 @@ from app.engine import discovery
 from app.engine.commands import CommandError, Identity, catalogue, dispatch
 from app.models.account import Account
 
-USAGE = """usage: ./formranker cli list [group]
-       ./formranker cli <command.id> [key=value ...] [--json '{...}'] [--as handle]
+USAGE = """usage: ./formbench cli list [group]
+       ./formbench cli <command.id> [key=value ...] [--json '{...}'] [--as handle]
 
 Values are read as JSON when they parse (numbers, true, false, null, [..], {..}) and as text otherwise."""
 

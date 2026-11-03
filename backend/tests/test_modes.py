@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-CLIENT = {"x-formranker-client": "tests"}
+CLIENT = {"x-formbench-client": "tests"}
 PUBLIC_ORIGIN = "https://formai.tools"
 EVIL = "https://evil.example"
 
@@ -14,7 +14,7 @@ def test_config_answers_in_desktop_mode(client):
     response = client.get("/api/config")
     assert response.status_code == 200
     body = response.json()
-    assert body["name"] == "FormRanker"
+    assert body["name"] == "FormBench"
     assert body["env"] == "desktop"
     assert body["local"] is True
     assert set(body["sign_in"]) == {"github", "password", "passkeys", "dev"}

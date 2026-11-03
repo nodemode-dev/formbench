@@ -4,8 +4,8 @@ import threading
 import time
 from pathlib import Path
 
-IDENTIFIER = "ai.nodemode.formranker"
-PRODUCT = "FormRanker"
+IDENTIFIER = "ai.nodemode.formbench"
+PRODUCT = "FormBench"
 
 
 def data_dir() -> Path:

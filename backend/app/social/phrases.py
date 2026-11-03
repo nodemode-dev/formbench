@@ -14,7 +14,7 @@ from app.social.refs import split
 NOUNS = {"bug": ("a bug", "bug", "in"), "feature": ("a feature request", "feature request", "for"), "idea": ("an idea", "idea", "for"),
          "feedback": ("feedback", "feedback", "on")}
 CREATED = {"bug": ("reported", "a bug"), "feature": ("requested", "a feature"), "idea": ("shared", "an idea"), "feedback": ("left", "feedback")}
-SITES = {"formranker": "FormRanker", "formai.dev": "formai.dev"}
+SITES = {"formbench": "FormBench","formai.dev": "formai.dev"}
 GRADES = {"full": "Full", "partial": "Partial", "none": "None"}
 OBSERVED = {"works": "working", "partial": "partly working", "broken": "broken", "missing": "missing"}
 ROLES = {"banned": "suspended", "visitor": "a visitor", "tester": "a tester", "verified": "a verified tester", "maintainer": "a maintainer",
@@ -151,7 +151,7 @@ class Phrases:
         if kind == "ticket":
             ticket = self._get(Ticket, key)
             return self.thing(self._get(Report, ticket.report_id)) if ticket is not None else "an issue"
-        return self.product(product) or "FormRanker"
+        return self.product(product) or "FormBench"
 
     def _status(self, who: str | None, thing: str, status: str | None, fixed_in: str | None) -> str:
         fixed = f" in {fixed_in}" if fixed_in else ""

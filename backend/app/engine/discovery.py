@@ -5,7 +5,7 @@ from types import ModuleType
 
 from app.core import config
 
-log = logging.getLogger("formranker.discovery")
+log = logging.getLogger("formbench.discovery")
 FAILED: dict[str, str] = {}
 
 

@@ -53,7 +53,7 @@ def polls_get(ctx: Ctx, poll: int) -> dict:
           "kind": {"type": "string", "required": True, "enum": ["single", "multiple", "ranked"]},
           "description": {"type": "string", "maxLength": 4000, "description": "Markdown context shown under the question"},
           "product": {"type": "string", "description": "An app id when the poll is about one app"},
-          "site": {"type": "string", "enum": ["formranker", "formai.dev"], "description": "A site when the poll is about a website"},
+          "site": {"type": "string", "enum": ["formbench", "formai.dev"], "description": "A site when the poll is about a website"},
           "closes_at": {"type": "string", "description": "ISO date and time in the future when voting ends"},
           "results_visibility": {"type": "string", "enum": ["always", "after_vote", "after_close"], "description": "after_vote by default"},
           "max_choices": {"type": "integer", "description": "For multiple choice polls, the most options one ballot may pick"},

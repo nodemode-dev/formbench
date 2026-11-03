@@ -17,7 +17,7 @@ from app.version import VERSION
 
 Caller = Callable[[Any, str, dict], Awaitable[Any]]
 RESULT_CAP = 60_000
-SCHEME = "formranker://"
+SCHEME = "formbench://"
 KEEP = ("type", "description", "enum", "items", "properties", "maxLength", "minLength", "minimum", "maximum", "maxItems", "minItems", "default")
 DESTRUCTIVE = ("delete", "remove", "revoke", "close", "abandon", "reject", "resolve", "unreproduce", "mark_duplicate", "set_status")
 IDEMPOTENT = ("set", "update", "edit", "rename", "cast", "read", "mark", "sync", "refresh", "verify", "import", "export")
@@ -34,12 +34,12 @@ _ID = re.compile(r"\b[a-z][a-z_]*\.[a-z][a-z_]*\b")
 _TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 PROMPTS = (
-    ("run_parity_check", "Test a Form app against its FormRanker comparison and record verified results",
+    ("run_parity_check", "Test a Form app against its FormBench comparison and record verified results",
      (("product", "The app's id, for example formvis (list_products gives them)", True),
       ("release", "The release to test; the product's current release when empty", False))),
-    ("file_bug_from_failure", "Turn something that broke in a Form app into a FormRanker bug report, without duplicates",
+    ("file_bug_from_failure", "Turn something that broke in a Form app into a FormBench bug report, without duplicates",
      (("product", "The app's id, for example formvis", True), ("what_happened", "What you did and what went wrong", True))),
-    ("triage_reports", "Review open FormRanker reports and recommend what should happen to each",
+    ("triage_reports", "Review open FormBench reports and recommend what should happen to each",
      (("product", "Limit to one app's id; every app when empty", False),)),
 )
 
@@ -92,7 +92,7 @@ def for_agents(text: str, view: View) -> str:
 
 
 def describe(c: dict, view: View) -> str:
-    text = f"{for_agents(c.get('description') or c.get('label', ''), view)} {c.get('when', '')} (FormRanker command {c['id']})"
+    text = f"{for_agents(c.get('description') or c.get('label', ''), view)} {c.get('when', '')} (FormBench command {c['id']})"
     return " ".join(text.split())[:2000]
 
 
@@ -122,13 +122,13 @@ def to_tools(view: View) -> list[types.Tool]:
         ))
     if view.signed_in:
         tools.append(types.Tool(
-            name="run_command", title="Run any FormRanker command",
-            description="Runs one FormRanker engine command by its dotted id (the id at the end of every tool's description, for example reports.submit) "
+            name="run_command", title="Run any FormBench command",
+            description="Runs one FormBench engine command by its dotted id (the id at the end of every tool's description, for example reports.submit) "
                         "with its params object, under the same role and token scopes as every other tool. Use only when no other tool here covers it.",
             input_schema={"type": "object", "properties": {"id": {"type": "string", "description": "The dotted command id, for example reports.submit"},
                                                              "params": {"type": "object", "description": "The command's parameters"}},
                           "required": ["id"], "additionalProperties": False},
-            annotations=types.ToolAnnotations(title="Run any FormRanker command", read_only_hint=False, destructive_hint=True, idempotent_hint=False,
+            annotations=types.ToolAnnotations(title="Run any FormBench command", read_only_hint=False, destructive_hint=True, idempotent_hint=False,
                                               open_world_hint=False),
         ))
     return tools
@@ -171,7 +171,7 @@ def failure(exc: Exception, view: View, site: str) -> str:
     status = getattr(exc, "status", 500)
     text = for_agents(str(exc), view).rstrip(".")
     if status == 401:
-        return (f"{text}. This needs a FormRanker personal access token: create one at {site}/settings under Access tokens, "
+        return (f"{text}. This needs a FormBench personal access token: create one at {site}/settings under Access tokens, "
                 "then connect with the header Authorization: Bearer followed by the token.")
     if status == 403 and "scope" in text:
         return f"{text}. Create a token with that scope at {site}/settings under Access tokens and reconnect with it."
@@ -357,7 +357,7 @@ def _instructions(site: str, names: Mapping[str, str]) -> str:
     def t(cid: str) -> str:
         return names.get(cid) or NAMES[cid]
     return (
-        "FormRanker measures how close each Form desktop app by nodemode-ai is to the software it replaces. Every app has a comparison: capability rows "
+        "FormBench measures how close each Form desktop app by nodemode-ai is to the software it replaces. Every app has a comparison: capability rows "
         "graded Full, Partial or None in each lane (the Form app, its rivals, the baseline) with an official score per lane. People test the apps and "
         "record results per row on the current release, report bugs, request features, vote, answer polls and leave feedback; maintainers verify and "
         "turn reports into GitHub tickets.\n\n"
@@ -374,8 +374,8 @@ def _instructions(site: str, names: Mapping[str, str]) -> str:
         "Rules: never record an outcome you did not observe. Never verify, close, triage or change the status of anything for the person unless "
         "they asked for it. Show the person what you are about to file, post or vote and confirm before calling the tool. Pass ids from results "
         "(products such as formvis, rows such as formvis.r001, targets such as report:12) instead of guessing them.\n\n"
-        "Resources, as Markdown: formranker://comparison/{product} (capability table, lane grades and scores), formranker://report/{id} (fields, "
-        "reproductions and status history), formranker://session/{id} (a test session and its results)."
+        "Resources, as Markdown: formbench://comparison/{product} (capability table, lane grades and scores), formbench://report/{id} (fields, "
+        "reproductions and status history), formbench://session/{id} (a test session and its results)."
     )
 
 
@@ -410,7 +410,7 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
             spec = view.by_tool.get(params.name)
             cid, cparams = (spec or {}).get("id", ""), args
         if spec is None:
-            return _error(f"FormRanker has no tool or command named {cid or params.name}. List the tools again, or pass a dotted command id "
+            return _error(f"FormBench has no tool or command named {cid or params.name}. List the tools again, or pass a dotted command id "
                           "from the end of a tool's description to run_command.")
         try:
             result = await call(ctx, cid, coerce(cparams, spec.get("params") or {}))
@@ -461,8 +461,8 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
         elif kind == "session" and key.isdigit():
             text = session_md(await fetch(ctx, view, "sessions.get", session=key), base)
         else:
-            raise MCPError(code=types.INVALID_PARAMS, message=f"FormRanker has no resource {uri}; use formranker://comparison/<product>, "
-                                                              "formranker://report/<id> or formranker://session/<id>")
+            raise MCPError(code=types.INVALID_PARAMS, message=f"FormBench has no resource {uri}; use formbench://comparison/<product>, "
+                                                              "formbench://report/<id> or formbench://session/<id>")
         return types.ReadResourceResult(contents=[types.TextResourceContents(uri=uri, mime_type="text/markdown", text=text)])
 
     async def list_prompts(ctx: Any, params: Any) -> types.ListPromptsResult:
@@ -474,7 +474,7 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
         a = {k: str(v).strip() for k, v in (params.arguments or {}).items() if v is not None and str(v).strip()}
         found = next((p for p in PROMPTS if p[0] == params.name), None)
         if found is None:
-            raise MCPError(code=types.INVALID_PARAMS, message=f"FormRanker has no prompt {params.name}; it offers {', '.join(p[0] for p in PROMPTS)}")
+            raise MCPError(code=types.INVALID_PARAMS, message=f"FormBench has no prompt {params.name}; it offers {', '.join(p[0] for p in PROMPTS)}")
         missing = [arg for arg, _, required in found[2] if required and arg not in a]
         if missing:
             raise MCPError(code=types.INVALID_PARAMS, message=f"{params.name} needs {', '.join(missing)}")
@@ -489,7 +489,7 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
         return types.GetPromptResult(description=found[1], messages=[types.PromptMessage(role="user", content=types.TextContent(type="text", text=text))])
 
     return Server(
-        "formranker", version=VERSION, title="FormRanker", description="Parity, testing and feedback for the Form app family", website_url=base,
+        "formbench", version=VERSION, title="FormBench", description="Parity, testing and feedback for the Form app family", website_url=base,
         instructions=_instructions(base, known),
         cache_hints={"tools/list": CacheHint(ttl_ms=300_000, scope="private"), "prompts/list": CacheHint(ttl_ms=300_000, scope="private"),
                      "resources/templates/list": CacheHint(ttl_ms=300_000, scope="private"), "resources/list": CacheHint(ttl_ms=5_000, scope="private"),
@@ -514,8 +514,8 @@ def _prompt(name: str, a: dict[str, str], product: dict, view: View) -> str:
         on = f"release {release}" if release else "its current release"
         against = f", measured against {rival}" if rival else ""
         return (
-            f"Run a FormRanker parity check of {label} on {on}{against}. Work only through FormRanker's tools:\n\n"
-            f"1. Read the comparison with {t('comparisons.get')} product={pid} (or the resource formranker://comparison/{pid}) so you know every "
+            f"Run a FormBench parity check of {label} on {on}{against}. Work only through FormBench's tools:\n\n"
+            f"1. Read the comparison with {t('comparisons.get')} product={pid} (or the resource formbench://comparison/{pid}) so you know every "
             "capability row, its category and its official grade.\n"
             f"2. Start a session with {t('sessions.start')} product={pid}{f', release={release}' if release else ''}, mode agent and agent set to your "
             "client and model. Keep the session id it returns.\n"
@@ -531,7 +531,7 @@ def _prompt(name: str, a: dict[str, str], product: dict, view: View) -> str:
         release = current or "the release you used"
         return (
             f"Something went wrong in {label}: {a.get('what_happened', '')}\n\n"
-            "Turn it into a FormRanker bug report without creating a duplicate:\n\n"
+            "Turn it into a FormBench bug report without creating a duplicate:\n\n"
             f"1. Search first: {t('reports.similar')} with a short title and product={pid}, and {t('reports.list')} with q set to the key words, "
             f"product={pid} and status active.\n"
             f"2. If an open report describes the same failure, read it with {t('reports.get')}. If you can reproduce it, call {t('reports.reproduce')} "
@@ -547,9 +547,9 @@ def _prompt(name: str, a: dict[str, str], product: dict, view: View) -> str:
            f"{t('reports.verify')} or {t('tickets.open')}." if maintainer else
            "This connection is not a maintainer's, so recommend only; status changes, duplicates, verification and tickets are for maintainers.")
     return (
-        f"Triage the open FormRanker reports{scope}.\n\n"
+        f"Triage the open FormBench reports{scope}.\n\n"
         f"1. List them with {t('reports.list')} status=active and sort=new{f', product={pid}' if pid else ''}. Read each with {t('reports.get')} "
-        "(or the resource formranker://report/<id>).\n"
+        "(or the resource formbench://report/<id>).\n"
         "2. For each report note whether it is clear and reproducible (steps, expected, actual, release), how many people reproduced it, likely "
         f"duplicates ({t('reports.similar')} helps), the capability rows it touches and whether a GitHub ticket exists.\n"
         "3. Summarize for the person in a short table: report, kind, status, reproductions and your recommendation (needs information, duplicate "

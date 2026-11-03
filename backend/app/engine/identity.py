@@ -9,7 +9,7 @@ from app.core.db import new_session, now
 from app.engine.commands import Identity
 from app.models.account import ApiToken, Account, Session
 
-CLIENT_HEADER = "x-formranker-client"
+CLIENT_HEADER = "x-formbench-client"
 
 
 def client_ip(request: Request) -> str:
