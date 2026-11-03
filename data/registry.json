@@ -1,5 +1,5 @@
 {
-  "format": "formranker-registry",
+  "format": "formbench-registry",
   "format_version": 1,
   "groups": [
     {
@@ -510,18 +510,18 @@
       "commits_counted_at": "v5.16",
       "family_group": "tools",
       "hue": null,
-      "id": "formranker",
-      "identifier": "ai.nodemode.formranker",
+      "id": "formbench",
+      "identifier": "ai.nodemode.formbench",
       "kind": "parity",
       "legacy_id": "ranker",
       "licence": "Apache-2.0",
-      "name": "FormRanker",
+      "name": "FormBench",
       "ranker_group": "tools",
       "registry_note": "na",
       "release_date": null,
       "release_url": null,
       "release_version": "0.6.3",
-      "repository": "https://github.com/nodemode-ai/formranker",
+      "repository": "https://github.com/nodemode-ai/formbench",
       "sort": 230,
       "status": "in-development",
       "summary": "Parity, testing and feedback for the Form apps, kept on this computer."
