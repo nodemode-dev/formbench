@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "FormRanker",
+  "productName": "FormBench",
   "mainBinaryName": "formranker",
   "version": "0.9.8",
   "identifier": "ai.nodemode.formranker",

@@ -184,7 +184,7 @@ fn main() {
         .manage(Engine(Mutex::new(None)))
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("FormRanker")
+                .title("FormBench")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
