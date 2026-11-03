@@ -5616,7 +5616,7 @@
       "id": "overview-builds",
       "items": [
         {
-          "body": "v4.73.0 (github.com/nodemode-ai/formhub), FastAPI with SQLite or PostgreSQL, a vanilla TypeScript client, Apache-2.0, with form-cli v3.43.0 shipped separately",
+          "body": "v4.73.0 (github.com/nodemode-dev/formhub), FastAPI with SQLite or PostgreSQL, a vanilla TypeScript client, Apache-2.0, with form-cli v3.43.0 shipped separately",
           "heading": "FormHub"
         },
         {
@@ -5708,7 +5708,7 @@
           "meta": "FormHub commits 0afd542 to 4d722d9, bccc620, 73780d7, 6842716"
         },
         {
-          "body": "The server README leads with the form CLI and now says it is not in the server download; it ships as form-cli v3.43.0 from github.com/nodemode-ai/form-cli, with two-factor login, form issue, form pr, form run, form workflow, form release, form repo, form ssh-key, form snippet and form api (including form api graphql). Up to v3.43.0 its README named a PyPI package, installer scripts, a pyproject, standalone binaries and a checksummed release workflow, none of which existed. The repository now has the pyproject and both installers (checked: pip install . gives a working form), and the README drops the PyPI, binary and install.sh instructions and says they do not exist yet.",
+          "body": "The server README leads with the form CLI and now says it is not in the server download; it ships as form-cli v3.43.0 from github.com/nodemode-dev/form-cli, with two-factor login, form issue, form pr, form run, form workflow, form release, form repo, form ssh-key, form snippet and form api (including form api graphql). Up to v3.43.0 its README named a PyPI package, installer scripts, a pyproject, standalone binaries and a checksummed release workflow, none of which existed. The repository now has the pyproject and both installers (checked: pip install . gives a working form), and the README drops the PyPI, binary and install.sh instructions and says they do not exist yet.",
           "heading": "The form CLI ships separately (v3.43.0); install claims fixed",
           "meta": "form-cli 6eda0bc; FormHub 4e8b1a1"
         },

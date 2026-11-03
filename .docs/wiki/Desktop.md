@@ -11,7 +11,7 @@ FormBench ships as a desktop app. The shell (`src-tauri/`, Tauri 2) starts the e
 | `build_app.bat` | the same on Windows, with MSI and NSIS installers |
 | `./formbench desktop` | runs the shell from source with `tauri dev`, once a build has made the engine and the window |
 
-Releases are built by formcompiler (`nodemode-ai/formcompiler`, `apps/formbench.json`) with the same two scripts.
+Releases are built by formcompiler (`nodemode-dev/formcompiler`, `apps/formbench.json`) with the same two scripts.
 
 ## Where things are
 

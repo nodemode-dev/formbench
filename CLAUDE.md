@@ -1,6 +1,6 @@
 # FormBench
 
-Rules for agents working in this repository. The seams and laws are in `.docs/wiki/Contracts.md`; planning documents (DEV_PLAN, BUILD_NOTES, TEST_PLAN) ship in the planning sidecar zip, not in this tree. The GitHub workflow only runs checks; releases are built by formcompiler (`nodemode-ai/formcompiler`, `apps/formbench.json`) with `./build_app` and `build_app.bat`.
+Rules for agents working in this repository. The seams and laws are in `.docs/wiki/Contracts.md`; planning documents (DEV_PLAN, BUILD_NOTES, TEST_PLAN) ship in the planning sidecar zip, not in this tree. The GitHub workflow only runs checks; releases are built by formcompiler (`nodemode-dev/formcompiler`, `apps/formbench.json`) with `./build_app` and `build_app.bat`.
 
 ## What FormBench is
 

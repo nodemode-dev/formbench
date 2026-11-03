@@ -18,10 +18,10 @@ ADDITIONS = {
 }
 FAMILY = {
     "formmcp": {"name": "formMCP", "alt_of": "", "kind": "connect", "summary": "One MCP connection from Claude Code, Codex and Cursor to every Form app.",
-                "identifier": "ai.nodemode.formmcp", "repository": "https://github.com/nodemode-ai/formMCP"},
+                "identifier": "ai.nodemode.formmcp", "repository": "https://github.com/nodemode-dev/formMCP"},
     "formskills": {"name": "formskills", "alt_of": "", "kind": "skill", "group": "next", "status": "in-development", "licence": "Apache-2.0",
                    "summary": "The Form apps' released skills: read them, download them, keep your own edits.",
-                   "identifier": "ai.nodemode.formskills", "repository": "https://github.com/nodemode-ai/formskills"},
+                   "identifier": "ai.nodemode.formskills", "repository": "https://github.com/nodemode-dev/formskills"},
 }
 RENAMED = {"formskill": "formskills"}
 GROUP_TITLES = {"adobe": "Adobe alts", "other": "Other alts", "tools": "Family tools", "active": "Active development"}
