@@ -6,10 +6,10 @@ if "%1"=="mcp" goto mcp
 if "%1"=="desktop" if "%2"=="build" goto desktopbuild
 
 if exist backend (
-  start "FormRanker engine" cmd /k "cd backend && boot_backend.bat"
+  start "FormBench engine" cmd /k "cd backend && boot_backend.bat"
 )
 if exist frontend (
-  start "FormRanker window" cmd /k "cd frontend && boot_frontend.bat"
+  start "FormBench window" cmd /k "cd frontend && boot_frontend.bat"
 )
 goto end
 
