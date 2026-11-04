@@ -446,11 +446,11 @@ def db_comparisons(db: Session, snap: Snapshot, product: str | None = None) -> d
     return comparisons
 
 
-@command("parity.export_tracker", "Write the parity tracker HTML from FormRanker's grades", {
+@command("parity.export_tracker", "Write the parity tracker HTML from FormBench's grades", {
     "file": {"type": "string", "description": "The tracker to use as the template; the shipped one when empty"},
-    "out": {"type": "string", "description": "Where to write it; exports/ in FormRanker's data folder when empty"}},
+    "out": {"type": "string", "description": "Where to write it; exports/ in FormBench's data folder when empty"}},
     role="admin", scope="admin", tool="export_parity_tracker",
-    when="Use to publish the parity tracker from FormRanker: every page and score the template has, with the grades as FormRanker holds them now.")
+    when="Use to publish the parity tracker from FormBench: every page and score the template has, with the grades as FormBench holds them now.")
 def parity_export_tracker(ctx: Ctx, file: str | None = None, out: str | None = None) -> dict:
     template = tracker.load(file)
     snap = Snapshot(ctx.db)
@@ -459,7 +459,7 @@ def parity_export_tracker(ctx: Ctx, file: str | None = None, out: str | None = N
         snap = Snapshot(ctx.db)
     result = export.build(template, db_comparisons(ctx.db, snap), importer.lane_score)
     stamp = now().strftime("%Y%m%d-%H%M%S")
-    target = Path(out) if out else config.DATA_DIR / "exports" / f"FormAI-Parity-Tracker-{template.revision}-formranker-{stamp}.html"
+    target = Path(out) if out else config.DATA_DIR / "exports" / f"FormAI-Parity-Tracker-{template.revision}-formbench-{stamp}.html"
     export.write(result, target)
     return {"path": str(target), "template": str(template.path), "revision": template.revision, "changed_cells": result.changed,
             "same_as_template": result.html == template.path.read_text(encoding="utf-8"),
@@ -479,7 +479,7 @@ def parity_import(ctx: Ctx, product: str | None = None) -> dict:
 def parity_export(ctx: Ctx, product: str | None = None) -> dict:
     snap = Snapshot(ctx.db)
     revision = next((c.revision for c in snap.comps.values() if c.revision), tracker.REVISION)
-    registry = {"format": "formranker-registry", "format_version": 1, "revision": revision,
+    registry = {"format": "formbench-registry", "format_version": 1, "revision": revision,
                 "groups": [{"id": g, "label": importer.GROUP_TITLES[g]} for g in GROUPS],
                 "products": [{c.name: getattr(p, c.name) for c in Product.__table__.columns if c.name not in ("created_at", "updated_at")} for p in snap.products]}
     comparisons = db_comparisons(ctx.db, snap, product)

@@ -110,7 +110,7 @@ export function describeFailure(err: unknown): string {
     if (err.name === 'NotAllowedError' || err.name === 'AbortError') return 'The passkey request was cancelled or timed out.';
     if (err.name === 'InvalidStateError') return 'This device already holds a passkey for this account.';
     if (err.name === 'SecurityError') return 'Passkeys are not available at this address.';
-    if (err.name === 'NotSupportedError') return 'This device cannot create a passkey FormRanker accepts.';
+    if (err.name === 'NotSupportedError') return 'This device cannot create a passkey FormBench accepts.';
   }
   return err instanceof Error && err.message ? err.message : 'Something went wrong. Try again.';
 }

@@ -3,8 +3,8 @@ from app.engine import settings
 from app.engine.commands import CommandError, Ctx, command
 
 
-@command("system.info", "Show FormRanker's version and sign-in options", mutates=False, tool="get_system_info",
-         when="Use first to check that FormRanker answers and which version and sign-in methods it offers.")
+@command("system.info", "Show FormBench's version and sign-in options", mutates=False, tool="get_system_info",
+         when="Use first to check that FormBench answers and which version and sign-in methods it offers.")
 def system_info(ctx: Ctx) -> dict:
     out = config.describe()
     out["you"] = None if ctx.account is None else {"handle": ctx.account.handle, "role": ctx.account.role}
@@ -12,13 +12,13 @@ def system_info(ctx: Ctx) -> dict:
     return out
 
 
-@command("settings.get", "Read FormRanker settings", mutates=False, tool="get_settings",
+@command("settings.get", "Read FormBench settings", mutates=False, tool="get_settings",
          when="Use to read verification thresholds and other site rules; admins see every setting.")
 def settings_get(ctx: Ctx) -> dict:
     return settings.snapshot(ctx.db, public_only=not ctx.at_least("admin"))
 
 
-@command("settings.set", "Change a FormRanker setting", {"key": {"type": "string", "required": True, "enum": sorted(settings.DEFAULTS)},
+@command("settings.set", "Change a FormBench setting", {"key": {"type": "string", "required": True, "enum": sorted(settings.DEFAULTS)},
                                                           "value": {"required": True, "description": "The new value, as JSON"}},
          role="admin", scope="admin", tool="set_setting", when="Use only when an admin asks to change a site rule such as the verification threshold.")
 def settings_set(ctx: Ctx, key: str, value) -> dict:

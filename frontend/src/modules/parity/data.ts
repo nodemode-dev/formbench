@@ -254,7 +254,7 @@ export function laneName(lanes: LaneDTO[], key: string): string {
   return lanes.find((l) => l.key === key)?.name ?? key.toUpperCase();
 }
 
-const LAST_KEY = 'formranker-last-compare';
+const LAST_KEY = 'formbench-last-compare';
 
 export function rememberCompare(id: string): void {
   try {

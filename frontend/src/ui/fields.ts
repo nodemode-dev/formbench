@@ -37,7 +37,7 @@ export function select(options: { value: string; label: string }[], value = '', 
 export function productSelect(value = '', opts: { allowSite?: boolean; placeholder?: string } = {}): HTMLSelectElement {
   const el = select([{ value: '', label: opts.placeholder ?? 'Choose an app' }], value);
   if (opts.allowSite) {
-    el.appendChild(h('option', { value: 'site:formranker', text: 'FormRanker (this site)' }));
+    el.appendChild(h('option', { value: 'site:formbench', text: 'FormBench (this site)' }));
     el.appendChild(h('option', { value: 'site:formai.dev', text: 'formai.dev' }));
   }
   void products().then((list) => {

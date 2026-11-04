@@ -10,7 +10,7 @@ from app.core import config, events, ratelimit
 from app.core.db import new_session
 from app.models.account import RANK, Account
 
-log = logging.getLogger("formranker.commands")
+log = logging.getLogger("formbench.commands")
 
 
 class CommandError(Exception):
@@ -133,7 +133,7 @@ def _authorize(spec: Spec, ctx: Ctx) -> None:
     if spec.role != "visitor":
         ctx.require(spec.role)
     elif ctx.account is None and not config.OPEN_READ and spec.id not in SIGNED_OUT:
-        raise CommandError("sign in to see FormRanker", 401)
+        raise CommandError("sign in to see FormBench", 401)
     if ctx.scopes is not None and spec.scope not in ctx.scopes:
         raise CommandError(f"this token lacks the {spec.scope} scope", 403)
 
@@ -149,7 +149,7 @@ def _rate(spec: Spec, ctx: Ctx) -> None:
 def dispatch(cid: str, params: dict | None = None, identity: Identity | None = None) -> Any:
     spec = REGISTRY.get(cid)
     if spec is None:
-        raise CommandError(f"Unknown command: {cid}. List them with GET /api/commands or ./formranker cli list", 404)
+        raise CommandError(f"Unknown command: {cid}. List them with GET /api/commands or ./formbench cli list", 404)
     ident = identity or Identity()
     args = _check(spec, params or {})
     db = new_session()

@@ -15,7 +15,7 @@ SCOPE_ROLE = {"maintain": "maintainer", "admin": "admin"}
 
 def _window_only(ctx: Ctx, action: str) -> None:
     if ctx.scopes is not None or ctx.via not in ("window", "cli"):
-        raise CommandError(f"{action} only from FormRanker's settings page or the command line, not with an access token", 403)
+        raise CommandError(f"{action} only from FormBench's settings page or the command line, not with an access token", 403)
 
 
 def _like(text: str) -> str:
@@ -91,7 +91,7 @@ def set_role(ctx: Ctx, handle: str, role: str) -> dict:
     if before == role:
         return account_ref(account) or {}
     if before == "admin" and roles.admin_count(ctx.db) <= 1:
-        raise CommandError("FormRanker needs at least one admin. Make another account an admin first.", 409)
+        raise CommandError("FormBench needs at least one admin. Make another account an admin first.", 409)
     account.role = role
     ctx.db.flush()
     target = f"account:{account.handle}"

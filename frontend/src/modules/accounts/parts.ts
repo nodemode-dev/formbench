@@ -79,19 +79,19 @@ export async function refreshMe(): Promise<Me | null> {
 
 export function retitle(text: string): void {
   setText(document.getElementById('fr-title'), text);
-  const full = text ? `${text} · FormRanker` : 'FormRanker';
+  const full = text ? `${text} · FormBench` : 'FormBench';
   if (document.title !== full) document.title = full;
 }
 
 export function readWho(): string {
   try {
-    return (localStorage.getItem('formranker-who') ?? '').split(':')[0];
+    return (localStorage.getItem('formbench-who') ?? '').split(':')[0];
   } catch {
     return '';
   }
 }
 
-const AVATAR_KEY = 'formranker-ac-avatar';
+const AVATAR_KEY = 'formbench-ac-avatar';
 
 export function readAvatar(): string | null {
   try {

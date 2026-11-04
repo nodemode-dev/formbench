@@ -1,4 +1,4 @@
-/* FormRanker palette: the owner's v3.1 tracker, mapped onto the vendored token names.
+/* FormBench palette: the owner's v3.1 tracker, mapped onto the vendored token names.
    Dark is the base state (system dark or data-theme dark); light is :root[data-theme="light"]. */
 :root {
   --font-ui: "Instrument Sans Variable", "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -98,4 +98,4 @@
 [data-product="formref"] { --hue: color-mix(in oklab, #9ad1ff calc(100% - var(--hue-depth)), #000); }
 [data-product="formsculpt"] { --hue: color-mix(in oklab, #d9b38c calc(100% - var(--hue-depth)), #000); }
 [data-product="format"] { --hue: color-mix(in oklab, #f97316 calc(100% - var(--hue-depth)), #000); }
-[data-product="formranker"] { --hue: var(--accent); }
+[data-product="formbench"] { --hue: var(--accent); }

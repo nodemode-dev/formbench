@@ -13,7 +13,7 @@ import pytest
 WINDOW_DIR = Path(__file__).resolve().parent
 REPO = WINDOW_DIR.parents[2]
 
-APP_ID = "formranker"
+APP_ID = "formbench"
 ENGINE_DIR = REPO / "backend"
 ENGINE_CMD = [sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "{port}"]
 ENGINE_ENV = {"FR_ENV": "desktop", "FR_BASE_PATH": "/", "FR_DATA_DIR": "{data}", "FR_PORT": "{port}", "FR_STATIC_DIR": "{dist}"}

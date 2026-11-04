@@ -9,7 +9,7 @@ DEFAULTS: dict[str, Any] = {
     "verify.agent_counts": True,
     "roles.verified_threshold": 50,
     "tickets.auto_open": False,
-    "tickets.labels": ["formranker"],
+    "tickets.labels": ["formbench"],
     "polls.min_role": "verified",
     "reports.edit_window_minutes": 60,
     "site.announcement": "",

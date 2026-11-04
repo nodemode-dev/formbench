@@ -20,7 +20,7 @@ def ids(path):
 
 def test_every_comparison_belongs_to_a_registry_product():
     registry = load(DATA / "registry.json")
-    assert registry["format"] == "formranker-registry"
+    assert registry["format"] == "formbench-registry"
     products = [p["id"] for p in registry["products"]]
     assert len(products) == len(set(products))
     assert {p.stem for p in FILES} <= set(products)

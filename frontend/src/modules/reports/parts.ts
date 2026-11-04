@@ -23,7 +23,7 @@ export const KINDS: KindMeta[] = [
   { value: 'bug', label: 'Bug', plural: 'Bugs', icon: 'bug', blurb: 'Something is broken or behaves wrongly.' },
   { value: 'feature', label: 'Feature', plural: 'Features', icon: 'feature', blurb: 'Something an app should be able to do.' },
   { value: 'idea', label: 'Idea', plural: 'Ideas', icon: 'idea', blurb: 'A thought worth discussing, big or small.' },
-  { value: 'feedback', label: 'Site feedback', plural: 'Site feedback', icon: 'feedback', blurb: 'Something about FormRanker itself.' },
+  { value: 'feedback', label: 'Site feedback', plural: 'Site feedback', icon: 'feedback', blurb: 'Something about FormBench itself.' },
 ];
 
 export function kindMeta(kind: string): KindMeta {

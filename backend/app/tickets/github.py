@@ -13,7 +13,7 @@ import jwt
 from app.core import config, lifecycle
 from app.version import VERSION
 
-log = logging.getLogger("formranker.tickets.github")
+log = logging.getLogger("formbench.tickets.github")
 
 API_VERSION = "2022-11-28"
 NOT_CONNECTED = "GitHub is not connected"
@@ -124,7 +124,7 @@ def _message(resp: httpx.Response) -> str:
 
 
 def _send(method: str, url: str, token: str | None, **kwargs: Any) -> httpx.Response:
-    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": API_VERSION, "User-Agent": f"FormRanker/{VERSION}"}
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": API_VERSION, "User-Agent": f"FormBench/{VERSION}"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
@@ -182,7 +182,7 @@ def _installation(repo: str, fresh: bool) -> int:
         return cached[0]
     resp = _send("GET", f"{config.GITHUB_API}/repos/{repo}/installation", app_jwt())
     if resp.status_code == 404:
-        raise GitHubError(f"The FormRanker GitHub App is not installed on {repo}", 404)
+        raise GitHubError(f"The FormBench GitHub App is not installed on {repo}", 404)
     data = _result(resp, f"installation lookup for {repo}")
     if not isinstance(data, dict) or not isinstance(data.get("id"), int):
         raise GitHubError("GitHub did not name an installation", 502)
@@ -279,7 +279,7 @@ def catalogue() -> Any:
     if not url:
         raise GitHubError("No catalogue URL is configured", 0)
     try:
-        resp = _http().get(url, headers={"Accept": "application/json", "User-Agent": f"FormRanker/{VERSION}"}, follow_redirects=True, timeout=10.0)
+        resp = _http().get(url, headers={"Accept": "application/json", "User-Agent": f"FormBench/{VERSION}"}, follow_redirects=True, timeout=10.0)
     except httpx.TimeoutException:
         raise GitHubError("The catalogue did not answer in time", 504) from None
     except httpx.HTTPError as exc:

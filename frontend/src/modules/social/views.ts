@@ -307,7 +307,7 @@ registerView({
       show(body, true);
       show(missing, false);
       eyebrow.replaceChildren(...[p.official ? h('span', { class: 'pill so-official' }, icon('verified', 's'), 'Official') : null,
-        p.product ? productChip(productSync(p.product) ?? { id: p.product, name: p.product }) : h('span', { class: 'chip', text: p.site ? (p.site === 'formranker' ? 'FormRanker' : 'formai.dev') : 'Form family' }),
+        p.product ? productChip(productSync(p.product) ?? { id: p.product, name: p.product }) : h('span', { class: 'chip', text: p.site ? (p.site === 'formbench' ? 'FormBench' : 'formai.dev') : 'Form family' }),
         h('span', { class: 'pill', text: KIND_LABEL[p.kind] })].filter((n): n is HTMLElement => n !== null));
       setText(title, p.question);
       if (fresh) desc.replaceChildren(...(p.description ? [markdown(p.description)] : []));
@@ -325,7 +325,7 @@ registerView({
       const el = document.getElementById('fr-title');
       if (currentView()?.id === 'poll' && el) {
         setText(el, p.question);
-        document.title = `${p.question} · FormRanker`;
+        document.title = `${p.question} · FormBench`;
       }
     };
     const load = async (fresh: boolean) => {
@@ -430,7 +430,7 @@ registerView({
       newRow();
       rows[rows.length - 1].input.focus();
     });
-    const scopeSel = select([{ value: 'family', label: 'The whole Form family' }, { value: 'product', label: 'One app' }, { value: 'formranker', label: 'This site, FormRanker' }, { value: 'formai.dev', label: 'formai.dev' }], 'family');
+    const scopeSel = select([{ value: 'family', label: 'The whole Form family' }, { value: 'product', label: 'One app' }, { value: 'formbench', label: 'This site, FormBench' }, { value: 'formai.dev', label: 'formai.dev' }], 'family');
     const prod = productSelect('');
     const prodField = field('App', prod);
     show(prodField, false);
@@ -468,7 +468,7 @@ registerView({
       const params: Record<string, unknown> = {
         question: question.value, kind, options: rows.map((r) => r.input.value).filter((v) => v.trim()),
         description: description.value || undefined, closes_at: closes, results_visibility: vis.value,
-        product: s === 'product' ? prod.value || undefined : undefined, site: s === 'formranker' || s === 'formai.dev' ? s : undefined,
+        product: s === 'product' ? prod.value || undefined : undefined, site: s === 'formbench' || s === 'formai.dev' ? s : undefined,
         max_choices: kind === 'multiple' && maxInput.value ? Number(maxInput.value) : undefined, official: official.input.checked || undefined,
       };
       submit.disabled = true;
