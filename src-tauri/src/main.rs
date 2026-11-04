@@ -20,12 +20,12 @@ fn free_port() -> Result<u16, String> {
 }
 
 fn engine_program() -> Result<PathBuf, String> {
-    if let Some(path) = std::env::var_os("FORMRANKER_ENGINE") {
+    if let Some(path) = std::env::var_os("FORMBENCH_ENGINE") {
         return Ok(PathBuf::from(path));
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let dir = exe.parent().ok_or("the app's folder could not be found")?;
-    let name = if cfg!(windows) { "formranker-engine.exe" } else { "formranker-engine" };
+    let name = if cfg!(windows) { "formbench-engine.exe" } else { "formbench-engine" };
     let path = dir.join(name);
     if path.is_file() {
         Ok(path)
@@ -135,7 +135,7 @@ fn boot(app: AppHandle) {
                 (_, None) => {}
             }
         }
-        Err(e) => say(&app, &format!("FormRanker could not start: {e}"), true),
+        Err(e) => say(&app, &format!("FormBench could not start: {e}"), true),
     }
 }
 
@@ -163,12 +163,12 @@ fn serve_mcp() -> ! {
         Ok(program) => match Command::new(program).arg("mcp").stdin(Stdio::inherit()).stdout(Stdio::inherit()).stderr(Stdio::inherit()).status() {
             Ok(status) => status.code().unwrap_or(1),
             Err(e) => {
-                eprintln!("formranker: the engine did not start: {e}");
+                eprintln!("formbench: the engine did not start: {e}");
                 1
             }
         },
         Err(e) => {
-            eprintln!("formranker: {e}");
+            eprintln!("formbench: {e}");
             1
         }
     };
@@ -194,7 +194,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("FormRanker could not open its window");
+        .expect("FormBench could not open its window");
     app.run(|handle, event| {
         if let RunEvent::Exit = event {
             stop(handle);

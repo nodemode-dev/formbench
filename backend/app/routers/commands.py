@@ -10,7 +10,7 @@ from app.engine import identity
 from app.engine.commands import REGISTRY, CommandError, Identity, catalogue, dispatch
 
 router = APIRouter(prefix="/api", tags=["commands"])
-log = logging.getLogger("formranker.commands")
+log = logging.getLogger("formbench.commands")
 
 
 def _cross_site(request: Request, ident: Identity) -> bool:

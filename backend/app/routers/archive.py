@@ -13,7 +13,7 @@ CSP = "sandbox allow-scripts allow-popups"
 @router.get("/v3.1/{product}", response_class=HTMLResponse)
 def archive_page(product: str, request: Request) -> HTMLResponse:
     if not config.OPEN_READ and identity.resolve(request, "window").account_id is None:
-        raise HTTPException(401, "Sign in to see FormRanker")
+        raise HTTPException(401, "Sign in to see FormBench")
     try:
         html = tracker.load().page(product)
     except FileNotFoundError:

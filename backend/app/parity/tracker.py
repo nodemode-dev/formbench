@@ -12,7 +12,7 @@ LEGACY_TO_ID = {
     "vfx": "formvfx", "encoder": "formencoder", "surface": "formsurface", "cut": "formcut", "wav": "formwav", "md": "formmd",
     "dam": "formdam", "deck": "formslide", "hub": "formhub", "ref": "formref", "sculptor": "formsculpt", "web": "formweb",
     "format": "format", "mcp": "formmcp", "skills": "formskills", "txt": "formtxt", "cel": "formcel",
-    "compiler": "formcompiler", "ranker": "formranker", "tray": "formtray",
+    "compiler": "formcompiler", "ranker": "formbench", "tray": "formtray",
 }
 ID_TO_LEGACY = {v: k for k, v in LEGACY_TO_ID.items()}
 GROUP_IDS = {"Adobe alts": "adobe", "Other alts": "other", "Family tools": "tools", "Active development": "active"}

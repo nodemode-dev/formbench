@@ -33,7 +33,7 @@ class PasskeyError(Exception):
 
 
 def user_handle(handle: str) -> bytes:
-    return hmac.new(config.secret_key().encode("utf-8"), f"formranker-webauthn-user:{handle}".encode("utf-8"), hashlib.sha256).digest()
+    return hmac.new(config.secret_key().encode("utf-8"), f"formbench-webauthn-user:{handle}".encode("utf-8"), hashlib.sha256).digest()
 
 
 def _store(db: Session, purpose: str, challenge: bytes, account_id: int | None = None, data: dict | None = None) -> None:
@@ -126,7 +126,7 @@ def verify_login(db: Session, credential: Any, challenge: AuthChallenge) -> Pass
         raise PasskeyError("The passkey response could not be read. Try again.") from exc
     item = db.scalars(select(Passkey).where(Passkey.credential_id == credential_id)).one_or_none()
     if item is None:
-        raise PasskeyError("This passkey is not registered with FormRanker. Create an account or sign in another way.", 401)
+        raise PasskeyError("This passkey is not registered with FormBench. Create an account or sign in another way.", 401)
     try:
         verified = verify_authentication_response(credential=credential, expected_challenge=base64url_to_bytes(challenge.challenge),
                                                   expected_rp_id=config.WEBAUTHN_RP_ID, expected_origin=config.WEBAUTHN_ORIGINS,

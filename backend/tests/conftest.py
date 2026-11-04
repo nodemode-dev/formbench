@@ -16,7 +16,7 @@ import pytest
 BACKEND = Path(__file__).resolve().parents[1]
 REPO = BACKEND.parent
 
-APP_ID = "formranker"
+APP_ID = "formbench"
 APP_MODULE = "app.main:app"
 ENV_PREFIX = "FR"
 DATA_ENV = "FR_DATA_DIR"
@@ -42,7 +42,7 @@ VERSION_SITES = [
     ("src-tauri/tauri.conf.json", r'^  "version": "([^"]+)"'),
 ]
 STRIP_EXEMPT = []
-INDEX_HTML = "<!doctype html><title>FormRanker</title><!--fr:meta--><p>test window</p>"
+INDEX_HTML = "<!doctype html><title>FormBench</title><!--fr:meta--><p>test window</p>"
 
 _SANDBOX = Path(tempfile.mkdtemp(prefix=f"{APP_ID}-tests-"))
 for _name in ("data", "home", "static"):

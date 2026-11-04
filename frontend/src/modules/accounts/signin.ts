@@ -21,7 +21,7 @@ const ERRORS: Record<string, string> = {
   server: 'Something went wrong while signing you in. Try again.',
 };
 
-const FALLBACK: PublicConfig = { name: 'FormRanker', version: '', env: '', public_url: '', sign_in: { github: false, passkeys: true, dev: false }, tickets: { github_app: false, token: false }, settings: {} };
+const FALLBACK: PublicConfig = { name: 'FormBench', version: '', env: '', public_url: '', sign_in: { github: false, passkeys: true, dev: false }, tickets: { github_app: false, token: false }, settings: {} };
 
 interface Panel {
   el: HTMLElement;
@@ -40,7 +40,7 @@ function wide(tag: 'a' | 'button', label: string, iconName: string, primary: boo
 
 function buildPanel(cfg: PublicConfig, done: (m: Me) => void): Panel {
   let next = '/';
-  const reason = h('p', { class: 'ac-lede', text: 'Reading FormRanker is open to everyone. Sign in to test apps, report bugs, vote and comment.' });
+  const reason = h('p', { class: 'ac-lede', text: 'Reading FormBench is open to everyone. Sign in to test apps, report bugs, vote and comment.' });
   const alert = h('p', { class: 'ac-alert', role: 'alert', hidden: true });
   const githubLinks: HTMLAnchorElement[] = [];
   const githubBlock = (note: string) => {
@@ -178,7 +178,7 @@ function buildPanel(cfg: PublicConfig, done: (m: Me) => void): Panel {
     show(loginForm, v === 'in');
     show(passkeyBtn, v === 'in');
     show(createBtn, v === 'join');
-    setText(reason, v === 'join' ? "Join FormRanker. It's free, and you can start testing in a minute." : 'Welcome back. Sign in with your handle or email and password.');
+    setText(reason, v === 'join' ? "Join FormBench. It's free, and you can start testing in a minute." : 'Welcome back. Sign in with your handle or email and password.');
   }
   setMode('join');
 
@@ -258,11 +258,11 @@ registerView({
     const signedIn = h('div', { class: 'card ac-signin-card', hidden: true }, h('p', null, 'You are signed in as ', who, '.'), h('div', { class: 'actions' }, cont, h('a', { class: 'btn btn-ghost', href: '/settings', text: 'Settings' })));
     const stage = h('div', { class: 'reserve ac-signin-stage', style: '--reserve: 26rem' }, slot, signedIn);
     root.appendChild(h('div', { class: 'page ac-signin-page' },
-      h('div', { class: 'page-head' }, h('h2', { class: 'page-title', id: 'ac-heading', text: ctx.query.get('mode') === 'in' ? 'Sign in' : 'Join FormRanker' }), h('p', { class: 'lede', text: 'Test the Form apps, report what you find and help rank them.' })), stage));
+      h('div', { class: 'page-head' }, h('h2', { class: 'page-title', id: 'ac-heading', text: ctx.query.get('mode') === 'in' ? 'Sign in' : 'Join FormBench' }), h('p', { class: 'lede', text: 'Test the Form apps, report what you find and help rank them.' })), stage));
     const refresh = () => {
       if (!panel) return;
       const m = me();
-      setText(document.getElementById('ac-heading'), new URLSearchParams(location.search).get('mode') === 'in' ? 'Sign in' : 'Join FormRanker');
+      setText(document.getElementById('ac-heading'), new URLSearchParams(location.search).get('mode') === 'in' ? 'Sign in' : 'Join FormBench');
       setText(who,m ? `${m.display_name || m.handle} (@${m.handle})` : '');
       setAttr(cont, 'href', next);
       panel.setNext(next);

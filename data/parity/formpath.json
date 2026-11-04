@@ -6249,7 +6249,7 @@
     {
       "date_read": "commit 2a8ff84, 23 October 2026; read 23 October 2026",
       "kind": "code",
-      "note": "Read from a local clone of the repository, whose remote is on GitHub under nodemode-ai (repository and scripts renamed in 0.47.0); no public link was checked, so none is given. 0.52.0 at 2a8ff84, with no tagged release. Every FormPath row was re-traced in code against the 0.23.0 grades, diffing from 1aa6753, the 0.23.0 release commit in this history; the 803e327 hash edition 2 cited is not in it. docs/PARITY.md is quoted at 2a8ff84. Edition 2 graded 0.23.0; v1 graded 0.16.1 at e37525b.",
+      "note": "Read from a local clone of the repository, whose remote is on GitHub under nodemode-dev (repository and scripts renamed in 0.47.0); no public link was checked, so none is given. 0.52.0 at 2a8ff84, with no tagged release. Every FormPath row was re-traced in code against the 0.23.0 grades, diffing from 1aa6753, the 0.23.0 release commit in this history; the 803e327 hash edition 2 cited is not in it. docs/PARITY.md is quoted at 2a8ff84. Edition 2 graded 0.23.0; v1 graded 0.16.1 at e37525b.",
       "publisher": "nodemode-ai",
       "tag": "TREE_F",
       "title": "FormPath source tree, 0.52.0",

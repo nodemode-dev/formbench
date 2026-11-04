@@ -16,7 +16,7 @@ from app.engine.identity import CLIENT_HEADER
 from app.models.account import Account, Passkey, Session
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
-log = logging.getLogger("formranker.auth")
+log = logging.getLogger("formbench.auth")
 
 STATE_COOKIE = "fr_oauth"
 STATE_PATH = "/api/auth/github"
@@ -46,7 +46,7 @@ def _signin_url(code: str, target: str) -> str:
 
 def _refused(request: Request) -> JSONResponse | None:
     if not request.headers.get(CLIENT_HEADER):
-        return _fail("This request must come from the FormRanker window.", 403)
+        return _fail("This request must come from the FormBench window.", 403)
     origin = request.headers.get("origin")
     if origin is None or origin.split("://", 1)[-1].rstrip("/") == request.headers.get("host", ""):
         return None

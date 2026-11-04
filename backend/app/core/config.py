@@ -5,7 +5,7 @@ from pathlib import Path
 
 from app.version import VERSION
 
-APP_NAME = "FormRanker"
+APP_NAME = "FormBench"
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
 
@@ -37,7 +37,7 @@ REPO_DATA_DIR = Path(_env("FR_REPO_DATA_DIR", str(REPO_DIR / "data"))).resolve()
 UPLOAD_DIR = DATA_DIR / "uploads"
 LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v5.16.html"
 
-DATABASE_URL = _env("FR_DATABASE_URL", f"sqlite:///{DATA_DIR / 'formranker.db'}")
+DATABASE_URL = _env("FR_DATABASE_URL", f"sqlite:///{DATA_DIR / 'formbench.db'}")
 BASE_PATH = "/" + _env("FR_BASE_PATH", "/ranker").strip("/") if _env("FR_BASE_PATH", "/ranker").strip("/") else ""
 PUBLIC_URL = _env("FR_PUBLIC_URL", f"http://127.0.0.1:{FRONTEND_PORT}{BASE_PATH}").rstrip("/")
 STRICT_IMPORTS = _flag("FR_STRICT_IMPORTS", PRODUCTION)

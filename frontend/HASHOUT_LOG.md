@@ -1,4 +1,4 @@
-# HASHOUT_LOG · frontend · FormRanker
+# HASHOUT_LOG · frontend · FormBench
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
@@ -19,7 +19,7 @@ Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desk
 
 ## Family tools · _v0.9.0 (src/engine/types.ts RankerGroup, src/modules/parity/data.ts pendingLabel)
 
-The registry from tracker v5.16 has a fourth group, `tools` (Family tools: FormCompiler, FormRanker, FormTray, formMCP, formskills). A family tool with no comparison reads "Not compared for parity", as in the tracker, instead of "Built, comparison pending".
+The registry from tracker v5.16 has a fourth group, `tools` (Family tools: FormCompiler, FormBench, FormTray, formMCP, formskills). A family tool with no comparison reads "Not compared for parity", as in the tracker, instead of "Built, comparison pending".
 
 ## The header fits an admin's nav · _v0.8.0 (src/styles/fr-shell.css .nav-item, .search, the two compact-header media queries)
 
@@ -31,7 +31,7 @@ When `/api/config` says `local`, the account menu hides Sign out and the separat
 
 ## The desktop build of the window · _v0.7.0 (vite.config.ts base and outDir)
 
-`FR_WINDOW_BASE` sets Vite's `base` and `FR_WINDOW_OUT` its `outDir`; both default to the web build's `/ranker/` and `dist`. `build_app` builds with `/` into `dist-desktop`, which the desktop app carries as its `window/` resource and its engine serves at the root of a loopback port. Everything that builds URLs already goes through `import.meta.env.BASE_URL` (`src/app/base.ts`, the event socket in `src/engine/client.ts`), so nothing else changes. The web build in `dist` is left alone, so `./formranker serve` keeps working under `/ranker`.
+`FR_WINDOW_BASE` sets Vite's `base` and `FR_WINDOW_OUT` its `outDir`; both default to the web build's `/ranker/` and `dist`. `build_app` builds with `/` into `dist-desktop`, which the desktop app carries as its `window/` resource and its engine serves at the root of a loopback port. Everything that builds URLs already goes through `import.meta.env.BASE_URL` (`src/app/base.ts`, the event socket in `src/engine/client.ts`), so nothing else changes. The web build in `dist` is left alone, so `./formbench serve` keeps working under `/ranker`.
 
 ---
 
@@ -68,7 +68,7 @@ frontend/
     │   └── types.ts            every DTO the engine returns
     ├── ui/
     │   ├── dom.ts              h(), keyed lists, patch helpers, delayed indicators
-    │   ├── icons.ts            family icons.json plus FormRanker icons, currentColor SVG
+    │   ├── icons.ts            family icons.json plus FormBench icons, currentColor SVG
     │   ├── overlay.ts          dialogs, popovers, toasts in the overlay roots
     │   ├── badges.ts           grade, observed and status pills, chips, avatars
     │   ├── fields.ts           form controls, product picker, segmented control
@@ -108,11 +108,11 @@ The navigation, top bar and slot boxes are static markup so the chrome paints co
 ## public/prepaint.js {#public-prepaint}
 
 ### public/prepaint.js · cached identity
-- refers-to: public/prepaint.js :: formranker-who
+- refers-to: public/prepaint.js :: formbench-who
 - kind: explainer
 - logged: v0.1.0 · 2026-10-12
 
-`formranker-who` holds `handle:role` from the last `account.me`. It only decides which chrome to paint first; the engine stays the authority, and `session.ts` corrects the attributes if the cookie expired.
+`formbench-who` holds `handle:role` from the last `account.me`. It only decides which chrome to paint first; the engine stays the authority, and `session.ts` corrects the attributes if the cookie expired.
 
 ## src/app/router.ts {#src-app-router}
 
@@ -128,7 +128,7 @@ Each view mounts once into its own section and is hidden, never destroyed, when 
 - kind: rationale
 - logged: v0.6.3 · 2026-10-23
 
-FormRanker is internal, so boot waits for `account.me` and `/api/config` before starting the router. A signed-out visitor is moved to `/signin?next=<where they were going>` with `replaceState` before any view mounts, so no view mounts empty and has to be rebuilt after sign-in; signing in then navigates to `next`, which mounts that view for the first time with the session in place. With `open_read` on, boot starts the router as before. `openSignIn` compares the path without the base path, so the dialog no longer opens over the `/signin` page when FormRanker is served under `/ranker`.
+FormBench is internal, so boot waits for `account.me` and `/api/config` before starting the router. A signed-out visitor is moved to `/signin?next=<where they were going>` with `replaceState` before any view mounts, so no view mounts empty and has to be rebuilt after sign-in; signing in then navigates to `next`, which mounts that view for the first time with the session in place. With `open_read` on, boot starts the router as before. `openSignIn` compares the path without the base path, so the dialog no longer opens over the `/signin` page when FormBench is served under `/ranker`.
 
 ## src/app/registry.ts {#src-app-registry}
 
@@ -151,15 +151,15 @@ The selector carries `.icon-btn` on purpose: `.icon-btn` sets `display: inline-g
 ## public/favicon.svg {#public-favicon}
 
 ### public/favicon.svg · the ranking mark as a podium of Form apps
-- refers-to: public/favicon.svg; ../assets/formranker_icon.png, formranker_icon_macos.png; ../assets/icon_src/
+- refers-to: public/favicon.svg; ../assets/formbench_icon.png, formbench_icon_macos.png; ../assets/icon_src/
 - kind: rationale
 - logged: v0.6.1 · 2026-10-20
 
-The three flat bars become a ranking in the redrawn Form family construction, at the owner's direction: three rounded capsule bars rising like a chart, with one family gradient (blue, violet, pink, amber) travelling diagonally across the group, bounded to the capsules so the whole spectrum runs from the left capsule to the right, the family's extruded edge, a faint, heavily blurred highlight on each and light numerals 1, 2 and 3, and real Form app icons standing on them: formvis first on the tallest centre bar, format second on the left and form.md third on the right, with a warm spotlight behind the winner. Earlier drafts (podium steps with faked top faces, flat glass steps, CSS 3D blocks, and capsules each with their own vertical spectrum and a hard highlight) were rejected as off in perspective, too flat, or too hard-edged; the capsules keep every edge round. All three icons go through one antialiased squircle mask so their edges match; form.md's edge pixels were cleared first, because its source carried a light fringe from the page it was cut from. Family tile with bloom, rim and drop shadow; the group is centred from a measured render. FormRanker has no desktop build, so the favicon is the only shipped icon; because the mark contains the other apps' raster icons it wraps a 192 px PNG of the render, and assets/ keeps 1024 px full-bleed and macOS (824 px tile, 100 px margin) PNGs for a future desktop build. The ranking order and the three source icons live in assets/icon_src/ranker.py (RANK) and assets/icon_src/sources/; formvis was upscaled 4x from the FormAI launcher's 256 px copy.
+The three flat bars become a ranking in the redrawn Form family construction, at the owner's direction: three rounded capsule bars rising like a chart, with one family gradient (blue, violet, pink, amber) travelling diagonally across the group, bounded to the capsules so the whole spectrum runs from the left capsule to the right, the family's extruded edge, a faint, heavily blurred highlight on each and light numerals 1, 2 and 3, and real Form app icons standing on them: formvis first on the tallest centre bar, format second on the left and form.md third on the right, with a warm spotlight behind the winner. Earlier drafts (podium steps with faked top faces, flat glass steps, CSS 3D blocks, and capsules each with their own vertical spectrum and a hard highlight) were rejected as off in perspective, too flat, or too hard-edged; the capsules keep every edge round. All three icons go through one antialiased squircle mask so their edges match; form.md's edge pixels were cleared first, because its source carried a light fringe from the page it was cut from. Family tile with bloom, rim and drop shadow; the group is centred from a measured render. FormBench has no desktop build, so the favicon is the only shipped icon; because the mark contains the other apps' raster icons it wraps a 192 px PNG of the render, and assets/ keeps 1024 px full-bleed and macOS (824 px tile, 100 px margin) PNGs for a future desktop build. The ranking order and the three source icons live in assets/icon_src/ranker.py (RANK) and assets/icon_src/sources/; formvis was upscaled 4x from the FormAI launcher's 256 px copy.
 
 ### package.json · markdown-it 15.0.3, zero npm audit findings
 - refers-to: package.json :: `dependencies.markdown-it`; package-lock.json (written by `npm install`, not by hand); src/ui/markdown.ts :: markdownHTML
 - kind: rationale + gotcha
 - logged: v0.9.3 · 2026-10-25
 
-Family rule from `FAMILY_DEV_PLAN.md` v0.4.x Phase 2b (formai_dev sidecar): every frontend installs with zero `npm audit` findings. The one finding here was markdown-it 15.0.2, in the shipped bundle through `src/ui/markdown.ts`, which parses inline HTML and multi-line link reference definitions in quadratic time; 15.0.3 fixes it (ledger FB-002). Vite 8.3.4 was already past the launch-editor advisories. Checked against the engine (`FR_LOCAL`) in Chromium 1440 by 900 at 4x CPU, 150 ms latency and about 1.6 Mbps, hard reload: `markdownHTML` renders a heading, emphasis, escaped inline HTML, a reference link with `nofollow`, a fenced block and a list as before, a 20000-tag input in 125 ms. Layout shift was 0 in three of four runs; the first run after `npm install` moved `footer.site-foot` once (0.0495), most likely the first load after Vite re-bundled the new dependency, and it did not repeat. Found while checking, not changed here (ledger FB-016): `/api/config` and the auth calls are root-relative (`/api/...`) while the web build lives under `/ranker/` and the dev proxy only forwards `/ranker/api`, so under `./formranker` web dev the config request answers 404 twice per load; the desktop build (`FR_WINDOW_BASE=/`) is not affected.
+Family rule from `FAMILY_DEV_PLAN.md` v0.4.x Phase 2b (formai_dev sidecar): every frontend installs with zero `npm audit` findings. The one finding here was markdown-it 15.0.2, in the shipped bundle through `src/ui/markdown.ts`, which parses inline HTML and multi-line link reference definitions in quadratic time; 15.0.3 fixes it (ledger FB-002). Vite 8.3.4 was already past the launch-editor advisories. Checked against the engine (`FR_LOCAL`) in Chromium 1440 by 900 at 4x CPU, 150 ms latency and about 1.6 Mbps, hard reload: `markdownHTML` renders a heading, emphasis, escaped inline HTML, a reference link with `nofollow`, a fenced block and a list as before, a 20000-tag input in 125 ms. Layout shift was 0 in three of four runs; the first run after `npm install` moved `footer.site-foot` once (0.0495), most likely the first load after Vite re-bundled the new dependency, and it did not repeat. Found while checking, not changed here (ledger FB-016): `/api/config` and the auth calls are root-relative (`/api/...`) while the web build lives under `/ranker/` and the dev proxy only forwards `/ranker/api`, so under `./formbench` web dev the config request answers 404 twice per load; the desktop build (`FR_WINDOW_BASE=/`) is not affected.

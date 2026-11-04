@@ -18,7 +18,7 @@ mimetypes.add_type("text/javascript", ".mjs")
 mimetypes.add_type("text/css", ".css")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-log = logging.getLogger("formranker")
+log = logging.getLogger("formbench")
 
 discovery.load_commands()
 ROUTER_MODULES = discovery.load_routers()

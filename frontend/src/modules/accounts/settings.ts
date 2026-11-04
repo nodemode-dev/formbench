@@ -113,7 +113,7 @@ function signInPanel(): HTMLElement {
           } }] });
         });
         remove.addEventListener('click', async () => {
-          if (!(await confirmDialog('Remove passkey?', `${name.textContent} will no longer sign in to FormRanker.`, 'Remove', true))) return;
+          if (!(await confirmDialog('Remove passkey?', `${name.textContent} will no longer sign in to FormBench.`, 'Remove', true))) return;
           try {
             await cmd('passkeys.remove', { id: p.id });
             await load();
@@ -175,12 +175,12 @@ function createTokenDialog(onCreated: () => void): void {
   const copy = h('button', { class: 'btn', type: 'button' }, icon('copy', 's'), 'Copy');
   const done = h('button', { class: 'btn btn-primary', type: 'button', text: 'Done' });
   const result = h('div', { class: 'form', hidden: true },
-    h('p', { class: 'ac-alert ac-alert-ok', text: 'Copy this token now. FormRanker shows it only once.' }),
+    h('p', { class: 'ac-alert ac-alert-ok', text: 'Copy this token now. FormBench shows it only once.' }),
     h('div', { class: 'ac-copy' }, value, copy),
     h('div', { class: 'ac-guide' },
       h('p', null, 'MCP endpoint: ', h('code', { class: 'ac-code', text: `${location.origin}/mcp` })),
       h('p', null, 'Send this header with every request: ', header),
-      h('p', { class: 'ac-note', text: 'Setup for Claude Code, Codex and Cursor lives in the formranker skill pack.' })),
+      h('p', { class: 'ac-note', text: 'Setup for Claude Code, Codex and Cursor lives in the formbench skill pack.' })),
     h('div', { class: 'actions ac-dialog-actions' }, done));
   const dlg = openDialog({ title: 'Create an access token', body: h('div', null, form, result) });
   cancel.addEventListener('click', () => dlg.close());
@@ -247,7 +247,7 @@ function tokensPanel(): HTMLElement {
   void load().catch(fault);
   return h('div', { class: 'ac-panel section' },
     h('div', { class: 'section-head' }, h('h3', { class: 'section-title', text: 'Access tokens' }), create),
-    h('p', { class: 'ac-note', text: 'Personal access tokens let coding agents such as Claude Code, Codex and Cursor act as you through FormRanker\'s MCP endpoint. Each token carries only the scopes you choose.' }),
+    h('p', { class: 'ac-note', text: 'Personal access tokens let coding agents such as Claude Code, Codex and Cursor act as you through FormBench\'s MCP endpoint. Each token carries only the scopes you choose.' }),
     h('div', { class: 'reserve', style: '--reserve: 4.5rem' }, list, empty));
 }
 

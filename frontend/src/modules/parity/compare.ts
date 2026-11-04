@@ -211,7 +211,7 @@ function mountCompare(root: HTMLElement): (ctx: RouteContext) => void {
     const against = c.baseline.name || baselineOf(c.product);
     setText(title, c.product.name);
     setText(document.getElementById('fr-title'), c.product.name);
-    document.title = `${c.product.name} · FormRanker`;
+    document.title = `${c.product.name} · FormBench`;
     setText(eyebrow, against ? `Comparison · vs ${against}` : 'Comparison');
     setText(scorePctEl, s ? `${scorePct(s)}%` : '');
     setText(scoreSub, s ? `official, ${pts(s.pts)} of ${s.n} rows` : '');

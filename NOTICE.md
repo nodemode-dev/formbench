@@ -1,13 +1,13 @@
 # NOTICE
 
-FormRanker
+FormBench
 Copyright 2026 NodeAgentc, Inc.
 
 Licensed under the Apache License, Version 2.0. See `LICENSE`.
 
 ## Dependencies
 
-FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and window, the parity grades in `data/`, the parity trackers v3.1 and v5.16 and FormPortal's product list in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
+FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window, the parity grades in `data/`, the parity trackers v3.1 and v5.16 and FormPortal's product list in `data/legacy/`, the icon set in `design/icons.json`, and the mark in `assets/` and `frontend/public/favicon.svg` (built from the Form apps' own icons by `assets/icon_src/`). Its dependencies, with the licences their package metadata declares:
 
 | Package | Licence | Used for |
 | --- | --- | --- |
@@ -28,16 +28,16 @@ FormRanker's own code, data and art are NodeAgentc, Inc.'s: the engine and windo
 | pytest 9.1.1 (with iniconfig, packaging, pluggy, pygments) | MIT (pytest, iniconfig, pluggy), Apache-2.0 OR BSD-2-Clause (packaging), BSD-2-Clause (pygments) | runs `backend/tests` in CI (`backend/requirements-test.txt`); development only, never installed in the app |
 | Playwright for Python 1.63.0 | Apache-2.0 | runs the window smoke in `frontend/tests/window` in CI; development only, never installed in the app |
 | Tauri 2 (`tauri`, `tauri-build`) and its Rust dependencies | MIT or Apache-2.0 | the desktop app's shell and window (`src-tauri/`) |
-| tauri-plugin-single-instance | MIT or Apache-2.0 | one FormRanker window per computer: opening it again focuses the open one |
+| tauri-plugin-single-instance | MIT or Apache-2.0 | one FormBench window per computer: opening it again focuses the open one |
 | Tauri CLI (`@tauri-apps/cli`, build only) | MIT or Apache-2.0 | bundling the desktop app and making its icons from `assets/`; not shipped |
-| PyInstaller (build only) | GPL-2.0-or-later with the PyInstaller bootloader exception | freezing the engine into one program for the desktop app; the exception allows the frozen engine to be distributed under FormRanker's own licence, and PyInstaller itself is not shipped |
+| PyInstaller (build only) | GPL-2.0-or-later with the PyInstaller bootloader exception | freezing the engine into one program for the desktop app; the exception allows the frozen engine to be distributed under FormBench's own licence, and PyInstaller itself is not shipped |
 
 The fonts are shipped unmodified under their own names, with their licence texts. Every new dependency, font or data file gets a row here before it is used.
 
 ## Trademarks
 
-FormRanker grades the Form apps against other products and names them in its data. Adobe, Acrobat, After Effects, Audition, Bridge, Creative Cloud, Illustrator, InDesign, Lightroom, Media Encoder, Photoshop, Substance 3D Painter, Adobe Express and Adobe Podcast are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Apple, Photos, Compressor, Keynote, Numbers and Xcode are trademarks of Apple Inc. PowerPoint, Word and Excel are trademarks of the Microsoft group of companies. Google Slides, Google Docs and Google Sheets are trademarks of Google LLC. Docker is a trademark of Docker, Inc. IBM is a trademark of International Business Machines Corporation. LibreOffice is a trademark of The Document Foundation.
+FormBench grades the Form apps against other products and names them in its data. Adobe, Acrobat, After Effects, Audition, Bridge, Creative Cloud, Illustrator, InDesign, Lightroom, Media Encoder, Photoshop, Substance 3D Painter, Adobe Express and Adobe Podcast are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Apple, Photos, Compressor, Keynote, Numbers and Xcode are trademarks of Apple Inc. PowerPoint, Word and Excel are trademarks of the Microsoft group of companies. Google Slides, Google Docs and Google Sheets are trademarks of Google LLC. Docker is a trademark of Docker, Inc. IBM is a trademark of International Business Machines Corporation. LibreOffice is a trademark of The Document Foundation.
 
 The other products named in the grades are trademarks of their owners: ACE Studio, ACE-Step, Ableton Live, Affinity, anthropics/skills and Claude Marketplace (Anthropic), ArmorPaint, Composio, ContextForge, LibreChat, MetaMCP, SkillsMP, skills.sh, TypingMind, Audacity, Autodesk Access, Autograph, BeeRef, Blender, Canva, CapCut, claude.ai, Concat, darktable, DeckCraft, Descript, DesignCraft, EffectCraft, ElevenLabs, FL Studio, Flame, Forgejo, Framer, Fusion, GIMP, Gitea, GitHub, GitLab, HandBrake, Immich, Inkscape, JetBrains Toolbox, Krita, LightCraft, Milanote, Nomad Sculpt, Notion, Nuke, PdfCraft, PhotoCraft, Photon, Pro Tools, PureRef, RX, salt.md, Setapp, Shutter Encoder, SoundCraft, Suno, UltraMock, vectorcraft, Webflow and ZBrush.
 
-The names are used only to say what each grade compares against. FormRanker is internal and shows its grades only to signed-in accounts. *FormRanker is not affiliated with or endorsed by any of these owners.*
+The names are used only to say what each grade compares against. FormBench is internal and shows its grades only to signed-in accounts. *FormBench is not affiliated with or endorsed by any of these owners.*

@@ -7,7 +7,7 @@ import { gradePill } from '../ui/badges';
 import { has, render } from './registry';
 import { navigate, onRoute } from './router';
 
-const THEME_KEY = 'formranker-theme';
+const THEME_KEY = 'formbench-theme';
 
 function setupTheme(): void {
   const btn = document.getElementById('fr-theme');

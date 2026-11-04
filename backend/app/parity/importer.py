@@ -14,14 +14,14 @@ ADDITIONS = {
     "formref": {"name": "FormRef", "alt_of": "PureRef", "kind": "reference", "summary": "Reference boards for artists: collect, arrange and view images."},
     "formsculpt": {"name": "FormSculpt", "alt_of": "ZBrush", "kind": "sculpt", "summary": "Digital sculpting and 3D modelling."},
     "format": {"name": "Format", "alt_of": "", "kind": "format", "summary": "The shared file formats behind the Form apps."},
-    "formranker": {"name": "FormRanker", "alt_of": "", "kind": "ranker", "summary": "Open parity tracking for the Form apps, graded by testers."},
+    "formbench": {"name": "FormBench", "alt_of": "", "kind": "ranker", "summary": "Open parity tracking for the Form apps, graded by testers."},
 }
 FAMILY = {
     "formmcp": {"name": "formMCP", "alt_of": "", "kind": "connect", "summary": "One MCP connection from Claude Code, Codex and Cursor to every Form app.",
-                "identifier": "ai.nodemode.formmcp", "repository": "https://github.com/nodemode-ai/formMCP"},
+                "identifier": "ai.nodemode.formmcp", "repository": "https://github.com/nodemode-dev/formMCP"},
     "formskills": {"name": "formskills", "alt_of": "", "kind": "skill", "group": "next", "status": "in-development", "licence": "Apache-2.0",
                    "summary": "The Form apps' released skills: read them, download them, keep your own edits.",
-                   "identifier": "ai.nodemode.formskills", "repository": "https://github.com/nodemode-ai/formskills"},
+                   "identifier": "ai.nodemode.formskills", "repository": "https://github.com/nodemode-dev/formskills"},
 }
 RENAMED = {"formskill": "formskills"}
 GROUP_TITLES = {"adobe": "Adobe alts", "other": "Other alts", "tools": "Family tools", "active": "Active development"}
@@ -115,7 +115,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "commits": None, "commits_counted_at": None, "registry_note": "",
         }
     for pid, p in ADDITIONS.items():
-        if pid in products or pid == "formranker":
+        if pid in products or pid == "formbench":
             continue
         sort += 10
         products[pid] = {
@@ -124,7 +124,7 @@ def build_registry(t: tracker.Tracker) -> dict[str, Any]:
             "hue": None, "sort": sort, "legacy_id": None, "release_version": None, "release_date": None, "release_url": None,
             "commits": None, "commits_counted_at": None, "registry_note": "",
         }
-    return {"format": "formranker-registry", "format_version": 1, "revision": t.revision,
+    return {"format": "formbench-registry", "format_version": 1, "revision": t.revision,
             "groups": [{"id": g, "label": GROUP_TITLES[g]} for g in tracker.GROUP_ORDER],
             "products": sorted(products.values(), key=lambda p: p["sort"])}
 

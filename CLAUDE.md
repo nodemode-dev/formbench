@@ -1,13 +1,13 @@
-# FormRanker
+# FormBench
 
-Rules for agents working in this repository. The seams and laws are in `.docs/wiki/Contracts.md`; planning documents (DEV_PLAN, BUILD_NOTES, TEST_PLAN) ship in the planning sidecar zip, not in this tree. The GitHub workflow only runs checks; releases are built by formcompiler (`nodemode-ai/formcompiler`, `apps/formranker.json`) with `./build_app` and `build_app.bat`.
+Rules for agents working in this repository. The seams and laws are in `.docs/wiki/Contracts.md`; planning documents (DEV_PLAN, BUILD_NOTES, TEST_PLAN) ship in the planning sidecar zip, not in this tree. The GitHub workflow only runs checks; releases are built by formcompiler (`nodemode-dev/formcompiler`, `apps/formbench.json`) with `./build_app` and `build_app.bat`.
 
-## What FormRanker is
+## What FormBench is
 
 - A single-user desktop app (Tauri 2 shell in `src-tauri/`, the Python engine frozen by PyInstaller as its sidecar): parity, testing and feedback for the Form family, kept on this computer. There is no sign-in in the app: the engine signs its local owner in (`backend/app/auth/local.py`, `FR_LOCAL`). A production web deployment (`FR_ENV=production`) keeps sign-in.
 - Nothing listens beyond 127.0.0.1. The desktop engine refuses any other host; keep it that way.
-- The parity data is the Parity Tracker's: `./formranker import` reads a tracker, `./formranker tracker` writes it back (`.docs/wiki/Parity-Data.md`). `parity.verify_import` must report 0 mismatches after any change to the importer, and an unchanged database must export the shipped tracker byte for byte.
-- Agents use FormRanker through its MCP server over stdio: `./formranker mcp` in a checkout (`.mcp.json`), `formranker mcp` on the installed app. formMCP reaches it the same way.
+- The parity data is the Parity Tracker's: `./formbench import` reads a tracker, `./formbench tracker` writes it back (`.docs/wiki/Parity-Data.md`). `parity.verify_import` must report 0 mismatches after any change to the importer, and an unchanged database must export the shipped tracker byte for byte.
+- Agents use FormBench through its MCP server over stdio: `./formbench mcp` in a checkout (`.mcp.json`), `formbench mcp` on the installed app. formMCP reaches it the same way.
 
 ## Building
 

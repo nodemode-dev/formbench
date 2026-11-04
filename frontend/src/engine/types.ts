@@ -5,7 +5,7 @@ export type Observed = 'works' | 'partial' | 'broken' | 'missing' | 'skip';
 export type ReportKind = 'bug' | 'feature' | 'feedback' | 'idea';
 export type ReportStatus = 'open' | 'triaged' | 'verified' | 'in_progress' | 'fixed' | 'verified_fixed' | 'roadmap' | 'wont_fix' | 'duplicate' | 'closed';
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
-export type Site = 'formranker' | 'formai.dev';
+export type Site = 'formbench' |'formai.dev';
 export type RankerGroup = 'adobe' | 'other' | 'tools' | 'active';
 
 export interface Page<T> {

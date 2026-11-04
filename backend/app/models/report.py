@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.db import Base, now
 
 KINDS = ("bug", "feature", "feedback", "idea")
-SITES = ("formranker", "formai.dev")
+SITES = ("formbench","formai.dev")
 SEVERITIES = ("low", "medium", "high", "critical")
 STATUSES = ("open", "triaged", "verified", "in_progress", "fixed", "verified_fixed", "roadmap", "wont_fix", "duplicate", "closed")
 

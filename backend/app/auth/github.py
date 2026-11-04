@@ -13,7 +13,7 @@ from app.models.account import Account
 
 SCOPE = "read:user user:email"
 TIMEOUT = httpx.Timeout(10.0, connect=5.0)
-API_HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "FormRanker", "X-GitHub-Api-Version": "2022-11-28"}
+API_HEADERS = {"Accept": "application/vnd.github+json", "User-Agent": "FormBench", "X-GitHub-Api-Version": "2022-11-28"}
 LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 
 
@@ -57,7 +57,7 @@ def exchange(code: str) -> str:
     try:
         with httpx.Client(timeout=TIMEOUT) as client:
             response = client.post(f"{config.GITHUB_WEB}/login/oauth/access_token", data=data,
-                                   headers={"Accept": "application/json", "User-Agent": "FormRanker"})
+                                   headers={"Accept": "application/json", "User-Agent": "FormBench"})
     except httpx.HTTPError as exc:
         raise GitHubError(f"token exchange failed: {type(exc).__name__}") from exc
     body = _json(response, "token exchange")

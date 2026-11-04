@@ -61,7 +61,7 @@ function rootFor(view: View): HTMLElement {
 
 function setTitle(text: string): void {
   setText(document.getElementById('fr-title'), text);
-  const full = text ? `${text} · FormRanker` : 'FormRanker';
+  const full = text ? `${text} · FormBench` : 'FormBench';
   if (document.title !== full) document.title = full;
 }
 
@@ -75,7 +75,7 @@ function showNotFound(path: string): void {
   if (!notFound) {
     notFound = h('section', { class: 'view', 'data-view': 'not-found' },
       h('div', { class: 'page' }, h('h2', { class: 'page-title', text: 'Nothing lives here' }),
-        h('p', { class: 'lede', text: 'That address does not match a page in FormRanker.' }),
+        h('p', { class: 'lede', text: 'That address does not match a page in FormBench.' }),
         h('a', { class: 'btn', href: '/', text: 'Go to the overview' })));
     stage.appendChild(notFound);
   }

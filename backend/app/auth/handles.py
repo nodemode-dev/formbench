@@ -9,7 +9,7 @@ from app.models.account import Account
 MIN_LEN = 3
 MAX_LEN = 32
 RESERVED = frozenset({
-    "admin", "administrator", "anonymous", "api", "auth", "embed", "formai", "formranker", "help", "login", "logout", "me",
+    "admin", "administrator", "anonymous", "api", "auth", "embed", "formai", "formbench", "help", "login", "logout", "me",
     "mcp", "moderator", "maintainer", "mod", "nobody", "nodemode", "nodemode-ai", "null", "official", "owner", "root",
     "security", "settings", "signin", "signout", "signup", "staff", "support", "system", "undefined", "visitor",
 })

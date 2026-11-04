@@ -7,13 +7,13 @@ version() {
 }
 
 usage() {
-  printf 'formranker %s · parity, testing and feedback for the Form app family\n' "$(version)"
+  printf 'formbench %s · parity, testing and feedback for the Form app family\n' "$(version)"
   cat << 'EOF'
 
-usage: ./formranker [command] [options]
+usage: ./formbench [command] [options]
 
   (none) | boot       boot the engine (127.0.0.1:8280) and the window (127.0.0.1:5280) together
-  install             install the engine and the window (same as ./formranker_oc_install)
+  install             install the engine and the window (same as ./formbench_oc_install)
   backend             boot the engine only
   frontend            boot the window only
   build               production build of the window into frontend/dist
@@ -21,10 +21,10 @@ usage: ./formranker [command] [options]
   desktop             run the desktop app from source (freezes the engine first)
   desktop build       build the desktop app (same as ./build_app): deb and AppImage on Linux, app and dmg on macOS
   serve               serve the built window from the engine on 127.0.0.1:8280
-  cli <command> ...   run any engine command from the terminal (./formranker cli list)
+  cli <command> ...   run any engine command from the terminal (./formbench cli list)
   import [file=PATH]  import a parity tracker (default the shipped v5.16) and write data/registry.json and data/parity/*.json
-  tracker [out=PATH]  write the parity tracker HTML from FormRanker's grades (template: the shipped tracker, or file=PATH)
-  mcp                 FormRanker as an MCP server over stdio, for Claude Code, Codex and Cursor
+  tracker [out=PATH]  write the parity tracker HTML from FormBench's grades (template: the shipped tracker, or file=PATH)
+  mcp                 FormBench as an MCP server over stdio, for Claude Code, Codex and Cursor
   agents [sync]       regenerate the agent tool reference and the .agents/skills mirror
   migrate             bring the database schema up to date
   doctor              check the toolchain, installs and ports
@@ -34,7 +34,7 @@ EOF
 }
 
 need_backend() {
-  [ -x backend/venv/bin/python ] || { printf '[formranker] run ./formranker install first\n' >&2; exit 1; }
+  [ -x backend/venv/bin/python ] || { printf '[formbench] run ./formbench install first\n' >&2; exit 1; }
 }
 
 cmd="${1:-boot}"
@@ -48,22 +48,22 @@ case "$cmd" in
     pids+=($!)
     trap 'kill "${pids[@]}" 2>/dev/null' EXIT
     wait ;;
-  install) exec ./formranker_oc_install "$@" ;;
+  install) exec ./formbench_oc_install "$@" ;;
   backend) cd backend && exec ./boot_backend "$@" ;;
   frontend) cd frontend && exec ./boot_frontend "$@" ;;
   build) cd frontend && exec npm run build "$@" ;;
   install-desktop)
     need_backend
-    command -v cargo >/dev/null || { printf '[formranker] Rust is required: https://rustup.rs\n' >&2; exit 1; }
+    command -v cargo >/dev/null || { printf '[formbench] Rust is required: https://rustup.rs\n' >&2; exit 1; }
     exec backend/venv/bin/python -m pip install -r backend/requirements_desktop.txt ;;
   desktop)
     if [ "${1:-}" = "build" ]; then shift; exec ./build_app "$@"; fi
     triple="$(rustc -vV | sed -n 's/^host: //p')"
-    [ -f "src-tauri/binaries/formranker-engine-$triple" ] && [ -f frontend/dist-desktop/index.html ] || { printf '[formranker] run ./formranker desktop build once first\n' >&2; exit 1; }
+    [ -f "src-tauri/binaries/formbench-engine-$triple" ] && [ -f frontend/dist-desktop/index.html ] || { printf '[formbench] run ./formbench desktop build once first\n' >&2; exit 1; }
     cd src-tauri && exec npx --yes @tauri-apps/cli@2.12.3 dev "$@" ;;
   serve)
     need_backend
-    [ -f frontend/dist/index.html ] || { printf '[formranker] run ./formranker build first\n' >&2; exit 1; }
+    [ -f frontend/dist/index.html ] || { printf '[formbench] run ./formbench build first\n' >&2; exit 1; }
     cd backend && exec venv/bin/uvicorn app.main:app --host "${FR_HOST:-127.0.0.1}" --port "${FR_PORT:-8280}" ;;
   cli)
     need_backend
@@ -87,8 +87,8 @@ case "$cmd" in
     printf 'node    %s\n' "$(node --version 2>/dev/null || echo missing)"
     printf 'npm     %s\n' "$(npm --version 2>/dev/null || echo missing)"
     printf 'python  %s\n' "$(python3 --version 2>/dev/null || echo missing)"
-    [ -x backend/venv/bin/python ] && printf 'engine  installed\n' || printf 'engine  not installed (./formranker install)\n'
-    [ -d frontend/node_modules ] && printf 'window  installed\n' || printf 'window  not installed (./formranker install)\n'
+    [ -x backend/venv/bin/python ] && printf 'engine  installed\n' || printf 'engine  not installed (./formbench install)\n'
+    [ -d frontend/node_modules ] && printf 'window  installed\n' || printf 'window  not installed (./formbench install)\n'
     for port in 8280 5280; do
       if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then printf 'port    %s in use\n' "$port"; else printf 'port    %s free\n' "$port"; fi
     done ;;
@@ -96,5 +96,5 @@ case "$cmd" in
     rm -rf frontend/dist
     if [ "${1:-}" = "--all" ]; then rm -rf backend/venv frontend/node_modules; fi ;;
   help|-h|--help) usage ;;
-  *) printf '[formranker] unknown command: %s\n\n' "$cmd"; usage; exit 2 ;;
+  *) printf '[formbench] unknown command: %s\n\n' "$cmd"; usage; exit 2 ;;
 esac

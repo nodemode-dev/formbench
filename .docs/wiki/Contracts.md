@@ -1,6 +1,6 @@
 # Contracts
 
-The seams every FormRanker module builds against. Backend modules register commands, hooks, routes and target kinds; frontend modules register views, components and panel contributions. Nothing in the core changes when a feature is added. Read this page before touching any module.
+The seams every FormBench module builds against. Backend modules register commands, hooks, routes and target kinds; frontend modules register views, components and panel contributions. Nothing in the core changes when a feature is added. Read this page before touching any module.
 
 ## Laws (binding, from dev-rules)
 
@@ -35,14 +35,14 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 - `params`: JSON-schema-ish dict per parameter (`type` string, integer, number, boolean, array, object; `required`; `enum`; `maxLength`; `description`; `items`). Unknown parameters are refused.
 - `mutates` defaults to True. `role` defaults to `visitor` for reads and `tester` for writes. Roles rank `banned < visitor < tester < verified < maintainer < admin`.
 - With `FR_LOCAL` on (everywhere but `FR_ENV=production`, so always in the desktop app) the engine signs its one owner account (admin) in on the first page it serves, so every call from the window has an account; `app.auth.local` and the Desktop page have the details. The rest of this rule is what a production web deployment does.
-- FormRanker on the web is internal: a `visitor` read still needs a signed-in account, so a signed-out caller gets 401 "sign in to see FormRanker" for every command except `system.info`, `settings.get` and `account.me` (the set `SIGNED_OUT` in `app.engine.commands`). The archived v3.1 pages answer 401 the same way, and the live event stream sends a signed-out socket only its `hello`. The window sends a signed-out visitor to `/signin` before the router starts. `FR_OPEN_READ=1` turns the gate off; it stays off by default because the grades name other companies' products.
+- FormBench on the web is internal: a `visitor` read still needs a signed-in account, so a signed-out caller gets 401 "sign in to see FormBench" for every command except `system.info`, `settings.get` and `account.me` (the set `SIGNED_OUT` in `app.engine.commands`). The archived v3.1 pages answer 401 the same way, and the live event stream sends a signed-out socket only its `hello`. The window sends a signed-out visitor to `/signin` before the router starts. `FR_OPEN_READ=1` turns the gate off; it stays off by default because the grades name other companies' products.
 - `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
 - `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
 - `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.
 - The handler receives `ctx: Ctx` first: `ctx.db` (a SQLAlchemy session, committed by dispatch on success and rolled back on error), `ctx.account` (or None), `ctx.via` (`window`, `api`, `mcp`, `cli`), `ctx.scopes`, `ctx.ip`, `ctx.operator` (True for the local CLI, which acts as admin). `ctx.require(role)` returns the account or raises 401/403. `ctx.at_least(role)` tests. `ctx.emit(type, audience=None, **payload)` queues a live event that is published only after the transaction commits.
 - Errors: raise `CommandError(message, status)` with 404 not found, 409 conflict, 422 invalid, 403 forbidden. Messages are plain sentences shown to people.
 - Return plain JSON-able dicts and lists. Times are ISO strings via `app.core.db.iso()`. Account references always use `app.engine.dto.account_ref()`.
-- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formranker cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`).
+- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formbench cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`).
 
 ### Shared helpers
 
