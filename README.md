@@ -1,109 +1,164 @@
 <p align="center">
-  <img src="assets/formbench_icon.png" alt="FormBench logo" width="160" />
+  <img src="assets/app-icon/formbench-256.png" width="128" height="128" alt="FormBench icon: the Form family mark">
 </p>
 
 <h1 align="center">FormBench</h1>
 
-<p align="center"><b>Parity, testing & feedback for the Form app family, in one desktop app on your own computer.</b></p>
-
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.9.2-f97316" alt="version v0.9.2" />
-  <img src="https://img.shields.io/badge/Tauri-2-24C8DB" alt="Tauri 2" />
-  <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+" />
-  <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3" />
-  <img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="license Apache-2.0" />
+  <b>Parity and testing; grade every Form app against the software it replaces.</b><br>
+  Graded comparisons, tester sessions, reports and rankings,<br>
+  in one desktop app with no account. Local, and yours.
 </p>
 
-## What it is
+<p align="center">
+  <img alt="version 0.10.2" src="https://img.shields.io/badge/version-0.10.2-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
+</p>
 
-FormBench measures how close each Form desktop app is to the software it replaces & lets the people who test the apps say so. Every app has a comparison: capability rows graded Full, Partial or None for the Form app & for each rival measured beside it, with the score & the strongest rival on an overview. Testers run sessions & record what they see on the current release, propose grade changes w/ evidence, file bugs, features & ideas, vote & comment; maintainers accept or reject. It is local and single-user: the desktop app keeps everything on this computer and signs its owner in by itself, with no account to make.
+<p align="center">
+  <a href="https://formranker.formai.studio/"><b>Download FormBench on formai.studio</b></a> · <a href="#run-it-from-source">Run it from source</a>
+</p>
 
-**Stack:** Python FastAPI engine w/ SQLAlchemy & Alembic · vanilla TypeScript & Vite window · **Scale:** 76 engine commands, 23 parity comparisons in `data/parity/` (Parity Tracker v5.16)
+<p align="center">
+  <img src="docs/images/formbench-hero.png" alt="A comparison at 99.1 percent official parity against darktable and LightCraft, with Full, Partial and None grades per capability" width="100%">
+  <br>
+  <sub>A comparison against Lightroom Classic, graded row by row, with the rivals measured beside it.</sub>
+</p>
 
-## Highlights
+<p align="center">
+  <a href="#features">Features</a> · <a href="#everything-in-the-box">In the box</a> · <a href="#built-for-agents">Agents</a> · <a href="#under-the-hood">Under the hood</a> · <a href="#download">Download</a> · <a href="#run-it-from-source">Run from source</a>
+</p>
 
-- **One command registry** every action is an engine command (`@command` in `backend/app/engine/cmd_*.py`), discovered at boot, so the window, the command line & agents call the same thing
-- **Official grades stay official** verified tester results show beside the grades & never change them; a grade moves only through an accepted proposal, & every change keeps its reason in the row history
-- **Agent ready** `./formbench mcp`, or `formbench mcp` on the installed app, serves the commands as MCP tools over stdio for Claude Code, Codex, Cursor & formMCP, acting as the local owner
-- **Local owner** with `FR_LOCAL` on (everywhere but `FR_ENV=production`) the engine keeps one owner account (`FR_OWNER_HANDLE`, default `owner`) & signs the window in as it on the first page; a production web deployment keeps sign-in, where a signed-out caller gets 401 for everything but `system.info`, `settings.get` & `account.me`
-- **GitHub issues** reports connect to GitHub issues in an app's repository through a GitHub App, when one is configured (`backend/app/tickets/github.py`)
-- **Modules, not edits** backend modules register commands, hooks & routes; frontend modules register views & panels (`.docs/wiki/Contracts.md`)
+<table>
+  <tr>
+    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or None, for the Form app and each rival beside it.</td>
+    <td width="25%" valign="top"><h3>Official stays official</h3>Tester results show beside the grades and never change them. A grade moves only through an accepted proposal.</td>
+    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer. The desktop app signs its owner in by itself, so there is no account to make.</td>
+    <td width="25%" valign="top"><h3>Agent-ready</h3>The window, the command line and an MCP server call the same engine commands, so an agent can test and report too.</td>
+  </tr>
+</table>
 
-## Quick Start
+## Features
 
-### Requirements
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings board with three apps on the podium by official parity" width="100%"><br><sub>Rankings by official parity, with community, rating, bug and momentum columns.</sub><h3>Rankings</h3>Switch the board between official parity, community-verified, satisfaction, momentum and open bugs.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page listing each Form app with its release, official score and Start testing button" width="100%"><br><sub>Pick an app and the release you installed.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. When two independent testers agree, the result is community-verified.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 34 of 58 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 34 of 58 capabilities checked.</sub><h3>Walk the list</h3>Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed and a note for the evidence.</td>
+    <td width="50%" valign="top"><h3>Reports, proposals and polls</h3>File bugs, features and ideas, vote, comment and confirm what you can reproduce. Propose a grade change with evidence; maintainers accept or reject it, and every change keeps its reason in the row history.</td>
+  </tr>
+</table>
 
-Node 20.19 or newer & Python 3. Everything else is installed by the scripts below.
+## Everything in the box
 
-### macOS & Linux
+<table>
+  <tr>
+    <td width="33%" valign="top"><h4>26 products, 23 comparisons</h4>Form apps · the apps they replace, such as Illustrator and Lightroom Classic</td>
+    <td width="33%" valign="top"><h4>Community</h4>Test sessions · reports · grade proposals · votes · comments · polls · follows · notifications · leaderboards</td>
+    <td width="33%" valign="top"><h4>Formats</h4>Opens: Parity Tracker HTML (v3.1, v5.x) · Saves: Parity Tracker HTML · Native: <code>data/parity/*.json</code></td>
+  </tr>
+</table>
 
-```shell
-chmod +x formbench formbench_oc_install
-./formbench_oc_install   # the engine's venv & the window's packages
-./formbench              # the engine & the window together
+## Built for agents
+
+76 commands in one registry; the window, the command line and the MCP server call the same ones.
+
+```sh
+./formbench cli list                                 # every engine command
+./formbench cli rankings.get                         # the official parity board
+./formbench cli sessions.start product=ID --as owner   # open a test session
+./formbench mcp                                      # MCP server on stdio for Claude Code, Codex and Cursor
 ```
 
-### Windows
+`.mcp.json` is already wired in this repo and runs `./formbench mcp`. On the installed app the same server starts with `formbench mcp`. See [`CLAUDE.md`](CLAUDE.md).
 
-```shell
+## Under the hood
+
+- **One registry:** every action is an engine command (`@command` in `backend/app/engine/cmd_*.py`), discovered at boot.
+- **Engine:** Python FastAPI with SQLAlchemy and Alembic; modules register commands, hooks and routes.
+- **Window:** vanilla TypeScript and Vite, with views for parity, testing, reports, social, accounts and system.
+- **Desktop:** a Tauri 2 shell starts the engine, frozen with PyInstaller, on a free loopback port. Nothing listens beyond 127.0.0.1.
+- **Parity data:** 2,008 capability rows imported from Parity Tracker v5.16, with 0 import mismatches reported by `parity.verify_import`.
+- **Tested:** 47 backend tests and a browser check of the window, run in CI.
+
+## Download
+
+| Platform | Download | Release |
+|---|---|---|
+| macOS | [Download FormBench for macOS](https://formai.studio/get/formranker/macos) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+| Windows | [Download FormBench for Windows](https://formai.studio/get/formranker/windows) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+| Linux | [Download FormBench for Linux](https://formai.studio/get/formranker/linux) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+
+All FormBench builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
+
+## Run it from source
+
+Prefer it in your browser, or want to contribute? Run the web UI straight from this repo.
+
+**Requires:** Node 20.19 or newer and Python 3.
+
+```sh
+git clone git@github.com:nodemode-dev/formbench.git
+cd formbench
+./formbench_oc_install   # the engine's venv and the window's packages
+./formbench              # web UI at http://127.0.0.1:5280/ranker/
+```
+
+`./formbench desktop` opens the desktop window instead (run `./formbench install-desktop` first; Rust is required). Desktop data lives in the `ai.nodemode.formbench` app folder.
+
+```bat
 formbench_oc_install.bat
 formbench.bat
 ```
 
-### Commands
-
-```shell
-./formbench build        # production build of the window into frontend/dist
-./formbench serve        # serve the built window from the engine
-./formbench cli list     # every engine command from the terminal
-./formbench import       # import a parity tracker (default data/legacy/...-v5.16.html, or file=PATH) into data/parity/*.json
-./formbench tracker      # write the parity tracker HTML from FormBench's grades (into exports/ in the data folder, or out=PATH)
-./formbench mcp          # MCP server over stdio, as the local owner (.mcp.json runs it for Claude Code)
-./formbench doctor       # toolchain, installs & ports
-```
-
-### The desktop app
-
-FormBench is a desktop app: a Tauri 2 shell that starts the engine, frozen with PyInstaller, on a free loopback port and opens its window from the files inside the app. Nothing listens beyond 127.0.0.1, the data lives in the app's own folder (`~/.local/share/ai.nodemode.formbench`, `~/Library/Application Support/ai.nodemode.formbench`, `%APPDATA%\ai.nodemode.formbench`), and the engine stops when the app quits.
-
-```shell
-./formbench install-desktop   # PyInstaller on top of ./formbench install; Rust is checked
-./formbench desktop build     # same as ./build_app: deb and AppImage on Linux, app and dmg on macOS
-./formbench desktop           # run it from source once it has been built
-```
-
-On Windows, `build_app.bat` makes the MSI and NSIS installers. Releases are built by formcompiler with `./build_app` and `build_app.bat`.
-
-### Ports
-
 | Service | URL | Notes |
 |---|---|---|
-| Window | http://127.0.0.1:5280/ranker/ | Vite dev server, `server.host` false, proxies `/ranker/api`, `/ranker/mcp` & the event socket to the engine |
-| Window preview | http://127.0.0.1:5281/ranker/ | `npm run preview` |
-| Engine | http://127.0.0.1:8280 | FastAPI/uvicorn; also serves the built window (`./formbench serve`) |
-| Desktop app | http://127.0.0.1:(free port)/ | the engine inside the app, on a port chosen at each start, with no `/ranker` base path |
+| Window | http://127.0.0.1:5280/ranker/ | Vite dev server, proxies the engine |
+| Engine | http://127.0.0.1:8280 | FastAPI; `./formbench serve` also serves the built window |
 
-## Configuration
+Other commands: `./formbench build`, `./formbench import` (a parity tracker into `data/parity/*.json`), `./formbench tracker` (write the tracker HTML back out), `./formbench doctor`.
 
-The engine reads `FR_*` variables: `FR_HOST`, `FR_PORT`, `FR_DATA_DIR`, `FR_DATABASE_URL`, `FR_BASE_PATH`, `FR_PUBLIC_URL`, the cookie & session settings, `FR_DEV_LOGIN`, `FR_OPEN_READ`, & the GitHub sign-in & GitHub App settings (`FR_GITHUB_*`). `backend/app/core` holds the defaults.
+| Variable | Purpose |
+|---|---|
+| `FR_PORT`, `FR_HOST` | where the engine listens |
+| `FR_DATA_DIR` | where the database and uploads live |
+| `FR_LOCAL` | keep one local owner signed in (on everywhere but `FR_ENV=production`) |
+| `FR_OWNER_HANDLE` | the local owner's handle, default `owner` |
+
+> [!IMPORTANT]
+> **Status:** pre-1.0. No release is published yet, and the GitHub issue link needs a GitHub App to be configured.
+
+**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`CLAUDE.md`](CLAUDE.md).
 
 ## Repository
 
 | Path | What it is |
 |---|---|
-| `src-tauri/` | the desktop shell: starts the engine, shows the start-up screen, stops the engine on quit |
-| `build_app`, `build_app.bat` | the desktop build: window, frozen engine (`backend/desktop_engine.py`), bundles |
-| `backend/app/engine/` | the command registry, discovery, hooks, settings & targets |
+| `src-tauri/` | the desktop shell: starts the engine and stops it on quit |
+| `backend/app/engine/` | the command registry, discovery, hooks and settings |
 | `backend/app/{parity,testing,reports,social,tickets,auth}/` | the domains the commands work on |
-| `frontend/src/modules/` | views: parity, testing, reports, social, accounts, system |
-| `data/` | the registry of apps & the parity grades, imported from Parity Tracker v5.16 (23 comparisons, 26 products); `data/legacy/` the trackers they came from (v5.16, and the archived v3.1) and FormPortal's product list |
-| `design/` | the family's tokens & icon set |
-| `.docs/wiki/Contracts.md` | the seams & laws every module builds against |
-| `.docs/wiki/Desktop.md` | the desktop app: build, data folder, no sign-in, MCP |
-| `.docs/wiki/Parity-Data.md` | importing a parity tracker & writing it back out |
+| `frontend/src/modules/` | the window's views |
+| `data/` | the registry of apps and the parity grades; `data/legacy/` holds the trackers they came from |
+| `design/` | the family's tokens and icon set |
 
-Agents: `CLAUDE.md`. Planning documents (DEV_PLAN, BUILD_NOTES) ship in the planning sidecar, not in this tree.
+Docs: [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md)
+
+<br>
+
+---
+
+## Maintainers
+
+| Maintainer | Role |
+|---|---|
+| [@nodemode-ai](https://github.com/nodemode-ai) | Owner |
+| [@gbarnai](https://github.com/gbarnai) | Co-owner |
+
+Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 ## License
 
-Apache-2.0. Copyright 2026 NodeAgentc, Inc. See `LICENSE` & `NOTICE.md`.
+FormBench is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md).
+
+<sub>Adobe Illustrator, Lightroom Classic, darktable and the other products named in the comparisons are trademarks of their respective owners. FormBench is an independent project and is not affiliated with or endorsed by them.</sub>
