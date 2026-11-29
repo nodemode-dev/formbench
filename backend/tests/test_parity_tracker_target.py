@@ -129,3 +129,33 @@ def test_a_link_to_a_missing_file_outside_exports_is_not_followed(client, tmp_pa
         assert not elsewhere.exists()
     finally:
         link.unlink()
+
+
+def test_a_link_is_not_followed_or_replaced_without_overwrite(client, tmp_path):
+    from app.engine.commands import CommandError, Identity
+
+    missing = tmp_path / "missing.html"
+    kept = tmp_path / "kept.html"
+    kept.write_text("keep me\n", encoding="utf-8")
+    for destination in (missing, kept):
+        link = tmp_path / f"link-to-{destination.name}"
+        link.symlink_to(destination)
+        with pytest.raises(CommandError) as err:
+            _export({"out": str(link)}, Identity(operator=True))
+        assert err.value.status == 409
+        assert link.is_symlink()
+    assert not missing.exists()
+    assert kept.read_text(encoding="utf-8") == "keep me\n"
+
+
+def test_the_export_reports_the_resolved_path_it_wrote(client, tmp_path):
+    from pathlib import Path
+
+    from app.engine.commands import Identity
+
+    real = tmp_path / "real"
+    real.mkdir()
+    (tmp_path / "alias").symlink_to(real, target_is_directory=True)
+    result = _export({"out": str(tmp_path / "alias" / "tracker.html")}, Identity(operator=True))
+    assert Path(result["path"]) == (real / "tracker.html").resolve()
+    assert (real / "tracker.html").is_file()

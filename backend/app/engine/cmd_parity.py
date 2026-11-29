@@ -477,7 +477,8 @@ def tracker_target(ctx: Ctx, path: Path, overwrite: bool) -> Path:
     exports = tracker_exports()
     if not tracker_trusted(ctx) and not target.is_relative_to(exports):
         raise CommandError(f"Agents and access tokens write the tracker only inside {exports}; leave out empty or name a file there", 403)
-    if (target.exists() or target.is_symlink()) and not overwrite:
+    given = Path(path).expanduser().absolute()
+    if not overwrite and (given.is_symlink() or target.exists() or target.is_symlink()):
         raise CommandError(f"{target} already exists; pass overwrite=true to replace it", 409)
     return target
 
