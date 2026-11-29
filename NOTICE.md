@@ -30,9 +30,11 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 | Tauri 2 (`tauri`, `tauri-build`) and its Rust dependencies | MIT or Apache-2.0 | the desktop app's shell and window (`src-tauri/`) |
 | tauri-plugin-single-instance | MIT or Apache-2.0 | one FormBench window per computer: opening it again focuses the open one |
 | Tauri CLI (`@tauri-apps/cli`, build only) | MIT or Apache-2.0 | bundling the desktop app and making its icons from `assets/`; not shipped |
-| PyInstaller (build only) | GPL-2.0-or-later with the PyInstaller bootloader exception | freezing the engine into one program for the desktop app; the exception allows the frozen engine to be distributed under FormBench's own licence, and PyInstaller itself is not shipped |
+| PyInstaller (build only) | GPL-2.0-or-later with the PyInstaller bootloader exception | freezing the engine into one program for the desktop app; the exception allows the frozen engine to be distributed under FormBench's own licence, and PyInstaller itself is not shipped; its bootloader starts the frozen engine, and its licence text is in `THIRD-PARTY-NOTICES.txt` |
 
 The fonts are shipped unmodified under their own names, with their licence texts. Every new dependency, font or data file gets a row here before it is used.
+
+The full licence texts of everything the app ships (the Python runtime, the PyInstaller bootloader that starts the frozen engine, every Python package frozen into it with their own dependencies, the JavaScript packages and fonts built into the window, and every Rust crate compiled into the shell) are in `THIRD-PARTY-NOTICES.txt`. It is written by `python3 setup/notices.py` and checked in CI by `python3 setup/notices.py --check`; the installers carry it beside `LICENSE` and `NOTICE.md`, the engine is frozen with it, and the window shows it under Settings > About. FormBench downloads no third-party binaries.
 
 ## Trademarks
 

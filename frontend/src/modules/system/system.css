@@ -1,0 +1,32 @@
+.sys-about {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+  padding-block-start: var(--sp-5);
+}
+
+.sys-note {
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+  line-height: 1.5;
+}
+
+.sys-notices > summary {
+  cursor: pointer;
+  font-size: var(--fs-s);
+  color: var(--ink);
+}
+
+.sys-notices-text {
+  block-size: 20rem;
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-3);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--fs-xs) / 1.5 var(--font-mono);
+  color: var(--ink-soft);
+  background: var(--inset);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-m);
+}

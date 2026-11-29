@@ -23,7 +23,7 @@ if not exist src-tauri\binaries mkdir src-tauri\binaries
 if not exist build\pyinstaller mkdir build\pyinstaller
 pushd backend
 set PYTHONPATH=.
-venv\Scripts\pyinstaller --noconfirm --clean --onefile --log-level WARN --name formbench-engine --paths . --collect-submodules app --collect-submodules uvicorn --collect-data webauthn --distpath ..\build\pyinstaller\dist --workpath ..\build\pyinstaller\work --specpath ..\build\pyinstaller desktop_engine.py || exit /b 1
+venv\Scripts\pyinstaller --noconfirm --clean --onefile --log-level WARN --name formbench-engine --paths . --collect-submodules app --collect-submodules uvicorn --collect-data webauthn --add-data "%CD%\..\THIRD-PARTY-NOTICES.txt;." --distpath ..\build\pyinstaller\dist --workpath ..\build\pyinstaller\work --specpath ..\build\pyinstaller desktop_engine.py || exit /b 1
 popd
 copy /y build\pyinstaller\dist\formbench-engine.exe src-tauri\binaries\formbench-engine-%TRIPLE%.exe >nul || exit /b 1
 

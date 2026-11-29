@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Settings > About and the third-party notices · _v0.10.2 (src/modules/system/about.ts aboutPanel, noticesSection; system.css .sys-about, .sys-notices; src/app/core-views.ts settings lede) {#notices}
+
+- Settings has an About tab (order 90, last): one line on the licence and a closed `<details>` "Third-party notices". Its text is fetched from `/api/notices` the first time the section opens, not with the tab, because it is about 1 MB. The box has a fixed 20rem height from the start and scrolls inside itself, so the text arriving moves nothing; a failed fetch says so in the same box and is retried on the next opening. The tab is not opened on first paint, so the header and the overview are unchanged.
+
 ## The window smoke (F7) · _v0.9.6 (frontend/tests/window/test_window.py) {#window-smoke}
 
 - FAMILY_TEST_PLAN v0.3.2 F7: the desktop window (`FR_WINDOW_BASE=/ FR_WINDOW_OUT=dist-desktop npm run build`) served by the engine (`FR_ENV=desktop`, `FR_BASE_PATH=/`, `FR_STATIC_DIR` the build, an empty data folder and home) is opened in Chromium at 4x CPU slowdown, 150 ms and 1.6 Mbps, with the owner signed in by the page itself. Passes only with a title, no request refused (403), none failed or 4xx or 5xx, no console or page error, and layout shift exactly 0 after load, network idle and a 3 s settle. One page, `/` (the window has one HTML document). No request is ignored. Found two shifts, both fixed (FB-171, FB-172, below). Not opened by it: the comparison page, whose own `waitIndicator` sits in flow inside `.pv-matrix-host` and may move the same way (unchecked, not changed).
