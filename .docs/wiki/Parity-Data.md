@@ -14,7 +14,7 @@ FormBench holds every comparison of the Form family's Parity Tracker: the regist
 
 Each tracker page is read by an adapter: one generic adapter for pages whose data is `var D=` with rows and lanes, and five for the pages built differently (FormCut and FormSurface, FormHub, FormWeb, FormWav). A second import of the same tracker writes the same bytes.
 
-An install made from older data loads the shipped data on its next start when no comparison in its database has the shipped revision. That replaces the grades of rows in both, so save grades edited in FormBench with an export first.
+An install made from older data loads the shipped data on its next start when no comparison in its database has the shipped revision. That replaces the grades of rows in both, so save grades edited in FormBench with an export first. Rows added in FormBench (ids `<product>.uNNN`) are kept with their history and results, after the shipped rows; a shipped row never takes over a row added in FormBench.
 
 ## Export: the tracker as an output
 

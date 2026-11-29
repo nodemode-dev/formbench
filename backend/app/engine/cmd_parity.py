@@ -303,7 +303,7 @@ def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reas
     if not 0 <= cat < len(comp.categories):
         raise CommandError(f"cat must be between 0 and {len(comp.categories) - 1}", 422)
     position = (ctx.db.scalar(select(func.max(Row.position)).where(Row.comparison_id == comp.id)) or 0) + 1
-    r = Row(id=f"{product}.r{position:03d}", comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
+    r = Row(id=importer.next_local_row_id(ctx.db, product), comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
             baseline_note=baseline_note, sources=[], confidence="", scored=True, beyond=False, dist=False, added_in=comp.tested_version,
             grades={form_lane(comp): {"grade": grade, "evidence": evidence}}, extra={}, updated_by=ctx.account_id)
     ctx.db.add(r)
