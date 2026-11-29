@@ -241,3 +241,40 @@ def test_a_kept_dropped_row_stays_after_the_next_load(db, shipped):
     _load(db, registry, nxt)
     assert db.get(Row, last).feature == "My wording"
     assert _open(db) == []
+
+
+def test_an_open_question_stays_open_when_the_same_data_loads_again(db, shipped):
+    from app.models.parity import Row
+
+    registry, nxt, rid = _conflicting(db, shipped)
+    _load(db, registry, nxt)
+    assert db.get(Row, rid).feature == "My wording"
+    assert [(c["row"], c["field"], c["shipped"]) for c in _open(db)] == [(rid, "feature", "Shipped wording")]
+
+
+def test_an_open_question_stays_open_when_later_data_leaves_the_field_alone(db, shipped):
+    from app.models.parity import Row
+
+    registry, nxt, rid = _conflicting(db, shipped)
+
+    def change(rows):
+        rows[0]["baseline_note"] = "Later shipped note"
+
+    _load(db, registry, _release(nxt, change))
+    row = db.get(Row, rid)
+    assert (row.feature, row.baseline_note) == ("My wording", "Later shipped note")
+    items = _open(db)
+    assert [(c["field"], c["base"], c["shipped"]) for c in items] == [("feature", shipped[1]["rows"][0]["feature"], "Shipped wording")]
+
+
+def test_an_open_question_settles_when_later_data_matches_the_local_value(db, shipped):
+    from app.models.parity import Row
+
+    registry, nxt, rid = _conflicting(db, shipped)
+
+    def change(rows):
+        rows[0]["feature"] = "My wording"
+
+    _load(db, registry, _release(nxt, change))
+    assert db.get(Row, rid).feature == "My wording"
+    assert _open(db) == []

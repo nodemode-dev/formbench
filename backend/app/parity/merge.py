@@ -42,6 +42,12 @@ class Known:
                 self.conflicts[c.row_id][c.field] = c
 
     def base(self, row: Row, mine: dict[str, Any]) -> dict[str, Any]:
+        return self.ancestor(row, mine) | self.asked(row.id)
+
+    def asked(self, row_id: str) -> dict[str, Any]:
+        return {field: c.base for field, c in self.conflicts.get(row_id, {}).items() if c.status == OPEN and field != DROPPED}
+
+    def ancestor(self, row: Row, mine: dict[str, Any]) -> dict[str, Any]:
         snapshot = self.shipped.get(row.id)
         if snapshot is not None:
             return snapshot.fields

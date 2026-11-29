@@ -21,7 +21,7 @@ An install made from older data loads the shipped data on its next start when no
 A shipped row you edited in FormBench is merged, field by field: the feature, baseline note, sources, confidence, whether it counts in the score, and each lane's grade and evidence.
 
 - A field you changed keeps your value, and a field you left alone takes the new shipped value.
-- When the new data and you changed the same field to different values, FormBench does not choose. The row keeps your value and the question waits under **Moderation, Data updates** (the commands `updates.list` and `updates.resolve`, the MCP tools `list_data_update_questions` and `resolve_data_update_question`). **Keep mine** keeps your value from then on; **Take shipped** applies the shipped value and records it in the row's history like any other edit.
+- When the new data and you changed the same field to different values, FormBench does not choose. The row keeps your value and the question waits under **Moderation, Data updates** (the commands `updates.list` and `updates.resolve`, the MCP tools `list_data_update_questions` and `resolve_data_update_question`). **Keep mine** keeps your value from then on; **Take shipped** applies the shipped value and records it in the row's history like any other edit. The question stays open until you answer it, even when the same data or later data loads again, unless new data comes to agree with your value.
 - A row you edited that the new data no longer has stays, and asks the same way: keep it, or remove it.
 - Position, category and the other fields you cannot edit in FormBench always follow the shipped data.
 
