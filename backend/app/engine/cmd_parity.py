@@ -484,8 +484,6 @@ def parity_export(ctx: Ctx, product: str | None = None) -> dict:
                 "products": [{c.name: getattr(p, c.name) for c in Product.__table__.columns if c.name not in ("created_at", "updated_at")} for p in snap.products]}
     comparisons = db_comparisons(ctx.db, snap, product)
     if product:
-        path = importer.parity_dir() / f"{product}.json"
-        importer.parity_dir().mkdir(parents=True, exist_ok=True)
-        path.write_text(importer.dumps(comparisons[product]), encoding="utf-8")
+        path = importer.write_text_atomic(importer.export_parity_dir() / f"{product}.json", importer.dumps(comparisons[product]))
         return {"written": [str(path)]}
     return {"written": importer.write_json(registry, comparisons)}

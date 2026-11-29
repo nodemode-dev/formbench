@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -177,14 +178,30 @@ def build_all(t: tracker.Tracker) -> tuple[dict[str, Any], dict[str, dict[str, A
     return registry, comparisons
 
 
+def export_registry_path() -> Path:
+    return config.EXPORT_DATA_DIR / "registry.json"
+
+
+def export_parity_dir() -> Path:
+    return config.EXPORT_DATA_DIR / "parity"
+
+
+def write_text_atomic(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        temp.write_text(text, encoding="utf-8")
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return path
+
+
 def write_json(registry: dict[str, Any], comparisons: dict[str, dict[str, Any]]) -> list[str]:
-    parity_dir().mkdir(parents=True, exist_ok=True)
-    out = [registry_path()]
-    registry_path().write_text(dumps(registry), encoding="utf-8")
+    out = []
     for pid, comp in comparisons.items():
-        path = parity_dir() / f"{pid}.json"
-        path.write_text(dumps(comp), encoding="utf-8")
-        out.append(path)
+        out.append(write_text_atomic(export_parity_dir() / f"{pid}.json", dumps(comp)))
+    out.insert(0, write_text_atomic(export_registry_path(), dumps(registry)))
     return [str(p) for p in out]
 
 
