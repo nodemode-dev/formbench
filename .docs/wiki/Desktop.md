@@ -19,7 +19,9 @@ Releases are built by formcompiler (`nodemode-dev/formcompiler`, `apps/formbench
 | --- | --- | --- | --- |
 | Data (database, uploads, key, `engine.log`) | `~/.local/share/ai.nodemode.formbench` | `~/Library/Application Support/ai.nodemode.formbench` | `%APPDATA%\ai.nodemode.formbench` |
 
-The registry and the parity grades in `data/` ship inside the app, read-only. The web build (`./formbench build` and `serve`, under `/ranker`) is unchanged and keeps using `frontend/dist`.
+The registry and the parity grades in `data/` ship inside the app, read-only.
+
+After an update, the engine brings an older database up to date on its first start: it adds any table, column or index the new version needs and keeps everything already there. It never removes or changes what it finds. `./formbench migrate` in a checkout does the same step on its own and prints what it added. The web build (`./formbench build` and `serve`, under `/ranker`) is unchanged and keeps using `frontend/dist`.
 
 ## No sign-in
 

@@ -14,7 +14,7 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 | FastAPI | MIT | the engine's HTTP routes |
 | Uvicorn | BSD-3-Clause | the engine's server |
 | SQLAlchemy | MIT | the database |
-| Alembic | MIT | installed with the engine for schema migrations; no migration uses it yet |
+| Alembic | MIT | installed with the engine; not used: the engine adds missing tables and columns itself (`app/core/migrate.py`) |
 | HTTPX | BSD-3-Clause | GitHub sign-in, tickets and the app catalogue |
 | python-multipart | Apache-2.0 | attachment uploads |
 | MCP Python SDK (`mcp`) | MIT | the MCP server |

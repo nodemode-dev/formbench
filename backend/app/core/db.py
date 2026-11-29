@@ -77,8 +77,7 @@ def session() -> Iterator[Session]:
         db.close()
 
 
-def create_all() -> None:
-    from app import models
+def create_all() -> dict[str, list[str]]:
+    from app.core import migrate
 
-    models.load_all()
-    Base.metadata.create_all(engine())
+    return migrate.run(engine())

@@ -5,6 +5,14 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.10.2
 Last updated: 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## Additive schema upgrade on start and on ./formbench migrate · _v0.10.2 (app/core/migrate.py run; app/core/db.py create_all; app/cli.py migrate; formbench, formbench.bat migrate) {#schema-upgrade}
+
+- `create_all` used to call `metadata.create_all` only, which creates missing tables but never adds a column to a table that exists, so a database made by an older install failed on the first query that named a new column. `./formbench migrate` ran `alembic upgrade head` with no `alembic.ini` and no migrations, so it could not help.
+- `migrate.run` is the one step both use: create missing tables, then for every table that already existed add each model column it lacks (`ALTER TABLE ... ADD COLUMN`) and create each model index it lacks. Nothing is dropped, renamed or retyped; tables and columns the models no longer name stay.
+- A column default the database can hold is written as its `DEFAULT` so existing rows get it: plain values as literals, `list` and `dict` as JSON text, `now` as the time of the upgrade. A non-null column with no such default is added nullable. SQLite refuses `REFERENCES` with a non-null default, so the foreign key clause is written only when there is no default. Primary-key and unique columns cannot be added to a populated table safely and are reported under `skipped`.
+- Two processes (the window's engine and `formbench mcp`) can start at once; a column the other process added first counts as added, not as a failure.
+- The report (`tables`, `columns`, `indexes`, `skipped`) is logged when anything changed and printed by `./formbench migrate`. Tests: `tests/test_schema_upgrade.py`.
+
 ## Family repositories under nodemode-dev · _v0.10.1 (data/registry.json; data/legacy/; data/parity/formhub.json, formmd.json, formpath.json; app/parity/importer.py FAMILY) {#org-move}
 
 - The Form repositories moved to the team org nodemode-dev, so every repository link and the window's GitHub link read `github.com/nodemode-dev/...`. nodemode-ai is still the author: commit identity, tracker `by` fields, the MCP description and the reserved handle keep it.
