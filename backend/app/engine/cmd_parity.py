@@ -303,7 +303,7 @@ def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reas
     if not 0 <= cat < len(comp.categories):
         raise CommandError(f"cat must be between 0 and {len(comp.categories) - 1}", 422)
     position = (ctx.db.scalar(select(func.max(Row.position)).where(Row.comparison_id == comp.id)) or 0) + 1
-    r = Row(id=f"{product}.r{position:03d}", comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
+    r = Row(id=importer.next_local_row_id(ctx.db, product), comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
             baseline_note=baseline_note, sources=[], confidence="", scored=True, beyond=False, dist=False, added_in=comp.tested_version,
             grades={form_lane(comp): {"grade": grade, "evidence": evidence}}, extra={}, updated_by=ctx.account_id)
     ctx.db.add(r)
@@ -446,21 +446,70 @@ def db_comparisons(db: Session, snap: Snapshot, product: str | None = None) -> d
     return comparisons
 
 
+def tracker_exports() -> Path:
+    return (config.DATA_DIR / "exports").resolve()
+
+
+def tracker_trusted(ctx: Ctx) -> bool:
+    return ctx.operator or (ctx.via in ("window", "cli") and ctx.scopes is None)
+
+
+def tracker_html_path(name: str, value: str) -> Path:
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise CommandError(f"{name} must not contain control characters", 422)
+    target = Path(value).expanduser().resolve()
+    if target.suffix.lower() not in (".html", ".htm"):
+        raise CommandError(f"{name} must be an .html file", 422)
+    return target
+
+
+def tracker_template(ctx: Ctx, file: str | None) -> Path | None:
+    if not file or tracker_trusted(ctx):
+        return Path(file) if file else None
+    target = tracker_html_path("file", file)
+    if not any(target.is_relative_to(d) for d in (tracker_exports(), config.REPO_DATA_DIR.resolve())):
+        raise CommandError("Agents and access tokens read a tracker template only from exports/ or the shipped data", 403)
+    return target
+
+
+def tracker_target(ctx: Ctx, path: Path, overwrite: bool) -> Path:
+    target = tracker_html_path("out", str(path))
+    exports = tracker_exports()
+    if not tracker_trusted(ctx) and not target.is_relative_to(exports):
+        raise CommandError(f"Agents and access tokens write the tracker only inside {exports}; leave out empty or name a file there", 403)
+    given = Path(path).expanduser().absolute()
+    if not overwrite and (given.is_symlink() or target.exists() or target.is_symlink()):
+        raise CommandError(f"{target} already exists; pass overwrite=true to replace it", 409)
+    return target
+
+
+def tracker_write(ctx: Ctx, result: export.Result, target: Path, overwrite: bool) -> Path:
+    try:
+        return export.write(result, target, overwrite, None if tracker_trusted(ctx) else tracker_exports())
+    except FileExistsError:
+        raise CommandError(f"{target} already exists; pass overwrite=true to replace it", 409) from None
+    except PermissionError as err:
+        raise CommandError(f"the tracker could not be written: {err}", 403) from None
+
+
 @command("parity.export_tracker", "Write the parity tracker HTML from FormBench's grades", {
     "file": {"type": "string", "description": "The tracker to use as the template; the shipped one when empty"},
-    "out": {"type": "string", "description": "Where to write it; exports/ in FormBench's data folder when empty"}},
+    "out": {"type": "string", "description": "Where to write it, an .html file; exports/ in FormBench's data folder when empty"},
+    "overwrite": {"type": "boolean", "description": "Replace the file at out when it already exists"}},
     role="admin", scope="admin", tool="export_parity_tracker",
     when="Use to publish the parity tracker from FormBench: every page and score the template has, with the grades as FormBench holds them now.")
-def parity_export_tracker(ctx: Ctx, file: str | None = None, out: str | None = None) -> dict:
-    template = tracker.load(file)
+def parity_export_tracker(ctx: Ctx, file: str | None = None, out: str | None = None, overwrite: bool = False) -> dict:
+    target = tracker_target(ctx, Path(out), overwrite) if out else None
+    template = tracker.load(tracker_template(ctx, file))
     snap = Snapshot(ctx.db)
     if not snap.comps:
         seed(ctx.db)
         snap = Snapshot(ctx.db)
     result = export.build(template, db_comparisons(ctx.db, snap), importer.lane_score)
     stamp = now().strftime("%Y%m%d-%H%M%S")
-    target = Path(out) if out else config.DATA_DIR / "exports" / f"FormAI-Parity-Tracker-{template.revision}-formbench-{stamp}.html"
-    export.write(result, target)
+    if target is None:
+        target = tracker_target(ctx, tracker_exports() / f"FormAI-Parity-Tracker-{template.revision}-formbench-{stamp}.html", overwrite)
+    tracker_write(ctx, result, target, overwrite)
     return {"path": str(target), "template": str(template.path), "revision": template.revision, "changed_cells": result.changed,
             "same_as_template": result.html == template.path.read_text(encoding="utf-8"),
             "pages": [{"product": p.product, "changed_cells": p.changed_cells, "rewritten": p.rewritten, "skipped": p.skipped,
@@ -484,8 +533,6 @@ def parity_export(ctx: Ctx, product: str | None = None) -> dict:
                 "products": [{c.name: getattr(p, c.name) for c in Product.__table__.columns if c.name not in ("created_at", "updated_at")} for p in snap.products]}
     comparisons = db_comparisons(ctx.db, snap, product)
     if product:
-        path = importer.parity_dir() / f"{product}.json"
-        importer.parity_dir().mkdir(parents=True, exist_ok=True)
-        path.write_text(importer.dumps(comparisons[product]), encoding="utf-8")
+        path = importer.write_text_atomic(importer.export_parity_dir() / f"{product}.json", importer.dumps(comparisons[product]))
         return {"written": [str(path)]}
     return {"written": importer.write_json(registry, comparisons)}

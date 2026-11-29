@@ -1,12 +1,14 @@
 import json
+import os
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core import config
-from app.models.parity import POINTS, Comparison, Product, Row, Source
+from app.core.db import Base
+from app.models.parity import POINTS, Comparison, Product, Row, RowRevision, Source
 from app.parity import pages, sections, tracker
 
 ADDITIONS = {
@@ -176,14 +178,30 @@ def build_all(t: tracker.Tracker) -> tuple[dict[str, Any], dict[str, dict[str, A
     return registry, comparisons
 
 
+def export_registry_path() -> Path:
+    return config.EXPORT_DATA_DIR / "registry.json"
+
+
+def export_parity_dir() -> Path:
+    return config.EXPORT_DATA_DIR / "parity"
+
+
+def write_text_atomic(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        temp.write_text(text, encoding="utf-8")
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return path
+
+
 def write_json(registry: dict[str, Any], comparisons: dict[str, dict[str, Any]]) -> list[str]:
-    parity_dir().mkdir(parents=True, exist_ok=True)
-    out = [registry_path()]
-    registry_path().write_text(dumps(registry), encoding="utf-8")
+    out = []
     for pid, comp in comparisons.items():
-        path = parity_dir() / f"{pid}.json"
-        path.write_text(dumps(comp), encoding="utf-8")
-        out.append(path)
+        out.append(write_text_atomic(export_parity_dir() / f"{pid}.json", dumps(comp)))
+    out.insert(0, write_text_atomic(export_registry_path(), dumps(registry)))
     return [str(p) for p in out]
 
 
@@ -234,7 +252,15 @@ def upsert(db: Session, registry: dict[str, Any], comparisons: dict[str, dict[st
         for s in c["sources"]:
             db.add(Source(comparison_id=comp.id, **s))
             counts["sources"] += 1
-        old = {r.id: r for r in db.scalars(select(Row).where(Row.comparison_id == comp.id))}
+        rows = {r.id: r for r in db.scalars(select(Row).where(Row.comparison_id == comp.id))}
+        local = local_row_ids(db, comp.id)
+        moved = {}
+        for r in c["rows"]:
+            mine = rows.get(r["id"])
+            if mine is not None and r["id"] in local and mine.feature != r["feature"]:
+                moved[r["id"]] = rekey_row(db, mine, next_local_row_id(db, pid))
+        old = {rid: row for rid, row in rows.items() if rid not in moved} | {row.id: row for row in moved.values()}
+        local = local | {row.id for row in moved.values()}
         keep = set()
         for r in c["rows"]:
             keep.add(r["id"])
@@ -245,8 +271,39 @@ def upsert(db: Session, registry: dict[str, Any], comparisons: dict[str, dict[st
             else:
                 db.add(Row(id=r["id"], comparison_id=comp.id, product_id=pid, **values))
             counts["rows"] += 1
+        kept = sorted((row for rid, row in old.items() if rid not in keep and rid in local), key=lambda row: (row.position, row.id))
+        last = max((r["position"] for r in c["rows"]), default=0)
+        for i, row in enumerate(kept, 1):
+            row.position = last + i
         for rid, row in old.items():
-            if rid not in keep:
+            if rid not in keep and rid not in local:
                 db.delete(row)
     db.flush()
     return counts
+
+
+def local_row_ids(db: Session, comparison_id: int) -> set[str]:
+    found = db.execute(select(RowRevision.row_id, RowRevision.before).join(Row, Row.id == RowRevision.row_id).where(Row.comparison_id == comparison_id))
+    return {rid for rid, before in found if not before}
+
+
+def next_local_row_id(db: Session, product: str) -> str:
+    n = (db.scalar(select(func.count()).select_from(Row).where(Row.id.like(f"{product}.u%"))) or 0) + 1
+    while db.get(Row, f"{product}.u{n:03d}") is not None:
+        n += 1
+    return f"{product}.u{n:03d}"
+
+
+def rekey_row(db: Session, row: Row, new_id: str) -> Row:
+    fields = {c.name: getattr(row, c.name) for c in Row.__table__.columns if c.name != "id"}
+    copy = Row(id=new_id, **fields)
+    db.add(copy)
+    db.flush()
+    for table in Base.metadata.sorted_tables:
+        for fk in table.foreign_keys:
+            if fk.column.table is Row.__table__ and fk.column.name == "id":
+                db.execute(update(table).where(fk.parent == row.id).values({fk.parent.name: new_id}))
+    db.delete(row)
+    db.flush()
+    db.expire_all()
+    return copy

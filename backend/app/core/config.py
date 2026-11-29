@@ -34,6 +34,7 @@ FRONTEND_PORT = int(_env("FR_FRONTEND_PORT", "5280"))
 
 DATA_DIR = Path(_env("FR_DATA_DIR", str(REPO_DIR / "var"))).resolve()
 REPO_DATA_DIR = Path(_env("FR_REPO_DATA_DIR", str(REPO_DIR / "data"))).resolve()
+EXPORT_DATA_DIR = Path(_env("FR_EXPORT_DATA_DIR", str(DATA_DIR / "data" if ENV == "desktop" else REPO_DATA_DIR))).resolve()
 UPLOAD_DIR = DATA_DIR / "uploads"
 LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v5.16.html"
 

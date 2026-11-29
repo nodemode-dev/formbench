@@ -1,5 +1,7 @@
 import json
+import os
 import re
+import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -188,7 +190,47 @@ def build(template: tracker.Tracker, comparisons: dict[str, dict[str, Any]], lan
     return result
 
 
-def write(result: Result, path: Path) -> Path:
+_CREATE = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+
+
+def _inside(path: Path, folder: Path | None) -> bool:
+    return folder is None or path.resolve().is_relative_to(folder.resolve())
+
+
+def _create(path: Path, data: bytes, folder: Path | None) -> None:
+    fd = os.open(path, _CREATE, 0o644)
+    made = os.fstat(fd)
+    try:
+        if not _inside(path, folder) or not os.path.samestat(made, os.stat(path, follow_symlinks=False)):
+            raise PermissionError(f"{path} moved outside {folder} while it was written")
+        with os.fdopen(fd, "wb") as handle:
+            fd = -1
+            handle.write(data)
+    except BaseException:
+        if fd != -1:
+            os.close(fd)
+        try:
+            if os.path.samestat(made, os.stat(path, follow_symlinks=False)):
+                path.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def write(result: Result, path: Path, overwrite: bool = False, inside: Path | None = None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(result.html, encoding="utf-8")
+    if not _inside(path.parent, inside):
+        raise PermissionError(f"{path} is outside {inside}")
+    data = result.html.encode("utf-8")
+    if not overwrite:
+        _create(path, data, inside)
+        return path
+    temp = path.with_name(f".{path.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    try:
+        _create(temp, data, inside)
+        if not _inside(path.parent, inside):
+            raise PermissionError(f"{path} is outside {inside}")
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
     return path
