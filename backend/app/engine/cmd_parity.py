@@ -446,17 +446,49 @@ def db_comparisons(db: Session, snap: Snapshot, product: str | None = None) -> d
     return comparisons
 
 
-def tracker_target(ctx: Ctx, path: Path, overwrite: bool) -> Path:
-    target = path.expanduser().resolve()
+def tracker_exports() -> Path:
+    return (config.DATA_DIR / "exports").resolve()
+
+
+def tracker_trusted(ctx: Ctx) -> bool:
+    return ctx.operator or (ctx.via in ("window", "cli") and ctx.scopes is None)
+
+
+def tracker_html_path(name: str, value: str) -> Path:
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise CommandError(f"{name} must not contain control characters", 422)
+    target = Path(value).expanduser().resolve()
     if target.suffix.lower() not in (".html", ".htm"):
-        raise CommandError("out must be an .html file", 422)
-    exports = (config.DATA_DIR / "exports").resolve()
-    trusted = ctx.operator or (ctx.via in ("window", "cli") and ctx.scopes is None)
-    if not trusted and not target.is_relative_to(exports):
+        raise CommandError(f"{name} must be an .html file", 422)
+    return target
+
+
+def tracker_template(ctx: Ctx, file: str | None) -> Path | None:
+    if not file or tracker_trusted(ctx):
+        return Path(file) if file else None
+    target = tracker_html_path("file", file)
+    if not any(target.is_relative_to(d) for d in (tracker_exports(), config.REPO_DATA_DIR.resolve())):
+        raise CommandError("Agents and access tokens read a tracker template only from exports/ or the shipped data", 403)
+    return target
+
+
+def tracker_target(ctx: Ctx, path: Path, overwrite: bool) -> Path:
+    target = tracker_html_path("out", str(path))
+    exports = tracker_exports()
+    if not tracker_trusted(ctx) and not target.is_relative_to(exports):
         raise CommandError(f"Agents and access tokens write the tracker only inside {exports}; leave out empty or name a file there", 403)
-    if target.exists() and not overwrite:
+    if (target.exists() or target.is_symlink()) and not overwrite:
         raise CommandError(f"{target} already exists; pass overwrite=true to replace it", 409)
     return target
+
+
+def tracker_write(ctx: Ctx, result: export.Result, target: Path, overwrite: bool) -> Path:
+    try:
+        return export.write(result, target, overwrite, None if tracker_trusted(ctx) else tracker_exports())
+    except FileExistsError:
+        raise CommandError(f"{target} already exists; pass overwrite=true to replace it", 409) from None
+    except PermissionError as err:
+        raise CommandError(f"the tracker could not be written: {err}", 403) from None
 
 
 @command("parity.export_tracker", "Write the parity tracker HTML from FormBench's grades", {
@@ -466,17 +498,17 @@ def tracker_target(ctx: Ctx, path: Path, overwrite: bool) -> Path:
     role="admin", scope="admin", tool="export_parity_tracker",
     when="Use to publish the parity tracker from FormBench: every page and score the template has, with the grades as FormBench holds them now.")
 def parity_export_tracker(ctx: Ctx, file: str | None = None, out: str | None = None, overwrite: bool = False) -> dict:
-    if out:
-        tracker_target(ctx, Path(out), overwrite)
-    template = tracker.load(file)
+    target = tracker_target(ctx, Path(out), overwrite) if out else None
+    template = tracker.load(tracker_template(ctx, file))
     snap = Snapshot(ctx.db)
     if not snap.comps:
         seed(ctx.db)
         snap = Snapshot(ctx.db)
     result = export.build(template, db_comparisons(ctx.db, snap), importer.lane_score)
     stamp = now().strftime("%Y%m%d-%H%M%S")
-    target = Path(out) if out else config.DATA_DIR / "exports" / f"FormAI-Parity-Tracker-{template.revision}-formbench-{stamp}.html"
-    export.write(result, target)
+    if target is None:
+        target = tracker_target(ctx, tracker_exports() / f"FormAI-Parity-Tracker-{template.revision}-formbench-{stamp}.html", overwrite)
+    tracker_write(ctx, result, target, overwrite)
     return {"path": str(target), "template": str(template.path), "revision": template.revision, "changed_cells": result.changed,
             "same_as_template": result.html == template.path.read_text(encoding="utf-8"),
             "pages": [{"product": p.product, "changed_cells": p.changed_cells, "rewritten": p.rewritten, "skipped": p.skipped,

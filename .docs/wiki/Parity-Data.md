@@ -20,7 +20,7 @@ An install made from older data loads the shipped data on its next start when no
 
 ## Export: the tracker as an output
 
-`./formbench tracker` (the command `parity.export_tracker`, the MCP tool `export_parity_tracker`) writes the tracker HTML from FormBench's grades into `exports/` in the data folder, or to `out=PATH` (an `.html` file; an existing file is replaced only with `overwrite=true`). Agents over MCP and access tokens can name a file only inside `exports/`.
+`./formbench tracker` (the command `parity.export_tracker`, the MCP tool `export_parity_tracker`) writes the tracker HTML from FormBench's grades into `exports/` in the data folder, or to `out=PATH` (an `.html` file; an existing file is replaced only with `overwrite=true`). Agents over MCP and access tokens can name a file only inside `exports/`, and a template (`file=PATH`) only from `exports/` or the shipped data. A new file is created only where none exists, and a replaced file is written beside it and moved into place.
 
 - The shipped tracker is the template (or `file=PATH`): pages, prose, layout and the overview stay as the template has them.
 - Every cell whose grade or evidence differs from FormBench is written back into its page's data, and that page's entry in the overview's scores is recomputed. Nothing else changes, so exporting an unchanged database gives the template byte for byte.

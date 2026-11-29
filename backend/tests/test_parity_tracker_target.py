@@ -50,3 +50,82 @@ def test_the_tracker_is_written_only_as_html(client, tmp_path):
     with pytest.raises(CommandError) as err:
         _export({"out": str(tmp_path / "profile.txt")}, Identity(operator=True))
     assert err.value.status == 422
+
+
+def test_the_tracker_is_written_to_the_checked_file_and_not_through_a_link(client, tmp_path):
+    from app.core import config
+    from app.engine.commands import CommandError
+
+    outside = tmp_path / "outside.html"
+    outside.write_text("keep me\n", encoding="utf-8")
+    exports = config.DATA_DIR / "exports"
+    exports.mkdir(parents=True, exist_ok=True)
+    link = exports / "linked-tracker.html"
+    link.unlink(missing_ok=True)
+    link.symlink_to(outside)
+    try:
+        with pytest.raises(CommandError) as err:
+            _export({"out": str(link)}, _agent())
+        assert err.value.status == 403
+        with pytest.raises(CommandError):
+            _export({"out": str(link), "overwrite": True}, _agent())
+        assert outside.read_text(encoding="utf-8") == "keep me\n"
+    finally:
+        link.unlink()
+
+
+def test_a_tracker_written_exclusively_never_replaces_a_file_made_after_the_check(tmp_path):
+    from app.parity import export
+
+    target = tmp_path / "tracker.html"
+    target.write_text("keep me\n", encoding="utf-8")
+    with pytest.raises(FileExistsError):
+        export.write(export.Result(html="new"), target)
+    assert target.read_text(encoding="utf-8") == "keep me\n"
+
+
+def test_a_replaced_tracker_is_swapped_in_whole(tmp_path):
+    from app.parity import export
+
+    target = tmp_path / "tracker.html"
+    target.write_text("old\n", encoding="utf-8")
+    export.write(export.Result(html="new"), target, overwrite=True)
+    assert target.read_text(encoding="utf-8") == "new"
+    assert [p.name for p in tmp_path.iterdir()] == ["tracker.html"]
+
+
+def test_an_agent_reads_a_template_only_from_the_shipped_data_or_exports(client, tmp_path):
+    from app.engine.commands import CommandError
+
+    template = tmp_path / "template.html"
+    template.write_text("<html></html>\n", encoding="utf-8")
+    with pytest.raises(CommandError) as err:
+        _export({"file": str(template)}, _agent())
+    assert err.value.status == 403
+
+
+def test_tracker_paths_with_control_characters_are_refused(client):
+    from app.engine.commands import CommandError
+
+    with pytest.raises(CommandError) as err:
+        _export({"out": "tracker\n.html"}, _agent())
+    assert err.value.status == 422
+
+
+def test_a_link_to_a_missing_file_outside_exports_is_not_followed(client, tmp_path):
+    from app.core import config
+    from app.engine.commands import CommandError
+
+    elsewhere = tmp_path / "elsewhere.html"
+    exports = config.DATA_DIR / "exports"
+    exports.mkdir(parents=True, exist_ok=True)
+    link = exports / "dangling-tracker.html"
+    link.unlink(missing_ok=True)
+    link.symlink_to(elsewhere)
+    try:
+        with pytest.raises(CommandError) as err:
+            _export({"out": str(link)}, _agent())
+        assert err.value.status == 403
+        assert not elsewhere.exists()
+    finally:
+        link.unlink()
