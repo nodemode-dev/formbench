@@ -208,6 +208,20 @@ export interface ProposalDTO {
   note: string;
 }
 
+export interface UpdateQuestionDTO {
+  id: number;
+  row: string;
+  product: string;
+  feature: string;
+  field: string;
+  base: unknown;
+  mine: unknown;
+  shipped: unknown;
+  revision: string;
+  status: 'open' | 'mine' | 'shipped' | 'settled';
+  created_at: string;
+}
+
 export interface RowDetailDTO {
   row: RowDTO;
   product: ProductDTO;

@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Moderation, Data updates · _v0.10.2 (src/modules/parity/updates.ts registerUpdates; src/engine/types.ts UpdateQuestionDTO; src/app/core-views.ts the mod lede; tests/window/test_window.py test_data_updates_ask_about_a_field_changed_on_both_sides) {#data-updates}
+
+- The questions the engine opens when new parity data and a local edit changed the same field (`updates.list`, backend HASHOUT `#data-merge`), one card each in the proposals' card style: the feature, product and field, `Yours:`, `Shipped:`, the data revision and row id, and **Keep mine** and **Take shipped**. For the field `row` (an edited row the new data dropped) the two lines read as keeping or removing the row.
+- Same layout rules as the proposals tab: the section reserves 12rem, the list patches keyed cards in place, and the empty line starts hidden so it does not flash before the first answer; it reloads on any row change, which a decision also sends.
+- The window test builds the clash for real: it boots the engine on a copy of `data/`, edits `formvis.r001` through `./formbench cli`, gives the copy a new revision with a different feature for that row, boots again so the start-up load merges, then opens `/mod?tab=data-updates` at 4x CPU, checks both values, takes shipped and sees the empty line. Layout shift must be 0.
+
 ## The window smoke (F7) · _v0.9.6 (frontend/tests/window/test_window.py) {#window-smoke}
 
 - FAMILY_TEST_PLAN v0.3.2 F7: the desktop window (`FR_WINDOW_BASE=/ FR_WINDOW_OUT=dist-desktop npm run build`) served by the engine (`FR_ENV=desktop`, `FR_BASE_PATH=/`, `FR_STATIC_DIR` the build, an empty data folder and home) is opened in Chromium at 4x CPU slowdown, 150 ms and 1.6 Mbps, with the owner signed in by the page itself. Passes only with a title, no request refused (403), none failed or 4xx or 5xx, no console or page error, and layout shift exactly 0 after load, network idle and a 3 s settle. One page, `/` (the window has one HTML document). No request is ignored. Found two shifts, both fixed (FB-171, FB-172, below). Not opened by it: the comparison page, whose own `waitIndicator` sits in flow inside `.pv-matrix-host` and may move the same way (unchecked, not changed).

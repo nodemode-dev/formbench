@@ -125,3 +125,28 @@ class GradeProposal(Base):
     resolved_at: Mapped[datetime | None]
     note: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class ShippedRow(Base):
+    __tablename__ = "shipped_rows"
+
+    row_id: Mapped[str] = mapped_column(ForeignKey("rows.id", ondelete="CASCADE"), primary_key=True)
+    revision: Mapped[str] = mapped_column(String(40), default="")
+    fields: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    loaded_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
+
+
+class RowConflict(Base):
+    __tablename__ = "row_conflicts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    row_id: Mapped[str] = mapped_column(ForeignKey("rows.id", ondelete="CASCADE"), index=True)
+    field: Mapped[str] = mapped_column(String(64))
+    base: Mapped[Any] = mapped_column(JSON, nullable=True)
+    mine: Mapped[Any] = mapped_column(JSON, nullable=True)
+    shipped: Mapped[Any] = mapped_column(JSON, nullable=True)
+    revision: Mapped[str] = mapped_column(String(40), default="")
+    status: Mapped[str] = mapped_column(String(20), default="open", index=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    resolved_by: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"))
+    resolved_at: Mapped[datetime | None]
