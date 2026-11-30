@@ -12,6 +12,7 @@ from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 sys.dont_write_bytecode = True
 
 import notices_crates
+import notices_texts
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "THIRD-PARTY-NOTICES.txt")
@@ -250,8 +251,11 @@ def crate_sections(offline: bool) -> List[Section]:
     sections = []
     for crate in notices_crates.locked_crates(tauri):
         info = notices_crates.describe(crate, metadata)
-        note = CRATE_NOTES.get(info["state"], "")
-        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], info["files"], note))
+        files, note = info["files"], CRATE_NOTES.get(info["state"], "")
+        vendored = None if files else notices_texts.folder("crate", crate[0], crate[1])
+        if vendored:
+            files, note = notices_texts.files(vendored), notices_texts.note(vendored, "crate")
+        sections.append(Section("crate", crate[0], crate[1], info["licence"], info["source"], files, note))
     return sections
 
 
@@ -392,9 +396,12 @@ def _runtime_problems(listed: Set[Tuple[str, str, str]]) -> List[str]:
 def check() -> List[str]:
     if not os.path.isfile(OUT):
         return [f"{os.path.relpath(OUT, REPO)} is missing"]
-    listed = {(s.kind, s.name, s.version) for s in _previous()}
+    previous = _previous()
+    listed = {(s.kind, s.name, s.version) for s in previous}
+    bare = [f"crate {s.name} {s.version} has a notice but no licence text" for s in previous
+            if s.kind == "crate" and not s.files]
     lock = os.path.join(REPO, "frontend", "package-lock.json")
-    problems = _python_problems(listed) + _runtime_problems(listed)
+    problems = _python_problems(listed) + _runtime_problems(listed) + bare
     problems += _compare("npm", {(n, m["version"]) for n, m in npm_production(lock)}, listed)
     problems += _compare("font", {(name, version) for name, version, *_rest in FONTS}, listed)
     problems += _compare("crate", set(notices_crates.locked_crates(os.path.join(REPO, "src-tauri"))), listed)

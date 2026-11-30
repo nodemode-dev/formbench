@@ -34,7 +34,7 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 
 The fonts are shipped unmodified under their own names, with their licence texts. Every new dependency, font or data file gets a row here before it is used.
 
-The full licence texts of everything the app ships (the Python runtime, the PyInstaller bootloader that starts the frozen engine, every Python package frozen into it with their own dependencies, the JavaScript packages and fonts built into the window, and every Rust crate compiled into the shell) are in `THIRD-PARTY-NOTICES.txt`. It is written by `python3 setup/notices.py` and checked in CI by `python3 setup/notices.py --check`; the installers carry it beside `LICENSE` and `NOTICE.md`, the engine is frozen with it, and the window shows it under Settings > About. FormBench downloads no third-party binaries.
+The full licence texts of everything the app ships (the Python runtime, the PyInstaller bootloader that starts the frozen engine, every Python package frozen into it with their own dependencies, the JavaScript packages and fonts built into the window, and every Rust crate compiled into the shell) are in `THIRD-PARTY-NOTICES.txt`. It is written by `python3 setup/notices.py` and checked in CI by `python3 setup/notices.py --check`; the installers carry it beside `LICENSE` and `NOTICE.md`, the engine is frozen with it, and the window shows it under Settings > About. FormBench downloads no third-party binaries. Crates published without a licence file take their texts from `setup/licence_texts/`, copied from each upstream repository (or, where none exists upstream, the SPDX text) with a `SOURCE.txt` naming every file's origin.
 
 ## Trademarks
 
