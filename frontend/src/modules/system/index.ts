@@ -3,6 +3,7 @@ import { cmd } from '../../engine/client';
 import { h } from '../../ui/dom';
 import { field, textInput, checkbox } from '../../ui/fields';
 import { toast } from '../../ui/overlay';
+import './about';
 
 const LABELS: Record<string, { label: string; hint: string }> = {
   'verify.min_independent': { label: 'Independent accounts needed to verify', hint: 'A result or bug counts as verified when this many different accounts agree, or a maintainer confirms it.' },

@@ -5,6 +5,9 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Settings > About and the third-party notices · _v0.10.2 (src/modules/system/about.ts aboutPanel, noticesSection; system.css .sys-about, .sys-notices; src/app/core-views.ts settings lede) {#notices}
+
+- Settings has an About tab (order 90, last): one line on the licence and a closed `<details>` "Third-party notices". Its text is fetched from `/api/notices` the first time the section opens, not with the tab, because it is about 1 MB. The box has a fixed 20rem height from the start and scrolls inside itself, so the text arriving moves nothing; a failed fetch says so in the same box and is retried on the next opening. The tab is not opened on first paint, so the header and the overview are unchanged.
 ## Moderation, Data updates · _v0.10.2 (src/modules/parity/updates.ts registerUpdates; src/engine/types.ts UpdateQuestionDTO; src/app/core-views.ts the mod lede; tests/window/test_window.py test_data_updates_ask_about_a_field_changed_on_both_sides) {#data-updates}
 
 - The questions the engine opens when new parity data and a local edit changed the same field (`updates.list`, backend HASHOUT `#data-merge`), one card each in the proposals' card style: the feature, product and field, `Yours:`, `Shipped:`, the data revision and row id, and **Keep mine** and **Take shipped**. For the field `row` (an edited row the new data dropped) the two lines read as keeping or removing the row.

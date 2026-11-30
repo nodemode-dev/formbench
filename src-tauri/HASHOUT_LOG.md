@@ -13,7 +13,7 @@ Last updated: 2026-10-25 · the desktop shell
 src-tauri/
 ├── Cargo.toml            the shell crate: tauri 2 and the single-instance plugin, nothing else
 ├── build.rs              tauri-build
-├── tauri.conf.json       identifier ai.nodemode.formbench; the engine as externalBin; data/ and the desktop window as resources
+├── tauri.conf.json       identifier ai.nodemode.formbench; the engine as externalBin; data/, the desktop window, LICENSE, NOTICE.md and THIRD-PARTY-NOTICES.txt as resources
 ├── entitlements.plist    the macOS hardened runtime entitlements the frozen engine needs
 ├── capabilities/         no permissions: neither the start-up screen nor the engine's page calls the shell
 ├── splash/               the start-up screen (frontendDist), in FormBench's own ground and ink colours

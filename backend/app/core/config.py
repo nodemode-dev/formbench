@@ -1,5 +1,6 @@
 import os
 import secrets
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -95,6 +96,15 @@ def static_dir() -> Path | None:
     configured = _env("FR_STATIC_DIR")
     path = Path(configured) if configured else REPO_DIR / "frontend" / "dist"
     return path if (path / "index.html").exists() else None
+
+
+NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
+
+
+def notices_path() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", "")) / NOTICES_NAME
+    return REPO_DIR / NOTICES_NAME
 
 
 def ensure_dirs() -> None:
