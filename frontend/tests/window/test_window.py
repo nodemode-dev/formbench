@@ -115,3 +115,84 @@ def test_window_loads_throttled_without_shift_errors_or_refusals(engine, path):
     assert not failed, f"failed requests: {failed}"
     assert not errors, f"console errors: {errors}"
     assert cls <= CLS_LIMIT, f"layout shift {cls}: {shifts}"
+
+
+def boot(sandbox, port):
+    values = {"port": str(port), "data": str(sandbox / "data"), "dist": str(DIST)}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(CLEAR_ENV_PREFIX)}
+    env.update({k: v.format(**values) for k, v in ENGINE_ENV.items()})
+    env.update({"HOME": str(sandbox / "home"), "FR_REPO_DATA_DIR": str(sandbox / "shipped")})
+    proc = subprocess.Popen([a.format(**values) for a in ENGINE_CMD], cwd=ENGINE_DIR, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline and proc.poll() is None:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}{HEALTH_PATH}", timeout=2) as r:
+                if r.status == 200:
+                    return proc, env
+        except OSError:
+            time.sleep(0.25)
+    proc.kill()
+    raise RuntimeError(proc.communicate(timeout=5)[0].decode("utf-8", "replace")[-4000:])
+
+
+def halt(proc):
+    proc.terminate()
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+
+@pytest.fixture(scope="module")
+def clashing_engine():
+    import json
+
+    assert (DIST / "index.html").is_file(), f"build the window first: {DIST} has no index.html (npm run build)"
+    sandbox = Path(tempfile.mkdtemp(prefix=f"{APP_ID}-updates-"))
+    (sandbox / "data").mkdir()
+    (sandbox / "home").mkdir()
+    shutil.copytree(REPO / "data", sandbox / "shipped")
+    port = free_port()
+    proc, env = boot(sandbox, port)
+    halt(proc)
+    edit = [sys.executable, "-m", "app.cli", "rows.update", "row=formvis.r001", "reason=checked by hand", "feature=My wording"]
+    subprocess.run(edit, cwd=ENGINE_DIR, env=env, check=True, capture_output=True, timeout=120)
+    for path, change in ((sandbox / "shipped" / "registry.json", None), (sandbox / "shipped" / "parity" / "formvis.json", "Shipped wording")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc["revision"] = "v9.99"
+        if change:
+            doc["rows"][0]["feature"] = change
+        path.write_text(json.dumps(doc), encoding="utf-8")
+    proc, _env = boot(sandbox, port)
+    yield f"http://127.0.0.1:{port}"
+    halt(proc)
+    shutil.rmtree(sandbox, ignore_errors=True)
+
+
+def test_data_updates_ask_about_a_field_changed_on_both_sides(clashing_engine):
+    from playwright.sync_api import sync_playwright
+
+    errors = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.add_init_script(CLS_PROBE)
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU_SLOWDOWN})
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(clashing_engine + "/mod?tab=data-updates", wait_until="load", timeout=120_000)
+        card = page.locator('[data-panel="data-updates"] .pv-prop[data-field="feature"]')
+        card.wait_for(timeout=60_000)
+        page.wait_for_timeout(SETTLE_MS)
+        text = card.inner_text()
+        cls = page.evaluate("window.__cls")
+        shifts = page.evaluate("window.__shifts")
+        card.get_by_role("button", name="Take shipped").click()
+        card.wait_for(state="detached", timeout=30_000)
+        empty = page.locator('[data-panel="data-updates"] .empty').is_visible()
+        browser.close()
+    assert "Yours: My wording" in text and "Shipped: Shipped wording" in text
+    assert empty
+    assert not errors, f"console errors: {errors}"
+    assert cls <= CLS_LIMIT, f"layout shift {cls}: {shifts}"

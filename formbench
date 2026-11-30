@@ -26,7 +26,7 @@ usage: ./formbench [command] [options]
   tracker [out=PATH]  write the parity tracker HTML from FormBench's grades (template: the shipped tracker, or file=PATH)
   mcp                 FormBench as an MCP server over stdio, for Claude Code, Codex and Cursor
   agents [sync]       regenerate the agent tool reference and the .agents/skills mirror
-  migrate             bring the database schema up to date
+  migrate             add missing tables, columns and indexes to the database (never removes anything; runs on every start too)
   doctor              check the toolchain, installs and ports
   clean [--all]       remove build output (--all also removes venv and node_modules)
   help                this text
@@ -82,7 +82,7 @@ case "$cmd" in
     exec backend/venv/bin/python setup/agents.py "$@" ;;
   migrate)
     need_backend
-    cd backend && exec venv/bin/alembic upgrade head ;;
+    cd backend && exec venv/bin/python -m app.cli migrate ;;
   doctor)
     printf 'node    %s\n' "$(node --version 2>/dev/null || echo missing)"
     printf 'npm     %s\n' "$(npm --version 2>/dev/null || echo missing)"

@@ -16,7 +16,16 @@ The installed app never writes into its shipped data: `parity.export` and `parit
 
 Each tracker page is read by an adapter: one generic adapter for pages whose data is `var D=` with rows and lanes, and five for the pages built differently (FormCut and FormSurface, FormHub, FormWeb, FormWav). A second import of the same tracker writes the same bytes.
 
-An install made from older data loads the shipped data on its next start when no comparison in its database has the shipped revision. That replaces the grades of rows in both, so save grades edited in FormBench with an export first. Rows added in FormBench (ids `<product>.uNNN`) are kept with their history and results, after the shipped rows; a shipped row never takes over a row added in FormBench.
+An install made from older data loads the shipped data on its next start when no comparison in its database has the shipped revision (`parity.import` loads it the same way). Rows added in FormBench (ids `<product>.uNNN`) are kept with their history and results, after the shipped rows; a shipped row never takes over a row added in FormBench.
+
+A shipped row you edited in FormBench is merged, field by field: the feature, baseline note, sources, confidence, whether it counts in the score, and each lane's grade and evidence.
+
+- A field you changed keeps your value, and a field you left alone takes the new shipped value.
+- When the new data and you changed the same field to different values, FormBench does not choose. The row keeps your value and the question waits under **Moderation, Data updates** (the commands `updates.list` and `updates.resolve`, the MCP tools `list_data_update_questions` and `resolve_data_update_question`). **Keep mine** keeps your value from then on; **Take shipped** applies the shipped value and records it in the row's history like any other edit. The question stays open until you answer it, even when the same data or later data loads again, unless new data comes to agree with your value.
+- A row you edited that the new data no longer has stays, and asks the same way: keep it, or remove it.
+- Position, category and the other fields you cannot edit in FormBench always follow the shipped data.
+
+FormBench remembers what each row looked like in the data it last loaded, and compares your row with that. A database made before this existed uses the row's edit history the first time instead.
 
 ## Export: the tracker as an output
 

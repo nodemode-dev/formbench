@@ -3,6 +3,7 @@ cd /d "%~dp0"
 
 if "%1"=="cli" goto cli
 if "%1"=="mcp" goto mcp
+if "%1"=="migrate" goto migrate
 if "%1"=="desktop" if "%2"=="build" goto desktopbuild
 
 if exist backend (
@@ -22,6 +23,11 @@ goto end
 :mcp
 cd backend
 venv\Scripts\python -m app.mcp_stdio
+goto end
+
+:migrate
+cd backend
+venv\Scripts\python -m app.cli migrate
 goto end
 
 :desktopbuild

@@ -98,7 +98,7 @@ Published on `WS /api/events` after commit. Payloads carry ids and counts, never
 
 ### Data model
 
-All tables live in `backend/app/models/` (one file per domain, already written): `account.py` (accounts, sessions, api_tokens, passkeys, auth_challenges), `parity.py` (products, comparisons, rows, sources, row_revisions, grade_proposals), `report.py` (reports, report_rows, reproductions, status_changes, comments, flags), `social.py` (votes, polls, poll_options, poll_ballots, follows, activities, notifications, reputation_events), `testing.py` (test_sessions, results, row_verifications), `ticket.py` (tickets, webhook_deliveries, releases), `core.py` (settings, attachments). A module may add a column to its own domain file only, additively. Do not create Alembic migrations; the orchestrator generates one baseline at the end.
+All tables live in `backend/app/models/` (one file per domain, already written): `account.py` (accounts, sessions, api_tokens, passkeys, auth_challenges), `parity.py` (products, comparisons, rows, sources, row_revisions, grade_proposals, shipped_rows, row_conflicts), `report.py` (reports, report_rows, reproductions, status_changes, comments, flags), `social.py` (votes, polls, poll_options, poll_ballots, follows, activities, notifications, reputation_events), `testing.py` (test_sessions, results, row_verifications), `ticket.py` (tickets, webhook_deliveries, releases), `core.py` (settings, attachments). A module may add a column to its own domain file only, additively. There are no Alembic migrations: on every start (and on `./formbench migrate`) `app/core/migrate.py` creates missing tables, adds missing columns and creates missing indexes, and never drops, renames or retypes anything. A new column therefore needs a default the database can hold (a plain value, `list`, `dict` or `now`) or must be nullable; a new primary-key or unique column is reported as skipped, not added.
 
 ## Command catalogue
 
@@ -120,6 +120,8 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 | `proposals.create` | tester, test | `row`, `grade`, `evidence`, `lane?`, `release?` | `ProposalDTO` |
 | `proposals.list` | visitor | `product?`, `status?`, `limit?` | `ProposalDTO[]` |
 | `proposals.resolve` | maintainer, maintain | `proposal`, `decision` (accept, reject), `note?` | `ProposalDTO` |
+| `updates.list` | maintainer, maintain | `product?` | `UpdateQuestionDTO[]` (open questions only) |
+| `updates.resolve` | maintainer, maintain | `conflict`, `choice` (mine, shipped) | `UpdateQuestionDTO` |
 | `search.query` | visitor | `q`, `limit?` | `SearchDTO` |
 | `parity.import_legacy` | admin, admin | `file?`, `write_json?` | import summary |
 | `parity.verify_import` | visitor | none | per-product expected versus actual scores and a mismatch count |

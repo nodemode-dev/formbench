@@ -71,5 +71,5 @@ function tabbedView(opts: { id: string; path: string; title: string; lede: strin
 }
 
 tabbedView({ id: 'admin', path: '/admin', title: 'Admin', lede: 'Roles, products, tickets and site rules.', point: 'admin.panels', minRole: 'admin' });
-tabbedView({ id: 'mod', path: '/mod', title: 'Moderation', lede: 'Triage reports, review grade proposals and resolve flags.', point: 'mod.panels', minRole: 'maintainer' });
+tabbedView({ id: 'mod', path: '/mod', title: 'Moderation', lede: 'Triage reports, review grade proposals, decide data updates and resolve flags.', point: 'mod.panels', minRole: 'maintainer' });
 tabbedView({ id: 'settings', path: '/settings', title: 'Your settings', lede: 'Profile, sign-in methods and access tokens for agents.', point: 'settings.panels', minRole: 'tester' });
