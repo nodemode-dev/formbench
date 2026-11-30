@@ -117,7 +117,7 @@ formbench.bat
 | Window | http://127.0.0.1:5280/ranker/ | Vite dev server, proxies the engine |
 | Engine | http://127.0.0.1:8280 | FastAPI; `./formbench serve` also serves the built window |
 
-Other commands: `./formbench build`, `./formbench import` (a parity tracker into `data/parity/*.json`), `./formbench tracker` (write the tracker HTML back out), `./formbench doctor`.
+Other commands: `./formbench build`, `./formbench import` (a parity tracker into `data/parity/*.json`), `./formbench tracker` (write the tracker HTML back out), `./formbench migrate` (add missing tables and columns to an older database; the engine also does this on every start), `./formbench doctor`.
 
 | Variable | Purpose |
 |---|---|

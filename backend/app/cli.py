@@ -41,7 +41,10 @@ def main(argv: list[str]) -> int:
         print(USAGE)
         return 0
     discovery.load_commands()
-    db.create_all()
+    report = db.create_all()
+    if argv[0] == "migrate":
+        print(json.dumps(report, indent=2))
+        return 0
     if argv[0] == "list":
         group = argv[1] if len(argv) > 1 else None
         for c in catalogue():

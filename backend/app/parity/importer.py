@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 from app.core import config
 from app.core.db import Base
 from app.models.parity import POINTS, Comparison, Product, Row, RowRevision, Source
-from app.parity import pages, sections, tracker
+from app.parity import merge, pages, sections, tracker
+
+ROW_FIELDS = ("position", "cat", "feature", "baseline_note", "sources", "confidence", "scored", "beyond", "dist", "added_in", "grades", "extra")
 
 ADDITIONS = {
     "formpdf": {"name": "FormPDF", "alt_of": "Acrobat", "kind": "pdf", "summary": "PDF reading, editing, forms and signing on your own machine."},
@@ -261,16 +263,23 @@ def upsert(db: Session, registry: dict[str, Any], comparisons: dict[str, dict[st
                 moved[r["id"]] = rekey_row(db, mine, next_local_row_id(db, pid))
         old = {rid: row for rid, row in rows.items() if rid not in moved} | {row.id: row for row in moved.values()}
         local = local | {row.id for row in moved.values()}
-        keep = set()
-        for r in c["rows"]:
-            keep.add(r["id"])
-            values = {k: r[k] for k in ("position", "cat", "feature", "baseline_note", "sources", "confidence", "scored", "beyond", "dist", "added_in", "grades", "extra")}
-            if r["id"] in old:
-                for k, v in values.items():
-                    setattr(old[r["id"]], k, v)
+        known = merge.Known(db, comp.id)
+        keep = {r["id"] for r in c["rows"]}
+        dropped = {rid for rid, row in old.items() if rid not in keep and rid not in local and (known.kept_dropped(rid) or known.edited(row))}
+        local = local | dropped
+        shipped = {r["id"]: {k: r[k] for k in ROW_FIELDS} for r in c["rows"]}
+        for rid, values in shipped.items():
+            if rid in old:
+                for k, v in merge.reconcile(db, known, old[rid], values, c["revision"]).items():
+                    setattr(old[rid], k, v)
             else:
-                db.add(Row(id=r["id"], comparison_id=comp.id, product_id=pid, **values))
+                db.add(Row(id=rid, comparison_id=comp.id, product_id=pid, **values))
             counts["rows"] += 1
+        db.flush()
+        for rid, values in shipped.items():
+            merge.remember(db, known, rid, values, c["revision"])
+        for rid in sorted(dropped):
+            merge.ask_dropped(db, known, old[rid], c["revision"])
         kept = sorted((row for rid, row in old.items() if rid not in keep and rid in local), key=lambda row: (row.position, row.id))
         last = max((r["position"] for r in c["rows"]), default=0)
         for i, row in enumerate(kept, 1):
