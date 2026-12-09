@@ -19,7 +19,7 @@ Caller = Callable[[Any, str, dict], Awaitable[Any]]
 RESULT_CAP = 60_000
 SCHEME = "formbench://"
 KEEP = ("type", "description", "enum", "items", "properties", "maxLength", "minLength", "minimum", "maximum", "maxItems", "minItems", "default")
-DESTRUCTIVE = ("delete", "remove", "revoke", "close", "abandon", "reject", "resolve", "unreproduce", "mark_duplicate", "set_status")
+REVERSIBLE = frozenset({"follows.set", "votes.cast", "notifications.read"})
 IDEMPOTENT = ("set", "update", "edit", "rename", "cast", "read", "mark", "sync", "refresh", "verify", "import", "export")
 OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh"})
 NAMES = {
@@ -50,6 +50,7 @@ class View:
     role: str = "visitor"
     scopes: frozenset[str] | None = None
     signed_in: bool = False
+    hidden: frozenset[str] = frozenset()
 
     @cached_property
     def by_id(self) -> dict[str, dict]:
@@ -69,6 +70,8 @@ class View:
         return tool_name(c) if c is not None else NAMES.get(cid, f"run_command with id {cid}")
 
     def allows(self, c: dict) -> bool:
+        if c["id"] in self.hidden:
+            return False
         if self.scopes is not None and c.get("scope", "read") not in self.scopes:
             return False
         need = c.get("role", "visitor")
@@ -109,16 +112,31 @@ def schema(params: Mapping[str, dict]) -> dict:
     return out
 
 
+def ann(title: str, *, readOnlyHint: bool, destructiveHint: bool, idempotentHint: bool, openWorldHint: bool) -> types.ToolAnnotations:
+    hints = {"readOnlyHint": readOnlyHint, "destructiveHint": destructiveHint, "idempotentHint": idempotentHint, "openWorldHint": openWorldHint}
+    if not isinstance(title, str) or not title.strip():
+        raise TypeError("every FormBench MCP tool needs a title")
+    if not all(isinstance(v, bool) for v in hints.values()):
+        raise TypeError(f"{title}: readOnlyHint, destructiveHint, idempotentHint and openWorldHint are each true or false")
+    if readOnlyHint and destructiveHint:
+        raise TypeError(f"{title}: a read-only tool cannot be destructive")
+    return types.ToolAnnotations(title=title, read_only_hint=readOnlyHint, destructive_hint=destructiveHint, idempotent_hint=idempotentHint,
+                                 open_world_hint=openWorldHint)
+
+
+def hints_for(c: dict) -> types.ToolAnnotations:
+    verb = c["id"].rsplit(".", 1)[-1]
+    mutates = c.get("mutates", True) is not False
+    return ann(c.get("label") or c["id"], readOnlyHint=not mutates, destructiveHint=mutates and c["id"] not in REVERSIBLE,
+               idempotentHint=not mutates or verb.startswith(IDEMPOTENT), openWorldHint=c["id"] in OPEN_WORLD)
+
+
 def to_tools(view: View) -> list[types.Tool]:
     tools = []
     for c in view.visible():
-        verb = c["id"].rsplit(".", 1)[-1]
-        mutates = bool(c.get("mutates", True))
         tools.append(types.Tool(
             name=tool_name(c), title=c.get("label") or c["id"], description=describe(c, view), input_schema=schema(c.get("params") or {}),
-            annotations=types.ToolAnnotations(title=c.get("label") or c["id"], read_only_hint=not mutates,
-                                              destructive_hint=mutates and verb.startswith(DESTRUCTIVE),
-                                              idempotent_hint=not mutates or verb.startswith(IDEMPOTENT), open_world_hint=c["id"] in OPEN_WORLD),
+            annotations=hints_for(c),
         ))
     if view.signed_in:
         tools.append(types.Tool(
@@ -128,8 +146,7 @@ def to_tools(view: View) -> list[types.Tool]:
             input_schema={"type": "object", "properties": {"id": {"type": "string", "description": "The dotted command id, for example reports.submit"},
                                                              "params": {"type": "object", "description": "The command's parameters"}},
                           "required": ["id"], "additionalProperties": False},
-            annotations=types.ToolAnnotations(title="Run any FormBench command", read_only_hint=False, destructive_hint=True, idempotent_hint=False,
-                                              open_world_hint=False),
+            annotations=ann("Run any FormBench command", readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False),
         ))
     return tools
 
@@ -165,6 +182,14 @@ def as_text(result: Any) -> str:
     if len(text) <= RESULT_CAP:
         return text
     return text[:RESULT_CAP] + f"\n[cut at {RESULT_CAP} of {len(text)} characters; ask for less (limit, filters) or read one item at a time]"
+
+
+def structured(result: Any) -> dict | None:
+    text = json.dumps(result, ensure_ascii=False, separators=(",", ":"), default=str)
+    if len(text) > RESULT_CAP:
+        return None
+    plain = json.loads(text)
+    return plain if isinstance(plain, dict) else {"value": plain}
 
 
 def failure(exc: Exception, view: View, site: str) -> str:
@@ -364,7 +389,9 @@ def _instructions(site: str, names: Mapping[str, str]) -> str:
         "Every tool here is the same engine command the website runs, so whatever you do appears live for everyone on the site under the person's "
         "account. Reading needs no sign-in. Anything that writes needs a personal access token, which the person creates on the site under Settings, "
         f"Access tokens ({site}/settings) and connects as Authorization: Bearer followed by the token. The tool list shows only what this connection's "
-        "role and token scopes allow; each description ends with its command id, which run_command also accepts.\n\n"
+        "role and token scopes allow; each description ends with its command id, which run_command also accepts. In the desktop app an "
+        "outside agent works as a tester: every change first asks the person in the FormBench window (deny, allow once, or always allow "
+        "that action) and waits up to 90 s, and minting or revoking tokens, changing passkeys or roles, and deleting are refused.\n\n"
         f"Testing: {t('sessions.start')} with product, release, mode agent and agent set to your client and model; then {t('sessions.record')} once per "
         "capability row with observed works, partial, broken or missing and a note with concrete evidence (what you did, what you saw, versions, "
         f"file names), or skip when you could not test it; then {t('sessions.finish')} with a transcript of what you did and a short summary.\n\n"
@@ -416,7 +443,7 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
             result = await call(ctx, cid, coerce(cparams, spec.get("params") or {}))
         except Exception as exc:
             return _error(failure(exc, view, base))
-        return types.CallToolResult(content=[types.TextContent(type="text", text=as_text(result))])
+        return types.CallToolResult(content=[types.TextContent(type="text", text=as_text(result))], structured_content=structured(result))
 
     async def list_resources(ctx: Any, params: Any) -> types.ListResourcesResult:
         try:

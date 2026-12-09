@@ -43,6 +43,7 @@ class Identity:
     ip: str = ""
     client: str = ""
     operator: bool = False
+    role_cap: str | None = None
 
 
 @dataclass
@@ -54,13 +55,17 @@ class Ctx:
     ip: str
     client: str
     operator: bool = False
+    role_cap: str | None = None
     events: list[tuple[str, int | None, dict]] = field(default_factory=list)
 
     @property
     def role(self) -> str:
         if self.operator and self.account is None:
             return "admin"
-        return self.account.role if self.account is not None else "visitor"
+        role = self.account.role if self.account is not None else "visitor"
+        if self.role_cap is not None and RANK.get(role, -1) > RANK.get(self.role_cap, -1):
+            return self.role_cap
+        return role
 
     @property
     def account_id(self) -> int | None:
@@ -125,6 +130,10 @@ def _check(spec: Spec, params: dict) -> dict:
     return out
 
 
+def check_params(spec: Spec, params: dict) -> dict:
+    return _check(spec, params)
+
+
 def _authorize(spec: Spec, ctx: Ctx) -> None:
     if ctx.operator:
         return
@@ -155,7 +164,8 @@ def dispatch(cid: str, params: dict | None = None, identity: Identity | None = N
     db = new_session()
     try:
         account = db.get(Account, ident.account_id) if ident.account_id is not None else None
-        ctx = Ctx(db=db, account=account, via=ident.via, scopes=ident.scopes, ip=ident.ip, client=ident.client, operator=ident.operator)
+        ctx = Ctx(db=db, account=account, via=ident.via, scopes=ident.scopes, ip=ident.ip, client=ident.client, operator=ident.operator,
+                  role_cap=ident.role_cap)
         _authorize(spec, ctx)
         _rate(spec, ctx)
         accepted = inspect.signature(spec.fn).parameters

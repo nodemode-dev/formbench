@@ -62,7 +62,7 @@
 
 ## Built for agents
 
-76 commands in one registry; the window, the command line and the MCP server call the same ones.
+79 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
 
 ```sh
 ./formbench cli list                                 # every engine command
