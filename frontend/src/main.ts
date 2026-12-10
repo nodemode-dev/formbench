@@ -18,6 +18,7 @@ import '@fontsource-variable/jetbrains-mono';
 import { installBase, stripBase, withBase } from './app/base';
 import { mountShell } from './app/shell';
 import { startRouter } from './app/router';
+import { startAgentConsent } from './app/agent-consent';
 import './app/core-views';
 import { events, publicConfig } from './engine/client';
 import { load, me } from './engine/session';
@@ -38,6 +39,7 @@ function boot(): void {
     }
     startRouter(stage);
     events.start();
+    void startAgentConsent();
   });
 }
 

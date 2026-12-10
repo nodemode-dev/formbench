@@ -62,7 +62,7 @@
 
 ## Built for agents
 
-76 commands in one registry; the window, the command line and the MCP server call the same ones.
+79 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
 
 ```sh
 ./formbench cli list                                 # every engine command
@@ -102,7 +102,7 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formbench.git
 cd formbench
 ./formbench_oc_install   # the engine's venv and the window's packages
-./formbench              # web UI at http://127.0.0.1:5280/ranker/
+./formbench              # open the claim link the engine prints (http://127.0.0.1:5280/ranker/#claim=...)
 ```
 
 `./formbench desktop` opens the desktop window instead (run `./formbench install-desktop` first; Rust is required). Desktop data lives in the `ai.nodemode.formbench` app folder.

@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## The outside agent question · _v0.10.2 (src/app/agent-consent.ts startAgentConsent; src/main.ts boot) {#agent-consent}
+
+- The window takes its key from the desktop shell (`window.__FORMBENCH_WINDOW_KEY`, read once and deleted) or claims it with the launcher's code from `#claim=<code>` in its address (removed from the address bar at once, the code works once, so the key is kept in sessionStorage for a reload of the same tab). Without either it never polls. It then polls `GET /api/agent/consent` every second with it. Each waiting request opens the shared dialog with what the agent asked for and its arguments, one line each; Deny, Allow once and Always allow this tool answer it (the last only when the engine offers it, never for `run_command`), and closing the dialog any other way denies. A request the engine withdrew (answered elsewhere, timed out) closes its dialog. Every call uses the build's base path (`BASE`), so the development window under `/ranker/` reaches the engine through the Vite proxy.
+
 ## Settings > About and the third-party notices · _v0.10.2 (src/modules/system/about.ts aboutPanel, noticesSection; system.css .sys-about, .sys-notices; src/app/core-views.ts settings lede) {#notices}
 
 - Settings has an About tab (order 90, last): one line on the licence and a closed `<details>` "Third-party notices". Its text is fetched from `/api/notices` the first time the section opens, not with the tab, because it is about 1 MB. The box has a fixed 20rem height from the start and scrolls inside itself, so the text arriving moves nothing; a failed fetch says so in the same box and is retried on the next opening. The tab is not opened on first paint, so the header and the overview are unchanged.
