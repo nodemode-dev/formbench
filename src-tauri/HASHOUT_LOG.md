@@ -25,8 +25,8 @@ src-tauri/
 ## src/main.rs
 
 ### What happens at start
-1. The window opens on `splash/index.html` at once, so the person sees FormBench immediately and nothing is drawn twice: the start-up screen is a separate page, and the engine's window replaces it in one navigation.
-2. `boot` runs on a thread: a free loopback port from binding `127.0.0.1:0`, then the engine started with the `FR_*` variables below, then a wait for the port to accept a connection (at most 90 seconds, since a onefile PyInstaller program unpacks itself on its first start), then `navigate` to `http://127.0.0.1:<port>/`.
+1. The `splash` window opens on `splash/index.html` at once, so the person sees FormBench immediately: the start-up screen is a separate page.
+2. `boot` runs on a thread: a free loopback port from binding `127.0.0.1:0`, then the engine started with the `FR_*` variables below, then a wait for the port to accept a connection (at most 90 seconds, since a onefile PyInstaller program unpacks itself on its first start), then the window key: the engine prints `formbench-window-key: <key>` once on its standard output (`FR_WINDOW_KEY_STDOUT=1`); a reader thread takes that line and copies every other line into `engine.log`. The `main` window opens on `http://127.0.0.1:<port>/` with an initialization script that sets the key for that origin only, and the splash closes. No key within 10 seconds is a start failure, said on the splash.
 3. If the engine exits or never answers, the start-up screen says so in place (`data-state=failed`, the reason and the path of `engine.log`), so a broken install is never a blank window.
 
 ### The engine's environment
@@ -41,6 +41,7 @@ src-tauri/
 | `FR_STATIC_DIR` | `<resources>/window` | the window built into `frontend/dist-desktop` |
 | `FR_PARENT_PID` | the shell's pid | turns on the engine's parent watch (below) |
 | `FR_STRICT_IMPORTS` | `1` | a module missing from the frozen engine stops it at start, which the start-up screen reports, instead of a FormBench with commands silently absent |
+| `FR_WINDOW_KEY_STDOUT` | `1` | the engine hands the window key to the shell on standard output and turns off `POST /api/window/key` |
 
 ### Stopping
 - `RunEvent::Exit` kills the engine and waits for it.

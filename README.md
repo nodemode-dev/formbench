@@ -102,7 +102,7 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formbench.git
 cd formbench
 ./formbench_oc_install   # the engine's venv and the window's packages
-./formbench              # web UI at http://127.0.0.1:5280/ranker/
+./formbench              # open the claim link the engine prints (http://127.0.0.1:5280/ranker/#claim=...)
 ```
 
 `./formbench desktop` opens the desktop window instead (run `./formbench install-desktop` first; Rust is required). Desktop data lives in the `ai.nodemode.formbench` app folder.

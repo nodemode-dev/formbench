@@ -12,7 +12,7 @@ import pytest
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters
 
-from conftest import BACKEND
+from conftest import BACKEND, CLAIM_CODE, start_engine, stop_engine
 
 OWNER_ONLY = ("create_token", "revoke_token", "remove_passkey", "rename_passkey", "delete_comment", "set_role")
 ADMIN_TOOLS = ("set_role", "set_setting", "import_legacy_parity", "import_parity", "export_parity", "update_product", "list_accounts")
@@ -51,7 +51,7 @@ def http(base, path, method="GET", body=None, headers=None):
 
 def window_key(engine):
     if "window" not in engine:
-        status, body = http(engine["base"], "/api/window/key", "POST", {})
+        status, body = http(engine["base"], "/api/window/key", "POST", {"code": CLAIM_CODE})
         assert status == 200
         engine["window"] = {body["header"]: body["key"]}
     return engine["window"]
@@ -136,13 +136,141 @@ def test_a_declined_write_does_not_run(engine):
     assert result.is_error and "declined" in text_of(result)
 
 
-def test_only_the_window_key_answers_and_it_is_given_once(engine):
+def test_an_unauthenticated_claim_gets_no_window_key(engine):
     key = (engine["data"] / "agent" / "agent.key").read_text(encoding="utf-8")
-    window_key(engine)
-    assert http(engine["base"], "/api/window/key", "POST", {})[0] == 409
+    for body, headers in ((None, {}), ({}, {}), ({"code": "guess-" + CLAIM_CODE}, {}), ({"code": 7}, {}), ({"code": CLAIM_CODE + "x" * 300}, {}),
+                          ({}, {"x-formbench-agent-key": key})):
+        status, answer = http(engine["base"], "/api/window/key", "POST", body, headers)
+        assert status == 403 and "key" not in (answer or {}), body
+
+
+def test_the_launcher_code_claims_the_key_once_and_nothing_else_answers(engine):
+    key = (engine["data"] / "agent" / "agent.key").read_text(encoding="utf-8")
+    info = start_engine("claim-once-data")
+    try:
+        first = http(info["base"], "/api/window/key", "POST", {"code": CLAIM_CODE})
+        assert first[0] == 200 and first[1]["key"]
+        assert http(info["base"], "/api/window/key", "POST", {"code": CLAIM_CODE})[0] == 403
+    finally:
+        stop_engine(info)
     assert http(engine["base"], "/api/agent/consent", headers={"x-formbench-agent-key": key})[0] == 403
     assert http(engine["base"], "/api/agent/consent/x", "POST", {"answer": "once"}, {"x-formbench-agent-key": key})[0] == 403
     assert http(engine["base"], "/api/agent/ask", "POST", {"command": "follows.set", "args": {}})[0] == 403
+
+
+def test_the_desktop_shell_gets_the_key_on_stdout_and_the_claim_route_is_gone():
+    info = start_engine("stdout-data", FR_WINDOW_KEY_STDOUT="1")
+    try:
+        status, _ = http(info["base"], "/api/window/key", "POST", {"code": CLAIM_CODE})
+        assert status == 404
+        stop_engine(info)
+        out = info["proc"].stdout.read().decode("utf-8", "replace")
+        lines = [line for line in out.splitlines() if line.startswith("formbench-window-key: ")]
+        assert len(lines) == 1 and len(lines[0].split(": ", 1)[1]) >= 32
+        assert CLAIM_CODE not in out and "#claim=" not in out
+    finally:
+        stop_engine(info)
+
+
+class Stream:
+    def __init__(self, terminal):
+        self.terminal, self.text = terminal, ""
+
+    def isatty(self):
+        return self.terminal
+
+    def write(self, text):
+        self.text += text
+
+    def flush(self):
+        return None
+
+
+@pytest.mark.parametrize("terminal", [True, False])
+def test_the_claim_link_is_printed_only_to_a_terminal(monkeypatch, terminal):
+    from app.core import agent_keys
+
+    monkeypatch.setattr(agent_keys, "CLAIM", {"digest": b"", "code": "printed-code-" + "p" * 20, "given": False})
+    monkeypatch.delenv(agent_keys.STDOUT_ENV, raising=False)
+    out = Stream(terminal)
+    agent_keys.announce(out)
+    assert ("printed-code-" in out.text) is terminal
+    assert (out.text.strip() == agent_keys.TERMINAL_ONLY) is not terminal
+    assert agent_keys.WINDOW_KEY not in out.text
+    again = Stream(True)
+    agent_keys.announce(again)
+    assert again.text == ""
+
+
+def test_the_claim_code_is_kept_as_a_digest_and_leaves_the_environment():
+    from app.core import agent_keys
+
+    assert len(agent_keys.CLAIM["digest"]) == 32 and agent_keys.CLAIM["given"] is True
+    assert agent_keys.CLAIM_ENV not in os.environ
+    assert agent_keys.claim_ok(CLAIM_CODE) and not agent_keys.claim_ok(CLAIM_CODE.upper())
+
+
+def test_a_foreign_host_cannot_claim(client):
+    r = client.post("/api/window/key", json={"code": CLAIM_CODE}, headers={"host": "evil.example"})
+    assert r.status_code == 403 and "key" not in r.json()
+
+
+def test_the_question_shows_every_argument_in_full():
+    from app.routers import agents
+
+    notes = agents.describe_args({"target": "row:formvis.r001", "points": list(range(200))})
+    assert notes == ["points: " + json.dumps(list(range(200))), 'target: "row:formvis.r001"']
+
+
+def test_arguments_too_long_to_show_are_refused_not_cut():
+    from app.routers import agents
+
+    assert isinstance(agents.describe_args({"body": "x" * 5000}), str)
+    assert isinstance(agents.describe_args({f"a{n}": "x" * 1500 for n in range(8)}), str)
+    assert "too long to show in full" in agents.describe_args({"body": "x" * 5000})
+
+
+def test_hidden_characters_are_shown_escaped():
+    from app.routers import agents
+
+    assert "\\u0301" in agents.describe_args({"title": "e\u0301\u0301"})[0]
+    assert "\\u00a0" in agents.describe_args({"title": "a\u00a0\u2800b"})[0] and "\\u2800" in agents.describe_args({"title": "\u2800"})[0]
+    line = agents.describe_args({"title": "safe\u202eexe.png\x1b[2J\nnext"})[0]
+    assert "\u202e" not in line and "\x1b" not in line and "\n" not in line
+    assert "\\u202e" in line and "\\u001b" in line and "\\n" in line
+
+
+@pytest.mark.parametrize(("args", "expected"), [
+    ({"target": "app:formvis", "on": True, "also": 1}, "unknown parameter also"),
+    ({"target": "app:formvis", "On": True}, "not a plain lower-case identifier"),
+    ({"a" * 41: 1}, "not a plain lower-case identifier"),
+    ({"target": "app:formvis", "on": "yes"}, "on must be boolean"),
+])
+def test_arguments_are_checked_against_the_command_before_anyone_is_asked(engine, args, expected):
+    key = (engine["data"] / "agent" / "agent.key").read_text(encoding="utf-8")
+    status, body = http(engine["base"], "/api/agent/ask", "POST", {"command": "follows.set", "args": args}, {"x-formbench-agent-key": key})
+    assert status == 200 and body["allowed"] is False and expected in body["reason"]
+    assert http(engine["base"], "/api/agent/consent", headers=window_key(engine))[1]["requests"] == []
+
+
+def test_always_is_never_offered_for_a_call_through_run_command(engine):
+    key = (engine["data"] / "agent" / "agent.key").read_text(encoding="utf-8")
+    http(engine["base"], "/api/agent/consent", headers=window_key(engine))
+    result = {}
+    ask = {"command": "follows.set", "args": {"target": "app:formvis", "on": True}, "free_text": True}
+    caller = threading.Thread(target=lambda: result.update(r=http(engine["base"], "/api/agent/ask", "POST", ask, {"x-formbench-agent-key": key})))
+    caller.start()
+    asked, deadline = [], time.monotonic() + 10
+    while not asked and time.monotonic() < deadline:
+        asked = http(engine["base"], "/api/agent/consent", headers=window_key(engine))[1]["requests"]
+        time.sleep(0.05)
+    assert asked and asked[0]["offers"] == ["deny", "once"]
+    assert asked[0]["notes"] == ['on: true', 'target: "app:formvis"']
+    rid = asked[0]["id"]
+    assert http(engine["base"], f"/api/agent/consent/{rid}", "POST", {"answer": "always"}, window_key(engine))[0] == 400
+    assert http(engine["base"], f"/api/agent/consent/{rid}", "POST", {"answer": "deny"}, window_key(engine))[0] == 200
+    caller.join(30)
+    assert result["r"][1]["allowed"] is False
 
 
 def test_the_role_cap_takes_admin_rights_away():
@@ -171,4 +299,4 @@ def test_the_engine_itself_never_asks_about_owner_only_or_unknown_commands(engin
     key = (engine["data"] / "agent" / "agent.key").read_text(encoding="utf-8")
     status, body = http(engine["base"], "/api/agent/ask", "POST", {"command": command, "args": {}, "label": "read a report"},
                         {"x-formbench-agent-key": key})
-    assert status == 200 and body["allowed"] is False and "does not ask" in body["reason"]
+    assert status == 200 and body["allowed"] is False and "does not ask" in body["reason"] and command not in body["reason"]

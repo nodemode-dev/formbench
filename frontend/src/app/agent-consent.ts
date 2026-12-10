@@ -1,4 +1,5 @@
 import { h } from '../ui/dom';
+import { BASE } from './base';
 import { openDialog, type DialogHandle } from '../ui/overlay';
 
 type Choice = 'deny' | 'once' | 'always';
@@ -13,6 +14,8 @@ interface AgentRequest {
 }
 
 const STORE = 'formbench-window-key';
+const CODE_STORE = 'formbench-claim-code';
+const CLAIM = /(?:^#|&)claim=([A-Za-z0-9_-]{16,200})(?:&|$)/;
 const POLL_MS = 1000;
 const CLAIM_EVERY = 10;
 let key = '';
@@ -31,15 +34,42 @@ function remembered(): string {
   try { return sessionStorage.getItem(STORE) ?? ''; } catch { return ''; }
 }
 
+/** The desktop shell hands the key over before the page loads; a browser window brings the launcher's claim code in its address. */
+function takeGiven(): string {
+  const holder = window as unknown as { __FORMBENCH_WINDOW_KEY?: unknown };
+  const given = holder.__FORMBENCH_WINDOW_KEY;
+  delete holder.__FORMBENCH_WINDOW_KEY;
+  return typeof given === 'string' ? given : '';
+}
+
+function takeCode(): string {
+  const found = CLAIM.exec(location.hash);
+  if (found) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    try { sessionStorage.setItem(CODE_STORE, found[1]); } catch { return found[1]; }
+    return found[1];
+  }
+  try { return sessionStorage.getItem(CODE_STORE) ?? ''; } catch { return ''; }
+}
+
+const given = takeGiven();
+const code = takeCode();
+
 async function claim(): Promise<{ key: string; header: string } | null> {
-  const res = await fetch('/api/window/key', { method: 'POST', credentials: 'same-origin' });
+  if (!code) return null;
+  const res = await fetch(`${BASE}/api/window/key`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code }),
+  });
   if (!res.ok) return null;
   const body = await res.json() as { key?: unknown; header?: unknown };
   return typeof body.key === 'string' && typeof body.header === 'string' ? { key: body.key, header: body.header } : null;
 }
 
 async function send(id: string, choice: Choice, header: string): Promise<void> {
-  await fetch(`/api/agent/consent/${encodeURIComponent(id)}`, {
+  await fetch(`${BASE}/api/agent/consent/${encodeURIComponent(id)}`, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'content-type': 'application/json', [header]: key },
@@ -60,8 +90,8 @@ function show(header: string): void {
     body,
     actions: [
       { label: 'Deny', onClick: answer('deny') },
-      { label: 'Allow once', onClick: answer('once') },
-      { label: 'Always allow this action', primary: true, onClick: answer('always') },
+      { label: 'Allow once', primary: !r.offers.includes('always'), onClick: answer('once') },
+      ...(r.offers.includes('always') ? [{ label: 'Always allow this tool', primary: true, onClick: answer('always') }] : []),
     ],
     onClose: () => {
       if (!done && !answered.has(r.id)) {
@@ -95,7 +125,7 @@ async function pollOnce(header: string): Promise<void> {
     if (got) remember(got.key);
     return;
   }
-  const res = await fetch('/api/agent/consent', { credentials: 'same-origin', headers: { [header]: key } }).catch(() => null);
+  const res = await fetch(`${BASE}/api/agent/consent`, { credentials: 'same-origin', headers: { [header]: key } }).catch(() => null);
   if (res?.status === 403) {
     key = '';
     misses = 0;
@@ -113,13 +143,9 @@ async function pollOnce(header: string): Promise<void> {
 
 export async function startAgentConsent(): Promise<void> {
   const header = 'x-formbench-window-key';
-  key = remembered();
-  if (!key) {
-    const res = await fetch('/api/window/key', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
-    if (res?.status === 404) return;
-    const body = res?.ok ? await res.json() as { key?: unknown } : {};
-    if (typeof body.key === 'string' && body.key) remember(body.key);
-  }
+  key = given || remembered();
+  if (given) remember(given);
+  if (!key && !code) return;
   window.setInterval(() => { void poll(header); }, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(header); });
   void poll(header);

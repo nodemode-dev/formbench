@@ -21,6 +21,7 @@ APP_MODULE = "app.main:app"
 ENV_PREFIX = "FR"
 DATA_ENV = "FR_DATA_DIR"
 PORT_ENV = "FR_PORT"
+CLAIM_CODE = "test-claim-code-" + "c" * 24
 ENGINE_PORT = 8280
 FRONTEND_PORT = 5280
 HEALTH_PATH = "/api/health"
@@ -60,6 +61,7 @@ def engine_env(data, port, **extra):
         "FR_BASE_PATH": "/",
         "FR_REPO_DATA_DIR": str(_SANDBOX / "repo-data"),
         "FR_STATIC_DIR": str(_SANDBOX / "static"),
+        "FR_CLAIM_CODE": CLAIM_CODE,
         "HOME": str(_SANDBOX / "home"),
         "USERPROFILE": str(_SANDBOX / "home"),
     })

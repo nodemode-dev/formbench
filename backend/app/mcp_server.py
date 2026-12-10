@@ -1,3 +1,4 @@
+import contextvars
 import json
 import re
 from collections.abc import Awaitable, Callable, Mapping
@@ -14,6 +15,9 @@ from mcp.shared.exceptions import MCPError
 from app.core import config
 from app.models.account import RANK
 from app.version import VERSION
+
+# Set while run_command dispatches: its id is free text, so the window never offers "always" for it.
+FREE_TEXT = contextvars.ContextVar("formbench_mcp_free_text", default=False)
 
 Caller = Callable[[Any, str, dict], Awaitable[Any]]
 RESULT_CAP = 60_000
@@ -439,10 +443,13 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
         if spec is None:
             return _error(f"FormBench has no tool or command named {cid or params.name}. List the tools again, or pass a dotted command id "
                           "from the end of a tool's description to run_command.")
+        mark = FREE_TEXT.set(params.name == "run_command")
         try:
             result = await call(ctx, cid, coerce(cparams, spec.get("params") or {}))
         except Exception as exc:
             return _error(failure(exc, view, base))
+        finally:
+            FREE_TEXT.reset(mark)
         return types.CallToolResult(content=[types.TextContent(type="text", text=as_text(result))], structured_content=structured(result))
 
     async def list_resources(ctx: Any, params: Any) -> types.ListResourcesResult:

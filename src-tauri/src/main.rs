@@ -1,9 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::fs::{self, File};
+use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -11,6 +13,10 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 const START_LIMIT: Duration = Duration::from_secs(90);
+const KEY_WAIT: Duration = Duration::from_secs(10);
+const KEY_MARK: &str = "formbench-window-key: ";
+const SPLASH: &str = "splash";
+const MAIN: &str = "main";
 
 struct Engine(Mutex<Option<Child>>);
 
@@ -44,7 +50,33 @@ fn resource(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
     }
 }
 
-fn start_engine(app: &AppHandle, port: u16) -> Result<(Child, PathBuf), String> {
+/// The window key the engine prints once on its standard output, if the line is well formed.
+fn window_key(line: &str) -> Option<String> {
+    let key = line.trim_end().strip_prefix(KEY_MARK)?;
+    (key.len() >= 32 && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')).then(|| key.to_string())
+}
+
+/// Copy the engine's standard output into its log, except the window key line, which goes to the window alone.
+fn pass_output(child: &mut Child, mut log: File) -> Receiver<String> {
+    let (send, keys) = mpsc::channel();
+    if let Some(out) = child.stdout.take() {
+        thread::spawn(move || {
+            let mut sent = false;
+            for line in BufReader::new(out).lines().map_while(Result::ok) {
+                if !sent {
+                    if let Some(key) = window_key(&line) {
+                        sent = send.send(key).is_ok();
+                        continue;
+                    }
+                }
+                let _ = writeln!(log, "{line}");
+            }
+        });
+    }
+    keys
+}
+
+fn start_engine(app: &AppHandle, port: u16) -> Result<(Child, PathBuf, Receiver<String>), String> {
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
     let log_path = data.join("engine.log");
@@ -62,17 +94,19 @@ fn start_engine(app: &AppHandle, port: u16) -> Result<(Child, PathBuf), String> 
         .env("FR_STATIC_DIR", resource(app, "window")?)
         .env("FR_PARENT_PID", std::process::id().to_string())
         .env("FR_STRICT_IMPORTS", "1")
+        .env("FR_WINDOW_KEY_STDOUT", "1")
         .current_dir(&data)
         .stdin(Stdio::null())
-        .stdout(log)
+        .stdout(Stdio::piped())
         .stderr(err);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x0800_0000);
     }
-    let child = command.spawn().map_err(|e| format!("the engine did not start: {e}"))?;
-    Ok((child, log_path))
+    let mut child = command.spawn().map_err(|e| format!("the engine did not start: {e}"))?;
+    let keys = pass_output(&mut child, log);
+    Ok((child, log_path, keys))
 }
 
 fn wait_for(port: u16, child: &mut Child) -> Result<(), String> {
@@ -91,7 +125,7 @@ fn wait_for(port: u16, child: &mut Child) -> Result<(), String> {
 }
 
 fn say(app: &AppHandle, text: &str, failed: bool) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_webview_window(SPLASH) {
         let text = serde_json_escape(text);
         let state = if failed { "failed" } else { "starting" };
         let _ = window.eval(&format!("document.body.dataset.state='{state}';document.getElementById('status').textContent={text};"));
@@ -113,26 +147,38 @@ fn serde_json_escape(text: &str) -> String {
     out
 }
 
+/// The engine's page, with the window key set before any of its scripts run. Only that origin gets the key.
+fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
+    let origin = format!("http://127.0.0.1:{port}");
+    let url = Url::parse(&format!("{origin}/")).map_err(|e| e.to_string())?;
+    WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
+        .title("FormBench")
+        .inner_size(1280.0, 820.0)
+        .min_inner_size(900.0, 600.0)
+        .center()
+        .initialization_script(&format!("if (window.location.origin === {origin:?}) {{ window.__FORMBENCH_WINDOW_KEY = {key:?}; }}"))
+        .build()
+        .map_err(|e| e.to_string())?;
+    if let Some(splash) = app.get_webview_window(SPLASH) {
+        let _ = splash.close();
+    }
+    Ok(())
+}
+
 fn boot(app: AppHandle) {
     let result = free_port().and_then(|port| {
-        let (mut child, log) = start_engine(&app, port)?;
+        let (mut child, log, keys) = start_engine(&app, port)?;
         let ready = wait_for(port, &mut child);
         let state = app.state::<Engine>();
         *state.0.lock().map_err(|_| "the engine's handle is poisoned".to_string())? = Some(child);
         ready.map_err(|e| format!("{e}. Its log is {}", log.display()))?;
-        Ok(port)
+        let key = keys.recv_timeout(KEY_WAIT).map_err(|_| format!("the engine did not hand over the window key. Its log is {}", log.display()))?;
+        Ok((port, key))
     });
     match result {
-        Ok(port) => {
-            let url = format!("http://127.0.0.1:{port}/");
-            match (Url::parse(&url), app.get_webview_window("main")) {
-                (Ok(url), Some(window)) => {
-                    if let Err(e) = window.navigate(url) {
-                        say(&app, &format!("The window could not open: {e}"), true);
-                    }
-                }
-                (Err(e), _) => say(&app, &format!("The window could not open: {e}"), true),
-                (_, None) => {}
+        Ok((port, key)) => {
+            if let Err(e) = open_window(&app, port, &key) {
+                say(&app, &format!("The window could not open: {e}"), true);
             }
         }
         Err(e) => say(&app, &format!("FormBench could not start: {e}"), true),
@@ -151,7 +197,7 @@ fn stop(app: &AppHandle) {
 }
 
 fn focus(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_webview_window(MAIN).or_else(|| app.get_webview_window(SPLASH)) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -183,7 +229,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| focus(app)))
         .manage(Engine(Mutex::new(None)))
         .setup(|app| {
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            WebviewWindowBuilder::new(app, SPLASH, WebviewUrl::App("index.html".into()))
                 .title("FormBench")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
@@ -200,4 +246,18 @@ fn main() {
             stop(handle);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::window_key;
+
+    #[test]
+    fn only_a_well_formed_key_line_is_taken() {
+        let key = "A".repeat(43);
+        assert_eq!(window_key(&format!("formbench-window-key: {key}\n")), Some(key.clone()));
+        assert_eq!(window_key(&format!("formbench-window-key: {}", "A".repeat(31))), None);
+        assert_eq!(window_key("formbench-window-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"; alert(1); \""), None);
+        assert_eq!(window_key(&format!("INFO formbench-window-key: {key}")), None);
+    }
 }

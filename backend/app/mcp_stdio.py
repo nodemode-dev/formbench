@@ -51,10 +51,11 @@ def _engine() -> tuple[str, str]:
     return f"http://127.0.0.1:{port}{found.get('base') or ''}", key
 
 
-def ask_window(cid: str, label: str, params: dict) -> None:
+def ask_window(cid: str, label: str, params: dict, free_text: bool = False) -> None:
     base, key = _engine()
     try:
-        response = httpx.post(f"{base}/api/agent/ask", json={"command": cid, "label": label, "args": params}, headers={agent_keys.AGENT_HEADER: key},
+        response = httpx.post(f"{base}/api/agent/ask", json={"command": cid, "label": label, "args": params, "free_text": free_text},
+                              headers={agent_keys.AGENT_HEADER: key},
                               timeout=ASK_SECONDS, trust_env=False)
         answer = response.json()
     except (httpx.HTTPError, ValueError):
@@ -65,7 +66,7 @@ def ask_window(cid: str, label: str, params: dict) -> None:
         raise commands.CommandError(str(answer.get("reason") or NO_ENGINE), 403)
 
 
-def gate(cid: str, params: dict, ident: commands.Identity) -> None:
+def gate(cid: str, params: dict, ident: commands.Identity, free_text: bool = False) -> None:
     if ident.role_cap is None:
         return
     spec = commands.REGISTRY.get(cid)
@@ -78,11 +79,11 @@ def gate(cid: str, params: dict, ident: commands.Identity) -> None:
         return
     if cid in OWNER_ONLY:
         raise commands.CommandError(OWNER_ONLY_REPLY, 403)
-    ask_window(cid, f"{spec.label} ({cid})", commands.check_params(spec, params))
+    ask_window(cid, f"{spec.label} ({cid})", commands.check_params(spec, params), free_text)
 
 
-def run(cid: str, params: dict, ident: commands.Identity) -> Any:
-    gate(cid, params, ident)
+def run(cid: str, params: dict, ident: commands.Identity, free_text: bool = False) -> Any:
+    gate(cid, params, ident, free_text)
     return commands.dispatch(cid, params, ident)
 
 
@@ -94,7 +95,8 @@ async def serve() -> None:
                            hidden=OWNER_ONLY if ident.role_cap is not None else frozenset())
 
     async def call(ctx: Any, cid: str, params: dict) -> Any:
-        return await anyio.to_thread.run_sync(lambda: run(cid, params, ident))
+        free_text = mcp_server.FREE_TEXT.get()
+        return await anyio.to_thread.run_sync(lambda: run(cid, params, ident, free_text))
 
     async def catalogue(ctx: Any) -> mcp_server.View:
         return view

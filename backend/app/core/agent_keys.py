@@ -1,7 +1,10 @@
+import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
+import sys
 from pathlib import Path
 
 from app.core import config
@@ -10,7 +13,13 @@ WINDOW_HEADER = "x-formbench-window-key"
 AGENT_HEADER = "x-formbench-agent-key"
 AGENT_KEY = secrets.token_urlsafe(32)
 WINDOW_KEY = secrets.token_urlsafe(32)
-STATE = {"claimed": False}
+STDOUT_ENV = "FR_WINDOW_KEY_STDOUT"
+CLAIM_ENV = "FR_CLAIM_CODE"
+WINDOW_URL_ENV = "FR_WINDOW_URL"
+LINE = "formbench-window-key: "
+LOCAL_WINDOW = re.compile(r"^http://(?:localhost|127\.0\.0\.1):\d{1,5}(?:/[A-Za-z0-9_./-]*)?\Z")
+CODE_MAX = 200
+TERMINAL_ONLY = "formbench: the window's claim link is printed only to a terminal; start the engine from one, or set FR_CLAIM_CODE."
 OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set"})
 
 
@@ -52,8 +61,59 @@ def window_valid(value) -> bool:
     return _same(value, WINDOW_KEY)
 
 
-def claim() -> str | None:
-    if STATE["claimed"]:
-        return None
-    STATE["claimed"] = True
-    return WINDOW_KEY
+def _digest(code: str) -> bytes:
+    return hashlib.sha256(code.encode("utf-8")).digest()
+
+
+def _launcher_code() -> dict:
+    given = os.environ.pop(CLAIM_ENV, "")
+    code = given or secrets.token_urlsafe(24)
+    return {"digest": _digest(code), "code": code, "given": bool(given)}
+
+
+CLAIM = _launcher_code()
+
+
+def stdout_mode() -> bool:
+    return os.environ.get(STDOUT_ENV) == "1"
+
+
+def set_claim_code(code: str) -> None:
+    CLAIM.update({"digest": _digest(code), "code": "", "given": True})
+
+
+def claim_ok(code) -> bool:
+    """The launcher's code, compared as SHA-256 digests in constant time. Nobody else gets the window key."""
+    if not isinstance(code, str) or not code or len(code) > CODE_MAX:
+        return False
+    return hmac.compare_digest(_digest(code), CLAIM["digest"])
+
+
+def spend() -> None:
+    """A claim code works once: after it, a stolen copy of the link gets nothing. A reload keeps the key in sessionStorage."""
+    CLAIM["digest"] = _digest(secrets.token_urlsafe(32))
+
+
+def window_url() -> str:
+    url = os.environ.get(WINDOW_URL_ENV, "").rstrip("/") or config.PUBLIC_URL.rstrip("/")
+    return url if LOCAL_WINDOW.match(url) else f"http://127.0.0.1:{config.FRONTEND_PORT}{config.BASE_PATH}"
+
+
+def _terminal(stream) -> bool:
+    try:
+        return bool(stream.isatty())
+    except (AttributeError, ValueError):
+        return False
+
+
+def announce(stream=None) -> None:
+    """Hand the window key to the desktop shell on stdout, or print the claim link once, only to a terminal."""
+    out = stream or sys.stdout
+    code = CLAIM.pop("code", "")
+    if out is None:
+        return
+    if stdout_mode():
+        out.write(LINE + WINDOW_KEY + "\n")
+    elif code and not CLAIM["given"]:
+        out.write(f"formbench: open the window at {window_url()}/#claim={code}\n" if _terminal(out) else TERMINAL_ONLY + "\n")
+    out.flush()
