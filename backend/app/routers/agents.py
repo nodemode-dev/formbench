@@ -34,7 +34,7 @@ NO_ANSWER = "Nobody answered the permission prompt in the FormBench window withi
 NO_WINDOW = "The FormBench window is not open, so nobody can approve this change. Ask the person to open FormBench, then retry."
 _waiting: dict[str, dict] = {}
 _always: set[str] = set()
-_seen = {"at": 0.0}
+_seen: dict[str, float | None] = {"at": None}
 
 
 @lifecycle.on_startup(order=30)
@@ -88,7 +88,9 @@ def _public(r: dict) -> dict:
 
 
 def window_live() -> bool:
-    return time.monotonic() - _seen["at"] <= LIVE_SECONDS
+    """True only after the window has polled, and recently. The monotonic clock starts near zero at boot, so "never" is not 0.0."""
+    seen = _seen["at"]
+    return seen is not None and time.monotonic() - seen <= LIVE_SECONDS
 
 
 async def permit(command: str, label: str, args: dict, free_text: bool = False) -> str | None:

@@ -300,3 +300,15 @@ def test_the_engine_itself_never_asks_about_owner_only_or_unknown_commands(engin
     status, body = http(engine["base"], "/api/agent/ask", "POST", {"command": command, "args": {}, "label": "read a report"},
                         {"x-formbench-agent-key": key})
     assert status == 200 and body["allowed"] is False and "does not ask" in body["reason"] and command not in body["reason"]
+
+
+def test_no_window_counts_as_open_before_one_has_polled_even_just_after_boot(monkeypatch):
+    from app.routers import agents
+
+    assert agents._seen["at"] is None or agents._seen["at"] > 0
+    monkeypatch.setattr(agents, "_seen", {"at": None})
+    monkeypatch.setattr(agents.time, "monotonic", lambda: 30.0)
+    assert agents.window_live() is False
+    assert asyncio.run(agents.permit("follows.set", "Follow (follows.set)", {"target": "app:formvis", "on": True})) == agents.NO_WINDOW
+    agents._seen["at"] = 25.0
+    assert agents.window_live() is True
