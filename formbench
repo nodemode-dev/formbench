@@ -64,8 +64,9 @@ case "$cmd" in
   serve)
     need_backend
     [ -f frontend/dist/index.html ] || { printf '[formbench] run ./formbench build first\n' >&2; exit 1; }
-    export FR_WINDOW_URL="http://127.0.0.1:${FR_PORT:-8280}${FR_BASE_PATH-/ranker}"
-    cd backend && exec venv/bin/uvicorn app.main:app --host "${FR_HOST:-127.0.0.1}" --port "${FR_PORT:-8280}" ;;
+    port="${FB_PORT:-${FR_PORT:-8280}}"
+    export FB_WINDOW_URL="http://127.0.0.1:${port}${FB_BASE_PATH-${FR_BASE_PATH-/bench}}"
+    cd backend && exec venv/bin/uvicorn app.main:app --host "${FB_HOST:-${FR_HOST:-127.0.0.1}}" --port "$port" ;;
   cli)
     need_backend
     cd backend && exec venv/bin/python -m app.cli "$@" ;;

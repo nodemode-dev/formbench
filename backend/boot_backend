@@ -3,4 +3,4 @@ set -e
 cd "$(dirname "$0")"
 # shellcheck disable=SC1091
 source venv/bin/activate
-exec uvicorn app.main:app --reload --host "${FR_HOST:-127.0.0.1}" --port "${FR_PORT:-8280}"
+exec uvicorn app.main:app --reload --host "${FB_HOST:-${FR_HOST:-127.0.0.1}}" --port "${FB_PORT:-${FR_PORT:-8280}}"

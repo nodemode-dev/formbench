@@ -3,9 +3,13 @@
 Living log of all comment content, explainers and rationale for the desktop shell. Source files stay comment-free; everything they would have said lives here.
 
 Current build version: v0.7.0
-Last updated: 2026-10-25 · the desktop shell
+Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
 
 ---
+
+## FB_ names for the engine · _unreleased (src/main.rs start_engine) {#fb-names}
+
+- The shell now hands the engine `FB_ENV`, `FB_HOST`, `FB_PORT`, `FB_BASE_PATH`, `FB_PUBLIC_URL`, `FB_DATA_DIR`, `FB_REPO_DATA_DIR`, `FB_STATIC_DIR`, `FB_PARENT_PID`, `FB_STRICT_IMPORTS` and `FB_WINDOW_KEY_STDOUT`. The engine reads `FB_` first, so an `FR_` value left in the person's environment can no longer override what the shell sets. The bundled parity release travels in the `data/` resource (`data/release/`) with the rest of the shipped data.
 
 ## Org-navi-map
 
