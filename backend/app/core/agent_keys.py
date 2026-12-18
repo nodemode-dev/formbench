@@ -13,14 +13,14 @@ WINDOW_HEADER = "x-formbench-window-key"
 AGENT_HEADER = "x-formbench-agent-key"
 AGENT_KEY = secrets.token_urlsafe(32)
 WINDOW_KEY = secrets.token_urlsafe(32)
-STDOUT_ENV = "FR_WINDOW_KEY_STDOUT"
-CLAIM_ENV = "FR_CLAIM_CODE"
-WINDOW_URL_ENV = "FR_WINDOW_URL"
+STDOUT_ENV = "FB_WINDOW_KEY_STDOUT"
+CLAIM_ENV = "FB_CLAIM_CODE"
+WINDOW_URL_ENV = "FB_WINDOW_URL"
 LINE = "formbench-window-key: "
 LOCAL_WINDOW = re.compile(r"^http://(?:localhost|127\.0\.0\.1):\d{1,5}(?:/[A-Za-z0-9_./-]*)?\Z")
 CODE_MAX = 200
-TERMINAL_ONLY = "formbench: the window's claim link is printed only to a terminal; start the engine from one, or set FR_CLAIM_CODE."
-OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set"})
+TERMINAL_ONLY = "formbench: the window's claim link is printed only to a terminal; start the engine from one, or set FB_CLAIM_CODE."
+OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set", "parity.propose"})
 
 
 def folder() -> Path:
@@ -66,7 +66,7 @@ def _digest(code: str) -> bytes:
 
 
 def _launcher_code() -> dict:
-    given = os.environ.pop(CLAIM_ENV, "")
+    given = config.pop(CLAIM_ENV)
     code = given or secrets.token_urlsafe(24)
     return {"digest": _digest(code), "code": code, "given": bool(given)}
 
@@ -75,7 +75,7 @@ CLAIM = _launcher_code()
 
 
 def stdout_mode() -> bool:
-    return os.environ.get(STDOUT_ENV) == "1"
+    return config.raw(STDOUT_ENV) == "1"
 
 
 def set_claim_code(code: str) -> None:
@@ -95,7 +95,7 @@ def spend() -> None:
 
 
 def window_url() -> str:
-    url = os.environ.get(WINDOW_URL_ENV, "").rstrip("/") or config.PUBLIC_URL.rstrip("/")
+    url = (config.raw(WINDOW_URL_ENV) or "").rstrip("/") or config.PUBLIC_URL.rstrip("/")
     return url if LOCAL_WINDOW.match(url) else f"http://127.0.0.1:{config.FRONTEND_PORT}{config.BASE_PATH}"
 
 

@@ -159,7 +159,7 @@ def _private_key() -> str:
         with open(path, encoding="utf-8") as handle:
             pem = handle.read()
     except OSError:
-        raise GitHubError("The GitHub App private key file (FR_GITHUB_APP_PRIVATE_KEY_FILE) could not be read", 500) from None
+        raise GitHubError("The GitHub App private key file (FB_GITHUB_APP_PRIVATE_KEY_FILE) could not be read", 500) from None
     with _lock:
         _key = (stamp, pem)
     return pem

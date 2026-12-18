@@ -70,6 +70,13 @@ class StripBase:
 
     async def __call__(self, scope, receive, send):
         base = config.BASE_PATH
+        old = config.OLD_BASE_PATH
+        path = scope.get("path", "") if scope["type"] == "http" else ""
+        if base and base != old and (path == old or path.startswith(old + "/")):
+            query = scope.get("query_string", b"").decode("latin-1")
+            target = base + path[len(old):] + (f"?{query}" if query else "")
+            await Response(status_code=308, headers={"location": target})(scope, receive, send)
+            return
         if base and scope["type"] in ("http", "websocket"):
             path = scope.get("path", "")
             if path == base or path.startswith(base + "/"):
