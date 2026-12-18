@@ -146,39 +146,159 @@ export interface CategoryDTO {
   short: string;
 }
 
-export interface ComparisonDTO {
-  product: ProductDTO;
-  title: string;
-  h1: string;
-  baseline: { name: string; note: string; extra: string[] };
-  revision: string;
-  tested_version: string | null;
-  lanes: LaneDTO[];
-  categories: CategoryDTO[];
-  scores: Record<string, ScoreDTO>;
-  refs: { ref: string; pct: number }[];
-  sections: SectionDTO[];
-  sources: Record<string, SourceDTO>;
-  rows: RowDTO[];
-  needs_reverify: boolean;
-  reverify_release: string | null;
-  updated_at: string;
-  archive_url: string | null;
+export type ParityGrade = 'full' | 'partial' | 'none' | 'untested';
+export type ParityStatus = 'migrated' | 'research' | 'reviewed';
+export type ParitySection = 'parity' | 'reference' | 'beyond';
+
+export interface ReleaseStatusDTO {
+  version: string;
+  released: string;
+  methodology_version: string;
+  source: 'bundled' | 'cache' | 'download';
+  sha256: string;
+  loaded_at: string;
+  counts: { comparisons: number; rows: number; products: number };
+  newest: { version: string; checked_at: string } | null;
+  error?: string;
+}
+
+export interface BoardItemDTO {
+  product: string;
+  name: string;
+  wave: string;
+  status: ParityStatus;
+  rivals_only: boolean;
+  baseline: { id: string; name: string } | null;
+  parity: number | null;
+  reference: number | null;
+  rank: number | null;
+  of: number | null;
+  beyond: number;
+  untested: number;
+  rows: number;
+  freshness_days: number | null;
+  stale: boolean;
 }
 
 export interface OverviewDTO {
-  built: number;
-  total: number;
-  mean_pct: number;
+  release: ReleaseStatusDTO;
+  board: BoardItemDTO[];
+}
+
+export interface ParityCellDTO {
+  grade: ParityGrade;
+  evidence: string;
+  sources?: string[];
+  verified?: 'research' | 'owner-tested' | 'community-verified' | string | boolean;
+}
+
+export interface ParityGapDTO {
+  reason: string;
+  plan: string;
+  target_version: string;
+  tracking: string;
+}
+
+export interface ParityProbeDTO {
+  commands: string[];
+  targets: string[];
+  steps: string;
+  expect: string;
+}
+
+export interface ParityHistoryDTO {
+  date: string;
+  lane?: string;
+  from?: string;
+  to?: string;
+  reason?: string;
+  who?: string;
+  proposal?: string;
+}
+
+export interface ParityRowDTO {
+  id: string;
+  section: ParitySection;
+  category: string;
+  feature: string;
+  baseline_note?: string;
+  scored: boolean;
+  grades: Record<string, ParityCellDTO>;
+  sources?: string[];
+  gap: ParityGapDTO | null;
+  probe: ParityProbeDTO | null;
+  history: ParityHistoryDTO[];
+  added_in: string | null;
+  retired_in?: string | null;
+  confidence?: string;
+}
+
+export interface ParitySourceDTO {
+  id: string;
+  kind: string;
+  publisher: string;
+  title: string;
+  url: string;
+  date_read: string;
+  note?: string;
+}
+
+export interface ParityTallyDTO {
+  full: number;
+  partial: number;
+  none: number;
+  n: number;
+  pct: number | null;
   pts: number;
-  rows: number;
-  overall_pct: number;
-  ahead: string[];
-  behind: { product: string; rival: string }[];
-  lowest: { product: string; pct: number; baseline: string } | null;
-  commits: { total: number; counted: number; items: { product: string; name: string; version: string; commits: number }[] };
-  groups: { id: RankerGroup; label: string; products: string[] }[];
-  products: ProductDTO[];
+  untested: number;
+}
+
+export interface ParityLaneScoreDTO {
+  parity: ParityTallyDTO | number | null;
+  reference: ParityTallyDTO | number | null;
+  beyond: { pts: number; rows: number; untested: number } | number | null;
+  rank: number | null;
+  of: number | null;
+}
+
+export interface ComparisonDTO {
+  product: string;
+  status: ParityStatus;
+  rivals_only: boolean;
+  baseline: string | null;
+  baseline_label: string;
+  baseline_note: string;
+  also_replaces?: string[];
+  rivals: string[];
+  references: string[];
+  lanes: string[];
+  tested: Record<string, { version: string | null; date: string | null }>;
+  headline: string;
+  categories: { id: string; name: string; short?: string }[];
+  rows: ParityRowDTO[];
+  sources: ParitySourceDTO[];
+  scores: Record<string, ParityLaneScoreDTO>;
+  release: { version: string };
+  lane_names: Record<string, string>;
+  freshness: Record<string, { days: number | null; stale: boolean }>;
+  proposals: { id?: number | string; row?: string; lane?: string; status?: string }[];
+}
+
+export interface ProposalChangeDTO {
+  op: 'grade' | 'source' | 'tested' | 'gap' | 'row-add' | 'row-retire' | 'probe' | 'field' | 'product' | 'section';
+  row?: string;
+  lane?: string;
+  to?: unknown;
+  evidence?: string;
+  sources?: string[];
+  reason?: string;
+  path?: string;
+}
+
+export interface ProposeResultDTO {
+  path: string;
+  branch: string;
+  next: string;
 }
 
 export interface RowRevisionDTO {

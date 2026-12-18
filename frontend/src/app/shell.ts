@@ -10,7 +10,7 @@ import { navigate, onRoute } from './router';
 const THEME_KEY = 'formbench-theme';
 
 function setupTheme(): void {
-  const btn = document.getElementById('fr-theme');
+  const btn = document.getElementById('fb-theme');
   btn?.addEventListener('click', () => {
     const root = document.documentElement;
     const light = root.getAttribute('data-theme') !== 'light';
@@ -26,8 +26,8 @@ function setupTheme(): void {
 
 function setupNav(): void {
   const root = document.documentElement;
-  const toggle = document.getElementById('fr-nav-toggle');
-  const scrim = document.getElementById('fr-side-scrim');
+  const toggle = document.getElementById('fb-nav-toggle');
+  const scrim = document.getElementById('fb-side-scrim');
   const close = () => {
     if (!root.hasAttribute('data-nav-open')) return;
     root.removeAttribute('data-nav-open');
@@ -40,16 +40,16 @@ function setupNav(): void {
     setAttr(toggle, 'aria-expanded', String(open));
   });
   scrim?.addEventListener('click', close);
-  document.getElementById('fr-side')?.addEventListener('click', (e) => {
+  document.getElementById('fb-side')?.addEventListener('click', (e) => {
     if ((e.target as Element).closest('a[href]')) close();
   });
   onRoute(() => close());
 }
 
 function setupSearch(): void {
-  const input = document.getElementById('fr-search-input') as HTMLInputElement | null;
-  const box = document.getElementById('fr-search');
-  const toggle = document.getElementById('fr-search-toggle');
+  const input = document.getElementById('fb-search-input') as HTMLInputElement | null;
+  const box = document.getElementById('fb-search');
+  const toggle = document.getElementById('fb-search-toggle');
   if (!input || !box) return;
   let pop: PopoverHandle | null = null;
   let timer = 0;
@@ -132,8 +132,8 @@ function setupSearch(): void {
 }
 
 function mountSlots(): void {
-  const bell = document.getElementById('fr-slot-bell');
-  const account = document.getElementById('fr-slot-account-in');
+  const bell = document.getElementById('fb-slot-bell');
+  const account = document.getElementById('fb-slot-account-in');
   if (bell && has('bell')) bell.appendChild(render('bell'));
   if (account && has('account')) account.appendChild(render('account'));
 }

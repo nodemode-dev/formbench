@@ -1,13 +1,15 @@
-import './parity.css';
+import './browse.css';
 import { registerAbout } from './about';
-import { bindPrefetch } from './bits';
-import { registerCompare } from './compare';
-import { registerOverview } from './overview';
+import { registerAppPage } from './apppage';
+import { registerBoard } from './board';
+import { registerCompareMode } from './comparemode';
 import { registerProposals } from './proposals';
+import { bindPrefetch } from './store';
 import { registerUpdates } from './updates';
 
-registerOverview();
-registerCompare();
+registerBoard();
+registerAppPage();
+registerCompareMode();
 registerAbout();
 registerProposals();
 registerUpdates();

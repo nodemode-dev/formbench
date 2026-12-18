@@ -78,7 +78,7 @@ export async function refreshMe(): Promise<Me | null> {
 }
 
 export function retitle(text: string): void {
-  setText(document.getElementById('fr-title'), text);
+  setText(document.getElementById('fb-title'), text);
   const full = text ? `${text} · FormBench` : 'FormBench';
   if (document.title !== full) document.title = full;
 }

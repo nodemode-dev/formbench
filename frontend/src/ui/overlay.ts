@@ -5,7 +5,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 let locks = 0;
 
 function overlayRoot(): HTMLElement {
-  return document.getElementById('fr-overlay-root') ?? document.body;
+  return document.getElementById('fb-overlay-root') ?? document.body;
 }
 
 function lockScroll(): () => void {
@@ -154,7 +154,7 @@ export function openPopover(anchor: HTMLElement, content: HTMLElement, opts: { a
 }
 
 export function toast(message: string, tone: 'info' | 'ok' | 'fault' = 'info', action?: { label: string; onClick: () => void }): void {
-  const root = document.getElementById('fr-toast-root') ?? document.body;
+  const root = document.getElementById('fb-toast-root') ?? document.body;
   const item = h('div', { class: 'toast', 'data-tone': tone, role: tone === 'fault' ? 'alert' : 'status' },
     h('span', { class: 'toast-text', text: message }));
   if (action) {

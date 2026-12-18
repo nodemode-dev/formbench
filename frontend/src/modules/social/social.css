@@ -28,18 +28,18 @@
 
 .so-up[aria-pressed="true"],
 .so-chip[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--fr-gold) 18%, var(--control));
+  background: color-mix(in srgb, var(--fb-gold) 18%, var(--control));
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-gold) 45%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fb-gold) 45%, transparent);
 }
 
 .so-matters[aria-pressed="true"] {
-  background: var(--fr-none-wash);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fr-none) 45%, transparent);
+  background: var(--fb-none-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fb-none) 45%, transparent);
 }
 
 .so-matters[aria-pressed="true"] .ic {
-  color: var(--fr-none);
+  color: var(--fb-none);
 }
 
 .so-stance {
@@ -105,7 +105,7 @@
 
 .so-star[data-on] .so-star-on {
   display: block;
-  color: var(--fr-gold);
+  color: var(--fb-gold);
 }
 
 .so-rating-sum {
@@ -132,7 +132,7 @@
 }
 
 .so-follow[aria-pressed="true"] .ic {
-  color: var(--fr-gold);
+  color: var(--fb-gold);
 }
 
 .so-bell-dot {
@@ -185,7 +185,7 @@
 
 .so-note[data-unread] {
   color: var(--ink);
-  background: color-mix(in srgb, var(--fr-gold) 6%, transparent);
+  background: color-mix(in srgb, var(--fb-gold) 6%, transparent);
 }
 
 .so-note-icon {
@@ -194,7 +194,7 @@
 }
 
 .so-note[data-unread] .so-note-icon {
-  color: var(--fr-gold);
+  color: var(--fb-gold);
 }
 
 .so-note-main {
@@ -278,8 +278,8 @@ a.so-note-main:hover .so-note-text {
 }
 
 .so-official {
-  background: color-mix(in srgb, var(--fr-gold) 16%, transparent);
-  color: var(--fr-gold);
+  background: color-mix(in srgb, var(--fb-gold) 16%, transparent);
+  color: var(--fb-gold);
 }
 
 .so-results {
@@ -321,7 +321,7 @@ a.so-note-main:hover .so-note-text {
   block-size: 8px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--fr-track);
+  background: var(--fb-track);
 }
 
 .so-bar-fill {
@@ -329,12 +329,12 @@ a.so-note-main:hover .so-note-text {
   block-size: 100%;
   inline-size: 0;
   border-radius: var(--radius-pill);
-  background: var(--fr-bar-part);
+  background: var(--fb-bar-part);
   transition: inline-size var(--dur) var(--ease-out);
 }
 
 .so-bar[data-top] .so-bar-fill {
-  background: var(--fr-bar);
+  background: var(--fb-bar);
 }
 
 .so-hidden-note {
