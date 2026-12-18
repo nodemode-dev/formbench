@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.10.2
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## Rankings, community scores and MCP resources follow the release's methodology · _unreleased (app/testing/scores.py counted, lane_score, best_rival, product_dto, community; app/mcp_server.py list_resources) {#scores-methodology}
+
+- `rankings.get` and `best_rival` counted every scored row, Beyond (315) and Reference (46) included, and an untested cell as none, so 27 of 47 apps disagreed with `overview.get`. `scores.lane_score` now scores exactly as `Snapshot.scores` does: the release's `release.lane_score` (parity rows only, retired rows out, untested left out and counted beside) for a comparison that came from a release, the tracker's `importer.lane_score` for a tracker-only one. All 47 official scores match the board.
+- The community score (verification.status, the comparison resource, rankings by community) counts parity rows only, not retired, scored; its coverage is over those rows.
+- The MCP resource list read `official`, `baseline` and `alt_of` from `products.list`, which now returns the release's product records without them. It reads the board of `overview.get` instead: the parity score, rank and baseline name per comparison.
+
 ## parity.propose is the local owner's, branches from main and returns to where it was · _unreleased (app/engine/cmd_release.py require_owner, valid_checkout, rule_of, banned, parity_propose, base_of, head_of, write_proposal; app/engine/cmd_system.py settings_set) {#propose-owner}
 
 - `role="admin"` let any admin or admin-scoped token on a hosted server commit into whatever folder `parity_checkout` named. `require_owner` now asks for `config.LOCAL` and the owner account (`FB_OWNER_HANDLE`, no token scopes) or the local command line. There was no in-command owner check to reuse: `agent_keys.OWNER_ONLY` only hides commands from outside agents, which it still does.
