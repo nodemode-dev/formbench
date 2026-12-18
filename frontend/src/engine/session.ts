@@ -57,7 +57,7 @@ export function rankOf(role: Role): number {
 
 export function requireSignIn(reason = ''): boolean {
   if (current) return true;
-  window.dispatchEvent(new CustomEvent('fr:auth-required', { detail: { command: '', message: reason } }));
+  window.dispatchEvent(new CustomEvent('fb:auth-required', { detail: { command: '', message: reason } }));
   return false;
 }
 

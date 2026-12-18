@@ -4,6 +4,7 @@ export const NOT_IN_VERSION = -32003;
 const CALL_WAIT = 4000;
 const HELLO_EVERY = 600;
 const HELLO_TRIES = 15;
+const HELLO_MAX = 8000;
 
 export class BridgeError extends Error {
   constructor(readonly code: number, message: string) {
@@ -73,13 +74,16 @@ export class StageBridge {
     });
   }
 
-  async hello(): Promise<BridgeHello | null> {
-    for (let i = 0; i < HELLO_TRIES && !this.closed; i++) {
+  async hello(onSlow?: () => void): Promise<BridgeHello | null> {
+    let wait = HELLO_EVERY;
+    for (let i = 0; !this.closed && this.frame.contentWindow; i++) {
+      if (i === HELLO_TRIES) onSlow?.();
       try {
-        return await this.call<BridgeHello>('bench.hello', { nonce: this.nonce }, HELLO_EVERY);
+        return await this.call<BridgeHello>('bench.hello', { nonce: this.nonce }, wait);
       } catch (err) {
         if ((err as BridgeError).code) throw err;
       }
+      if (i >= HELLO_TRIES) wait = Math.min(Math.round(wait * 1.5), HELLO_MAX);
     }
     return null;
   }

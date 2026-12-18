@@ -79,11 +79,12 @@ function setupSearch(): void {
     const items: { key: string; el: () => HTMLElement }[] = [];
     if (found.products.length) items.push({ key: 'g-products', el: () => h('div', { class: 'search-group', text: 'Apps' }) });
     for (const p of found.products) {
-      items.push({ key: `p-${p.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${p.id}`, 'data-product': p.id }, h('i', { class: 'chip-dot', 'aria-hidden': 'true' }), h('span', { text: p.alt_of ? `${p.name} · vs ${p.alt_of}` : p.name }), h('span', { class: 'fine', text: p.official ? `${p.official.pct}%` : '' })) });
+      items.push({ key: `p-${p.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${p.id}`, 'data-product': p.id }, h('i', { class: 'chip-dot', 'aria-hidden': 'true' }), h('span', { text: p.name }), h('span', { class: 'fine', text: typeof p.official?.pct === 'number' ? `${p.official.pct}%` : 'untested' })) });
     }
     if (found.rows.length) items.push({ key: 'g-rows', el: () => h('div', { class: 'search-group', text: 'Capabilities' }) });
     for (const r of found.rows) {
-      items.push({ key: `r-${r.row.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${r.product}?row=${encodeURIComponent(r.row.id)}` }, icon('compare', 's'), h('span', { text: r.row.feature }), r.row.grades.m ? gradePill(r.row.grades.m.grade) : h('span')) });
+      const own = r.row.grades?.[r.product];
+      items.push({ key: `r-${r.row.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${r.product}?row=${encodeURIComponent(r.row.id)}` }, icon('compare', 's'), h('span', { text: r.row.feature }), own ? gradePill(own.grade) : h('span')) });
     }
     keyed(list, items, { key: (i) => i.key, create: (i) => i.el() });
     open();

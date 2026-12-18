@@ -96,7 +96,7 @@ th[aria-sort="ascending"] .fb-bd-arrow::before { content: "\2191"; }
 .fb-lh[data-role="form"] { color: var(--accent); }
 .fb-lh[data-role="reference"] { font-style: italic; }
 .fb-cat-title { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--inset); color: var(--ink-soft); font: var(--weight-strong) var(--fs-xs)/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-eyebrow); border-block-end: 1px solid var(--edge); }
-.fb-row { border-block-end: 1px solid var(--edge); }
+.fb-row { border-block-end: 1px solid var(--edge); scroll-margin-block-start: var(--sp-7); }
 .fb-row-sum { min-block-size: 44px; cursor: pointer; list-style: none; }
 .fb-row-sum::-webkit-details-marker { display: none; }
 .fb-row-sum:hover, .fb-row[open] > .fb-row-sum { background: var(--control); }

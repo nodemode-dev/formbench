@@ -7,6 +7,7 @@ import { icon } from '../../ui/icons';
 import { openDialog, toast } from '../../ui/overlay';
 import { GRADE_LABEL, GRADE_ORDER, gradeOf, keyedFull, laneName } from './store';
 
+const SOURCE_KINDS = ['vendor-docs', 'release-notes', 'source-code', 'readme', 'changelog', 'repository', 'official-site', 'review', 'press', 'listing', 'unknown'];
 const drafts = new Map<string, ProposalChangeDTO[]>();
 const listeners = new Set<(product: string) => void>();
 
@@ -67,7 +68,7 @@ export function editCell(c: ComparisonDTO, row: ParityRowDTO, lane: string): voi
     h('p', { class: 'dialog-text', text: row.feature }),
     field('Grade', grade),
     field('Evidence', evidence, 'What was read or run, and where. One or two sentences.'),
-    field('Sources', sources, 'Source ids from this comparison, separated by commas. Add a new source from the proposal tray first.'),
+    field('Sources', sources, 'Source ids from this comparison, separated by commas; at least one unless the grade is Untested. Add a new source from the proposal tray first.'),
     list);
   openDialog({
     title: `${laneName(c, lane)} · edit grade`,
@@ -82,7 +83,20 @@ export function editCell(c: ComparisonDTO, row: ParityRowDTO, lane: string): voi
             toast('A grade change needs its evidence.', 'fault');
             return true;
           }
-          putChange(c.product, { op: 'grade', row: row.id, lane, to: grade.value, evidence: evidence.value.trim(), sources: splitList(sources.value) });
+          const ids = splitList(sources.value);
+          if (grade.value !== 'untested' && ids.length === 0) {
+            toast('A grade other than Untested needs at least one source.', 'fault');
+            sources.focus();
+            return true;
+          }
+          const known = new Set(Array.from(list.options, (o) => o.value));
+          const unknown = ids.filter((id) => !known.has(id));
+          if (unknown.length) {
+            toast(`Not a source in this comparison: ${unknown.join(', ')}. Add it from the proposal tray first.`, 'fault');
+            sources.focus();
+            return true;
+          }
+          putChange(c.product, { op: 'grade', row: row.id, lane, to: grade.value, evidence: evidence.value.trim(), sources: ids });
           return false;
         },
       },
@@ -151,7 +165,7 @@ export function editProbe(c: ComparisonDTO, row: ParityRowDTO): void {
 
 function addSource(product: string): void {
   const id = textInput({ placeholder: 'fl-manual', maxLength: 60 });
-  const kind = select(['vendor-docs', 'release-notes', 'source-code', 'changelog', 'test-run', 'review', 'other'].map((k) => ({ value: k, label: k })), 'vendor-docs');
+  const kind = select(SOURCE_KINDS.map((k) => ({ value: k, label: k })), 'vendor-docs');
   const publisher = textInput({ maxLength: 120 });
   const title = textInput({ maxLength: 200 });
   const url = textInput({ type: 'url', placeholder: 'https://' });

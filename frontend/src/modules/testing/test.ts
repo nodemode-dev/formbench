@@ -1,7 +1,7 @@
 import { registerView } from '../../app/registry';
 import { navigate } from '../../app/router';
 import { cmd } from '../../engine/client';
-import { products } from '../../engine/catalog';
+import { productVersion, products } from '../../engine/catalog';
 import { requireSignIn } from '../../engine/session';
 import type { ComparisonDTO, Page, ProductDTO, RankingDTO, SessionDetailDTO, SessionDTO } from '../../engine/types';
 import { h, keyed, setText, show } from '../../ui/dom';
@@ -55,9 +55,11 @@ function patchCard(p: ProductDTO, rank: RankingDTO | undefined): void {
   const c = cards.get(p.id);
   if (!c) return;
   c.name.replaceChildren(mark(p, false));
-  setText(c.release, p.release ? `Release ${p.release.version}` : 'No release yet');
-  setText(c.official, pct(p.official?.pct));
-  c.parity.set(...scoreMeterValues(p.official));
+  const version = productVersion(p);
+  setText(c.release, version ? `Release ${version}` : 'No release yet');
+  const official = rank?.official ?? null;
+  setText(c.official, typeof official?.pct === 'number' ? pct(official.pct) : 'untested');
+  c.parity.set(...scoreMeterValues(official));
   const comm = rank?.community;
   setText(c.community, comm ? pct(comm.pct) : 'n/a');
   c.coverage.set(comm?.coverage_pct ?? 0);
@@ -73,7 +75,7 @@ export async function openStart(productId: string): Promise<void> {
     toast('That app was not found.', 'fault');
     return;
   }
-  const release = textInput({ value: p.release?.version ?? '', placeholder: 'For example 1.4.2', maxLength: 40, required: true });
+  const release = textInput({ value: productVersion(p), placeholder: 'For example 1.4.2', maxLength: 40, required: true });
   const os = textInput({ value: detectOS(), placeholder: 'macOS, Windows, Linux', maxLength: 60 });
   const notes = textInput({ placeholder: 'Hardware or anything unusual', maxLength: 200 });
   const picks = h('div', { class: 'ts-picks', hidden: true });
@@ -198,7 +200,7 @@ registerView({
     const load = async () => {
       const [list, ranks] = await Promise.all([products(), cmd<{ items: RankingDTO[] }>('rankings.get', { by: 'official' }).catch(() => ({ items: [] as RankingDTO[] }))]);
       const byId = new Map(ranks.items.map((r) => [r.product.id, r]));
-      const testable = list.filter((p) => p.has_comparison);
+      const testable = list.filter((p) => p.kind === 'form' && p.has_comparison);
       keyed(grid, testable, { key: (p) => p.id, create: buildCard, update: () => undefined });
       for (const p of testable) patchCard(p, byId.get(p.id));
       grid.classList.remove('reserve');

@@ -12,6 +12,7 @@ const KEY = 'formbench.stage';
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
 const ALLOW = 'clipboard-read; clipboard-write; fullscreen; autoplay';
 const POLL = 3000;
+const CLAIM_WAIT = 12000;
 const OUTCOMES: { value: Observed; label: string }[] = [
   { value: 'works', label: 'Works' },
   { value: 'partial', label: 'Partial' },
@@ -29,6 +30,7 @@ interface Held {
   base: string;
   nonce: string;
   loaded: boolean;
+  blanking: boolean;
   bridge: StageBridge | null;
   status: BridgeStatus;
   hello: BridgeHello | null;
@@ -45,6 +47,8 @@ interface Rows {
 const apps = new Map<string, StageApp>();
 const frames = new Map<string, Held>();
 const claims = new Map<string, string>();
+const usedClaims = new Set<string>();
+const claimWait = new Map<string, number>();
 const rowsOf = new Map<string, Rows>();
 const versions = new Map<string, { value: string; touched: boolean }>();
 const sessions = new Map<string, number>();
@@ -73,6 +77,16 @@ function store(id: string): void {
 }
 
 const baseOf = (url: string): string => url.split('#')[0] ?? '';
+const sameWindow = (x: string, y: string): boolean => {
+  if (x === y) return true;
+  try {
+    const a = new URL(x);
+    const b = new URL(y);
+    return a.protocol === b.protocol && a.port === b.port && a.pathname === b.pathname;
+  } catch {
+    return false;
+  }
+};
 const clean = (v: string): string => v.trim().replace(/^[vV](?=\d)/, '');
 const sessionKey = (product: string, version: string): string => `${product}|${clean(version)}`;
 const embeddable = (a: StageApp): boolean => a.run?.stopping !== true && a.ready && a.address !== '' && (a.frame.state === 'ok' || a.frame.state === 'unknown');
@@ -88,6 +102,25 @@ function where(a: StageApp): string {
   if (a.started_by_formbench) parts.push('started by FormBench');
   if (a.ports.shared_with_formbench.length) parts.push(`shares port ${a.ports.shared_with_formbench.join(', ')} with FormBench`);
   return parts.join(' · ');
+}
+
+function noteApp(a: StageApp): StageApp {
+  if (!a.running) {
+    claims.delete(a.product);
+    claimWait.delete(a.product);
+  } else if (a.claim && a.address.includes('#claim=') && !usedClaims.has(a.address)) {
+    claims.set(a.product, a.address);
+  }
+  const app = { ...a, address: baseOf(a.address) };
+  apps.set(a.product, app);
+  return app;
+}
+
+function awaitingClaim(a: StageApp): boolean {
+  if (!a.started_by_formbench || claims.has(a.product) || frames.has(a.product)) return false;
+  const since = claimWait.get(a.product) ?? Date.now();
+  claimWait.set(a.product, since);
+  return Date.now() - since < CLAIM_WAIT;
 }
 
 registerView({
@@ -130,6 +163,7 @@ registerView({
     const dSeen = h('p', { class: 'fb-stage-seen', text: '' });
     let outcome: Outcome = '';
     let outcomeRow = '';
+    let recording = false;
     const seg = segmented<Outcome>(OUTCOMES, '', (v) => { outcome = v; }, 'What you saw');
     const note = textArea({ rows: 3, maxLength: 4000, placeholder: 'What you did and what happened' });
     const btnRecord = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('check', 's'), 'Record');
@@ -183,7 +217,11 @@ registerView({
       paint();
       let hello: BridgeHello | null = null;
       try {
-        hello = await bridge.hello();
+        hello = await bridge.hello(() => {
+          if (held.bridge !== bridge) return;
+          held.status = 'off';
+          paint();
+        });
       } catch {
         hello = null;
       }
@@ -216,7 +254,7 @@ registerView({
     const hold = (a: StageApp): Held => {
       const base = baseOf(a.address);
       let held = frames.get(a.product);
-      if (held && held.base !== base) {
+      if (held && !sameWindow(held.base, base)) {
         drop(a.product);
         held = undefined;
       }
@@ -224,10 +262,20 @@ registerView({
       const frame = h('iframe', { class: 'fb-stage-frame', title: `${a.name} window`, sandbox: SANDBOX, allow: ALLOW, referrerpolicy: 'origin', 'data-app': a.product });
       const nonce = newNonce();
       const claim = claims.get(a.product);
+      const src = claim !== undefined && sameWindow(baseOf(claim), base) ? claim : base;
       claims.delete(a.product);
-      const made: Held = { product: a.product, frame, base, nonce, loaded: false, bridge: null, status: 'connecting', hello: null, targets: [] };
-      frame.addEventListener('load', () => void connect(made));
-      frame.src = withNonce(claim && baseOf(claim) === base ? claim : base, nonce);
+      claimWait.delete(a.product);
+      if (claim) usedClaims.add(claim);
+      const made: Held = { product: a.product, frame, base: baseOf(src), nonce, loaded: false, blanking: false, bridge: null, status: 'connecting', hello: null, targets: [] };
+      frame.addEventListener('load', () => {
+        if (made.blanking) {
+          made.blanking = false;
+          frame.src = withNonce(made.base, made.nonce);
+          return;
+        }
+        void connect(made);
+      });
+      frame.src = withNonce(src, nonce);
       frames.set(a.product, made);
       framesHost.appendChild(frame);
       return made;
@@ -239,7 +287,8 @@ registerView({
       held.loaded = false;
       held.status = 'connecting';
       held.nonce = newNonce();
-      held.frame.src = withNonce(held.base, held.nonce);
+      held.blanking = true;
+      held.frame.src = 'about:blank';
       paint();
     };
 
@@ -247,7 +296,7 @@ registerView({
       setText(kicker, k);
       setText(cardTitle, title);
       setText(cardBody, body);
-      keyed(cardNotes, list.map((text, i) => ({ text, i })), { key: (n) => `${n.i}:${n.text}`, create: (n) => h('li', { text: n.text }) });
+      keyed(cardNotes, list.map((text, i) => ({ text, i })), { key: (n) => String(n.i), create: (n) => h('li', { text: n.text }), update: (el, n) => setText(el, n.text) });
       show(cardNotes, list.length > 0);
       setText(cardLink, link);
       show(cardLink, link !== '');
@@ -295,8 +344,12 @@ registerView({
           `${a.frame.reason} Open it in its own window instead; you can still walk the checks and record what you see here.`, a.frame.notes, 'outside');
         return;
       }
-      if (!held?.loaded) {
-        setCard('Loading', `Opening ${a.name}`, `Loading ${baseOf(a.address)}.`, a.frame.notes, '');
+      if (!held) {
+        setCard('Starting', `Opening ${a.name}`, 'Waiting for its window to announce its address and sign-in code.', [], '');
+        return;
+      }
+      if (!held.loaded) {
+        setCard('Loading', `Opening ${a.name}`, `Loading ${held.base}.`, a.frame.notes, '');
       }
     };
 
@@ -384,7 +437,7 @@ registerView({
         outcome = recordedNow().get(row.id) ?? '';
         seg.set(outcome);
       }
-      btnRecord.disabled = false;
+      btnRecord.disabled = recording;
     };
 
     const paintBridge = (held: Held | undefined): void => {
@@ -393,7 +446,7 @@ registerView({
       if (held && !held.loaded) text = 'Test bridge: waiting for the window';
       else if (held?.status === 'connecting') text = 'Test bridge: connecting';
       else if (held?.status === 'on' && held.hello) text = `Test bridge: on · ${held.hello.product} ${held.hello.version} · ${held.targets.length} controls`;
-      else if (held?.status === 'off') text = `Test bridge: ${a?.name ?? 'this app'} does not answer FormBench here, so nothing is highlighted. Recording still works.`;
+      else if (held?.status === 'off') text = `Test bridge: ${a?.name ?? 'this app'} has not answered yet; FormBench keeps asking. Recording still works.`;
       setText(bridgeText, text);
       setAttr(bridgeText, 'data-state', held?.status === 'on' ? 'on' : held?.status === 'off' ? 'off' : null);
     };
@@ -406,9 +459,9 @@ registerView({
       setAttr(whereText, 'title', a ? [where(a), ...a.frame.notes].join('\n') : null);
       for (const [id] of frames) {
         const x = apps.get(id);
-        if (!x || !x.running || !embeddable(x) || frames.get(id)?.base !== baseOf(x.address)) drop(id);
+        if (!x || !x.running || !embeddable(x) || !sameWindow(frames.get(id)?.base ?? '', baseOf(x.address))) drop(id);
       }
-      const held = a && embeddable(a) ? hold(a) : undefined;
+      const held = a && embeddable(a) && !awaitingClaim(a) ? hold(a) : undefined;
       for (const [id, item] of frames) setAttr(item.frame, 'data-on', id === selected && item.loaded ? '' : null);
       show(card, !(held && held.loaded));
       paintCard(a, held);
@@ -426,15 +479,21 @@ registerView({
         paint();
         return;
       }
+      const probes = rowsOf.get(product)?.rows.map((r) => r.id);
+      if (!probes) return;
       try {
         const page = await cmd<Page<SessionDTO>>('sessions.list', { mine: true, product, status: 'open', limit: 50 });
-        const open = page.items.find((s) => clean(s.release) === v && s.mode === 'manual');
-        if (!open) return;
-        sessions.set(sessionKey(product, v), open.id);
-        const got = await cmd<SessionDetailDTO>('sessions.get', { session: open.id });
-        const map = recorded.get(sessionKey(product, v)) ?? new Map<string, Observed>();
-        for (const r of got.rows) if (r.result) map.set(r.id, r.result.observed);
-        recorded.set(sessionKey(product, v), map);
+        const open = page.items.filter((s) => clean(s.release) === v && s.mode === 'manual' && s.rows_total >= probes.length);
+        for (const s of open) {
+          const got = await cmd<SessionDetailDTO>('sessions.get', { session: s.id });
+          const scope = new Set(got.rows.map((r) => r.id));
+          if (!probes.every((id) => scope.has(id))) continue;
+          sessions.set(sessionKey(product, v), s.id);
+          const map = recorded.get(sessionKey(product, v)) ?? new Map<string, Observed>();
+          for (const r of got.rows) if (r.result) map.set(r.id, r.result.observed);
+          recorded.set(sessionKey(product, v), map);
+          return;
+        }
       } catch {
         return;
       } finally {
@@ -458,8 +517,8 @@ registerView({
       if (!version.value && info?.tested && !v?.touched) {
         version.value = info.tested;
         versions.set(product, { value: info.tested, touched: false });
-        void loadSession(product);
       }
+      void loadSession(product);
       if (!rowsNow().some((r) => r.id === activeRow)) activeRow = firstOpen();
       paint();
       void highlight();
@@ -542,7 +601,7 @@ registerView({
       }
       const fresh = !listed;
       listed = true;
-      for (const a of list) apps.set(a.product, a);
+      for (const a of list) noteApp(a);
       if (fresh) {
         const sorted = list.slice().sort((x, y) => x.name.localeCompare(y.name));
         for (const a of sorted) pick.appendChild(h('option', { value: a.product, text: a.name }));
@@ -604,7 +663,7 @@ registerView({
     btnRecord.addEventListener('click', () => {
       const product = selected;
       const row = rowsNow().find((r) => r.id === activeRow);
-      if (!row) return;
+      if (!row || recording) return;
       const v = versionNow();
       if (!v) {
         toast('Enter the version you are testing first.', 'fault');
@@ -619,6 +678,7 @@ registerView({
       const was = seen.get(row.id);
       const text = [note.value.trim(), was ? `FormBench saw ${was.command} run${was.ok ? '' : ' and fail'} via ${was.via} during this check.` : '']
         .filter(Boolean).join('\n\n');
+      recording = true;
       void busy(btnRecord, async () => {
         try {
           const session = await ensureSession(product, v);
@@ -639,6 +699,8 @@ registerView({
           rowsList.querySelector<HTMLElement>(`[data-key="${CSS.escape(activeRow)}"]`)?.scrollIntoView({ block: 'nearest' });
         } catch (err) {
           toast((err as Error).message, 'fault');
+        } finally {
+          recording = false;
         }
       });
     });
@@ -660,8 +722,7 @@ registerView({
       void busy(btnStart, async () => {
         try {
           const got = await cmd<StageOpen>('stage.open', { product: a.product });
-          if (got.claim && got.address) claims.set(a.product, got.address);
-          apps.set(a.product, { ...got, address: baseOf(got.address) });
+          noteApp(got);
           if (got.next) toast(got.next, 'info');
           paint();
         } catch (err) {
