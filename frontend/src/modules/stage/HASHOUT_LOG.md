@@ -2,6 +2,18 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## Review fixes: claim, bridge retry, session scope, one record at a time · _unreleased (view.ts, bridge.ts, stage.css) {#stage-fixes}
+
+- The claim. `stage.open` answers at spawn, before the app has printed its claim line, so its reply has none. The engine now includes the claim in `stage.apps` (and in an idempotent `stage.open`) for apps FormBench started, once the app announced it. Every poll passes each app through `noteApp`, which keeps an unused `#claim=` address per app (a used one is never taken again, since a code works once) and forgets it when the app stops. An app FormBench started gets no frame until its claim is known, up to 12 s from the first time its window answered (`CLAIM_WAIT`); the card says it is waiting meanwhile. The frame is then made once, at the announced base with `#claim=...&formbench=<nonce>`. After 12 s with no claim the frame loads the plain address, so an app that never prints one still shows.
+- Frames are compared by `sameWindow` (scheme, port and path), not by the whole address, so `localhost:P` becoming `127.0.0.1:P` no longer drops and rebuilds a frame that already shows the window; only a different port does.
+- Reload is a real navigation: the frame goes to `about:blank` and, on that load, to the base with a new `#formbench=` nonce. Setting the address directly was only a fragment change for an app that had already trimmed its address with `replaceState`, so the app kept the old nonce.
+- `bench.hello` no longer gives up. After 15 tries 600 ms apart (about nine seconds) the side panel says the app has not answered and that FormBench keeps asking; tries then back off by half each time to 8 s and go on until the frame is dropped or reloads. A frame `load` starts a fresh bridge, as before. The bridge line reserves two lines so its messages swap without moving the list.
+- A session is resumed only when its scope holds every probe row the stage lists (`sessions.get` rows; sessions with fewer `rows_total` are skipped unread). Otherwise recording starts a new manual session scoped to the probe rows, as `ensureSession` always did. `loadSession` waits for the rows and runs once they are in.
+- Record stays disabled while a record request is in flight (`recording`); the 3 s poll repaint used to re-enable it, so it could be sent twice.
+- The card's run lines are keyed by position and their text patched in place, so a new log line no longer rebuilds all six list items.
+- Colours read only the `--fb-*` tokens; the `--fr-*` fallbacks are gone.
+- Checked against a mock engine and a fake app window (claim announced on the fourth poll, `bench.hello` answered only after 12 s) under 4x CPU and a slow network: one frame, loaded once at `127.0.0.1` with claim and nonce; the bridge reported on; Record disabled across a poll while the request ran and one `sessions.record` sent; a session with a narrower scope not resumed and one `sessions.start`; Reload navigated for real with a new nonce; layout shift 0.
+
 ## The Stage page · _after v0.10.2 (view.ts, bridge.ts, types.ts, stage.css, index.ts; index.html one nav line) {#test-stage}
 
 - Every node is built in `mount`: the bar, the stage with its card, the side panel with its list and the detail. Afterwards only text, attributes and `hidden` change; the rows and the target chips patch through `keyed`. The card keeps a minimum height so swapping its sentences does not move it (measured 0.0006 before, 0 after, with 4x CPU throttling and a framed app).
