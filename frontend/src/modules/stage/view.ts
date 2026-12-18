@@ -1,0 +1,729 @@
+import { registerView } from '../../app/registry';
+import { cmd } from '../../engine/client';
+import type { Observed, Page, SessionDetailDTO, SessionDTO } from '../../engine/types';
+import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
+import { detectOS, segmented, textArea } from '../../ui/fields';
+import { icon } from '../../ui/icons';
+import { toast } from '../../ui/overlay';
+import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from './bridge';
+import type { BridgeHello, BridgeTarget, CommandRan, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from './types';
+
+const KEY = 'formbench.stage';
+const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
+const ALLOW = 'clipboard-read; clipboard-write; fullscreen; autoplay';
+const POLL = 3000;
+const OUTCOMES: { value: Observed; label: string }[] = [
+  { value: 'works', label: 'Works' },
+  { value: 'partial', label: 'Partial' },
+  { value: 'broken', label: 'Broken' },
+  { value: 'missing', label: 'Missing' },
+  { value: 'skip', label: 'Skip' },
+];
+
+type Outcome = Observed | '';
+type BridgeStatus = 'connecting' | 'on' | 'off';
+
+interface Held {
+  product: string;
+  frame: HTMLIFrameElement;
+  base: string;
+  nonce: string;
+  loaded: boolean;
+  bridge: StageBridge | null;
+  status: BridgeStatus;
+  hello: BridgeHello | null;
+  targets: BridgeTarget[];
+}
+
+interface Rows {
+  rows: StageRow[];
+  categories: Map<string, string>;
+  tested: string;
+  error: string;
+}
+
+const apps = new Map<string, StageApp>();
+const frames = new Map<string, Held>();
+const claims = new Map<string, string>();
+const rowsOf = new Map<string, Rows>();
+const versions = new Map<string, { value: string; touched: boolean }>();
+const sessions = new Map<string, number>();
+const recorded = new Map<string, Map<string, Observed>>();
+const seen = new Map<string, CommandRan>();
+const notes = new Map<string, string>();
+const missing = new Set<string>();
+let selected = '';
+let activeRow = '';
+let listed = false;
+
+function stored(): string {
+  try {
+    return localStorage.getItem(KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function store(id: string): void {
+  try {
+    localStorage.setItem(KEY, id);
+  } catch {
+    return;
+  }
+}
+
+const baseOf = (url: string): string => url.split('#')[0] ?? '';
+const clean = (v: string): string => v.trim().replace(/^[vV](?=\d)/, '');
+const sessionKey = (product: string, version: string): string => `${product}|${clean(version)}`;
+const embeddable = (a: StageApp): boolean => a.run?.stopping !== true && a.ready && a.address !== '' && (a.frame.state === 'ok' || a.frame.state === 'unknown');
+
+function where(a: StageApp): string {
+  const parts: string[] = [];
+  if (a.installed) parts.push(`installed ${a.installed.version || 'version unknown'}${a.installed.channel ? ` (${a.installed.channel})` : ''}`);
+  else if (a.checkout) parts.push(`checkout ${a.checkout}`);
+  else parts.push('not installed');
+  if (a.window) parts.push(`window on localhost:${a.ports.window}`);
+  else if (a.engine) parts.push(`engine on 127.0.0.1:${a.ports.engine}`);
+  else parts.push('not running');
+  if (a.started_by_formbench) parts.push('started by FormBench');
+  if (a.ports.shared_with_formbench.length) parts.push(`shares port ${a.ports.shared_with_formbench.join(', ')} with FormBench`);
+  return parts.join(' · ');
+}
+
+registerView({
+  id: 'stage',
+  path: '/stage',
+  nav: 'stage',
+  title: () => 'Test stage',
+  mount(root) {
+    const pick = h('select', { class: 'input select fb-stage-pick', 'aria-label': 'App to test' }, h('option', { value: '', text: 'Choose an app' }));
+    const version = h('input', { class: 'input fb-stage-version', type: 'text', maxlength: '40', placeholder: 'Version', autocomplete: 'off', 'aria-label': 'Version you are testing' });
+    const dot = h('i', { class: 'fb-stage-dot', 'aria-hidden': 'true' });
+    const whereText = h('span', { class: 'fb-stage-where', text: 'Looking for Form apps on this computer.' });
+    const btnReload = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('refresh', 's'), 'Reload');
+    const btnOutside = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('external', 's'), 'Open outside');
+    const btnStop = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('close', 's'), 'Stop');
+
+    const framesHost = h('div', { class: 'fb-stage-frames' });
+    const kicker = h('span', { class: 'eyebrow', text: 'Test stage' });
+    const cardTitle = h('h2', { class: 'fb-stage-card-title', text: 'Looking for Form apps' });
+    const cardBody = h('p', { class: 'fb-stage-card-body', text: 'FormBench is checking which Form apps are on this computer and which are running.' });
+    const cardNotes = h('ul', { class: 'fb-stage-notes' });
+    const cardLink = h('code', { class: 'fb-stage-link', hidden: true });
+    const btnInstall = h('button', { class: 'btn btn-primary', type: 'button', hidden: true }, icon('download', 's'), 'Install with FormPortal');
+    const btnStart = h('button', { class: 'btn btn-primary', type: 'button', hidden: true }, icon('play', 's'), 'Start and open');
+    const btnCardOutside = h('button', { class: 'btn btn-primary', type: 'button', hidden: true }, icon('external', 's'), 'Open outside');
+    const card = h('div', { class: 'fb-stage-card' }, h('div', { class: 'card fb-stage-note' }, kicker, cardTitle, cardBody, cardNotes, cardLink, h('div', { class: 'actions' }, btnInstall, btnStart, btnCardOutside)));
+
+    const sideTitle = h('h2', { class: 'fb-stage-side-title', text: 'Guided checks' });
+    const progress = h('span', { class: 'fb-stage-progress', text: '' });
+    const bridgeText = h('p', { class: 'fb-stage-bridge', text: 'Test bridge: off (no window)' });
+    const ranText = h('p', { class: 'fb-stage-ran', text: '' });
+    const rowsList = h('ol', { class: 'fb-stage-rows' });
+    const rowsEmpty = h('p', { class: 'empty fb-stage-empty', text: 'Pick an app to see its guided checks.' });
+    const dFeature = h('h3', { class: 'fb-stage-feature', text: '' });
+    const dMeta = h('p', { class: 'fb-stage-meta', text: '' });
+    const dSteps = h('p', { class: 'fb-stage-steps', text: '' });
+    const dExpect = h('p', { class: 'fb-stage-expect', text: '' });
+    const dTargets = h('div', { class: 'fb-stage-targets' });
+    const dMsg = h('p', { class: 'fb-stage-msg', role: 'status', text: '' });
+    const dSeen = h('p', { class: 'fb-stage-seen', text: '' });
+    let outcome: Outcome = '';
+    let outcomeRow = '';
+    const seg = segmented<Outcome>(OUTCOMES, '', (v) => { outcome = v; }, 'What you saw');
+    const note = textArea({ rows: 3, maxLength: 4000, placeholder: 'What you did and what happened' });
+    const btnRecord = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('check', 's'), 'Record');
+    const detail = h('section', { class: 'fb-stage-detail', hidden: true },
+      dFeature, dMeta,
+      h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Steps' }), dSteps),
+      h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Expect' }), dExpect),
+      dTargets, dMsg, dSeen,
+      h('div', { class: 'fb-stage-record' }, seg.el, note, h('div', { class: 'actions' }, btnRecord)));
+
+    root.appendChild(h('div', { class: 'page fb-stage-page' },
+      h('header', { class: 'fb-stage-bar' },
+        h('div', { class: 'fb-stage-choose' }, pick, version),
+        h('div', { class: 'fb-stage-state' }, dot, whereText),
+        h('div', { class: 'fb-stage-acts' }, btnReload, btnOutside, btnStop)),
+      h('div', { class: 'fb-stage-body' },
+        h('div', { class: 'fb-stage-view' }, framesHost, card),
+        h('aside', { class: 'fb-stage-side', 'aria-label': 'Guided checks' },
+          h('header', { class: 'fb-stage-side-head' }, h('div', { class: 'fb-stage-side-line' }, sideTitle, progress), bridgeText, ranText),
+          rowsList, rowsEmpty, detail))));
+
+    const current = (): StageApp | undefined => apps.get(selected);
+    const rowsNow = (): StageRow[] => rowsOf.get(selected)?.rows ?? [];
+    const versionNow = (): string => clean(version.value);
+    const recordedNow = (): Map<string, Observed> => {
+      const key = sessionKey(selected, version.value);
+      let found = recorded.get(key);
+      if (!found) {
+        found = new Map();
+        recorded.set(key, found);
+      }
+      return found;
+    };
+
+    const drop = (product: string): void => {
+      const held = frames.get(product);
+      if (!held) return;
+      held.bridge?.close();
+      held.frame.remove();
+      frames.delete(product);
+    };
+
+    const connect = async (held: Held): Promise<void> => {
+      held.bridge?.close();
+      held.loaded = true;
+      held.status = 'connecting';
+      held.hello = null;
+      held.targets = [];
+      const bridge = new StageBridge(held.frame, held.base, held.nonce, (ran) => onRan(held.product, ran));
+      held.bridge = bridge;
+      paint();
+      let hello: BridgeHello | null = null;
+      try {
+        hello = await bridge.hello();
+      } catch {
+        hello = null;
+      }
+      if (held.bridge !== bridge) return;
+      if (!hello) {
+        held.status = 'off';
+        paint();
+        return;
+      }
+      held.hello = hello;
+      try {
+        const list = await bridge.call<BridgeTarget[]>('ui.targets');
+        held.targets = Array.isArray(list) ? list : [];
+      } catch {
+        held.targets = [];
+      }
+      held.status = 'on';
+      const v = versions.get(held.product);
+      if (hello.version && (!v || !v.touched)) {
+        versions.set(held.product, { value: hello.version, touched: false });
+        if (held.product === selected && version.value !== hello.version) {
+          version.value = hello.version;
+          void loadSession(selected);
+        }
+      }
+      paint();
+      if (held.product === selected) void highlight();
+    };
+
+    const hold = (a: StageApp): Held => {
+      const base = baseOf(a.address);
+      let held = frames.get(a.product);
+      if (held && held.base !== base) {
+        drop(a.product);
+        held = undefined;
+      }
+      if (held) return held;
+      const frame = h('iframe', { class: 'fb-stage-frame', title: `${a.name} window`, sandbox: SANDBOX, allow: ALLOW, referrerpolicy: 'origin', 'data-app': a.product });
+      const nonce = newNonce();
+      const claim = claims.get(a.product);
+      claims.delete(a.product);
+      const made: Held = { product: a.product, frame, base, nonce, loaded: false, bridge: null, status: 'connecting', hello: null, targets: [] };
+      frame.addEventListener('load', () => void connect(made));
+      frame.src = withNonce(claim && baseOf(claim) === base ? claim : base, nonce);
+      frames.set(a.product, made);
+      framesHost.appendChild(frame);
+      return made;
+    };
+
+    const reload = (held: Held): void => {
+      held.bridge?.close();
+      held.bridge = null;
+      held.loaded = false;
+      held.status = 'connecting';
+      held.nonce = newNonce();
+      held.frame.src = withNonce(held.base, held.nonce);
+      paint();
+    };
+
+    const setCard = (k: string, title: string, body: string, list: string[], action: 'install' | 'start' | 'outside' | '', link = ''): void => {
+      setText(kicker, k);
+      setText(cardTitle, title);
+      setText(cardBody, body);
+      keyed(cardNotes, list.map((text, i) => ({ text, i })), { key: (n) => `${n.i}:${n.text}`, create: (n) => h('li', { text: n.text }) });
+      show(cardNotes, list.length > 0);
+      setText(cardLink, link);
+      show(cardLink, link !== '');
+      show(btnInstall, action === 'install');
+      show(btnStart, action === 'start');
+      show(btnCardOutside, action === 'outside');
+    };
+
+    const paintCard = (a: StageApp | undefined, held: Held | undefined): void => {
+      if (!listed) {
+        setCard('Test stage', 'Looking for Form apps', 'FormBench is checking which Form apps are on this computer and which are running.', [], '');
+        return;
+      }
+      if (!a) {
+        setCard('Test stage', 'Pick an app to test', 'Choose a Form app above. FormBench shows its own window here and walks you through the checks its comparison lists.', [], '');
+        return;
+      }
+      const lines = (a.run?.lines ?? []).slice(-6);
+      if (a.run?.alive && a.run.stopping) {
+        setCard('Stopping', `Stopping ${a.name}`, 'FormBench asked it to quit and ends it after a few seconds if it has not.', [], '');
+        return;
+      }
+      if (!a.running && !a.can_start) {
+        setCard('Not installed', `${a.name} is not installed`, 'FormBench never installs software itself. Install with FormPortal opens its page in FormPortal, where you install it; then come back here and press Start and open.', [], 'install', a.link);
+        return;
+      }
+      if (!a.running) {
+        const ended = a.run && a.run.exit !== null && !a.run.stopping;
+        setCard(ended ? 'Stopped' : 'Not running', ended ? `${a.name} stopped` : `${a.name} is not running`,
+          ended ? `It ended with exit code ${a.run?.exit}. Its last lines are below.` : `Start and open runs ${a.installed ? `the installed ${a.installed.version || 'copy'}` : `its checkout in ${a.checkout}`} and shows its window here.`,
+          ended ? lines : [], 'start');
+        return;
+      }
+      if (!a.ready) {
+        setCard('Starting', `Starting ${a.name}`, 'FormBench is waiting for its window to answer. A first start can take a while.', lines, '');
+        return;
+      }
+      if (!a.address) {
+        setCard('Running', `${a.name} has no window to show`, 'Its engine answers, but it serves no window FormBench knows of.', [], '');
+        return;
+      }
+      if (!embeddable(a)) {
+        const refused = a.frame.state === 'refused';
+        setCard('Open outside', refused ? `${a.name} will not show inside FormBench` : `${a.name} has no window here`,
+          `${a.frame.reason} Open it in its own window instead; you can still walk the checks and record what you see here.`, a.frame.notes, 'outside');
+        return;
+      }
+      if (!held?.loaded) {
+        setCard('Loading', `Opening ${a.name}`, `Loading ${baseOf(a.address)}.`, a.frame.notes, '');
+      }
+    };
+
+    const rowState = (row: StageRow): { text: string; observed: string; seen: boolean } => {
+      const got = recordedNow().get(row.id);
+      const was = seen.get(row.id);
+      const label = got ? OUTCOMES.find((o) => o.value === got)?.label ?? got : was ? 'Seen' : '';
+      return { text: label, observed: got ?? '', seen: Boolean(was) };
+    };
+
+    const makeRow = (): HTMLElement => h('li', { class: 'fb-stage-row-item' },
+      h('button', { class: 'fb-stage-row', type: 'button' },
+        h('span', { class: 'fb-stage-row-name' }),
+        h('span', { class: 'fb-stage-row-cat' }),
+        h('span', { class: 'fb-stage-row-state' })));
+
+    const fillRow = (el: HTMLElement, row: StageRow): void => {
+      const btn = el.firstElementChild as HTMLElement;
+      const st = rowState(row);
+      setText(btn.children[0], row.feature);
+      setText(btn.children[1], rowsOf.get(selected)?.categories.get(row.category ?? '') ?? row.category ?? '');
+      setText(btn.children[2], st.text);
+      setAttr(btn, 'data-observed', st.observed || null);
+      setAttr(btn, 'data-seen', st.seen ? '' : null);
+      setAttr(btn, 'aria-current', row.id === activeRow ? 'true' : null);
+    };
+
+    const paintRows = (): void => {
+      const info = rowsOf.get(selected);
+      const list = info?.rows ?? [];
+      keyed(rowsList, list, { key: (r) => r.id, create: (r) => { const el = makeRow(); fillRow(el, r); return el; }, update: fillRow });
+      show(rowsList, list.length > 0);
+      const a = current();
+      const empty = !a ? 'Pick an app to see its guided checks.'
+        : !info ? `Loading ${a.name}'s checks.`
+        : info.error ? info.error
+        : list.length === 0 ? `${a.name}'s comparison has no guided checks yet. Rows gain one when their probe lists steps and the commands or controls to point at.` : '';
+      setText(rowsEmpty, empty);
+      show(rowsEmpty, empty !== '');
+      const rec = recordedNow();
+      const done = list.filter((r) => rec.has(r.id)).length;
+      const sawn = list.filter((r) => seen.has(r.id)).length;
+      setText(sideTitle, a ? `${a.name} checks` : 'Guided checks');
+      setText(progress, list.length ? `${done} of ${list.length} recorded · ${sawn} seen` : '');
+    };
+
+    const targetsOf = (row: StageRow): { kind: 'target' | 'command'; id: string }[] => [
+      ...(row.probe?.targets ?? []).map((id) => ({ kind: 'target' as const, id })),
+      ...(row.probe?.commands ?? []).map((id) => ({ kind: 'command' as const, id })),
+    ];
+
+    const paintDetail = (): void => {
+      const row = rowsNow().find((r) => r.id === activeRow);
+      show(detail, Boolean(row));
+      if (!row) return;
+      const info = rowsOf.get(selected);
+      setText(dFeature, row.feature);
+      setText(dMeta, [info?.categories.get(row.category ?? '') ?? row.category, row.section, row.id].filter(Boolean).join(' · '));
+      setText(dSteps, row.probe?.steps || 'No steps written for this check.');
+      setText(dExpect, row.probe?.expect || 'No expected result written for this check.');
+      const held = frames.get(selected);
+      const known = new Map((held?.targets ?? []).map((t) => [t.id, t]));
+      const fillTarget = (el: HTMLElement, t: { kind: 'target' | 'command'; id: string }): void => {
+        const off = missing.has(`${selected}|${t.kind}:${t.id}`);
+        const at = t.kind === 'target' ? known.get(t.id)?.where : '';
+        setText(el.lastElementChild, at || t.id);
+        setAttr(el, 'data-missing', off ? '' : null);
+        setAttr(el, 'title', off ? `Not in this version: ${t.id}` : `Point at ${t.id}`);
+      };
+      keyed(dTargets, targetsOf(row), {
+        key: (t) => `${t.kind}:${t.id}`,
+        create: (t) => {
+          const el = h('button', { class: 'chip fb-stage-target', type: 'button', 'data-kind': t.kind, 'data-id': t.id }, icon(t.kind === 'target' ? 'target' : 'terminal', 's'), h('span'));
+          fillTarget(el, t);
+          return el;
+        },
+        update: fillTarget,
+      });
+      show(dTargets, targetsOf(row).length > 0);
+      const was = seen.get(row.id);
+      setText(dSeen, was ? `Seen in the app: ${was.command} ran${was.ok ? '' : ' and failed'} (via ${was.via}).` : '');
+      if (outcomeRow !== `${selected}|${row.id}`) {
+        outcomeRow = `${selected}|${row.id}`;
+        detail.scrollTop = 0;
+        outcome = recordedNow().get(row.id) ?? '';
+        seg.set(outcome);
+      }
+      btnRecord.disabled = false;
+    };
+
+    const paintBridge = (held: Held | undefined): void => {
+      const a = current();
+      let text = 'Test bridge: off (no window)';
+      if (held && !held.loaded) text = 'Test bridge: waiting for the window';
+      else if (held?.status === 'connecting') text = 'Test bridge: connecting';
+      else if (held?.status === 'on' && held.hello) text = `Test bridge: on · ${held.hello.product} ${held.hello.version} · ${held.targets.length} controls`;
+      else if (held?.status === 'off') text = `Test bridge: ${a?.name ?? 'this app'} does not answer FormBench here, so nothing is highlighted. Recording still works.`;
+      setText(bridgeText, text);
+      setAttr(bridgeText, 'data-state', held?.status === 'on' ? 'on' : held?.status === 'off' ? 'off' : null);
+    };
+
+    const paint = (): void => {
+      const a = current();
+      if (pick.value !== selected) pick.value = selected;
+      setAttr(dot, 'data-on', a?.running ? (a.ready ? '1' : 'wait') : '0');
+      setText(whereText, a ? where(a) : listed ? 'Choose an app to test.' : 'Looking for Form apps on this computer.');
+      setAttr(whereText, 'title', a ? [where(a), ...a.frame.notes].join('\n') : null);
+      for (const [id] of frames) {
+        const x = apps.get(id);
+        if (!x || !x.running || !embeddable(x) || frames.get(id)?.base !== baseOf(x.address)) drop(id);
+      }
+      const held = a && embeddable(a) ? hold(a) : undefined;
+      for (const [id, item] of frames) setAttr(item.frame, 'data-on', id === selected && item.loaded ? '' : null);
+      show(card, !(held && held.loaded));
+      paintCard(a, held);
+      btnReload.disabled = !held;
+      btnOutside.disabled = !a?.address;
+      btnStop.disabled = !a?.started_by_formbench || Boolean(a.run?.stopping);
+      paintBridge(held);
+      paintRows();
+      paintDetail();
+    };
+
+    const loadSession = async (product: string): Promise<void> => {
+      const v = clean(version.value);
+      if (!product || !v) {
+        paint();
+        return;
+      }
+      try {
+        const page = await cmd<Page<SessionDTO>>('sessions.list', { mine: true, product, status: 'open', limit: 50 });
+        const open = page.items.find((s) => clean(s.release) === v && s.mode === 'manual');
+        if (!open) return;
+        sessions.set(sessionKey(product, v), open.id);
+        const got = await cmd<SessionDetailDTO>('sessions.get', { session: open.id });
+        const map = recorded.get(sessionKey(product, v)) ?? new Map<string, Observed>();
+        for (const r of got.rows) if (r.result) map.set(r.id, r.result.observed);
+        recorded.set(sessionKey(product, v), map);
+      } catch {
+        return;
+      } finally {
+        if (product === selected) paint();
+      }
+    };
+
+    const loadRows = async (product: string): Promise<void> => {
+      if (rowsOf.has(product)) return;
+      try {
+        const c = await cmd<StageComparison>('comparisons.get', { product });
+        const rows = (c.rows ?? []).filter((r) => r.probe && ((r.probe.steps ?? '') !== '' || (r.probe.commands ?? []).length > 0 || (r.probe.targets ?? []).length > 0));
+        const categories = new Map((c.categories ?? []).map((cat) => [String(cat.id), cat.name]));
+        rowsOf.set(product, { rows, categories, tested: c.tested?.[product]?.version ?? c.tested_version ?? '', error: '' });
+      } catch (err) {
+        rowsOf.set(product, { rows: [], categories: new Map(), tested: '', error: (err as Error).message });
+      }
+      if (product !== selected) return;
+      const info = rowsOf.get(product);
+      const v = versions.get(product);
+      if (!version.value && info?.tested && !v?.touched) {
+        version.value = info.tested;
+        versions.set(product, { value: info.tested, touched: false });
+        void loadSession(product);
+      }
+      if (!rowsNow().some((r) => r.id === activeRow)) activeRow = firstOpen();
+      paint();
+      void highlight();
+    };
+
+    const firstOpen = (): string => {
+      const rec = recordedNow();
+      return (rowsNow().find((r) => !rec.has(r.id)) ?? rowsNow()[0])?.id ?? '';
+    };
+
+    const highlight = async (which?: { kind: 'target' | 'command'; id: string }): Promise<void> => {
+      const held = frames.get(selected);
+      const row = rowsNow().find((r) => r.id === activeRow);
+      if (!held?.bridge || held.status !== 'on') return;
+      if (!row) {
+        void held.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
+        return;
+      }
+      const pickOne = which ?? targetsOf(row)[0];
+      if (!pickOne) {
+        void held.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
+        setText(dMsg, 'This check names no control or command to point at; follow the steps.');
+        return;
+      }
+      const product = selected;
+      const rowId = row.id;
+      try {
+        await held.bridge.call('ui.highlight', { [pickOne.kind]: pickOne.id, label: row.feature });
+        missing.delete(`${product}|${pickOne.kind}:${pickOne.id}`);
+        if (activeRow === rowId) setText(dMsg, `Pointed at ${pickOne.id} in ${held.hello?.product ?? 'the app'}.`);
+      } catch (err) {
+        const e = err as BridgeError;
+        if (e.code === NOT_IN_VERSION) {
+          missing.add(`${product}|${pickOne.kind}:${pickOne.id}`);
+          if (activeRow === rowId) setText(dMsg, `${pickOne.id} does not exist in this version of ${apps.get(product)?.name ?? 'the app'}. You can still record what you see.`);
+        } else if (activeRow === rowId) {
+          setText(dMsg, `${apps.get(product)?.name ?? 'The app'} could not point at ${pickOne.id}: ${e.message}`);
+        }
+      }
+      if (product === selected) paintDetail();
+    };
+
+    const onRan = (product: string, ran: CommandRan): void => {
+      const list = rowsOf.get(product)?.rows ?? [];
+      for (const row of list) if ((row.probe?.commands ?? []).includes(ran.command)) seen.set(row.id, ran);
+      if (product !== selected) return;
+      setText(ranText, `Last command in ${apps.get(product)?.name ?? 'the app'}: ${ran.command}${ran.ok ? '' : ' (failed)'} via ${ran.via}`);
+      paintRows();
+      paintDetail();
+    };
+
+    const choose = (id: string): void => {
+      if (id === selected) return;
+      const before = frames.get(selected);
+      if (before?.bridge && before.status === 'on') void before.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
+      selected = id;
+      store(id);
+      const a = apps.get(id);
+      const v = versions.get(id);
+      const tested = rowsOf.get(id)?.tested ?? '';
+      const next = v?.value ?? a?.installed?.version ?? tested;
+      if (version.value !== next) version.value = next;
+      if (!v && next) versions.set(id, { value: next, touched: false });
+      activeRow = rowsNow().some((r) => r.id === activeRow) ? activeRow : firstOpen();
+      setText(dMsg, '');
+      setText(ranText, '');
+      paint();
+      if (id) {
+        void loadRows(id);
+        void loadSession(id);
+      }
+    };
+
+    const refresh = async (): Promise<void> => {
+      let list: StageApp[];
+      try {
+        list = await cmd<StageApp[]>('stage.apps');
+      } catch {
+        return;
+      }
+      const fresh = !listed;
+      listed = true;
+      for (const a of list) apps.set(a.product, a);
+      if (fresh) {
+        const sorted = list.slice().sort((x, y) => x.name.localeCompare(y.name));
+        for (const a of sorted) pick.appendChild(h('option', { value: a.product, text: a.name }));
+        const want = selected || stored();
+        selected = '';
+        if (want && apps.has(want)) choose(want);
+        else paint();
+        return;
+      }
+      paint();
+    };
+
+    const ensureSession = async (product: string, v: string): Promise<number> => {
+      const key = sessionKey(product, v);
+      const have = sessions.get(key);
+      if (have) return have;
+      const ids = (rowsOf.get(product)?.rows ?? []).map((r) => r.id);
+      const got = await cmd<SessionDetailDTO>('sessions.start', {
+        product, release: v, mode: 'manual', rows: ids,
+        environment: { os: detectOS() || undefined, notes: 'FormBench test stage' },
+      });
+      sessions.set(key, got.session.id);
+      const map = recorded.get(key) ?? new Map<string, Observed>();
+      for (const r of got.rows) if (r.result) map.set(r.id, r.result.observed);
+      recorded.set(key, map);
+      return got.session.id;
+    };
+
+    pick.addEventListener('change', () => choose(pick.value));
+    version.addEventListener('change', () => {
+      versions.set(selected, { value: version.value.trim(), touched: true });
+      paint();
+      void loadSession(selected);
+    });
+    rowsList.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('.fb-stage-row-item');
+      const id = btn?.dataset.key;
+      if (!id || id === activeRow) return;
+      notes.set(activeRow, note.value);
+      activeRow = id;
+      const keep = notes.get(id) ?? '';
+      if (note.value !== keep) note.value = keep;
+      setText(dMsg, '');
+      paint();
+      void highlight();
+    });
+    dTargets.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('.fb-stage-target');
+      const kind = btn?.dataset.kind;
+      const id = btn?.dataset.id;
+      if (!btn || !id || (kind !== 'target' && kind !== 'command')) return;
+      if (frames.get(selected)?.status !== 'on') {
+        setText(dMsg, 'The app window is not connected to FormBench, so it cannot point at anything.');
+        return;
+      }
+      void highlight({ kind, id });
+    });
+    note.addEventListener('input', () => notes.set(activeRow, note.value));
+    btnRecord.addEventListener('click', () => {
+      const product = selected;
+      const row = rowsNow().find((r) => r.id === activeRow);
+      if (!row) return;
+      const v = versionNow();
+      if (!v) {
+        toast('Enter the version you are testing first.', 'fault');
+        version.focus();
+        return;
+      }
+      if (!outcome) {
+        toast('Choose Works, Partial, Broken, Missing or Skip.', 'fault');
+        return;
+      }
+      const chosen = outcome;
+      const was = seen.get(row.id);
+      const text = [note.value.trim(), was ? `FormBench saw ${was.command} run${was.ok ? '' : ' and fail'} via ${was.via} during this check.` : '']
+        .filter(Boolean).join('\n\n');
+      void busy(btnRecord, async () => {
+        try {
+          const session = await ensureSession(product, v);
+          await cmd('sessions.record', { session, row: row.id, observed: chosen, note: text || undefined });
+          recorded.get(sessionKey(product, v))?.set(row.id, chosen);
+          notes.delete(row.id);
+          toast(`Recorded ${row.feature}: ${OUTCOMES.find((o) => o.value === chosen)?.label}.`, 'ok');
+          if (product === selected && activeRow === row.id) {
+            const next = rowsNow().find((r) => !recordedNow().has(r.id));
+            if (next) {
+              activeRow = next.id;
+              note.value = notes.get(next.id) ?? '';
+              setText(dMsg, '');
+              void highlight();
+            }
+          }
+          paint();
+          rowsList.querySelector<HTMLElement>(`[data-key="${CSS.escape(activeRow)}"]`)?.scrollIntoView({ block: 'nearest' });
+        } catch (err) {
+          toast((err as Error).message, 'fault');
+        }
+      });
+    });
+    btnInstall.addEventListener('click', () => {
+      const a = current();
+      if (!a) return;
+      void busy(btnInstall, async () => {
+        try {
+          const got = await cmd<StageInstall>('stage.install', { product: a.product, confirm: true });
+          toast(got.opened ? `FormPortal is opening ${a.name}'s page. Install it there, then press Start and open.` : got.next, got.opened ? 'ok' : 'info');
+        } catch (err) {
+          toast((err as Error).message, 'fault');
+        }
+      });
+    });
+    btnStart.addEventListener('click', () => {
+      const a = current();
+      if (!a) return;
+      void busy(btnStart, async () => {
+        try {
+          const got = await cmd<StageOpen>('stage.open', { product: a.product });
+          if (got.claim && got.address) claims.set(a.product, got.address);
+          apps.set(a.product, { ...got, address: baseOf(got.address) });
+          if (got.next) toast(got.next, 'info');
+          paint();
+        } catch (err) {
+          toast((err as Error).message, 'fault');
+        }
+      });
+    });
+    const outside = (): void => {
+      const a = current();
+      if (!a?.address) return;
+      window.open(baseOf(a.address), '_blank', 'noopener');
+    };
+    btnOutside.addEventListener('click', outside);
+    btnCardOutside.addEventListener('click', outside);
+    btnReload.addEventListener('click', () => {
+      const held = frames.get(selected);
+      if (held) reload(held);
+    });
+    btnStop.addEventListener('click', () => {
+      const a = current();
+      if (!a) return;
+      void busy(btnStop, async () => {
+        try {
+          await cmd('stage.stop', { product: a.product });
+          await refresh();
+        } catch (err) {
+          toast((err as Error).message, 'fault');
+        }
+      });
+    });
+
+    let timer = 0;
+    const tick = (): void => {
+      void refresh().finally(() => {
+        if (timer) timer = window.setTimeout(tick, POLL);
+      });
+    };
+    startPolling = () => {
+      if (timer) return;
+      timer = window.setTimeout(tick, POLL);
+      void refresh();
+    };
+    stopPolling = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+    };
+    chooseApp = (id: string) => {
+      if (listed && apps.has(id)) choose(id);
+      else if (id) selected = id;
+    };
+    paint();
+  },
+  enter(ctx) {
+    const want = ctx.query.get('app');
+    if (want) chooseApp(want);
+    startPolling();
+  },
+  leave() {
+    stopPolling();
+  },
+});
+
+let startPolling = (): void => undefined;
+let stopPolling = (): void => undefined;
+let chooseApp = (_id: string): void => undefined;
