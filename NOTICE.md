@@ -22,7 +22,7 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 | PyJWT | MIT | GitHub App tokens |
 | cryptography | Apache-2.0 or BSD-3-Clause | the RS256 signature on GitHub App tokens (through PyJWT) |
 | markdown-it | MIT | report and comment text |
-| formai-parity release 2026.12.18 (`data/release/formai-parity-2026.12.18.json` and its `.sha256`) | MIT, NodeAgentc, Inc. | the parity data FormBench loads when nothing newer is cached; newer releases come from formai.wiki and are kept in the data folder |
+| formai-parity release 2026.12.19 (`data/release/formai-parity-2026.12.19.json` and its `.sha256`) | MIT, NodeAgentc, Inc. | the parity data FormBench loads when nothing newer is cached; newer releases come from formai.wiki and are kept in the data folder |
 | Bricolage Grotesque, Instrument Sans, JetBrains Mono (`@fontsource-variable`) | SIL OFL 1.1 | interface type |
 | Inter (`frontend/public/fonts/`, licence in `LICENSE-Inter.txt`) | SIL OFL 1.1 | interface type |
 | Vite, TypeScript, @types/markdown-it (build only) | MIT, Apache-2.0 | building the window; not shipped |

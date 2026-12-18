@@ -15,7 +15,7 @@ Rules for agents working in this repository. The seams and laws are in `.docs/wi
 - Edits are surgical: one region per change, made by hand; no sed, scripts, patches or bundles.
 - Source files stay comment-free; commentary goes in the HASHOUT logs (`backend/`, `frontend/`, `src-tauri/`).
 - The window paints its final layout in the first frame and nothing moves after: check the header and any new panel under 4x CPU throttling with the owner signed in (an admin, so the longest nav).
-- Vite stays on `localhost` (`server.host: false`). The desktop window is built with `FR_WINDOW_BASE=/` into `frontend/dist-desktop`; the web build stays under `/ranker` in `frontend/dist`.
+- Vite stays on `localhost` (`server.host: false`). The desktop window is built with `FB_WINDOW_BASE=/` into `frontend/dist-desktop`; the web build stays under `/bench` in `frontend/dist`.
 - Every new dependency, binary, font or data file gets a row in `NOTICE.md` before it is used, and every new product a comparison names joins its trademark lines.
 - Code adapted from FormDirector stays in `backend/app/stage/` and `frontend/src/modules/stage/` (FormDirector's licence, not Apache-2.0), and those folders hold nothing else; FormBench's own stage code goes in `backend/app/engine/` and `frontend/src/modules/stage-bench/`. A new FormDirector-derived file gets a row in `NOTICE.md` and an entry in `ADAPTED` in `setup/notices.py`; `python3 setup/notices.py --check` fails otherwise.
 - No emoji, and no em dash in Markdown. Tests live in `tests/` folders (`backend/tests/`, `frontend/tests/window/`) and run in CI; write only tests the family test plan or its successor names.
