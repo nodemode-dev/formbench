@@ -5,8 +5,8 @@ import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { detectOS, segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/overlay';
-import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from './bridge';
-import type { BridgeHello, BridgeTarget, CommandRan, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from './types';
+import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '../stage-bench/bridge';
+import type { BridgeHello, BridgeTarget, CommandRan, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from '../stage-bench/types';
 
 const KEY = 'formbench.stage';
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';

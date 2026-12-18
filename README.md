@@ -164,4 +164,6 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 
 FormBench is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md) (what each component is and why) and [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) (their full licence texts).
 
+One exception: the test stage's code adapted from FormDirector, in [`backend/app/stage/`](backend/app/stage/) and [`frontend/src/modules/stage/`](frontend/src/modules/stage/), stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0 (source-available, not open source), and the built app contains it. [`NOTICE.md`](NOTICE.md) lists those files, and the licence text is in each of those folders and in `THIRD-PARTY-NOTICES.txt`.
+
 <sub>Adobe Illustrator, Lightroom Classic, darktable and the other products named in the comparisons are trademarks of their respective owners. FormBench is an independent project and is not affiliated with or endorsed by them.</sub>

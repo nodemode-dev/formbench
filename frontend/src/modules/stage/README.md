@@ -4,14 +4,12 @@ The window half of FormBench's test stage (`/stage`): pick a Form app and the ve
 
 ## Licence
 
-The files in this folder adapt FormDirector 0.14.1's Studio (`nodemode-dev/formdirector` at d2d9561, `frontend/src/ui/studio-view.ts` and `studio-link.ts`): the frame holder, its sandbox and permissions, the status card and the Open outside fallback. They stay under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. Everything else in FormBench is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split.
+This folder holds only code adapted from FormDirector 0.14.1's Studio (`nodemode-dev/formdirector` at d2d9561, `frontend/src/ui/studio-view.ts` and `studio-link.ts`): the frame holder, its sandbox and permissions, the kept hidden frames, the status card and the Open outside fallback. That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the page lives in `../stage-bench/` and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
 
-| File | What it does |
-| --- | --- |
-| `index.ts` | Loads the view and its stylesheet; the window shell finds it like every module |
-| `view.ts` | The Stage page: app and version, frame, card, guided checks and recording |
-| `bridge.ts` | The parent side of the test bridge (`bench.hello`, `ui.targets`, `ui.highlight`, `command.ran`) |
-| `types.ts` | The shapes the stage reads from the engine and the bridge |
-| `stage.css` | The page's styles, `fb-` names and tokens only |
+| File | Licence | What it does |
+| --- | --- | --- |
+| `view.ts` | FormDirector (`LICENSE`) | The Stage page: app and version, frame, card, guided checks and recording. The frame holder is adapted from FormDirector; the page around it is FormBench's, under the same licence so the file has one |
+| `README.md`, `HASHOUT_LOG.md` | Apache-2.0 | FormBench's notes on this folder |
+| `LICENSE` | | FormDirector's licence text |
 
-`docs/TEST-STAGE.md` explains the whole stage.
+In `../stage-bench/`, all Apache-2.0: `index.ts` (loads `../stage/view` and the stylesheet; the window shell finds modules by `modules/*/index.ts`), `bridge.ts` (the parent side of the test bridge: `bench.hello`, `ui.targets`, `ui.highlight`, `command.ran`), `types.ts` (the shapes the stage reads from the engine and the bridge) and `stage.css` (the page's styles, `fb-` names and tokens only). Code adapted from FormDirector goes in this folder and nowhere else. `docs/TEST-STAGE.md` explains the whole stage.
