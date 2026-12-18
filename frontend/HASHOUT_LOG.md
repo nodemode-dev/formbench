@@ -5,6 +5,11 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Maintain sends only what formai-parity accepts · _unreleased (src/modules/parity/maintain.ts editCell, addSource) {#maintain-valid}
+
+- formai-parity's `tools/validate.py` rejects a grade other than untested with no source. The grade dialog now refuses Add to proposal until such a grade names at least one source id, and refuses ids that are neither in the comparison nor added as a source in the same draft (the ids the dialog's datalist offers). Untested may go without.
+- Add a source offers exactly `validate.py` `SOURCE_KINDS`: vendor-docs, release-notes, source-code, readme, changelog, repository, official-site, review, press, listing, unknown. `test-run` and `other` were never valid there.
+
 ## Browse follows the release and row events, deep links open their row · _unreleased (src/modules/parity/store.ts, apppage.ts, comparemode.ts, release.ts, browse.css) {#browse-fixes}
 
 - `*` means every comparison. `comparisonChanged('*')`, a `comparison` event with product `*` and a `release` event (with `version`) all go through `dropAll`: the comparison cache is cleared, every `onComparison` listener hears `ALL` once (debounced 120 ms, so the `comparison` and `release` events of one refresh cost one refetch), and the board's overview is refetched. The app page and Compare answer `ALL` by refetching only the page that is open and patching it by key; other cached pages refetch when they are next entered, showing their old data until then. The window works when no `release` event ever arrives: `*` alone does it.
