@@ -1,5 +1,5 @@
 from app.core import config
-from app.engine import settings
+from app.engine import cmd_release, settings
 from app.engine.commands import CommandError, Ctx, command
 
 
@@ -27,6 +27,11 @@ def settings_set(ctx: Ctx, key: str, value) -> dict:
         raise CommandError(f"{key} takes true or false", 422)
     if isinstance(current, int) and not isinstance(current, bool) and (not isinstance(value, int) or isinstance(value, bool)):
         raise CommandError(f"{key} takes a whole number", 422)
+    if key == "parity_checkout":
+        if not isinstance(value, str):
+            raise CommandError("parity_checkout takes the folder of a formai-parity checkout, as text", 422)
+        cmd_release.require_owner(ctx, "choose the formai-parity checkout")
+        value = str(cmd_release.valid_checkout(value.strip())) if value.strip() else ""
     settings.put(ctx.db, key, value, ctx.account_id)
     ctx.emit("settings.changed", key=key)
     return {"key": key, "value": value}

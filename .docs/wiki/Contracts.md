@@ -115,7 +115,7 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 | `overview.get` | visitor | none | `{release: <parity.release.status>, board: [{product, name, wave, status, rivals_only, baseline, parity, reference, rank, of, beyond, untested, rows, freshness_days, stale}]}` best first; the older `OverviewDTO` fields are still sent |
 | `parity.release.status` | visitor | none | `{version, released, methodology_version, source, sha256, loaded_at, counts, newest}` |
 | `parity.release.refresh` | maintainer, maintain | none | the status after fetching formai.wiki's `latest.json` and loading a newer release, with `error` when it could not |
-| `parity.propose` | admin, admin (never outside agents) | `comparison`, `summary`, `changes`, `not_checked?` | `{path, branch, next}` after writing and committing a proposal in the `parity_checkout` setting's formai-parity checkout |
+| `parity.propose` | the local owner only (`FB_LOCAL` on), never outside agents | `comparison`, `summary`, `changes`, `not_checked?` | `{path, branch, next}` after writing and committing a proposal in the `parity_checkout` setting's formai-parity checkout |
 | `rows.get` | visitor | `row` | `RowDetailDTO` |
 | `rows.history` | visitor | `row`, `limit?` | `RowRevisionDTO[]` |
 | `rows.update` | maintainer, maintain | `row`, `reason` (required), `lane?` (default `m`), `grade?`, `evidence?`, `feature?`, `baseline_note?`, `sources?`, `confidence?`, `scored?` | `RowDTO` |
