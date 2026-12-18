@@ -4,7 +4,7 @@ import type { BoardItemDTO, ComparisonDTO, ParityRowDTO } from '../../engine/typ
 import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { checkbox, select } from '../../ui/fields';
 import { num } from '../../ui/format';
-import { gradeOf, GRADE_LABEL, keyedFull, laneName, laneRole, loadComparison, loadOverview, onComparison, ROLE_LABEL, SECTIONS } from './store';
+import { ALL, gradeOf, GRADE_LABEL, keyedFull, laneName, laneRole, loadComparison, loadOverview, onComparison, ROLE_LABEL, SECTIONS } from './store';
 
 const POINTS: Record<string, number> = { full: 1, partial: 0.5, none: 0 };
 
@@ -43,7 +43,7 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
     el.style.setProperty('--fb-lanes', String(chosen.length));
     setText(count, `${num(shared.length)} shared rows${onlyDiffer ? `, ${num(visible.length)} where the grades differ` : ''} of ${num(c.rows.length)}`);
     show(none, shared.length === 0 && chosen.length > 1);
-    const scored = shared.filter((r) => r.scored && r.section !== 'beyond');
+    const scored = shared.filter((r) => r.scored && r.section === 'parity');
     keyedFull(sumBody, chosen, {
       key: (l) => l,
       create: () => h('div', { class: 'fb-lc' }, h('div', { class: 'fb-lc-top' }, h('strong', { class: 'fb-lc-name' }), h('span', { class: 'fb-lc-role' })), h('div', { class: 'fb-lc-score' }, h('span', { class: 'fb-lc-pct' })), h('small', { class: 'fb-lc-tally' })),
@@ -62,7 +62,7 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
           if (g === 'partial') partial += 1;
         }
         setText(node.querySelector('.fb-lc-pct'), scored.length ? `${((100 * pts) / scored.length).toFixed(1)}%` : 'n/a');
-        setText(node.querySelector('.fb-lc-tally'), `${full} full · ${partial} partial · ${scored.length - full - partial} none, over ${scored.length} shared scored rows`);
+        setText(node.querySelector('.fb-lc-tally'), `${full} full · ${partial} partial · ${scored.length - full - partial} none, over ${scored.length} shared scored parity rows`);
       },
     });
   };
@@ -199,7 +199,9 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
   });
   differ.input.addEventListener('change', apply);
   onComparison((id) => {
-    if (data.has(id)) load(id, true);
+    if (id === ALL) {
+      if (product && data.has(product)) load(product, true);
+    } else if (data.has(id)) load(id, true);
   });
 
   return {

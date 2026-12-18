@@ -11,10 +11,14 @@ const SOURCE_LABEL: Record<string, string> = { bundled: 'Bundled', cache: 'Cache
 let last: ReleaseStatusDTO | null = null;
 let asked: Promise<void> | null = null;
 
+onRelease((s) => {
+  last = s;
+});
+
 export function releaseBadge(): HTMLElement {
   const version = h('span', { class: 'fb-rel-version', text: '\u00a0' });
   const source = h('span', { class: 'fb-rel-source pill', text: '\u00a0' });
-  const button = h('button', { class: 'btn btn-small btn-ghost fb-rel-refresh', type: 'button', 'aria-label': 'Check formai.wiki for a newer parity release' }, icon('refresh', 's'), h('span', { text: 'Refresh' }));
+  const button = h('button', { class: 'btn btn-small btn-ghost fb-rel-refresh', type: 'button', 'data-min-role': 'maintainer', 'aria-label': 'Check formai.wiki for a newer parity release' }, icon('refresh', 's'), h('span', { text: 'Refresh' }));
   const el = h('div', { class: 'fb-rel', role: 'group', 'aria-label': 'Parity data release' },
     h('span', { class: 'fb-rel-label', text: 'Data' }), version, source, button);
   const set = (s: ReleaseStatusDTO) => {
@@ -33,9 +37,9 @@ export function releaseBadge(): HTMLElement {
   }
   onRelease(set);
   button.addEventListener('click', () => {
+    const before = last?.version;
     void busy(button, () => cmd<ReleaseStatusDTO>('parity.release.refresh'))
       .then((s) => {
-        const before = last?.version;
         last = s;
         releaseLoaded(s);
         if (s.error) toast(`Kept v${s.version}: ${s.error}`, 'fault');

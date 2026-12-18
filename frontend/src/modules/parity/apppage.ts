@@ -7,7 +7,7 @@ import { num, shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { canMaintain, editCell, editGap, editProbe, maintainTray, onDraft, pendingCell, type Tray } from './maintain';
 import { releaseBadge } from './release';
-import { beyondOf, freshnessOf, freshText, GRADE_LABEL, gradeOf, keyedFull, laneName, laneRole, loadComparison, names, onComparison, pctOf, pctText, ROLE_LABEL, SECTIONS, STATUS_LABEL } from './store';
+import { ALL, beyondOf, freshnessOf, freshText, GRADE_LABEL, gradeOf, keyedFull, laneName, laneRole, loadComparison, names, onComparison, pctOf, pctText, ROLE_LABEL, SECTIONS, STATUS_LABEL } from './store';
 
 function gradeChip(): HTMLElement {
   return h('span', { class: 'fb-grade', 'data-grade': 'untested', text: 'Untested' });
@@ -30,6 +30,7 @@ function sourceLink(s: ParitySourceDTO | undefined, id: string): HTMLElement {
 interface RowView {
   el: HTMLDetailsElement;
   update: (c: ComparisonDTO, row: ParityRowDTO) => void;
+  open: () => void;
 }
 
 function rowView(c0: ComparisonDTO, r0: ParityRowDTO): RowView {
@@ -153,12 +154,20 @@ function rowView(c0: ComparisonDTO, r0: ParityRowDTO): RowView {
     body?.update();
   };
   update(c, row);
-  return { el, update };
+  const open = () => {
+    if (!body) {
+      body = buildBody();
+      body.update();
+    }
+    el.open = true;
+  };
+  return { el, update, open };
 }
 
 interface Body {
   el: HTMLElement;
   update: (c: ComparisonDTO) => void;
+  row: (id: string) => RowView | undefined;
 }
 
 function sectionHead(): HTMLElement {
@@ -226,7 +235,7 @@ function buildBody(c0: ComparisonDTO): Body {
     }
   };
   update(c0);
-  return { el, update };
+  return { el, update, row: (id) => rows.get(id) };
 }
 
 function laneCard(): HTMLElement {
@@ -287,6 +296,18 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   let current = '';
   let seq = 0;
   let maintaining = false;
+  let wantRow = '';
+
+  const reveal = () => {
+    const b = bodies.get(current);
+    if (!wantRow || !b) return;
+    const view = b.row(wantRow);
+    wantRow = '';
+    if (!view) return;
+    view.open();
+    view.el.scrollIntoView({ block: 'start' });
+    view.el.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
+  };
 
   const setMaintain = (on: boolean) => {
     maintaining = on && canMaintain();
@@ -333,6 +354,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     header(c);
     tray.show(c, c.product);
     setAttr(page, 'data-fb-await', null);
+    reveal();
   };
 
   const load = (product: string, fresh = false) => {
@@ -353,7 +375,9 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   };
 
   onComparison((product) => {
-    if (data.has(product)) load(product, true);
+    if (product === ALL) {
+      if (current && data.has(current)) load(current, true);
+    } else if (data.has(product)) load(product, true);
   });
   onDraft((product) => {
     const c = data.get(product);
@@ -377,6 +401,8 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
         setAttr(compareLink, 'href', `/compare?app=${encodeURIComponent(product)}`);
       }
       setMaintain(ctx.query.get('maintain') === '1');
+      wantRow = ctx.query.get('row') ?? '';
+      if (data.has(product)) queueMicrotask(reveal);
       load(product);
     },
   };

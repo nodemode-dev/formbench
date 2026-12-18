@@ -143,33 +143,54 @@ export function onRowChange(fn: (row: string, product: string) => void): () => v
   return () => rowListeners.delete(fn);
 }
 
+export const ALL = '*';
+
+let releaseVersion = '';
+
+function applyRelease(status: ReleaseStatusDTO, refetchOverview: boolean): void {
+  const changed = Boolean(releaseVersion) && status.version !== releaseVersion;
+  releaseVersion = status.version;
+  releaseListeners.forEach((fn) => fn(status));
+  if (changed) dropAll(refetchOverview);
+}
+
 const refreshOverview = debounce(() => {
   loadOverview(true)
     .then((o) => {
       overviewListeners.forEach((fn) => fn(o));
-      releaseListeners.forEach((fn) => fn(o.release));
+      if (o.release) applyRelease(o.release, false);
     })
     .catch(() => undefined);
 }, 400);
 
+const notifyAll = debounce(() => comparisonListeners.forEach((fn) => fn(ALL)), 120);
+
+function dropAll(refetchOverview: boolean): void {
+  comparisons.clear();
+  notifyAll();
+  if (refetchOverview) refreshOverview();
+}
+
 export function comparisonChanged(product: string): void {
+  if (product === ALL) {
+    dropAll(true);
+    return;
+  }
   comparisons.delete(product);
   comparisonListeners.forEach((fn) => fn(product));
   refreshOverview();
 }
 
-let releaseVersion = '';
-
 export function releaseLoaded(status: ReleaseStatusDTO): void {
-  const changed = Boolean(releaseVersion) && status.version !== releaseVersion;
-  releaseVersion = status.version;
-  releaseListeners.forEach((fn) => fn(status));
-  if (!changed) return;
-  const known = Array.from(comparisons.keys());
-  comparisons.clear();
-  known.forEach((id) => comparisonListeners.forEach((fn) => fn(id)));
-  refreshOverview();
+  applyRelease(status, true);
 }
+
+events.on('release', (e) => {
+  const version = String(e.version ?? '');
+  if (version && version === releaseVersion) return;
+  if (version) releaseVersion = version;
+  dropAll(true);
+});
 
 events.on('comparison', (e) => {
   const product = String(e.product ?? '');
@@ -177,12 +198,19 @@ events.on('comparison', (e) => {
   else refreshOverview();
 });
 
-events.on('row', (e) => {
-  const product = String(e.product ?? '');
-  const row = String(e.id ?? '');
+function rowChanged(row: string, product: string): void {
   if (!product) return;
   rowListeners.forEach((fn) => fn(row, product));
   comparisonChanged(product);
+}
+
+events.on('row', (e) => rowChanged(String(e.id ?? ''), String(e.product ?? '')));
+
+events.on('row.updated', (e) => {
+  const raw = e.row as unknown;
+  const row = typeof raw === 'string' ? raw : String((raw as { id?: unknown } | null)?.id ?? '');
+  const dot = row.indexOf('.');
+  rowChanged(row, String(e.product ?? '') || (dot > 0 ? row.slice(0, dot) : ''));
 });
 
 events.on('product', () => refreshOverview());
