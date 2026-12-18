@@ -5,7 +5,7 @@ import { gradePill } from '../../ui/badges';
 import { busy, h, setText, show } from '../../ui/dom';
 import { relTime } from '../../ui/format';
 import { toast } from '../../ui/overlay';
-import { keyedFull, onRowChange } from './data';
+import { keyedFull, onRowChange } from './store';
 
 export function registerProposals(): void {
   contribute('mod.panels', {
