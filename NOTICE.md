@@ -36,6 +36,16 @@ The fonts are shipped unmodified under their own names, with their licence texts
 
 The full licence texts of everything the app ships (the Python runtime, the PyInstaller bootloader that starts the frozen engine, every Python package frozen into it with their own dependencies, the JavaScript packages and fonts built into the window, and every Rust crate compiled into the shell) are in `THIRD-PARTY-NOTICES.txt`. It is written by `python3 setup/notices.py` and checked in CI by `python3 setup/notices.py --check`; the installers carry it beside `LICENSE` and `NOTICE.md`, the engine is frozen with it, and the window shows it under Settings > About. FormBench downloads no third-party binaries. Crates published without a licence file take their texts from `setup/licence_texts/`, copied from each upstream repository (or, where none exists upstream, the SPDX text) with a `SOURCE.txt` naming every file's origin.
 
+## Adapted from FormDirector (not Apache-2.0)
+
+The test stage adapts code from FormDirector, NodeAgentc, Inc.'s own app. Those files keep FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0 (a source-available licence, not an open source one), whose text is the `LICENSE` file in each folder below. Everything else in FormBench, including the stage's engine commands in `backend/app/engine/cmd_stage.py` and `docs/TEST-STAGE.md`, is Apache-2.0.
+
+| Work | Licence | Where |
+| --- | --- | --- |
+| FormDirector 0.14.1 (nodemode-dev/formdirector at d2d9561): app discovery, FormPortal's installed-apps record, starting and stopping an app, its window address and `frame_check` (`backend/app/services/family.py`, `backend/app/services/portal.py`) | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/stage/` |
+| FormDirector 0.14.1's family list (`backend/app/data/family.json`, itself from FormAnything's `kit/family.json`): each Form app's id, name and default ports, as a table | NodeAgentc Revenue-Limited License 1.0 as FormDirector ships it, Copyright 2026 NodeAgentc, Inc. | `backend/app/stage/apps.py` |
+| FormDirector 0.14.1's Studio (`frontend/src/ui/studio-view.ts`, `studio-link.ts`): the frame holder, its sandbox and permissions, the status card and Open outside | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/modules/stage/` |
+
 ## Trademarks
 
 FormBench grades the Form apps against other products and names them in its data. Adobe, Acrobat, After Effects, Audition, Bridge, Creative Cloud, Illustrator, InDesign, Lightroom, Media Encoder, Photoshop, Substance 3D Painter, Adobe Express and Adobe Podcast are either registered trademarks or trademarks of Adobe in the United States and/or other countries. Apple, Photos, Compressor, Keynote, Numbers and Xcode are trademarks of Apple Inc. PowerPoint, Word and Excel are trademarks of the Microsoft group of companies. Google Slides, Google Docs and Google Sheets are trademarks of Google LLC. Docker is a trademark of Docker, Inc. IBM is a trademark of International Business Machines Corporation. LibreOffice is a trademark of The Document Foundation.
