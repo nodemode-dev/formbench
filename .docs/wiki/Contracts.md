@@ -6,12 +6,12 @@ The seams every FormBench module builds against. Backend modules register comman
 
 - **SEDO.** New files are fine. Edits to an existing file are single-region, hand-made replacements against text read in the same turn. No rewrites of working files, no `sed -i`, no patch or diff application, no scripts that write source files, no codemods.
 - **Zero DOM flash, flicker or re-render.** Build a view's DOM once at mount; afterwards patch the one node that changed (`setText`, `setAttr`, `toggle`, `show`, `keyed`). Never assign `innerHTML` to a container that is already on screen. Reserve space before async content arrives (`min-height`, fixed sizes, `tabular-nums`). No loading indicator for the first 300 ms; one that appears stays 250 ms (`delayedIndicator`, `busy`). Lists patch keyed items in place. Scroll, focus, selection and typed input survive every update.
-- **Stacking.** Every `z-index` is `var(--z-*)` from `design/tokens.css`. Anything that escapes its container renders into `#fr-overlay-root` (use `openDialog`, `openPopover`, `toast`).
+- **Stacking.** Every `z-index` is `var(--z-*)` from `design/tokens.css`. Anything that escapes its container renders into `#fb-overlay-root` (use `openDialog`, `openPopover`, `toast`).
 - **Icons.** Inline `currentColor` SVG only, through `icon()` / `iconHTML()` in `frontend/src/ui/icons.ts`. No icon packages, no brand logos.
 - **No emoji anywhere** (code, UI copy, markdown, commit messages). **No U+2014 em dash in markdown**; use the interpunct `·` or restructure.
 - **Near-zero comments.** No commented-out code. Rationale goes in `HASHOUT_LOG.md` (the orchestrator folds module notes in).
 - **Tests live in `tests/` folders and run in CI.** `backend/tests/` (pytest) and `frontend/tests/window/` (the window smoke); write only tests the family test plan or its successor names. Scratch scripts still live outside the repo.
-- **Tokens only.** Colours, spacing, radii and type come from `design/tokens.css` (vendored unchanged from formai_dev) and `frontend/src/styles/fr-tokens.css`.
+- **Tokens only.** Colours, spacing, radii and type come from `design/tokens.css` (vendored unchanged from formai_dev) and `frontend/src/styles/fb-tokens.css`.
 - **Versions** are `v*.*.*` with dots. Dependencies are pinned and license-cleared; do not add one without the orchestrator.
 - **CI.** GitHub Actions runs checks (frontend typecheck and build, backend compile and boot probe, shell syntax, an em dash and emoji scan) on main, on pull requests and on `compile_v*` branches.
 
@@ -34,8 +34,8 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 
 - `params`: JSON-schema-ish dict per parameter (`type` string, integer, number, boolean, array, object; `required`; `enum`; `maxLength`; `description`; `items`). Unknown parameters are refused.
 - `mutates` defaults to True. `role` defaults to `visitor` for reads and `tester` for writes. Roles rank `banned < visitor < tester < verified < maintainer < admin`.
-- With `FR_LOCAL` on (everywhere but `FR_ENV=production`, so always in the desktop app) the engine signs its one owner account (admin) in on the first page it serves, so every call from the window has an account; `app.auth.local` and the Desktop page have the details. The rest of this rule is what a production web deployment does.
-- FormBench on the web is internal: a `visitor` read still needs a signed-in account, so a signed-out caller gets 401 "sign in to see FormBench" for every command except `system.info`, `settings.get` and `account.me` (the set `SIGNED_OUT` in `app.engine.commands`). The archived v3.1 pages answer 401 the same way, and the live event stream sends a signed-out socket only its `hello`. The window sends a signed-out visitor to `/signin` before the router starts. `FR_OPEN_READ=1` turns the gate off; it stays off by default because the grades name other companies' products.
+- With `FB_LOCAL` on (everywhere but `FB_ENV=production`, so always in the desktop app) the engine signs its one owner account (admin) in on the first page it serves, so every call from the window has an account; `app.auth.local` and the Desktop page have the details. The rest of this rule is what a production web deployment does.
+- FormBench on the web is internal: a `visitor` read still needs a signed-in account, so a signed-out caller gets 401 "sign in to see FormBench" for every command except `system.info`, `settings.get` and `account.me` (the set `SIGNED_OUT` in `app.engine.commands`). The archived v3.1 pages answer 401 the same way, and the live event stream sends a signed-out socket only its `hello`. The window sends a signed-out visitor to `/signin` before the router starts. `FB_OPEN_READ=1` turns the gate off; it stays off by default because the grades name other companies' products.
 - `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
 - `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
 - `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.
@@ -49,7 +49,7 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 | Module | Use |
 | --- | --- |
 | `app.core.db` | `Base`, `now()`, `iso()`, `new_session()`, `session()` |
-| `app.core.config` | every `FR_*` setting |
+| `app.core.config` | every `FB_*` setting (the old `FR_*` names are read when the `FB_` one is unset, for one release) |
 | `app.core.security` | `random_token`, `hash_token`, `new_api_token`, `sign`/`unsign` (HMAC, TTL) |
 | `app.core.events` | `publish` (use `ctx.emit` inside commands) |
 | `app.core.lifecycle` | `on_startup(order)`, `on_shutdown`, `context` (async context managers run for the app's life), `route` (extra Starlette routes, used by `/mcp`) |
@@ -147,7 +147,7 @@ Official score per lane: Full 1, Partial 0.5, None 0, over scored rows (the v3.1
 | `tokens.revoke` | tester | `id` | `{ ok }` |
 | `passkeys.list` / `passkeys.rename` / `passkeys.remove` | tester | `id`, `name` | `PasskeyDTO[]` / `PasskeyDTO` / `{ ok }` |
 
-HTTP: `GET /api/auth/github/start?next=`, `GET /api/auth/github/callback`, `POST /api/auth/passkey/{register,login,signup}/{options,verify}`, `POST /api/auth/dev` (only with `FR_DEV_LOGIN=1` outside production), `POST /api/auth/logout`. First sign-in assigns `admin` or `maintainer` when the GitHub login or handle is in `FR_ADMINS` or `FR_MAINTAINERS`.
+HTTP: `GET /api/auth/github/start?next=`, `GET /api/auth/github/callback`, `POST /api/auth/passkey/{register,login,signup}/{options,verify}`, `POST /api/auth/dev` (only with `FB_DEV_LOGIN=1` outside production), `POST /api/auth/logout`. First sign-in assigns `admin` or `maintainer` when the GitHub login or handle is in `FB_ADMINS` or `FB_MAINTAINERS`.
 
 ### Reports, comments, flags, attachments · `cmd_report.py`, `routers/attachments.py` (owner: reports)
 
@@ -172,7 +172,7 @@ HTTP: `GET /api/auth/github/start?next=`, `GET /api/auth/github/callback`, `POST
 | `flags.resolve` | maintainer, maintain | `flag`, `action` (dismiss, hide, delete), `note?` | `FlagDTO` |
 | `attachments.get` | visitor | `ids` | `AttachmentDTO[]` |
 
-`POST /api/attachments` (multipart `file`, signed in, size cap `FR_MAX_UPLOAD_MB`, types png, jpeg, webp, gif, mp4, webm, txt, log, json) returns `AttachmentDTO`; `GET /api/attachments/{id}/{name}` serves it (images inline, everything else as a download, `nosniff`).
+`POST /api/attachments` (multipart `file`, signed in, size cap `FB_MAX_UPLOAD_MB`, types png, jpeg, webp, gif, mp4, webm, txt, log, json) returns `AttachmentDTO`; `GET /api/attachments/{id}/{name}` serves it (images inline, everything else as a download, `nosniff`).
 
 A bug is **verified** when `verify.min_independent` distinct accounts (the author plus reproducers) report it on the same release, or a maintainer verifies it, or a reproduction from an agent session by a verified tester counts when `verify.agent_counts` is on. Verification sets status `verified` (from open or triaged), fires `report.verified`, awards `report_verified` to the author and `reproduction_counted` to reproducers, records activity and notifies the author and followers. Status lifecycle: open, triaged, verified, in_progress, fixed (with `fixed_in`, awaiting verification), verified_fixed, roadmap (with a reason), wont_fix (with a reason), duplicate, closed.
 
@@ -228,7 +228,7 @@ A row result is **verified** for a release when `verify.min_independent` distinc
 | `releases.refresh` | maintainer, maintain | `product?` | `{ checked, added: ReleaseDTO[] }` |
 | `releases.add` | maintainer, maintain | `product`, `version`, `url?`, `notes?`, `published_at?` | `ReleaseDTO` |
 
-GitHub App credentials (`FR_GITHUB_APP_ID`, `FR_GITHUB_APP_PRIVATE_KEY_FILE`) or a token (`FR_GITHUB_TOKEN`) open issues; without either, tickets stay `pending` with the issue text ready to copy. `POST /api/hooks/github` verifies `X-Hub-Signature-256` with `FR_GITHUB_WEBHOOK_SECRET`, deduplicates by delivery id, maps `issues` closed to report `fixed` (awaiting verification) and reopened back to `in_progress`, and turns `release` published into `release.published`.
+GitHub App credentials (`FB_GITHUB_APP_ID`, `FB_GITHUB_APP_PRIVATE_KEY_FILE`) or a token (`FB_GITHUB_TOKEN`) open issues; without either, tickets stay `pending` with the issue text ready to copy. `POST /api/hooks/github` verifies `X-Hub-Signature-256` with `FB_GITHUB_WEBHOOK_SECRET`, deduplicates by delivery id, maps `issues` closed to report `fixed` (awaiting verification) and reopened back to `in_progress`, and turns `release` published into `release.published`.
 
 ### System · `cmd_system.py` (owner: orchestrator)
 
@@ -257,7 +257,7 @@ Every feature lives in `frontend/src/modules/<domain>/index.ts`, loaded eagerly 
 
 `dom.ts` (`h`, `append`, `setText`, `setAttr`, `toggle`, `show`, `keyed`, `delayedIndicator`, `busy`), `icons.ts`, `format.ts` (`relTime`, `shortDate`, `dateTime`, `num`, `pct`, `pts`, `plural`, `joinAnd`, `timeEl`), `markdown.ts` (`markdown`, `markdownHTML`, `plainText`; raw HTML disabled), `overlay.ts` (`openDialog`, `confirmDialog`, `openPopover`, `toast`), `badges.ts` (`gradePill`, `observedPill`, `statusPill`, `roleBadge`, `productChip`, `avatar`, `accountLink`, `STATUS_LABEL`), `fields.ts` (`field`, `textInput`, `textArea`, `select`, `productSelect`, `segmented`, `checkbox`, `detectOS`).
 
-Shared classes in `styles/fr-ui.css`: `page`, `page-head`, `page-title`, `lede`, `eyebrow`, `section`, `section-head`, `section-title`, `card`, `card-hue`, `grid-tiles`, `empty`, `reserve` (with `--reserve`), `btn`, `btn-primary`, `btn-small`, `btn-ghost`, `btn-danger`, `link-btn`, `actions`, `pill` (`data-grade`, `data-observed`, `data-status`), `chip` (with `data-product` for the app's hue), `avatar`, `who`, `role-badge`, `field`, `input`, `textarea`, `select`, `check-row`, `form`, `form-row`, `seg`, `tabs`, `tab`, `table`, `table-wrap`, `meter` (`m-full`, `m-part`, `m-none`), `figs`, `fig`, `fig-value`, `fig-note`, `list`, `list-row`, `list-main`, `list-title`, `list-meta`, `counter`, `md`, `menu`, `menu-item`, `menu-sep`.
+Shared classes in `styles/fb-ui.css`: `page`, `page-head`, `page-title`, `lede`, `eyebrow`, `section`, `section-head`, `section-title`, `card`, `card-hue`, `grid-tiles`, `empty`, `reserve` (with `--reserve`), `btn`, `btn-primary`, `btn-small`, `btn-ghost`, `btn-danger`, `link-btn`, `actions`, `pill` (`data-grade`, `data-observed`, `data-status`), `chip` (with `data-product` for the app's hue), `avatar`, `who`, `role-badge`, `field`, `input`, `textarea`, `select`, `check-row`, `form`, `form-row`, `seg`, `tabs`, `tab`, `table`, `table-wrap`, `meter` (`m-full`, `m-part`, `m-none`), `figs`, `fig`, `fig-value`, `fig-note`, `list`, `list-row`, `list-main`, `list-title`, `list-meta`, `counter`, `md`, `menu`, `menu-item`, `menu-sep`.
 
 ### Routes
 
@@ -277,7 +277,7 @@ Shared classes in `styles/fr-ui.css`: `page`, `page-head`, `page-title`, `lede`,
 
 ### Shell slots
 
-The account button mounts into `#fr-slot-account-in` and the notification bell into `#fr-slot-bell` (both 36 by 36, shown only when `<html data-signed-in>`), so signing in never shifts the bar.
+The account button mounts into `#fb-slot-account-in` and the notification bell into `#fb-slot-bell` (both 36 by 36, shown only when `<html data-signed-in>`), so signing in never shifts the bar.
 
 ## Ownership
 

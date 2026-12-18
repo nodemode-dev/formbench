@@ -101,8 +101,8 @@ jobs:
       - name: Build the desktop window
         working-directory: frontend
         env:
-          FR_WINDOW_BASE: /
-          FR_WINDOW_OUT: dist-desktop
+          FB_WINDOW_BASE: /
+          FB_WINDOW_OUT: dist-desktop
         run: |
           npm ci
           npm run build

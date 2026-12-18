@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.10.2
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## The /ranker redirect uses the raw path; webhooks are answered in place · _unreleased (app/main.py StripBase; ../README.md; ../build_app, ../build_app.bat, ../.github/workflows/ci.yml; ../.docs/wiki) {#ranker-raw}
+
+- The 308 built its Location from the decoded path, so `/ranker/a%E2%82%ACb` put a non-Latin-1 character in a header and answered 500. It now takes `raw_path` (falling back to the quoted path), keeps existing percent escapes and quotes anything else, and quotes the query the same way.
+- GitHub does not follow redirects for webhook deliveries, so `/ranker/api/hooks/...` is not redirected: the old prefix is stripped and the request reaches the same handler as `/bench/api/hooks/...`. The README tells the owner to move the webhook URL and the OAuth callback URL to `/bench`.
+- `build_app`, `build_app.bat` and CI now set `FB_WINDOW_BASE` and `FB_WINDOW_OUT` (Vite reads both names); the wiki names `FB_` settings and the `fb-` ids and style sheets.
+
 ## Rankings, community scores and MCP resources follow the release's methodology · _unreleased (app/testing/scores.py counted, lane_score, best_rival, product_dto, community; app/mcp_server.py list_resources) {#scores-methodology}
 
 - `rankings.get` and `best_rival` counted every scored row, Beyond (315) and Reference (46) included, and an untested cell as none, so 27 of 47 apps disagreed with `overview.get`. `scores.lane_score` now scores exactly as `Snapshot.scores` does: the release's `release.lane_score` (parity rows only, retired rows out, untested left out and counted beside) for a comparison that came from a release, the tracker's `importer.lane_score` for a tracker-only one. All 47 official scores match the board.
