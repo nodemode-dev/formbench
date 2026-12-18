@@ -3,7 +3,14 @@
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
 Current build version: v0.9.0
-Last updated: 2026-12-18 · Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Last updated: 2026-12-18 · the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## The FormRanker names become FormBench names · _unreleased (index.html; src/styles/fb-tokens.css, fb-shell.css, fb-ui.css, main.css; every module stylesheet that read a token; src/app/shell.ts, router.ts; src/ui/overlay.ts, fields.ts; vite.config.ts) {#fb-names}
+
+- Every `fr-` class, id and custom property in the window is now `fb-`: the tokens (`--fb-full`, `--fb-part`, `--fb-none`, `--fb-rival`, `--fb-gold`, `--fb-bar`, `--fb-bar-part`, the washes and `--fb-track`), the shell ids (`#fb-stage`, `#fb-title`, `#fb-side`, `#fb-search`, `#fb-theme`, the slots), the overlay roots `#fb-overlay-root` and `#fb-toast-root` (the stacking law and `overlay.ts` render into them), the warm empty states (`.fb-warm`) and generated field ids. The three shell stylesheets were renamed with them (`git mv`, then the imports in `main.css`). Each site was a separate hand edit.
+- Left on purpose: the `fr-owner` meta and the `<!--fr:meta-->` marker are written by the engine (`backend/app/core/spa.py`, checked by `backend/tests/test_modes.py`), and the `fr:auth-required` window event is internal; renaming them needs the engine in the same change. The `FR_` engine variables in `tests/window/test_window.py` are the engine's own names, which the engine reads as a fallback for one release.
+- The web build's base is `/bench/` (was `/ranker/`) and the Vite proxy follows it. `FB_WINDOW_BASE` and `FB_WINDOW_OUT` set the base and output folder; the old `FR_WINDOW_BASE` and `FR_WINDOW_OUT` are still read when the new ones are unset, so `build_app` keeps working until it moves to the new names. Everything else that builds a URL already goes through `import.meta.env.BASE_URL` (`src/app/base.ts`).
+- The nav item that opens `/compare` reads Compare: it opens Compare mode now, and an app's own page is reached from the board.
 
 ## Browse mode on the formai-parity release · _unreleased (src/modules/parity/store.ts, board.ts, apppage.ts, comparemode.ts, release.ts, maintain.ts, browse.css; src/engine/types.ts ComparisonDTO, OverviewDTO and the Parity types) {#browse}
 

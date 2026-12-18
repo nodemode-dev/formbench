@@ -202,28 +202,28 @@
 .pill[data-observed="works"],
 .pill[data-status="verified"],
 .pill[data-status="verified_fixed"] {
-  background: var(--fr-full-wash);
-  color: var(--fr-full);
+  background: var(--fb-full-wash);
+  color: var(--fb-full);
 }
 
 .pill[data-grade="partial"],
 .pill[data-observed="partial"],
 .pill[data-status="in_progress"],
 .pill[data-status="fixed"] {
-  background: var(--fr-part-wash);
-  color: var(--fr-part);
+  background: var(--fb-part-wash);
+  color: var(--fb-part);
 }
 
 .pill[data-grade="none"],
 .pill[data-observed="broken"] {
-  background: var(--fr-none-wash);
-  color: var(--fr-none);
+  background: var(--fb-none-wash);
+  color: var(--fb-none);
 }
 
 .pill[data-status="triaged"],
 .pill[data-status="roadmap"] {
-  background: var(--fr-rival-wash);
-  color: var(--fr-rival);
+  background: var(--fb-rival-wash);
+  color: var(--fb-rival);
 }
 
 .pill[data-observed="missing"],
@@ -323,12 +323,12 @@
 }
 
 .role-badge[data-role="verified"] {
-  color: var(--fr-full);
+  color: var(--fb-full);
 }
 
 .role-badge[data-role="maintainer"],
 .role-badge[data-role="admin"] {
-  color: var(--fr-gold);
+  color: var(--fb-gold);
 }
 
 .field {
@@ -498,7 +498,7 @@
   block-size: 8px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--fr-track);
+  background: var(--fb-track);
 }
 
 .meter i {
@@ -507,15 +507,15 @@
 }
 
 .meter .m-full {
-  background: var(--fr-full);
+  background: var(--fb-full);
 }
 
 .meter .m-part {
-  background: var(--fr-part);
+  background: var(--fb-part);
 }
 
 .meter .m-none {
-  background: var(--fr-none);
+  background: var(--fb-none);
   opacity: 0.6;
 }
 
@@ -770,7 +770,7 @@ a.list-row:hover {
   background: var(--edge);
 }
 
-#fr-toast-root {
+#fb-toast-root {
   position: fixed;
   inset-block-end: var(--sp-5);
   inset-inline-end: var(--sp-5);
@@ -805,7 +805,7 @@ a.list-row:hover {
   block-size: 8px;
   margin-inline-end: var(--sp-2);
   border-radius: 50%;
-  background: var(--fr-full);
+  background: var(--fb-full);
 }
 
 .search-results {
@@ -842,7 +842,7 @@ kbd {
     padding-inline: var(--sp-3);
   }
 
-  #fr-toast-root {
+  #fb-toast-root {
     inset-inline: var(--sp-3);
     justify-items: stretch;
   }

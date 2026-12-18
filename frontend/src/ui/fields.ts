@@ -4,7 +4,7 @@ import { products } from '../engine/catalog';
 let uid = 0;
 
 export function field(label: string, control: HTMLElement, hint = ''): HTMLElement {
-  const id = control.id || `fr-f${++uid}`;
+  const id = control.id || `fb-f${++uid}`;
   control.id = id;
   return h('div', { class: 'field' }, h('label', { class: 'field-label', for: id, text: label }), control, hint ? h('p', { class: 'field-hint', text: hint }) : null);
 }

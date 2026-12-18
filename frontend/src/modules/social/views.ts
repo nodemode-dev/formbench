@@ -110,9 +110,9 @@ registerView({
     let next: number | null = null;
     let seq = 0;
     const list = h('div', { class: 'so-poll-list reserve', style: '--reserve: 16rem', 'aria-live': 'polite' });
-    const emptyText = h('p', { class: 'fr-warm-line' });
-    const empty = h('div', { class: 'empty fr-warm', hidden: true }, emptyText,
-      h('div', { class: 'fr-warm-cta' }, h('a', { class: 'btn btn-primary', href: '/polls/new', text: 'Start a poll' })));
+    const emptyText = h('p', { class: 'fb-warm-line' });
+    const empty = h('div', { class: 'empty fb-warm', hidden: true }, emptyText,
+      h('div', { class: 'fb-warm-cta' }, h('a', { class: 'btn btn-primary', href: '/polls/new', text: 'Start a poll' })));
     const more = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Load more', hidden: true });
     const start = h('a', { class: 'btn btn-primary btn-small so-start', href: '/polls/new' }, icon('plus', 's'), 'Start a poll');
     const tabs = segmented<'open' | 'closed'>([{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }], 'open', (v) => { status = v; void load(); }, 'Poll status');
@@ -322,7 +322,7 @@ registerView({
         talk.replaceChildren(h('h3', { class: 'section-title', text: 'Discussion' }), render('comments', `poll:${p.id}`));
       }
       res.update(p);
-      const el = document.getElementById('fr-title');
+      const el = document.getElementById('fb-title');
       if (currentView()?.id === 'poll' && el) {
         setText(el, p.question);
         document.title = `${p.question} · FormBench`;
@@ -519,9 +519,9 @@ function feedList(params: () => Record<string, unknown>, live: () => boolean): {
   let seq = 0;
   let timer = 0;
   const list = h('ol', { class: 'so-feed' });
-  const empty = h('div', { class: 'empty fr-warm', hidden: true },
-    h('p', { class: 'fr-warm-line', text: 'It is quiet in here. Test an app or report something and this fills up fast.' }),
-    h('div', { class: 'fr-warm-cta' }, h('a', { class: 'btn btn-primary', href: '/test', text: 'Start testing' }), h('a', { class: 'btn btn-ghost', href: '/reports', text: 'Report something' })));
+  const empty = h('div', { class: 'empty fb-warm', hidden: true },
+    h('p', { class: 'fb-warm-line', text: 'It is quiet in here. Test an app or report something and this fills up fast.' }),
+    h('div', { class: 'fb-warm-cta' }, h('a', { class: 'btn btn-primary', href: '/test', text: 'Start testing' }), h('a', { class: 'btn btn-ghost', href: '/reports', text: 'Report something' })));
   const more = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Load more', hidden: true });
   const pill = h('button', { class: 'so-new-pill', type: 'button', hidden: true });
   const paint = () => {
@@ -555,7 +555,7 @@ function feedList(params: () => Record<string, unknown>, live: () => boolean): {
     next = res.next;
     paint();
   });
-  const stage = () => document.getElementById('fr-stage');
+  const stage = () => document.getElementById('fb-stage');
   pill.addEventListener('click', () => {
     items = [...waiting, ...items];
     waiting = [];
