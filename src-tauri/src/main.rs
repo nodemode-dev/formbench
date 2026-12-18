@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 const START_LIMIT: Duration = Duration::from_secs(90);
+const STOP_LIMIT: Duration = Duration::from_secs(12);
 const KEY_WAIT: Duration = Duration::from_secs(10);
 const KEY_MARK: &str = "formbench-window-key: ";
 const SPLASH: &str = "splash";
@@ -95,8 +96,9 @@ fn start_engine(app: &AppHandle, port: u16) -> Result<(Child, PathBuf, Receiver<
         .env("FB_PARENT_PID", std::process::id().to_string())
         .env("FB_STRICT_IMPORTS", "1")
         .env("FB_WINDOW_KEY_STDOUT", "1")
+        .env("FB_STDIN_WATCH", "1")
         .current_dir(&data)
-        .stdin(Stdio::null())
+        .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(err);
     #[cfg(windows)]
@@ -189,6 +191,14 @@ fn stop(app: &AppHandle) {
     if let Some(state) = app.try_state::<Engine>() {
         if let Ok(mut slot) = state.0.lock() {
             if let Some(mut child) = slot.take() {
+                drop(child.stdin.take());
+                let asked = Instant::now();
+                while asked.elapsed() < STOP_LIMIT {
+                    if !matches!(child.try_wait(), Ok(None)) {
+                        return;
+                    }
+                    thread::sleep(Duration::from_millis(100));
+                }
                 let _ = child.kill();
                 let _ = child.wait();
             }

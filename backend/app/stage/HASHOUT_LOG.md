@@ -2,6 +2,14 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## The stage stays on this computer and its apps stop with FormBench · _after v0.10.2 (app/engine/cmd_stage.py _here, _local, _window, _reap_left; app/stage/family.py _mine, _roots, start, _remember, reap; ../../desktop_engine.py leave, watch_stdin) {#stage-local}
+
+- Every stage command refuses with 403 unless `config.LOCAL` is on. A hosted FormBench (`FB_LOCAL` off) treats every cookie session as `via="window"`, so the old `via` check alone let any signed-in tester start processes, open links and probe loopback ports and home folders on the server.
+- `stage.apps` adds the claim link to the address only for the local window (no token scopes, `via == "window"`) and only for an app FormBench started: `_address` reads claims from FormBench's own runs alone. `stage.open` stays idempotent: an app that is already running (FormBench's own included) is never started twice, and a second call returns its current address, with the claim once the app has printed it, to the window or the local command line.
+- Checkouts are looked for only in `FB_FAMILY_ROOT` and, in a source run, beside this checkout. The frozen engine never looks beside itself: under PyInstaller `--onefile` that folder is the system temp folder, where another local user could plant `/tmp/<id>/<id>`. A launcher must be a regular file owned by the current user and executable; it is run directly, never through `bash`, so a non-executable file is simply not a launcher. Installed apps still come from FormPortal's `installed.json` and its apps folders.
+- Started apps are written to `stage-started.json` in the data folder (product, pid, and the process's start time: `/proc/<pid>/stat` field 22 on Linux, `ps -o lstart=` on macOS, `GetProcessTimes` on Windows). At the next engine start `reap` ends what is still there. A pid whose start time differs belongs to someone else now and is left alone. When the leader is gone but its process group is not, the group is still FormBench's (a pid is never reused while it names a live group), so it is ended too.
+- The desktop shell no longer kills the engine first. It closes the engine's stdin (`FB_STDIN_WATCH=1`), and `desktop_engine.leave` stops the stage apps and exits; the shell kills the engine only after 12 s. `watch_shell` (the shell died) goes through `leave` as well, so `os._exit` never skips the stop.
+
 ## The test stage engine · _after v0.10.2 (app/stage/apps.py, portal.py, family.py; app/engine/cmd_stage.py) {#test-stage}
 
 - Ported from FormDirector 0.14.1, trimmed to what the stage needs: no headless mode, no settings keys, no watch thread and no event stream. `stage.apps` probes on each call instead; a refused loopback connection returns at once, so 47 apps cost a few milliseconds when nothing runs, and `frame_check` runs once per window address and is forgotten when its ports go quiet.

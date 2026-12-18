@@ -1,7 +1,9 @@
+import json
 import os
 import re
 import signal
 import socket
+import stat
 import subprocess
 import sys
 import threading
@@ -42,6 +44,7 @@ class Run:
         self.proc: subprocess.Popen | None = None
         self.exit: int | None = None
         self.stopping = False
+        self.birth = ""
 
     def alive(self) -> bool:
         return self.proc is not None and self.exit is None
@@ -85,9 +88,19 @@ def _port_of(url: str) -> int:
     return int(match.group(1)) if match else 0
 
 
+def _mine(path: Path) -> bool:
+    if os.name == "nt":
+        return path.is_file()
+    try:
+        info = path.stat()
+    except OSError:
+        return False
+    return stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and os.access(path, os.X_OK)
+
+
 def _launcher(folder: Path, pid: str) -> Path | None:
     path = folder / (pid + (".bat" if os.name == "nt" else ""))
-    return path if path.is_file() else None
+    return path if _mine(path) else None
 
 
 def _roots() -> list[Path]:
@@ -97,7 +110,8 @@ def _roots() -> list[Path]:
         if raw:
             roots.append(Path(raw).expanduser())
             break
-    roots.append(config.REPO_DIR.parent)
+    if not getattr(sys, "frozen", False):
+        roots.append(config.REPO_DIR.parent)
     return roots
 
 
@@ -284,9 +298,9 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
     }
 
 
-def list_all() -> list[dict]:
+def list_all(with_claim: bool = False) -> list[dict]:
     records = portal.installs()
-    return [entry(a, records) for a in apps()]
+    return [entry(a, records, with_claim) for a in apps()]
 
 
 def status(pid: str, with_claim: bool = False) -> dict:
@@ -378,6 +392,110 @@ def _read(run: Run, master: int | None) -> None:
         run.exit = code
         run.stopping = False
         run.lines.append("FormBench: the process ended with exit code %d." % code)
+        _remember()
+
+
+def started_file() -> Path:
+    return config.DATA_DIR / "stage-started.json"
+
+
+def _birth(pid: int) -> str:
+    if pid <= 0:
+        return ""
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        kernel = ctypes.windll.kernel32
+        handle = kernel.OpenProcess(0x1000, False, pid)
+        if not handle:
+            return ""
+        try:
+            times = [wintypes.FILETIME() for _ in range(4)]
+            if not kernel.GetProcessTimes(handle, *[ctypes.byref(t) for t in times]):
+                return ""
+            return "%d" % ((times[0].dwHighDateTime << 32) | times[0].dwLowDateTime)
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        text = Path("/proc/%d/stat" % pid).read_text(encoding="utf-8", errors="replace")
+        return text.rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        pass
+    try:
+        done = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def _group_alive(pgid: int) -> bool:
+    if os.name == "nt" or pgid <= 0:
+        return False
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def _remember() -> None:
+    with _lock:
+        keep = [{"product": r.id, "pid": r.proc.pid, "birth": r.birth} for r in _runs.values()
+                if r.proc is not None and (r.alive() or _group_alive(r.proc.pid))]
+    path = started_file()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+        part.write_text(json.dumps(keep), encoding="utf-8")
+        os.replace(part, path)
+    except OSError:
+        pass
+
+
+def _end_group(pid: int, birth: str) -> None:
+    if os.name == "nt":
+        if birth and _birth(pid) == birth:
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, check=False)
+        return
+    try:
+        os.kill(pid, 0)
+        leader = True
+    except ProcessLookupError:
+        leader = False
+    except OSError:
+        return
+    if leader and (not birth or _birth(pid) != birth):
+        return
+    if not _group_alive(pid):
+        return
+    try:
+        os.killpg(pid, signal.SIGTERM)
+    except OSError:
+        return
+    deadline = time.time() + STOP_WAIT
+    while time.time() < deadline and _group_alive(pid):
+        time.sleep(0.2)
+    if _group_alive(pid):
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except OSError:
+            pass
+
+
+def reap() -> None:
+    path = started_file()
+    try:
+        left = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    path.unlink(missing_ok=True)
+    items = [(int(i["pid"]), str(i.get("birth") or "")) for i in left if isinstance(i, dict) and isinstance(i.get("pid"), int)] if isinstance(left, list) else []
+    workers = [threading.Thread(target=_end_group, args=item, name="stage-reap", daemon=True) for item in items]
+    for w in workers:
+        w.start()
 
 
 def start(pid: str) -> dict:
@@ -395,10 +513,8 @@ def start(pid: str) -> dict:
         args = _window_args(launcher)
         if os.name == "nt":
             argv = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", str(launcher), *args]
-        elif os.access(launcher, os.X_OK):
-            argv = [str(launcher), *args]
         else:
-            argv = ["bash", str(launcher), *args]
+            argv = [str(launcher), *args]
         cwd, where = str(repo), str(repo)
     else:
         _record, exe = installed(a, portal.installs())
@@ -411,8 +527,10 @@ def start(pid: str) -> dict:
         run.proc, master = _spawn(argv, cwd, _env(pid))
     except OSError as exc:
         raise FamilyError("%s could not be started: %s" % (a["name"], exc))
+    run.birth = _birth(run.proc.pid)
     with _lock:
         _runs[pid] = run
+        _remember()
     threading.Thread(target=_read, args=(run, master), name="stage-" + pid, daemon=True).start()
     return {"started": True, "where": where}
 
