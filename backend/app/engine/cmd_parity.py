@@ -272,7 +272,7 @@ def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
         comp.updated_by = ctx.account_id
         comp.updated_at = now()
         ctx.db.flush()
-        ctx.emit("row.updated", row=r.id, before=before, after=after, reason=reason)
+        ctx.emit("row.updated", row=r.id, product=r.product_id, before=before, after=after, reason=reason)
     return {"before": before, "after": after}
 
 
@@ -324,7 +324,7 @@ def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reas
     ctx.db.add(r)
     ctx.db.add(RowRevision(row_id=r.id, account_id=ctx.account_id, reason=reason, before={}, after={"feature": feature, "grade": grade}))
     ctx.db.flush()
-    ctx.emit("row.updated", row=r.id, before={}, after={"feature": feature, "grade": grade}, reason=reason)
+    ctx.emit("row.updated", row=r.id, product=r.product_id, before={}, after={"feature": feature, "grade": grade}, reason=reason)
     return row_dto(r)
 
 

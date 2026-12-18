@@ -32,6 +32,7 @@ def release_refresh(ctx: Ctx) -> dict:
     out = release.refresh(ctx.db)
     if out.get("version") != loaded and "error" not in out:
         ctx.emit("comparison", product="*", action="updated")
+        ctx.emit("release", version=out.get("version"), previous=loaded)
     return out
 
 

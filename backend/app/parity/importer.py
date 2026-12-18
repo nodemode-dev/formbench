@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import PrimaryKeyConstraint, UniqueConstraint, delete, exists, func, literal, select, update
 from sqlalchemy.orm import Session
 
 from app.core import config
@@ -304,6 +304,7 @@ def next_local_row_id(db: Session, product: str) -> str:
 
 
 def rekey_row(db: Session, row: Row, new_id: str) -> Row:
+    old_id = row.id
     fields = {c.name: getattr(row, c.name) for c in Row.__table__.columns if c.name != "id"}
     copy = Row(id=new_id, **fields)
     db.add(copy)
@@ -311,8 +312,46 @@ def rekey_row(db: Session, row: Row, new_id: str) -> Row:
     for table in Base.metadata.sorted_tables:
         for fk in table.foreign_keys:
             if fk.column.table is Row.__table__ and fk.column.name == "id":
-                db.execute(update(table).where(fk.parent == row.id).values({fk.parent.name: new_id}))
+                db.execute(update(table).where(fk.parent == old_id).values({fk.parent.name: new_id}))
+    retarget(db, f"row:{old_id}", f"row:{new_id}")
     db.delete(row)
     db.flush()
     db.expire_all()
     return copy
+
+
+def target_tables() -> list:
+    return [t for t in Base.metadata.sorted_tables if "target" in t.columns]
+
+
+def retarget(db: Session, old: str, new: str) -> None:
+    for table in target_tables():
+        column = table.c.target
+        for constraint in table.constraints:
+            names = [c.name for c in getattr(constraint, "columns", [])]
+            if not isinstance(constraint, (UniqueConstraint, PrimaryKeyConstraint)) or "target" not in names:
+                continue
+            others = [n for n in names if n != "target"]
+            if not others:
+                continue
+            twin = table.alias()
+            clash = exists(select(literal(1)).select_from(twin).where(twin.c.target == new, *[twin.c[n] == table.c[n] for n in others]))
+            db.execute(delete(table).where(column == old, clash))
+        db.execute(update(table).where(column == old).values(target=new))
+
+
+BOOKKEEPING = ("shipped_rows", "row_conflicts")
+
+
+def has_community(db: Session, row_id: str) -> bool:
+    for table in Base.metadata.sorted_tables:
+        if table.name in BOOKKEEPING:
+            continue
+        for fk in table.foreign_keys:
+            if fk.column.table is Row.__table__ and fk.column.name == "id":
+                if db.execute(select(literal(1)).select_from(table).where(fk.parent == row_id).limit(1)).first() is not None:
+                    return True
+    for table in target_tables():
+        if db.execute(select(literal(1)).select_from(table).where(table.c.target == f"row:{row_id}").limit(1)).first() is not None:
+            return True
+    return False
