@@ -189,7 +189,7 @@ export interface ParityCellDTO {
   grade: ParityGrade;
   evidence: string;
   sources?: string[];
-  verified?: boolean;
+  verified?: 'research' | 'owner-tested' | 'community-verified' | string | boolean;
 }
 
 export interface ParityGapDTO {

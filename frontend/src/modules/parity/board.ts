@@ -92,7 +92,9 @@ function updateRow(tr: HTMLElement, b: BoardItemDTO): void {
   const width = `${Math.max(0, Math.min(100, b.parity ?? 0)).toFixed(1)}%`;
   if (bar && bar.style.inlineSize !== width) bar.style.inlineSize = width;
   const fresh = tr.querySelector('.fb-fresh');
-  setText(fresh, freshText(b.freshness_days, b.stale));
+  const d = b.freshness_days;
+  setText(fresh, `${d === null ? 'No date' : d === 0 ? 'Today' : d === 1 ? '1 day' : `${d} days`}${b.stale ? ' · stale' : ''}`);
+  setAttr(fresh, 'title', freshText(d, b.stale));
   setAttr(fresh, 'data-stale', b.stale ? '' : null);
   const status = tr.querySelector('.fb-status');
   setText(status, STATUS_LABEL[b.status] ?? b.status);

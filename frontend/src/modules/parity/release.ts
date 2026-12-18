@@ -4,11 +4,12 @@ import { busy, h, setAttr, setText } from '../../ui/dom';
 import { shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/overlay';
-import { onRelease, releaseLoaded } from './store';
+import { onRelease, releaseLoaded, releaseStatus } from './store';
 
 const SOURCE_LABEL: Record<string, string> = { bundled: 'Bundled', cache: 'Cache', download: 'Download' };
 
 let last: ReleaseStatusDTO | null = null;
+let asked: Promise<void> | null = null;
 
 export function releaseBadge(): HTMLElement {
   const version = h('span', { class: 'fb-rel-version', text: '\u00a0' });
@@ -25,6 +26,11 @@ export function releaseBadge(): HTMLElement {
     setAttr(el, 'data-newer', newer ? '' : null);
   };
   if (last) set(last);
+  else {
+    asked ??= releaseStatus().then((s) => {
+      if (!last) noteRelease(s);
+    }).catch(() => undefined);
+  }
   onRelease(set);
   button.addEventListener('click', () => {
     void busy(button, () => cmd<ReleaseStatusDTO>('parity.release.refresh'))

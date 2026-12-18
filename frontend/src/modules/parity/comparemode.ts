@@ -123,7 +123,7 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
       h('p', { class: 'eyebrow', text: 'Compare' }),
       h('h1', { class: 'page-title', text: 'Lanes side by side' }),
       h('p', { class: 'lede', text: 'Two or more products from one comparison, on the rows they share.' })),
-    h('div', { class: 'fb-cmp-controls' }, appSel, chips, differ.el),
+    h('div', { class: 'fb-cmp-controls' }, appSel, differ.el, chips),
     hint,
     h('div', { class: 'fb-app-stage' }, host, wait, failed)));
 
@@ -147,7 +147,7 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
     keyedFull(chips, c.lanes, {
       key: (l) => l,
       create: (l) => {
-        const b = h('button', { class: 'chip fb-cmp-chip', type: 'button', 'aria-pressed': 'false' });
+        const b = h('button', { class: 'btn btn-small fb-cmp-chip', type: 'button', 'aria-pressed': 'false' });
         b.addEventListener('click', () => {
           const cur = data.get(product);
           if (!cur) return;

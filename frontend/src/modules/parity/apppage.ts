@@ -75,7 +75,7 @@ function rowView(c0: ComparisonDTO, r0: ParityRowDTO): RowView {
             const edit = h('button', { class: 'btn btn-small btn-ghost fb-mt-only', type: 'button' }, icon('edit', 's'), h('span', { text: 'Edit' }));
             edit.addEventListener('click', () => editCell(c, row, lane));
             return h('div', { class: 'fb-ld' },
-              h('div', { class: 'fb-ld-head' }, h('strong', { class: 'fb-ld-name' }), h('small', { class: 'fb-ld-tested' }), gradeChip(), h('span', { class: 'fb-ld-verified', hidden: true }, icon('verified', 's'), 'Verified'), edit),
+              h('div', { class: 'fb-ld-head' }, h('strong', { class: 'fb-ld-name' }), h('small', { class: 'fb-ld-tested' }), gradeChip(), h('span', { class: 'fb-ld-verified', hidden: true }, icon('verified', 's'), h('span')), edit),
               h('p', { class: 'fb-ld-ev' }),
               h('ul', { class: 'fb-srcs' }));
           },
@@ -90,7 +90,10 @@ function rowView(c0: ComparisonDTO, r0: ParityRowDTO): RowView {
             setText(tested, `${t?.version ? `v${t.version}` : 'no version'} · ${freshText(f.days, f.stale)}`);
             setAttr(tested, 'data-stale', f.stale ? '' : null);
             setGrade(node.querySelector('.fb-grade'), draft ? String(draft.to) : gradeOf(cell), Boolean(draft));
-            show(node.querySelector<HTMLElement>('.fb-ld-verified'), Boolean(cell?.verified));
+            const level = cell?.verified === true ? 'owner-tested' : typeof cell?.verified === 'string' ? cell.verified : '';
+            const badge = node.querySelector<HTMLElement>('.fb-ld-verified');
+            show(badge, level === 'owner-tested' || level === 'community-verified');
+            setText(badge?.lastElementChild, level === 'community-verified' ? 'Community verified' : 'Owner tested');
             setText(node.querySelector('.fb-ld-ev'), draft?.evidence ?? cell?.evidence ?? 'Not graded.');
             const ids = draft?.sources ?? cell?.sources ?? [];
             keyed(node.querySelector('.fb-srcs') as HTMLElement, ids, { key: (id) => id, create: (id) => sourceLink(byId.get(id), id) });
@@ -274,7 +277,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const host = h('div', { class: 'fb-app-host' });
   const wait = h('div', { class: 'fb-wait', role: 'status', hidden: true }, h('span', { class: 'fb-wait-bar', 'aria-hidden': 'true' }), h('span', { text: 'Loading the comparison' }));
   const failed = h('p', { class: 'fb-fail', hidden: true });
-  const page = h('div', { class: 'page page-wide fb-app' },
+  const page = h('div', { class: 'page page-wide fb-app', 'data-fb-await': '' },
     h('header', { class: 'page-head fb-app-head' }, eyebrow, title, headline, rivalsOnly, baseline, tools),
     lanes, tray.el, h('div', { class: 'fb-app-stage' }, host, wait, failed));
   root.appendChild(page);
@@ -329,6 +332,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     for (const [id, other] of bodies) show(other.el, id === current);
     header(c);
     tray.show(c, c.product);
+    setAttr(page, 'data-fb-await', null);
   };
 
   const load = (product: string, fresh = false) => {
@@ -369,6 +373,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
         } else {
           tray.show(null, product);
         }
+        setAttr(page, 'data-fb-await', known ? null : '');
         setAttr(compareLink, 'href', `/compare?app=${encodeURIComponent(product)}`);
       }
       setMaintain(ctx.query.get('maintain') === '1');
