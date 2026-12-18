@@ -94,8 +94,8 @@ def test_a_comparisons_scores_and_strongest_rival_match_hand_computed_values(two
     assert one["official"] == {"pts": 2.5, "n": 4, "full": 2, "partial": 1, "none": 1, "pct": 62.5}
     assert one["best_rival"] == {"name": "Rival A", "pct": 75.0, "pts": 3.0, "n": 4}
     scores = as_owner("comparisons.get", product="zzone")["scores"]
-    assert scores["a"]["pct"] == 75.0
-    assert scores["b"] == {"pts": 1.5, "n": 4, "full": 1, "partial": 1, "none": 2, "pct": 37.5}
+    assert scores["a"]["parity"]["pct"] == 75.0
+    assert scores["b"]["parity"] == {"pts": 1.5, "n": 4, "full": 1, "partial": 1, "none": 2, "untested": 0, "pct": 37.5}
     two = as_owner("products.get", product="zztwo")
     assert two["official"]["pct"] == 100.0
     assert two["best_rival"] == {"name": "Rival R", "pct": 75.0, "pts": 1.5, "n": 2}
@@ -136,21 +136,28 @@ def test_the_overview_adds_both_comparisons_and_places_them_ahead_and_behind(cli
 def independent(comp, lane):
     pts = n = 0
     for r in comp["rows"]:
-        if not r["scored"] or lane not in r["grades"]:
+        if r["section"] != "parity" or r.get("retired_in") or not r["scored"] or lane not in r["grades"]:
+            continue
+        if r["grades"][lane]["grade"] not in ("full", "partial", "none"):
             continue
         n += 1
         pts += {"full": 1.0, "partial": 0.5}.get(r["grades"][lane]["grade"], 0.0)
-    return round(pts / n * 100, 1) if n else 0.0
+    return round(pts / n * 100, 1) if n else None
 
 
-@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
-def test_shipped_scores_equal_a_recount_of_the_data_file(client, path):
-    comp = json.loads(path.read_text(encoding="utf-8"))
+RELEASE = json.loads(next((REPO / "data" / "release").glob("formai-parity-*.json")).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("comp", RELEASE["comparisons"], ids=lambda c: c["product"])
+def test_shipped_scores_equal_a_recount_of_the_data_file(client, comp):
     served = as_owner("comparisons.get", product=comp["product"])
     for lane in comp["lanes"]:
-        assert served["scores"][lane["key"]]["pct"] == independent(comp, lane["key"]), lane["name"]
-    rivals = [lane for lane in comp["lanes"] if lane["kind"] == "rival"]
-    best = max(independent(comp, lane["key"]) for lane in rivals)
-    got = served["product"]["best_rival"]
+        assert served["scores"][lane]["parity"]["pct"] == independent(comp, lane) == comp["scores"][lane]["parity"]["pct"], lane
+    rivals = [lane for lane in comp["rivals"] if independent(comp, lane) is not None]
+    got = as_owner("products.get", product=comp["product"])["best_rival"]
+    if not rivals:
+        assert got is None
+        return
+    best = max(independent(comp, lane) for lane in rivals)
     assert got["pct"] == best
-    assert got["name"] in [lane["name"] for lane in rivals if independent(comp, lane["key"]) == best]
+    assert got["name"] in [served["lane_names"][lane] for lane in rivals if independent(comp, lane) == best]

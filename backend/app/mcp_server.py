@@ -263,53 +263,60 @@ def _section(out: list[str], title: str, text: Any) -> None:
 
 
 def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
-    product = c.get("product") or {}
-    pid = product.get("id", "")
-    name = product.get("name") or pid
-    lanes = [lane for lane in c.get("lanes") or [] if isinstance(lane, dict) and lane.get("key")]
-    cats = c.get("categories") or []
+    pid = str(c.get("product") or "")
+    names = c.get("lane_names") or {}
+    name = names.get(pid) or pid
+    lanes = [str(lane) for lane in c.get("lanes") or []]
+    cats = {str(cat.get("id")): cat for cat in c.get("categories") or [] if isinstance(cat, dict)}
     scores = c.get("scores") or {}
+    tested = c.get("tested") or {}
+    fresh = c.get("freshness") or {}
     verified = (status or {}).get("rows") or {}
-    release = (product.get("release") or {}).get("version") or c.get("tested_version")
-    baseline = (c.get("baseline") or {}).get("name") or product.get("alt_of")
-    facts = [f"{name} {release}" if release else name]
+    version = (tested.get(pid) or {}).get("version")
+    baseline = names.get(c.get("baseline")) or c.get("baseline_label")
+    facts = [f"{name} {version}" if version else name]
     facts += [f"baseline {baseline}"] if baseline else []
-    facts += [f"tested on {c['tested_version']}"] if c.get("tested_version") and c.get("tested_version") != release else []
-    facts += [f"revision {c['revision']}"] if c.get("revision") else []
-    facts += [f"updated {_when(c['updated_at'])}"] if c.get("updated_at") else []
-    out = [f"# {_line(c.get('h1') or c.get('title') or name)}", "", " · ".join(facts), "", f"Page: {site}/compare/{pid}"]
-    if (c.get("baseline") or {}).get("note"):
-        out += ["", f"Baseline: {_line(c['baseline']['note'])}"]
-    if c.get("needs_reverify"):
-        out += ["", f"Needs re-verification on release {c.get('reverify_release') or 'the newest release'}: results from earlier releases no longer count."]
-    out += ["", "## Scores", "", "Official score per lane: Full 1, Partial 0.5, None 0, over scored rows.", "",
-            "| Lane | Kind | Score | Points | Full | Partial | None |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    facts += [f"status {c['status']}"] if c.get("status") else []
+    facts += [f"parity release {c['release']['version']}"] if (c.get("release") or {}).get("version") else []
+    out = [f"# {_line(name)} parity", "", " · ".join(facts), "", f"Page: {site}/compare/{pid}"]
+    if c.get("headline"):
+        out += ["", _line(c["headline"])]
+    if c.get("baseline_note"):
+        out += ["", f"Baseline: {_line(c['baseline_note'])}"]
+    out += ["", "## Scores", "", "Per lane: Full 1, Partial 0.5, None 0; untested cells are left out and counted beside the score. "
+            "Reference and Beyond are shown beside parity and never added into it.", "",
+            "| Lane | Tested | Parity | Rank | Reference | Beyond rows | Untested | Fresh |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for lane in lanes:
-        s = scores.get(lane["key"])
-        if isinstance(s, dict):
-            out.append(f"| {_cell(lane.get('name'))} | {_cell(lane.get('kind'))} | {_pct(s)} | {_num(s.get('pts'))} of {s.get('n', 0)} | "
-                       f"{s.get('full', 0)} | {s.get('partial', 0)} | {s.get('none', 0)} |")
+        s = scores.get(lane) or {}
+        parity = s.get("parity") or {}
+        when = tested.get(lane) or {}
+        rank = f"{s['rank']} of {s.get('of')}" if s.get("rank") else "-"
+        days = (fresh.get(lane) or {}).get("days")
+        stale = (fresh.get(lane) or {}).get("stale")
+        out.append(f"| {_cell(names.get(lane) or lane)} | {_cell(' '.join(x for x in (when.get('version'), when.get('date')) if x))} | "
+                   f"{_pct(parity)} | {rank} | {_pct(s.get('reference'))} | {(s.get('beyond') or {}).get('rows', 0)} | "
+                   f"{parity.get('untested', 0)} | {'stale' if stale else '-' if days is None else f'{days} days'} |")
     community = (status or {}).get("community")
     if isinstance(community, dict):
         pct = community.get("pct")
         out += ["", f"Community verified on release {(status or {}).get('release') or '-'}: "
                     f"{'-' if pct is None else f'{float(pct):g}%'} over {community.get('verified_rows', 0)} of {community.get('scored_rows', 0)} scored rows "
                     f"(coverage {float(community.get('coverage_pct') or 0):g}%). It is shown beside the official score and never changes it."]
-    out += ["", "## Capabilities", "", "Grades per lane; Community is the outcome verified by testers on the current release."]
-    head = "| Row | Feature | " + " | ".join(_cell(lane.get("short") or lane.get("name")) for lane in lanes) + " | Community | Scored |"
-    rule = "| --- | --- | " + " | ".join("---" for _ in lanes) + " | --- | --- |"
-    groups: dict[int, list[dict]] = {}
-    for row in c.get("rows") or []:
-        groups.setdefault(int(row.get("cat") or 0), []).append(row)
-    for cat in sorted(groups):
-        title = cats[cat].get("name") if 0 <= cat < len(cats) and isinstance(cats[cat], dict) else f"Category {cat + 1}"
-        out += ["", f"### {_line(title)}", "", head, rule]
-        for row in sorted(groups[cat], key=lambda r: r.get("position") or 0):
+    head = "| Row | Category | Feature | " + " | ".join(_cell(names.get(lane) or lane) for lane in lanes) + " | Community | Scored |"
+    rule = "| --- | --- | --- | " + " | ".join("---" for _ in lanes) + " | --- | --- |"
+    for section in ("parity", "reference", "beyond"):
+        rows = [r for r in c.get("rows") or [] if (r.get("section") or "parity") == section]
+        if not rows:
+            continue
+        out += ["", f"## {section.capitalize()} rows", "", head, rule]
+        for row in rows:
             grades = row.get("grades") or {}
             seen = verified.get(row.get("id"), {}) if isinstance(verified, dict) else {}
-            out.append(f"| {_cell(row.get('id'))} | {_cell(row.get('feature'))} | " + " | ".join(_grade(grades.get(lane["key"])) for lane in lanes)
+            cat = cats.get(str(row.get("category"))) or {}
+            out.append(f"| {_cell(row.get('id'))} | {_cell(cat.get('name') or row.get('category'))} | {_cell(row.get('feature'))} | "
+                       + " | ".join(_grade(grades.get(lane)) for lane in lanes)
                        + f" | {_cell(seen.get('observed') if isinstance(seen, dict) else None)} | {'yes' if row.get('scored', True) else 'no'} |")
-    out += ["", f"Evidence and sources for one row: get the row by its id ({c.get('archive_url') or 'rows carry their sources'})."]
+    out += ["", "Evidence, sources, gaps and probes for one row: get the row by its id."]
     return "\n".join(out) + "\n"
 
 

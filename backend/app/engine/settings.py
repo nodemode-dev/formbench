@@ -13,6 +13,7 @@ DEFAULTS: dict[str, Any] = {
     "polls.min_role": "verified",
     "reports.edit_window_minutes": 60,
     "site.announcement": "",
+    "parity_checkout": "",
 }
 
 PUBLIC = ("verify.min_independent", "verify.agent_counts", "roles.verified_threshold", "polls.min_role", "site.announcement")

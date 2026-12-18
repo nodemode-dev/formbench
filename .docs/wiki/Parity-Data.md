@@ -1,8 +1,34 @@
 # Parity data
 
-FormBench holds every comparison of the Form family's Parity Tracker: the registry of products (`data/registry.json`) and one file per comparison (`data/parity/<product>.json`), loaded into the database on first start. The tracker goes both ways: FormBench imports it, and writes it again from its own grades.
+FormBench's parity data now comes from the formai-parity release file: one JSON document with every product, comparison, row, grade, source, gap, probe and score, published at formai.wiki under the methodology it names. The HTML Parity Tracker path below is retired: its import and export stay in the code and on the command line under their old names, but nothing runs them at start any more, and they stay until the owner says to delete them.
 
-## Import
+## The release file
+
+| Where | What |
+| --- | --- |
+| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.18), loaded when nothing newer is cached |
+| `releases/` in the data folder | releases downloaded from formai.wiki, each with its `.sha256` |
+| `https://formai.wiki/data/latest.json` | names the newest release, its file and its SHA-256 (`FB_PARITY_URL` overrides it) |
+
+On every start (and before every `./formbench cli` command) the engine takes the newest release among the bundled and cached files, checks its SHA-256 against the `.sha256` beside it, and loads it when the database holds an older one. A file that fails the check is skipped and logged. Loading a release:
+
+- renames products and rows that the release lists under a new id: a product whose `aliases` name an id the database still uses (FormAI became `formportal`, FormSlide became `formdeck`) moves to the new id with its reports, sessions and rows, and a row whose `legacy_id` is in the database moves to its release id with its history, results and proposals;
+- keeps row ids exactly as the release has them, writes each row's section (parity, reference, beyond), category, gap, probe, history and retired version, and keeps lanes keyed by product id. A comparison first loaded from the tracker has its lane keys (`m`, `p`, ...) moved to product ids by name, in its rows, history, open questions and proposals, before the release is merged;
+- merges into rows edited in FormBench exactly as the tracker did (below), and keeps the release's scores so `parity.verify_import` can compare FormBench's own count against them (0 mismatches on an unedited database);
+- writes only the Form apps into the product table; every product record of the release, rivals included, is kept with the loaded release for `products.list` and lane names.
+
+Scores follow the methodology: full 1, partial 0.5, none 0, untested left out and counted beside the score; parity, reference and beyond each counted on their own rows; retired rows and rows not scored left out; rank among the Form app and its counted rivals. A lane is stale when its tested date is more than 30 days old or missing.
+
+| Command | What it does |
+| --- | --- |
+| `parity.release.status` | the loaded release: version, date, methodology, source (bundled, cache, download), SHA-256, counts, and the newest version seen |
+| `parity.release.refresh` | fetches `latest.json`; when it names a newer release, downloads it, checks its SHA-256, keeps it in `releases/` and loads it. Offline or a bad file keeps what is loaded and answers with an `error` |
+| `overview.get` | `release` and `board`: every comparison's parity, reference, rank, Beyond rows, untested cells, rows and freshness, best first |
+| `comparisons.get product=ID` | the release comparison with its scores, the release version, lane names, freshness per lane and the open proposals on its rows |
+| `products.list` | the release's product records, Form apps first, with `has_comparison` |
+| `parity.propose` | writes a formai-parity proposal to `proposals/<comparison>-<date>-<n>.json` in the checkout named by the `parity_checkout` setting, on the branch `data/<comparison>-<date>`, commits it with that checkout's own git identity and answers with the `formpr` line to open the pull request. It never pushes, refuses a checkout with uncommitted changes, and outside agents cannot call it |
+
+## The retired tracker import
 
 | Command | What it does |
 | --- | --- |

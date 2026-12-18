@@ -98,7 +98,7 @@ Published on `WS /api/events` after commit. Payloads carry ids and counts, never
 
 ### Data model
 
-All tables live in `backend/app/models/` (one file per domain, already written): `account.py` (accounts, sessions, api_tokens, passkeys, auth_challenges), `parity.py` (products, comparisons, rows, sources, row_revisions, grade_proposals, shipped_rows, row_conflicts), `report.py` (reports, report_rows, reproductions, status_changes, comments, flags), `social.py` (votes, polls, poll_options, poll_ballots, follows, activities, notifications, reputation_events), `testing.py` (test_sessions, results, row_verifications), `ticket.py` (tickets, webhook_deliveries, releases), `core.py` (settings, attachments). A module may add a column to its own domain file only, additively. There are no Alembic migrations: on every start (and on `./formbench migrate`) `app/core/migrate.py` creates missing tables, adds missing columns and creates missing indexes, and never drops, renames or retypes anything. A new column therefore needs a default the database can hold (a plain value, `list`, `dict` or `now`) or must be nullable; a new primary-key or unique column is reported as skipped, not added.
+All tables live in `backend/app/models/` (one file per domain, already written): `account.py` (accounts, sessions, api_tokens, passkeys, auth_challenges), `parity.py` (products, comparisons, rows, sources, row_revisions, grade_proposals, shipped_rows, row_conflicts, parity_release), `report.py` (reports, report_rows, reproductions, status_changes, comments, flags), `social.py` (votes, polls, poll_options, poll_ballots, follows, activities, notifications, reputation_events), `testing.py` (test_sessions, results, row_verifications), `ticket.py` (tickets, webhook_deliveries, releases), `core.py` (settings, attachments). A module may add a column to its own domain file only, additively. There are no Alembic migrations: on every start (and on `./formbench migrate`) `app/core/migrate.py` creates missing tables, adds missing columns and creates missing indexes, and never drops, renames or retypes anything. A new column therefore needs a default the database can hold (a plain value, `list`, `dict` or `now`) or must be nullable; a new primary-key or unique column is reported as skipped, not added.
 
 ## Command catalogue
 
@@ -108,11 +108,14 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 
 | Command | Role, scope | Params | Returns |
 | --- | --- | --- | --- |
-| `products.list` | visitor | `group?` | `ProductDTO[]` sorted by group then `sort` |
+| `products.list` | visitor | `group?` | the loaded release's product records, Form apps first, each with `has_comparison` (Form apps also carry `hue`, `group`, `status`, `sort`) |
 | `products.get` | visitor | `product` | `ProductDTO` |
 | `products.update` | admin, admin | `product`, `name?`, `repository?`, `hue?`, `status?`, `group?`, `release_version?`, `release_url?`, `release_date?` | `ProductDTO` |
-| `comparisons.get` | visitor | `product` | `ComparisonDTO` |
-| `overview.get` | visitor | none | `OverviewDTO` |
+| `comparisons.get` | visitor | `product` | the release comparison (`product`, `status`, `rivals_only`, `baseline`, `lanes`, `tested`, `categories`, `rows`, `sources`, `scores`, ...) plus `release: {version}`, `lane_names`, `freshness: {lane: {days, stale}}` and open `proposals` |
+| `overview.get` | visitor | none | `{release: <parity.release.status>, board: [{product, name, wave, status, rivals_only, baseline, parity, reference, rank, of, beyond, untested, rows, freshness_days, stale}]}` best first; the older `OverviewDTO` fields are still sent |
+| `parity.release.status` | visitor | none | `{version, released, methodology_version, source, sha256, loaded_at, counts, newest}` |
+| `parity.release.refresh` | maintainer, maintain | none | the status after fetching formai.wiki's `latest.json` and loading a newer release, with `error` when it could not |
+| `parity.propose` | admin, admin (never outside agents) | `comparison`, `summary`, `changes`, `not_checked?` | `{path, branch, next}` after writing and committing a proposal in the `parity_checkout` setting's formai-parity checkout |
 | `rows.get` | visitor | `row` | `RowDetailDTO` |
 | `rows.history` | visitor | `row`, `limit?` | `RowRevisionDTO[]` |
 | `rows.update` | maintainer, maintain | `row`, `reason` (required), `lane?` (default `m`), `grade?`, `evidence?`, `feature?`, `baseline_note?`, `sources?`, `confidence?`, `scored?` | `RowDTO` |
@@ -128,7 +131,7 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 | `parity.import` | admin, admin | `product?` | upsert from `data/parity/*.json` |
 | `parity.export` | admin, admin | `product?` | written paths |
 
-Official score per lane: Full 1, Partial 0.5, None 0, over scored rows (the v3.1 method). `ProductDTO.official` is the Form lane's score. Archive pages are served verbatim at `GET /api/archive/v3.1/{product}`.
+Official score per lane: Full 1, Partial 0.5, None 0, over scored rows (the v3.1 method). For a comparison loaded from a formai-parity release, untested cells, other sections and retired rows are left out, as its methodology says (`.docs/wiki/Parity-Data.md`). `ProductDTO.official` is the Form lane's score. Archive pages are served verbatim at `GET /api/archive/v3.1/{product}`.
 
 ### Accounts · `cmd_account.py`, `routers/auth.py` (owner: accounts)
 
@@ -281,7 +284,7 @@ The account button mounts into `#fr-slot-account-in` and the notification bell i
 | Module | Backend | Frontend |
 | --- | --- | --- |
 | orchestrator | `app/core/*`, `app/engine/{commands,discovery,identity,targets,activity,settings,hooks,dto}.py`, `app/models/*`, `app/routers/{commands,events,system}.py`, `app/main.py`, `app/cli.py`, `cmd_system.py` | `src/app/*`, `src/engine/*`, `src/ui/*`, `src/styles/*`, `src/main.ts`, `index.html`, `public/*`, `modules/system` |
-| parity-engine | `app/parity/*`, `cmd_parity.py`, `routers/archive.py`, `data/registry.json`, `data/parity/*`, `data/schema/*` | none |
+| parity-engine | `app/parity/*`, `cmd_parity.py`, `cmd_release.py`, `routers/archive.py`, `data/release/*`, `data/registry.json`, `data/parity/*`, `data/schema/*` | none |
 | parity-views | none | `modules/parity/*` |
 | accounts | `app/auth/*`, `cmd_account.py`, `routers/auth.py` | `modules/accounts/*` |
 | reports | `app/reports/*`, `cmd_report.py`, `routers/attachments.py` | `modules/reports/*` |

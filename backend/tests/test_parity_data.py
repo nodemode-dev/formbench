@@ -78,7 +78,8 @@ def test_import_matches_the_trackers_own_totals(client):
     from app.engine.commands import Identity, dispatch
 
     result = dispatch("parity.verify_import", {}, Identity(operator=True))
-    assert result["comparisons"] == len(FILES)
+    release = load(next((DATA / "release").glob("formai-parity-*.json")))
+    assert result["comparisons"] == len(release["comparisons"])
     assert result["mismatches"] == 0, [(p["product"], lane["lane"]) for p in result["products"] for lane in p["lanes"] if lane["mismatch"]]
 
 

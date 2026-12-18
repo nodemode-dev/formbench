@@ -42,6 +42,10 @@ def main(argv: list[str]) -> int:
         return 0
     discovery.load_commands()
     report = db.create_all()
+    if argv[0] not in ("migrate", "list"):
+        from app.engine import cmd_parity
+
+        cmd_parity.release_on_startup()
     if argv[0] == "migrate":
         print(json.dumps(report, indent=2))
         return 0
