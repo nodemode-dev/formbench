@@ -5,6 +5,14 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Products are release records; the header search reads the Form app's lane · _unreleased (src/engine/types.ts ProductDTO, ProductSummaryDTO, SearchDTO; src/engine/catalog.ts formApps, productVersion; src/ui/fields.ts productSelect; src/modules/testing/test.ts; src/app/shell.ts; src/engine/client.ts, session.ts, src/modules/accounts/signin.ts) {#products-release}
+
+- `products.list` answers the release's product records (Form apps first, rivals and references too) with `has_comparison`, plus `hue`, `group`, `status` and `sort` for Form apps. `ProductDTO` now has that shape: `kind`, `vendor`, `licence`, `homepage`, `repository`, `lane`, `family`, `latest`, `verified`, and optionally `tested` and `release` when the engine adds them. The old engine product shape (`alt_of`, `official`, `best_rival`) lives on as `ProductSummaryDTO` for what still returns it (rankings, row detail, search).
+- `productVersion(p)` is the version to test: `tested.version`, else `release.version`, else a Form app's `family.released`, else a product's `latest.version`. The /test cards show it ("No release yet" only when none of these exist) and the Start dialog fills its release field with it. A card's official score comes from `rankings.get` (the product record has none); a null percentage reads "untested".
+- `productSelect` lists only `kind: "form"` under Form apps; the /test grid shows only Form apps with a comparison.
+- Header search: products show their name and the Form app's parity, or "untested" when the percentage is null (it used to print "null%"); the `alt_of` suffix is gone. A capability shows the grade of the comparison's own Form app lane (`grades[product]`); rows are keyed by product id, so the old `grades.m` was always empty.
+- The window's own sign-in event is `fb:auth-required` (was `fr:auth-required`); dispatch and listener changed together and nothing outside the window uses it.
+
 ## Maintain sends only what formai-parity accepts · _unreleased (src/modules/parity/maintain.ts editCell, addSource) {#maintain-valid}
 
 - formai-parity's `tools/validate.py` rejects a grade other than untested with no source. The grade dialog now refuses Add to proposal until such a grade names at least one source id, and refuses ids that are neither in the comparison nor added as a source in the same draft (the ids the dialog's datalist offers). Untested may go without.

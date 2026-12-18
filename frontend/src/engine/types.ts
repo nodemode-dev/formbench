@@ -75,6 +75,28 @@ export interface ReleaseRef {
 export interface ProductDTO {
   id: string;
   name: string;
+  kind: 'form' | 'commercial' | 'freeware' | 'freemium' | 'open-source' | 'source-available' | 'unknown' | string;
+  vendor?: string | null;
+  licence?: string | null;
+  homepage?: string | null;
+  repository?: string | null;
+  lane?: string | null;
+  note?: string | null;
+  verified?: boolean;
+  family?: { catalogue_id?: string; repository?: string; wave?: string; replaces?: string; released?: string | null; released_read?: string; site?: string } | null;
+  latest?: { version?: string | null; date?: string | null; url?: string | null; read?: string | null } | null;
+  tested?: { version?: string | null; date?: string | null } | null;
+  release?: ReleaseRef | null;
+  has_comparison: boolean;
+  hue?: string | null;
+  group?: RankerGroup;
+  status?: string;
+  sort?: number;
+}
+
+export interface ProductSummaryDTO {
+  id: string;
+  name: string;
   kind: string;
   summary: string;
   alt_of: string;
@@ -344,7 +366,7 @@ export interface UpdateQuestionDTO {
 
 export interface RowDetailDTO {
   row: RowDTO;
-  product: ProductDTO;
+  product: ProductSummaryDTO;
   lanes: LaneDTO[];
   category: CategoryDTO;
   sources: SourceDTO[];
@@ -353,7 +375,7 @@ export interface RowDetailDTO {
 }
 
 export interface SearchDTO {
-  products: ProductDTO[];
+  products: (Pick<ProductSummaryDTO, 'id' | 'name'> & { official?: { pct: number | null } | null })[];
   rows: { row: RowDTO; product: string }[];
 }
 
@@ -635,7 +657,7 @@ export interface RowResultsDTO {
 
 export interface RankingDTO {
   rank: number;
-  product: ProductDTO;
+  product: ProductSummaryDTO;
   official: ScoreDTO | null;
   community: CommunityScoreDTO;
   satisfaction: { avg: number | null; count: number; bayes: number | null };

@@ -237,7 +237,7 @@ async function openSignIn(message: string): Promise<void> {
   panel.focus();
 }
 
-window.addEventListener('fr:auth-required', (e) => {
+window.addEventListener('fb:auth-required', (e) => {
   if (me()) setMe(null);
   const detail = (e as CustomEvent<{ message?: string }>).detail;
   void openSignIn(detail?.message ?? '');

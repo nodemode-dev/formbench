@@ -35,7 +35,7 @@ export async function cmd<T>(id: string, params: Record<string, unknown> = {}): 
   }
   if (!res.ok || !body.ok) {
     const err = new EngineError(body.error || `FormBench answered ${res.status}`, id, res.status);
-    if (res.status === 401) window.dispatchEvent(new CustomEvent('fr:auth-required', { detail: { command: id, message: err.message } }));
+    if (res.status === 401) window.dispatchEvent(new CustomEvent('fb:auth-required', { detail: { command: id, message: err.message } }));
     throw err;
   }
   return body.result as T;
