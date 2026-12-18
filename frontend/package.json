@@ -1,7 +1,7 @@
 {
   "name": "formbench",
   "private": true,
-  "version": "0.10.2",
+  "version": "0.11.0",
   "description": "FormBench · parity, testing, feedback and rankings for the Form app family",
   "license": "Apache-2.0",
   "type": "module",
