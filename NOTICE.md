@@ -39,13 +39,20 @@ The full licence texts of everything the app ships (the Python runtime, the PyIn
 
 ## Adapted from FormDirector (not Apache-2.0)
 
-The test stage adapts code from FormDirector, NodeAgentc, Inc.'s own app. Those files keep FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0 (a source-available licence, not an open source one), whose text is the `LICENSE` file in each folder below. Everything else in FormBench, including the stage's engine commands in `backend/app/engine/cmd_stage.py` and `docs/TEST-STAGE.md`, is Apache-2.0.
+The test stage adapts code from FormDirector 0.14.1 (nodemode-dev/formdirector at d2d9561), NodeAgentc, Inc.'s own app. The four files below keep FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0 (a source-available licence, not an open source one). They are the only code in `backend/app/stage/` and `frontend/src/modules/stage/`; those two folders hold nothing else but their `README.md`, `HASHOUT_LOG.md`, `LICENSE` and an empty `__init__.py`. The built engine and window contain this FormDirector-licensed code. The licence's full text ships in `THIRD-PARTY-NOTICES.txt` (its first section, `adapted: FormDirector 0.14.1`), which the installers carry; in the source tree it is also the `LICENSE` file in each of the two folders, copied from `setup/licence_texts/adapted/FormDirector-0.14.1/LICENSE`, and `python3 setup/notices.py --check` fails if any of these differ or a code file in those folders is not listed here.
 
-| Work | Licence | Where |
+| File | Licence | Adapted from FormDirector 0.14.1 |
 | --- | --- | --- |
-| FormDirector 0.14.1 (nodemode-dev/formdirector at d2d9561): app discovery, FormPortal's installed-apps record, starting and stopping an app, its window address and `frame_check` (`backend/app/services/family.py`, `backend/app/services/portal.py`) | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/stage/` |
-| FormDirector 0.14.1's family list (`backend/app/data/family.json`, itself from FormAnything's `kit/family.json`): each Form app's id, name and default ports, as a table | NodeAgentc Revenue-Limited License 1.0 as FormDirector ships it, Copyright 2026 NodeAgentc, Inc. | `backend/app/stage/apps.py` |
-| FormDirector 0.14.1's Studio (`frontend/src/ui/studio-view.ts`, `studio-link.ts`): the frame holder, its sandbox and permissions, the status card and Open outside | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | `frontend/src/modules/stage/` |
+| `backend/app/stage/family.py` | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/services/family.py`: app discovery, starting and stopping an app, its window address and claim link, `frame_check` |
+| `backend/app/stage/portal.py` | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | `backend/app/services/portal.py`: FormPortal's installed-apps record and each install's program |
+| `backend/app/stage/apps.py` | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | the family list in `backend/app/data/family.json` (each app's id, name and default ports) and the split of an app's ports into window and engine port in `family.apps()`. FormDirector took that list unchanged from FormAnything's app kit (`kit/family.json`, Apache-2.0) and changed one entry, FormMark's ports; the list itself is also available under Apache-2.0 from FormAnything's kit |
+| `frontend/src/modules/stage/view.ts` | NodeAgentc Revenue-Limited License 1.0, Copyright 2026 NodeAgentc, Inc. | the Studio's frame holder (`frontend/src/ui/studio-view.ts`, `studio-link.ts`): its sandbox and permissions, the kept hidden frames, the status card and Open outside. The rest of the file, the Stage page around it, is FormBench's own code placed under the same licence so the file has one |
+
+Everything else in FormBench is Apache-2.0, including the stage's own code outside those folders: the engine commands (`backend/app/engine/cmd_stage.py`), FormPortal's catalogue ids (`backend/app/engine/stage_ids.py`), the page's loader, test bridge, types and styles (`frontend/src/modules/stage-bench/`) and `docs/TEST-STAGE.md`.
+
+### Shared with FormDirector, kept Apache-2.0
+
+`backend/app/core/local_guard.py` (FormBench v0.9.4 and v0.9.5, October 2026, before the stage) is about 80% the same as FormDirector's `backend/app/core/guard.py`: the loopback host list, the host and origin helpers, the origin check and the ASGI middleware skeleton. It predates the stage and looks like the Form family's shared engine boilerplate rather than code taken from FormDirector, so it stays Apache-2.0 and is not listed above. Whether it needs a row of its own is an open question for the owner.
 
 ## Trademarks
 

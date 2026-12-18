@@ -4,12 +4,15 @@ The engine half of FormBench's test stage: which Form apps are on this computer,
 
 ## Licence
 
-The files in this folder are adapted from FormDirector 0.14.1 (`nodemode-dev/formdirector` at d2d9561, `backend/app/services/family.py`, `backend/app/services/portal.py` and the family list in `backend/app/data/family.json`). They stay under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. Everything else in FormBench is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split.
+This folder holds only code adapted from FormDirector 0.14.1 (`nodemode-dev/formdirector` at d2d9561). That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the stage lives outside this folder and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
 
-| File | What it does |
-| --- | --- |
-| `apps.py` | The Form family's ids, names and default ports, FormPortal's catalogue id where it differs from the product id, and the ids an install may be recorded under |
-| `portal.py` | Reads FormPortal's record of installed apps (`installed.json` in FormPortal's folder, plus app folders it has not recorded) and finds each install's program |
-| `family.py` | Probes the ports, checks whether a window can be framed (`frame_check`), starts an app from its checkout or its install, reads its claim link, stops what it started, and opens a `formai://` link |
+| File | Licence | Adapted from | What it does |
+| --- | --- | --- | --- |
+| `family.py` | FormDirector (`LICENSE`) | `backend/app/services/family.py` | Probes the ports, checks whether a window can be framed (`frame_check`), starts an app from its checkout or its install, reads its claim link, stops what it started, and opens a `formai://` link |
+| `portal.py` | FormDirector (`LICENSE`) | `backend/app/services/portal.py` | Reads FormPortal's record of installed apps (`installed.json` in FormPortal's folder, plus app folders it has not recorded) and finds each install's program |
+| `apps.py` | FormDirector (`LICENSE`) | the family list in `backend/app/data/family.json` and the port split in `family.apps()` | The Form family's ids, names and default ports, and each app's window and engine port |
+| `__init__.py` | none (empty) | | Makes `app.stage` a package |
+| `README.md`, `HASHOUT_LOG.md` | Apache-2.0 | | FormBench's notes on this folder |
+| `LICENSE` | | | FormDirector's licence text |
 
-The engine commands that use them are FormBench's own, in `app/engine/cmd_stage.py` (Apache-2.0). `docs/TEST-STAGE.md` explains the whole stage.
+FormBench's own stage code, all Apache-2.0: the engine commands in `app/engine/cmd_stage.py` and FormPortal's catalogue ids and install record names in `app/engine/stage_ids.py` (which `apps.py` re-exports). Code adapted from FormDirector goes in this folder and nowhere else; FormBench's own code goes outside it. `docs/TEST-STAGE.md` explains the whole stage.

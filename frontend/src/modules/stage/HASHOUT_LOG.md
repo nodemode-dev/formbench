@@ -2,6 +2,11 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## One licence per folder · _unreleased (view.ts imports; ../stage-bench/index.ts, bridge.ts, types.ts, stage.css) {#licence-split}
+
+- This folder holds only `view.ts`, which carries the frame holder adapted from FormDirector's Studio and so stays under FormDirector's licence as a whole. `bridge.ts`, `types.ts`, `index.ts` and `stage.css` are FormBench's own and moved, unchanged, to `../stage-bench/` (Apache-2.0).
+- The window shell loads modules by the eager glob `./modules/*/index.ts` in `src/main.ts`, so the page is now found through `stage-bench/index.ts`, which imports `../stage/view`. This folder has no `index.ts` and the glob does not see it; the module count is unchanged.
+
 ## The Stage page · _after v0.10.2 (view.ts, bridge.ts, types.ts, stage.css, index.ts; index.html one nav line) {#test-stage}
 
 - Every node is built in `mount`: the bar, the stage with its card, the side panel with its list and the detail. Afterwards only text, attributes and `hidden` change; the rows and the target chips patch through `keyed`. The card keeps a minimum height so swapping its sentences does not move it (measured 0.0006 before, 0 after, with 4x CPU throttling and a framed app).

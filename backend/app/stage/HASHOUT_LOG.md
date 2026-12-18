@@ -2,6 +2,13 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## One licence per folder · _unreleased (app/stage/__init__.py, apps.py; app/engine/stage_ids.py; app/engine/cmd_stage.py) {#licence-split}
+
+- This folder holds only FormDirector-derived code: `family.py`, `portal.py` and `apps.py`. `apps.py` keeps the family table and `table()`, whose window and engine port split is FormDirector's `family.apps()`.
+- FormPortal's catalogue id (`formai`) and the names an install may be recorded under (`formslide` for FormDeck) are FormBench's own findings, so they moved to `app/engine/stage_ids.py` (Apache-2.0). `apps.py` imports and re-exports `catalogue_id` and `recorded_as` so `family.py` reads them through `table_mod` unchanged; `cmd_stage.py` imports `catalogue_id` from `stage_ids` directly.
+- `__init__.py` is empty and makes `app.stage` a regular package like every other `backend/app` package, so `--collect-submodules app` in `build_app` freezes it.
+- `setup/notices.py --check` lists the code files here and fails on one it does not name, so FormBench's own code cannot land here unnoticed.
+
 ## The test stage engine · _after v0.10.2 (app/stage/apps.py, portal.py, family.py; app/engine/cmd_stage.py) {#test-stage}
 
 - Ported from FormDirector 0.14.1, trimmed to what the stage needs: no headless mode, no settings keys, no watch thread and no event stream. `stage.apps` probes on each call instead; a refused loopback connection returns at once, so 47 apps cost a few milliseconds when nothing runs, and `frame_check` runs once per window address and is forgotten when its ports go quiet.
