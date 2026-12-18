@@ -1,2 +1,2 @@
 import './stage.css';
-import './view';
+import '../stage/view';

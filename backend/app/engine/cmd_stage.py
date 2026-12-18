@@ -1,7 +1,7 @@
 from app.core import lifecycle
 from app.engine.commands import CommandError, Ctx, command
+from app.engine.stage_ids import catalogue_id
 from app.stage import family
-from app.stage.apps import catalogue_id
 
 PRODUCT = {"type": "string", "required": True, "maxLength": 40, "description": "Form app id, for example formlit"}
 
