@@ -7,6 +7,10 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ---
 
+## The engine is asked to stop before it is killed · _unreleased (src/main.rs start_engine, stop, STOP_LIMIT) {#graceful-stop}
+
+- The engine starts with a piped stdin and `FB_STDIN_WATCH=1`. On quit `stop` closes that pipe; the engine reads end of file, stops the Form apps the test stage started and exits. Only if it is still running after 12 s does the shell kill it. Closing a pipe works the same on macOS, Linux and Windows, needs no signal crate and no new endpoint, and also fires if the shell itself crashes. Before this the shell sent SIGKILL at once and the stage's apps, started in their own sessions, outlived FormBench. The engine also records what it started and ends leftovers at its next start (`backend/app/stage/HASHOUT_LOG.md#stage-local`).
+
 ## FB_ names for the engine · _unreleased (src/main.rs start_engine) {#fb-names}
 
 - The shell now hands the engine `FB_ENV`, `FB_HOST`, `FB_PORT`, `FB_BASE_PATH`, `FB_PUBLIC_URL`, `FB_DATA_DIR`, `FB_REPO_DATA_DIR`, `FB_STATIC_DIR`, `FB_PARENT_PID`, `FB_STRICT_IMPORTS` and `FB_WINDOW_KEY_STDOUT`. The engine reads `FB_` first, so an `FR_` value left in the person's environment can no longer override what the shell sets. The bundled parity release travels in the `data/` resource (`data/release/`) with the rest of the shipped data.

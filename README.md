@@ -129,6 +129,8 @@ Other commands: `./formbench build`, `./formbench cli parity.release.refresh` (l
 
 The old `FR_` names are still read for one release when the `FB_` name is not set.
 
+Moving a web deployment from `/ranker` to `/bench`: update the GitHub OAuth app's callback URL to `<public url>/bench/api/auth/github/callback` and the GitHub webhook URL to `<public url>/bench/api/hooks/github`. GitHub does not follow redirects for webhooks, so `/ranker/api/hooks/...` is answered in place for one release instead of redirected; every other `/ranker` path answers 308 to the same path under `/bench`.
+
 > [!IMPORTANT]
 > **Status:** pre-1.0. No release is published yet, and the GitHub issue link needs a GitHub App to be configured.
 

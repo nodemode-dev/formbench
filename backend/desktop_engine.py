@@ -71,11 +71,30 @@ def alive(pid: int) -> bool:
     return True
 
 
+def leave() -> None:
+    try:
+        from app.stage import family
+
+        family.stop_all()
+    except Exception:
+        pass
+    os._exit(0)
+
+
 def watch_shell(shell: int) -> None:
     while True:
         time.sleep(2)
         if not alive(shell):
-            os._exit(0)
+            leave()
+
+
+def watch_stdin() -> None:
+    try:
+        while sys.stdin.buffer.read(4096):
+            pass
+    except (AttributeError, OSError, ValueError):
+        return
+    leave()
 
 
 def main() -> None:
@@ -88,6 +107,8 @@ def main() -> None:
     shell = given("PARENT_PID")
     if shell.isdigit():
         threading.Thread(target=watch_shell, args=(int(shell),), daemon=True).start()
+    if given("STDIN_WATCH") == "1":
+        threading.Thread(target=watch_stdin, daemon=True).start()
     import uvicorn
 
     from app.main import app

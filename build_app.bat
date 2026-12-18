@@ -9,11 +9,11 @@ if not exist backend\venv\Scripts\python.exe call formbench_oc_install.bat || ex
 echo [formbench] the window, with no base path, into frontend\dist-desktop
 pushd frontend
 if not exist node_modules call npm ci || exit /b 1
-set FR_WINDOW_BASE=/
-set FR_WINDOW_OUT=dist-desktop
+set FB_WINDOW_BASE=/
+set FB_WINDOW_OUT=dist-desktop
 call npm run build || exit /b 1
-set FR_WINDOW_BASE=
-set FR_WINDOW_OUT=
+set FB_WINDOW_BASE=
+set FB_WINDOW_OUT=
 popd
 
 echo [formbench] the engine, frozen with PyInstaller

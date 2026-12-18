@@ -1,13 +1,13 @@
 # The desktop app
 
-FormBench ships as a desktop app. The shell (`src-tauri/`, Tauri 2) starts the engine, frozen with PyInstaller into one program, on a free loopback port, and opens the window the engine serves from the files inside the app. There is no browser to open, no `/ranker` base path, and nothing listens beyond 127.0.0.1.
+FormBench ships as a desktop app. The shell (`src-tauri/`, Tauri 2) starts the engine, frozen with PyInstaller into one program, on a free loopback port, and opens the window the engine serves from the files inside the app. There is no browser to open, no `/bench` base path, and nothing listens beyond 127.0.0.1.
 
 ## Build
 
 | Command | What it does |
 | --- | --- |
 | `./formbench install-desktop` | PyInstaller into the engine's venv (`backend/requirements_desktop.txt`); checks Rust |
-| `./formbench desktop build` or `./build_app` | the window into `frontend/dist-desktop` (`FR_WINDOW_BASE=/`), the engine into `src-tauri/binaries/formbench-engine-<target triple>`, then the bundles: deb and AppImage on Linux, app and dmg on macOS |
+| `./formbench desktop build` or `./build_app` | the window into `frontend/dist-desktop` (`FB_WINDOW_BASE=/`, `FB_WINDOW_OUT=dist-desktop`), the engine into `src-tauri/binaries/formbench-engine-<target triple>`, then the bundles: deb and AppImage on Linux, app and dmg on macOS |
 | `build_app.bat` | the same on Windows, with MSI and NSIS installers |
 | `./formbench desktop` | runs the shell from source with `tauri dev`, once a build has made the engine and the window |
 
@@ -21,11 +21,11 @@ Releases are built by formcompiler (`nodemode-dev/formcompiler`, `apps/formbench
 
 The registry and the parity grades in `data/` ship inside the app, read-only.
 
-After an update, the engine brings an older database up to date on its first start: it adds any table, column or index the new version needs and keeps everything already there. It never removes or changes what it finds. `./formbench migrate` in a checkout does the same step on its own and prints what it added. The web build (`./formbench build` and `serve`, under `/ranker`) is unchanged and keeps using `frontend/dist`.
+After an update, the engine brings an older database up to date on its first start: it adds any table, column or index the new version needs and keeps everything already there. It never removes or changes what it finds. `./formbench migrate` in a checkout does the same step on its own and prints what it added. The web build (`./formbench build` and `serve`, under `/bench`) is unchanged and keeps using `frontend/dist`.
 
 ## No sign-in
 
-The desktop app is single-user. On its first start the engine makes one owner account (handle `owner`, the computer's user name as its display name, the admin role), and the first page the window loads signs it in with an ordinary session. The usual protections stay: commands need the window's header, cross-site requests are refused, and the cookie is same-site. Sign out is hidden, since the next page would sign the owner in again. `FR_LOCAL` turns this on everywhere but `FR_ENV=production`; `FR_OWNER_HANDLE` names the account.
+The desktop app is single-user. On its first start the engine makes one owner account (handle `owner`, the computer's user name as its display name, the admin role), and the first page the window loads signs it in with an ordinary session. The usual protections stay: commands need the window's header, cross-site requests are refused, and the cookie is same-site. Sign out is hidden, since the next page would sign the owner in again. `FB_LOCAL` turns this on everywhere but `FB_ENV=production`; `FB_OWNER_HANDLE` names the account.
 
 ## MCP
 

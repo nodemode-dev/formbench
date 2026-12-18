@@ -39,7 +39,7 @@ def take_shipped(ctx: Ctx, c: RowConflict, row: Row) -> None:
     if c.field == merge.DROPPED:
         ctx.db.delete(row)
         ctx.db.flush()
-        ctx.emit("row.updated", row=c.row_id, before={"feature": row.feature}, after={}, reason=reason)
+        ctx.emit("row.updated", row=c.row_id, product=row.product_id, before={"feature": row.feature}, after={}, reason=reason)
         return
     if c.field.startswith("grades."):
         lane = c.field.removeprefix("grades.")

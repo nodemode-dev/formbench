@@ -1,9 +1,10 @@
-from app.core import lifecycle
+from app.core import config, lifecycle
 from app.engine.commands import CommandError, Ctx, command
 from app.engine.stage_ids import catalogue_id
 from app.stage import family
 
 PRODUCT = {"type": "string", "required": True, "maxLength": 40, "description": "Form app id, for example formlit"}
+HERE_ONLY = "The test stage works only in FormBench on this computer, not on a hosted FormBench."
 
 
 def _plain(value: str) -> str:
@@ -11,8 +12,17 @@ def _plain(value: str) -> str:
     return text[len("product:"):] if text.startswith("product:") else text
 
 
+def _here() -> None:
+    if not config.LOCAL:
+        raise CommandError(HERE_ONLY, 403)
+
+
 def _local(ctx: Ctx) -> bool:
-    return ctx.scopes is None and ctx.via in ("window", "cli")
+    return config.LOCAL and ctx.scopes is None and ctx.via in ("window", "cli")
+
+
+def _window(ctx: Ctx) -> bool:
+    return config.LOCAL and ctx.scopes is None and ctx.via == "window"
 
 
 def link_for(product: str) -> str:
@@ -26,12 +36,14 @@ def _with_link(item: dict) -> dict:
 @command("stage.apps", "List the Form apps the test stage can open", mutates=False, tool="list_stage_apps",
          when="Use to see which Form apps are installed or running on this computer, their window address and whether FormBench can show that window.")
 def stage_apps(ctx: Ctx) -> list:
-    return [_with_link(item) for item in family.list_all()]
+    _here()
+    return [_with_link(item) for item in family.list_all(with_claim=_window(ctx))]
 
 
 @command("stage.open", "Open a Form app on the test stage", {"product": PRODUCT}, role="tester", scope="test", tool="open_stage_app",
          when="Use to start a Form app for a guided test if it is not running and get its window address and whether it can be framed; only the FormBench window or command line starts apps.")
 def stage_open(ctx: Ctx, product: str) -> dict:
+    _here()
     pid = _plain(product)
     try:
         before = family.status(pid)
@@ -57,6 +69,7 @@ def stage_open(ctx: Ctx, product: str) -> dict:
 @command("stage.stop", "Stop a Form app the test stage started", {"product": PRODUCT}, role="tester", scope="test", tool="stop_stage_app",
          when="Use to quit a Form app that FormBench started for a test; apps started some other way are left alone.")
 def stage_stop(ctx: Ctx, product: str) -> dict:
+    _here()
     if not _local(ctx):
         raise CommandError("Only the FormBench window or command line stops apps", 403)
     try:
@@ -71,6 +84,7 @@ def stage_stop(ctx: Ctx, product: str) -> dict:
          role="tester", scope="test", tool="get_install_link",
          when="Use when the app to test is not installed: it returns the formai:// link that opens the app's page in FormPortal, where the person installs it. FormBench never installs anything itself.")
 def stage_install(ctx: Ctx, product: str, confirm: bool | None = None) -> dict:
+    _here()
     pid = _plain(product)
     try:
         a = family.app(pid)
@@ -79,12 +93,18 @@ def stage_install(ctx: Ctx, product: str, confirm: bool | None = None) -> dict:
     link = link_for(pid)
     opened = False
     if confirm:
-        if ctx.scopes is not None or ctx.via != "window":
+        if not _window(ctx):
             raise CommandError("Only the FormBench window opens FormPortal; pass the link to the person instead", 403)
         opened = family.open_link(link)
     return {"product": pid, "name": a["name"], "link": link, "opened": opened,
             "next": "FormPortal shows %s's page; install it there, then press Start in FormBench." % a["name"] if opened else
             "Open %s to install %s with FormPortal." % (link, a["name"])}
+
+
+@lifecycle.on_startup(order=60)
+def _reap_left() -> None:
+    if config.LOCAL:
+        family.reap()
 
 
 @lifecycle.on_shutdown

@@ -20,7 +20,7 @@ The Stage page (`/stage` in the window, Stage in the navigation) tests a Form ap
 | `stage.stop {product}` | tester, window or command line | Stops an app FormBench started; other apps are left alone. FormBench also stops them when it quits |
 | `stage.install {product, confirm?}` | tester | Returns the `formai://app/<id>` link; opens it only for the window with `confirm` true |
 
-`./formbench cli stage.apps` lists them from a checkout.
+`./formbench cli stage.apps` lists them from a checkout. Every stage command answers 403 on a hosted FormBench (`FB_LOCAL` off). `stage.apps` carries the claim link in `address` only for the local window and only for apps FormBench started; `stage.open` on an app that is already running starts nothing and returns its current address, with the claim once the app has printed it. Checkouts are found in `FB_FAMILY_ROOT` and, in a source run, beside this checkout; a launcher must be an executable file owned by you. Apps FormBench started are recorded and ended at the next start if FormBench was killed.
 
 Where FormBench looks: running apps by their default loopback ports (the family list in `backend/app/stage/apps.py`); installs in FormPortal's record (`installed.json` in FormPortal's folder: `~/Library/Application Support/studio.formai.portal` on macOS, `%LOCALAPPDATA%\FormPortal` on Windows, `$XDG_DATA_HOME/formportal` on Linux, or `FORMPORTAL_ROOT`), then the usual install places; checkouts in the folder that holds FormBench's own checkout, or `FB_FAMILY_ROOT`.
 
@@ -36,7 +36,7 @@ The contract both sides build against; FormBench is the parent, the app the chil
 - `ui.highlight {target | command, label}` gives `{shown: true, target}`; `{clear: true}` removes it. Error `-32003` means the control is not in this version.
 - `command.ran {command, ok, via, at}` events mark every row whose probe lists that command as seen. Arguments are never sent.
 - Error codes: -32601 unknown method, -32602 bad params, -32003 not available in this version.
-- The app must allow framing by loopback origins: `frame-ancestors 'self' http://127.0.0.1:* http://localhost:* tauri://localhost http://tauri.localhost https://tauri.localhost`, and no `X-Frame-Options` that refuses it. FormBench's own window is served from `http://127.0.0.1:<FR_PORT>` in the desktop app and `http://localhost:5280` in development, both loopback.
+- The app must allow framing by loopback origins: `frame-ancestors 'self' http://127.0.0.1:* http://localhost:* tauri://localhost http://tauri.localhost https://tauri.localhost`, and no `X-Frame-Options` that refuses it. FormBench's own window is served from `http://127.0.0.1:<FB_PORT>` in the desktop app and `http://localhost:5280` in development, both loopback.
 
 ## The licence split
 

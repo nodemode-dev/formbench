@@ -11,7 +11,7 @@ command -v npm >/dev/null || { say "Node 20.19 or newer is required"; exit 1; }
 [ -x backend/venv/bin/python ] || ./formbench_oc_install
 
 say "the window, with no base path, into frontend/dist-desktop"
-( cd frontend && { [ -d node_modules ] || npm ci; } && FR_WINDOW_BASE=/ FR_WINDOW_OUT=dist-desktop npm run build )
+( cd frontend && { [ -d node_modules ] || npm ci; } && FB_WINDOW_BASE=/ FB_WINDOW_OUT=dist-desktop npm run build )
 
 say "the engine, frozen with PyInstaller"
 backend/venv/bin/python -m pip install --quiet -r backend/requirements_desktop.txt

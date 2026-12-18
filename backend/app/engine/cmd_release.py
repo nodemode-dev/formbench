@@ -1,5 +1,6 @@
 import json
 import re
+import shlex
 import subprocess
 from datetime import date
 from pathlib import Path
@@ -15,6 +16,15 @@ CHANGE_KEYS = {"op", "row", "lane", "to", "evidence", "sources", "reason", "path
 TEXT_KEYS = ("row", "lane", "evidence", "reason", "path")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 MAX_CHANGES = 500
+GRADES = ("full", "partial", "none", "untested")
+SECTIONS = ("parity", "reference", "beyond")
+FIELD_PATHS = ("status", "rivals_only", "baseline", "baseline_label", "baseline_note", "also_replaces", "rivals", "references", "lanes",
+               "headline", "categories")
+SOURCE_KINDS = ("vendor-docs", "release-notes", "source-code", "readme", "changelog", "repository", "official-site", "review", "press",
+                "listing", "unknown")
+SOURCE_ID = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
+BANNED = re.compile("[\u2013\u2014]|[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
+CHECKOUT_MARKS = (".git", "comparisons", "tools/apply_proposal.py", "schema/comparison.schema.json")
 
 
 @command("parity.release.status", "Show which parity release is loaded", mutates=False, tool="get_parity_release",
@@ -32,17 +42,32 @@ def release_refresh(ctx: Ctx) -> dict:
     out = release.refresh(ctx.db)
     if out.get("version") != loaded and "error" not in out:
         ctx.emit("comparison", product="*", action="updated")
+        ctx.emit("release", version=out.get("version"), previous=loaded)
     return out
+
+
+def require_owner(ctx: Ctx, what: str) -> None:
+    if not config.LOCAL:
+        raise CommandError(f"Only FormBench on the owner's own computer can {what}", 403)
+    if ctx.operator:
+        return
+    if ctx.scopes is not None or ctx.account is None or ctx.account.handle != config.OWNER_HANDLE:
+        raise CommandError(f"Only the owner can {what}", 403)
+
+
+def valid_checkout(value: str) -> Path:
+    path = Path(value).expanduser().resolve()
+    missing = [m for m in CHECKOUT_MARKS if not (path / m).exists()]
+    if missing:
+        raise CommandError(f"{path} is not a formai-parity checkout (it has no {', '.join(missing)})", 409)
+    return path
 
 
 def checkout_dir(ctx: Ctx) -> Path:
     value = str(settings.get(ctx.db, "parity_checkout") or "").strip()
     if not value:
         raise CommandError("Set parity_checkout in Settings to the folder of your formai-parity checkout first", 409)
-    path = Path(value).expanduser().resolve()
-    if not (path / ".git").exists() or not (path / "comparisons").is_dir():
-        raise CommandError(f"{path} is not a formai-parity checkout (it needs .git and comparisons/)", 409)
-    return path
+    return valid_checkout(value)
 
 
 def git(path: Path, *args: str) -> subprocess.CompletedProcess:
@@ -78,12 +103,43 @@ def check_changes(changes: list[Any]) -> list[dict[str, Any]]:
                 raise CommandError(f"change {i}: {key} must be text", 422)
         if "sources" in change and (not isinstance(change["sources"], list) or not all(isinstance(s, str) for s in change["sources"])):
             raise CommandError(f"change {i}: sources must be a list of source ids", 422)
+        refused = rule_of(change)
+        if refused:
+            raise CommandError(f"change {i}: {refused}", 422)
+        if banned(change):
+            raise CommandError(f"change {i} holds an emoji or a dash of the banned kinds", 422)
         out.append(change)
     return out
 
 
-def shell_quote(text: str) -> str:
-    return re.sub(r'(["\\$`])', r"\\\1", text)
+def rule_of(change: dict[str, Any]) -> str:
+    op, to = change["op"], change.get("to")
+    if op == "grade" and (to not in GRADES or not change.get("row") or not change.get("lane") or not change.get("evidence")):
+        return "a grade change needs row, lane, a grade in to (full, partial, none or untested) and evidence"
+    if op == "grade" and to != "untested" and not change.get("sources"):
+        return "a grade change needs at least one source"
+    if op == "section" and (to not in SECTIONS or not change.get("row") or not change.get("reason")):
+        return "a section change needs row, a section in to (parity, reference or beyond) and a reason"
+    if op == "field" and change.get("path") not in FIELD_PATHS:
+        return f"field {change.get('path')!r} cannot be changed by a proposal"
+    if op == "source":
+        if not (isinstance(to, dict) and to.get("url") and to.get("date_read")):
+            return "a source needs a url and a date_read"
+        if not isinstance(to.get("id"), str) or not SOURCE_ID.match(to["id"]):
+            return "a source needs an id of lower-case letters, digits, dots and hyphens"
+        if to.get("kind") not in SOURCE_KINDS:
+            return f"a source's kind must be one of {', '.join(SOURCE_KINDS)}"
+    return ""
+
+
+def banned(value: Any) -> bool:
+    if isinstance(value, str):
+        return BANNED.search(value) is not None
+    if isinstance(value, dict):
+        return any(banned(v) for v in value.values())
+    if isinstance(value, list):
+        return any(banned(v) for v in value)
+    return False
 
 
 @command("parity.propose", "Write a formai-parity proposal into the owner's checkout on a new branch", {
@@ -95,21 +151,62 @@ def shell_quote(text: str) -> str:
     role="admin", scope="admin", tool="propose_parity_change",
     when="Use only when the owner has settled grade or source changes and wants them as a formai-parity proposal; it commits on a branch and never pushes.")
 def parity_propose(ctx: Ctx, comparison: str, summary: str, changes: list, not_checked: list | None = None) -> dict:
+    require_owner(ctx, "write formai-parity proposals")
     if not NAME.match(comparison):
         raise CommandError("comparison must be a product id such as formlit", 422)
     summary = " ".join(summary.split())
     if not summary:
         raise CommandError("summary must not be empty", 422)
+    notes = [" ".join(str(x).split()) for x in not_checked or []]
+    if banned(summary) or banned(notes):
+        raise CommandError("the summary or not_checked holds an emoji or a dash of the banned kinds", 422)
     items = check_changes(changes)
     root = checkout_dir(ctx)
-    if not (root / "comparisons" / f"{comparison}.json").is_file():
-        raise CommandError(f"the checkout has no comparison {comparison}", 404)
     if need_git(root, "status", "--porcelain").strip():
         raise CommandError(f"{root} has uncommitted changes; commit or stash them first", 409)
+    base = base_of(root)
+    if git(root, "cat-file", "-e", f"{base}:comparisons/{comparison}.json").returncode != 0:
+        raise CommandError(f"the checkout's {base.rsplit('/', 1)[-1]} has no comparison {comparison}", 404)
+    previous = head_of(root)
     day = date.today().isoformat()
     branch = f"data/{comparison}-{day}"
     exists = git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0
-    need_git(root, "checkout", branch) if exists else need_git(root, "checkout", "-b", branch)
+    created = False
+    try:
+        if exists:
+            need_git(root, "checkout", "--quiet", branch)
+        else:
+            need_git(root, "checkout", "--quiet", "--no-track", "-b", branch, base)
+            created = True
+        path, title = write_proposal(ctx, root, comparison, day, summary, notes, items)
+    except CommandError:
+        git(root, "checkout", "--quiet", previous)
+        if created:
+            git(root, "branch", "-D", branch)
+        raise
+    back = git(root, "checkout", "--quiet", previous).returncode == 0
+    out = {"path": str(path), "branch": branch,
+           "next": f"cd {shlex.quote(str(root))} && git checkout {shlex.quote(branch)} && formpr {shlex.quote(title)}"}
+    if not back:
+        out["note"] = f"The proposal is committed on {branch}, which is still checked out; {previous} could not be checked out again."
+    return out
+
+
+def base_of(root: Path) -> str:
+    for ref in ("refs/heads/main", "refs/remotes/origin/main"):
+        if git(root, "rev-parse", "--verify", "--quiet", ref).returncode == 0:
+            return ref
+    raise CommandError(f"{root} has neither main nor origin/main to branch from", 409)
+
+
+def head_of(root: Path) -> str:
+    done = git(root, "symbolic-ref", "--quiet", "--short", "HEAD")
+    if done.returncode == 0 and done.stdout.strip():
+        return done.stdout.strip()
+    return need_git(root, "rev-parse", "--verify", "HEAD").strip()
+
+
+def write_proposal(ctx: Ctx, root: Path, comparison: str, day: str, summary: str, notes: list[str], items: list[dict]) -> tuple[Path, str]:
     n = 1
     while (root / "proposals" / f"{comparison}-{day}-{n}.json").exists():
         n += 1
@@ -117,8 +214,8 @@ def parity_propose(ctx: Ctx, comparison: str, summary: str, changes: list, not_c
     who = ctx.account.handle if ctx.account is not None else config.OWNER_HANDLE
     doc: dict[str, Any] = {"format": "formai-parity-proposal", "format_version": 1, "comparison": comparison, "id": pid, "date": day,
                            "who": who, "summary": summary}
-    if not_checked:
-        doc["not_checked"] = [" ".join(str(x).split()) for x in not_checked]
+    if notes:
+        doc["not_checked"] = notes
     doc["changes"] = items
     path = root / "proposals" / f"{pid}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -127,9 +224,9 @@ def parity_propose(ctx: Ctx, comparison: str, summary: str, changes: list, not_c
     rel = path.relative_to(root).as_posix()
     done = git(root, "add", "--", rel)
     if done.returncode == 0:
-        done = git(root, "commit", "-m", title[:200], "--", rel)
+        done = git(root, "commit", "--quiet", "-m", title[:200], "--", rel)
     if done.returncode != 0:
         git(root, "reset", "--quiet", "--", rel)
         path.unlink(missing_ok=True)
         raise CommandError(f"git could not commit the proposal: {(done.stderr or done.stdout).strip()[:500]}", 409)
-    return {"path": str(path), "branch": branch, "next": f"cd {root} && formpr \"{shell_quote(title)}\""}
+    return path, title

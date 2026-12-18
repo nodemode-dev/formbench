@@ -461,18 +461,22 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
 
     async def list_resources(ctx: Any, params: Any) -> types.ListResourcesResult:
         try:
-            products = await call(ctx, "products.list", {})
+            overview = await call(ctx, "overview.get", {})
         except Exception:
             return types.ListResourcesResult(resources=[])
+        board = overview.get("board") if isinstance(overview, dict) else None
         out = []
-        for p in products if isinstance(products, list) else []:
-            if not isinstance(p, dict) or not p.get("has_comparison"):
+        for b in board if isinstance(board, list) else []:
+            if not isinstance(b, dict) or not b.get("product"):
                 continue
-            rival = p.get("baseline") or p.get("alt_of") or "its baseline"
-            out.append(types.Resource(uri=f"{SCHEME}comparison/{p['id']}", name=p["id"], title=f"{p.get('name') or p['id']} against {rival}",
-                                      mime_type="text/markdown",
-                                      description=f"Capability table, lane grades and scores of {p.get('name') or p['id']} against {rival}; "
-                                                  f"official score {_pct(p.get('official'))}"))
+            pid, name = b["product"], b.get("name") or b["product"]
+            rival = (b.get("baseline") or {}).get("name") or "its rivals"
+            parity = b.get("parity")
+            score = "-" if parity is None else f"{float(parity):g}%"
+            rank = f", rank {b['rank']} of {b.get('of')}" if b.get("rank") else ""
+            out.append(types.Resource(uri=f"{SCHEME}comparison/{pid}", name=pid, title=f"{name} against {rival}", mime_type="text/markdown",
+                                      description=f"Capability table, lane grades and scores of {name} against {rival}; "
+                                                  f"official parity score {score}{rank}"))
         return types.ListResourcesResult(resources=out)
 
     async def list_templates(ctx: Any, params: Any) -> types.ListResourceTemplatesResult:

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core import config
@@ -189,6 +190,7 @@ def rename_product(db: Session, old: str, new: str) -> None:
             points_here = any(fk.column.table is Product.__table__ for fk in column.foreign_keys)
             if points_here or (column.name == "product_id" and table is not Product.__table__):
                 db.execute(update(table).where(column == old).values({column.name: new}))
+    importer.retarget(db, f"product:{old}", f"product:{new}")
     legacy = before.legacy_id
     db.delete(before)
     db.flush()
@@ -333,11 +335,14 @@ def upsert_comparison(db: Session, doc: dict[str, Any], c: dict[str, Any], names
         merge.remember(db, known, rid, values, version)
     for rid in sorted(dropped):
         merge.ask_dropped(db, known, old[rid], version)
-    kept = sorted((row for rid, row in old.items() if rid not in keep and rid in local), key=lambda row: (row.position, row.id))
+    held = {rid for rid in old if rid not in keep and rid not in local and importer.has_community(db, rid)}
+    for rid in held:
+        old[rid].retired_in = old[rid].retired_in or version
+    kept = sorted((row for rid, row in old.items() if rid not in keep and (rid in local or rid in held)), key=lambda row: (row.position, row.id))
     for i, row in enumerate(kept, 1):
         row.position = len(c["rows"]) + i
     for rid, row in old.items():
-        if rid not in keep and rid not in local:
+        if rid not in keep and rid not in local and rid not in held:
             db.delete(row)
 
 
@@ -401,11 +406,29 @@ def boot(db: Session) -> dict[str, Any] | None:
             doc, sha = read(path)
         except (OSError, ReleaseError) as err:
             log.warning("skipped parity release %s: %s", path, err)
+            if source == "cache" and isinstance(err, ReleaseError):
+                drop(path)
             continue
-        counts = load(db, doc, sha, source, path)
+        try:
+            with db.begin_nested():
+                counts = load(db, doc, sha, source, path)
+        except (SQLAlchemyError, KeyError, TypeError, ValueError, AttributeError) as err:
+            log.warning("parity release %s did not load: %s", path, err)
+            if source == "cache":
+                drop(path)
+            rel = current(db)
+            continue
         log.info("loaded parity release %s (%s): %s", doc["version"], source, counts)
         return counts
     return None
+
+
+def drop(path: Path) -> None:
+    for item in (path, sidecar(path)):
+        try:
+            item.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def fetch(url: str, limit: int) -> bytes:
@@ -454,12 +477,12 @@ def refresh(db: Session) -> dict[str, Any]:
         doc = parse(data, sha)
         if doc["version"] != version:
             raise ReleaseError(f"the file holds version {doc['version']}, not {version}")
-        write_atomic(target, data)
-        write_atomic(sidecar(target), f"{sha}  {name}\n".encode())
         with db.begin_nested():
             load(db, doc, sha, "download", target)
+            write_atomic(target, data)
+            write_atomic(sidecar(target), f"{sha}  {name}\n".encode())
         return status(db)
-    except (OSError, ValueError, KeyError, TypeError, urllib.error.URLError, ReleaseError) as err:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, urllib.error.URLError, SQLAlchemyError, ReleaseError) as err:
         return status(db, f"{type(err).__name__}: {err}" if not isinstance(err, ReleaseError) else str(err))
 
 
