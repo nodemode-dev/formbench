@@ -79,7 +79,7 @@
 - **Engine:** Python FastAPI with SQLAlchemy and Alembic; modules register commands, hooks and routes.
 - **Window:** vanilla TypeScript and Vite, with views for parity, testing, reports, social, accounts and system.
 - **Desktop:** a Tauri 2 shell starts the engine, frozen with PyInstaller, on a free loopback port. Nothing listens beyond 127.0.0.1.
-- **Parity data:** the formai-parity release 2026.12.19 (3,543 capability rows over 47 comparisons) ships in `data/release/`; newer releases come from formai.wiki, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
+- **Parity data:** the formai-parity release 2026.12.20 (3,881 capability rows over 47 comparisons, all of them research) ships in `data/release/`; newer releases come from formai.wiki, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
 - **Tested:** 47 backend tests and a browser check of the window, run in CI.
 
 ## Download
