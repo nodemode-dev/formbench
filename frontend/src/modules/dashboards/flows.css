@@ -1,0 +1,137 @@
+.fl-body {
+  display: grid;
+  gap: var(--sp-3);
+  min-inline-size: 0;
+}
+
+.fl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 32px;
+}
+
+.fl-tools {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.fl-tools > [hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
+
+.fl-views {
+  display: inline-flex;
+  gap: var(--sp-1);
+  padding: 3px;
+  border-radius: var(--radius-s);
+  background: var(--inset);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.fl-views button {
+  block-size: 26px;
+  padding-inline: var(--sp-3);
+  border: 0;
+  border-radius: calc(var(--radius-s) - 2px);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-strong);
+}
+
+.fl-views button:hover {
+  color: var(--ink);
+}
+
+.fl-views button[aria-selected="true"] {
+  background: var(--control-press);
+  color: var(--ink);
+}
+
+.fl-pane {
+  min-inline-size: 0;
+}
+
+.fl-pane-table {
+  overflow: auto;
+  border-radius: var(--radius-m);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.fl-table-wrap {
+  min-inline-size: 0;
+}
+
+.fl-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-raised);
+  background: var(--pane);
+}
+
+.fl-table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.fl-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.fl-sort svg {
+  opacity: 0.35;
+}
+
+.fl-table th[aria-sort="ascending"] .fl-sort,
+.fl-table th[aria-sort="descending"] .fl-sort {
+  color: var(--ink);
+}
+
+.fl-table th[aria-sort="ascending"] .fl-sort svg,
+.fl-table th[aria-sort="descending"] .fl-sort svg {
+  opacity: 1;
+}
+
+.fl-table th[aria-sort="ascending"] .fl-sort svg {
+  transform: scaleY(-1);
+}
+
+.fl-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.fl-pick-label {
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-strong);
+}
+
+.fl-select {
+  min-inline-size: 14rem;
+}
+
+.fl-app-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+}
+
+@media (max-width: 760px) {
+  .fl-select {
+    min-inline-size: 0;
+    max-inline-size: 60vw;
+  }
+}
