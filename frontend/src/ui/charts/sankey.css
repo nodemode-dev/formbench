@@ -99,7 +99,7 @@
   font-size: var(--fs-xs);
   paint-order: stroke;
   stroke: var(--fb-sk-halo);
-  stroke-width: 3px;
+  stroke-width: 2px;
   stroke-linejoin: round;
   pointer-events: none;
   transition: opacity 120ms ease;

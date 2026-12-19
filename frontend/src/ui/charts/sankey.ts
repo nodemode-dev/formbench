@@ -250,14 +250,13 @@ export function sankey(host: HTMLElement, initial: SankeyOptions): SankeyChart {
     const shown = top > 0 ? all.slice(0, top) : all;
     const total = all.reduce((s, f) => s + f.value, 0);
     const shownTotal = shown.reduce((s, f) => s + f.value, 0);
-    const unit = opts.unit ?? 'rows';
     const share = total ? ((shownTotal / total) * 100).toFixed(1) : '0.0';
     text(
       caption,
       all.length === 0
         ? opts.empty ?? 'No flows to show yet.'
         : shown.length === all.length
-          ? `Showing all ${fmt(all.length)} flows, ${fmt(total)} ${unit} in all.`
+          ? `Showing all ${fmt(all.length)} flows.`
           : `Showing the ${fmt(shown.length)} largest of ${fmt(all.length)} flows, ${share}% of the total. All flows are in the Flows and Nodes tabs.`,
     );
     for (const b of topButtons) b.setAttribute('aria-pressed', String(Number(b.dataset.top) === top));
@@ -285,16 +284,22 @@ export function sankey(host: HTMLElement, initial: SankeyOptions): SankeyChart {
     });
     nodes = order.map((nid) => map.get(nid) as Node);
     for (const n of nodes) n.value = Math.max(n.inV, n.outV);
-    for (let pass = 0; pass < nodes.length; pass++) {
+    const depth = new Map<string, number>();
+    const limit = new Set(all.flatMap((f) => [f.from, f.to])).size;
+    for (let pass = 0; pass < limit; pass++) {
       let moved = false;
-      for (const l of links) {
-        if (l.tgt.col < l.src.col + 1) {
-          l.tgt.col = l.src.col + 1;
+      for (const f of all) {
+        const want = (depth.get(f.from) ?? 0) + 1;
+        if ((depth.get(f.to) ?? 0) < want) {
+          depth.set(f.to, want);
           moved = true;
         }
       }
       if (!moved) break;
     }
+    for (const n of nodes) n.col = depth.get(n.id) ?? 0;
+    const used = [...new Set(nodes.map((n) => n.col))].sort((a, b) => a - b);
+    for (const n of nodes) n.col = used.indexOf(n.col);
     const maxCol = nodes.reduce((m, n) => Math.max(m, n.col), 0);
     const gid = new Map<Link, string>(links.map((l, i) => [l, `${id}-${i}`]));
     nodes.forEach((n, i) => {

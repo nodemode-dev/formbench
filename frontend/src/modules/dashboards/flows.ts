@@ -4,6 +4,8 @@ import { setQuery } from '../../app/router';
 import { h, keyed, setText } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { sankey, seriesColour, type SankeyChart } from '../../ui/charts/sankey';
+import { card, cardGrid, kpiCard, section } from '../../ui/dashkit';
+import { dashScaffold } from './tabs';
 import { GRADE_ORDER, gradeOf, laneName, loadComparison, loadOverview, pctOf, pctText } from '../parity/store';
 import './flows.css';
 
@@ -14,16 +16,6 @@ const GRADE_TOKEN: Record<Grade, string> = {
   none: 'var(--fb-grade-none, var(--fb-none))',
   untested: 'var(--fb-grade-untested, var(--ink-faint))',
 };
-const DASH_TABS = [
-  { id: 'overview', label: 'Overview', href: '/dashboard' },
-  { id: 'flows', label: 'Flows', href: '/dashboard/flows' },
-  { id: 'history', label: 'History', href: '/dashboard/history' },
-  { id: 'rivals', label: 'Rivals', href: '/dashboard/rivals' },
-  { id: 'sources', label: 'Sources', href: '/dashboard/sources' },
-  { id: 'testing', label: 'Testing', href: '/dashboard/testing' },
-  { id: 'board', label: 'Board', href: '/board' },
-];
-
 type Stage = 'category' | 'form' | 'rival';
 
 function gradeNode(id: string): { stage: Stage; grade: Grade | null } {
@@ -104,7 +96,15 @@ function zero(): GradeCounts {
 
 export async function demoAnalytics(): Promise<Analytics> {
   const o = await loadOverview();
-  const comps = await Promise.all(o.board.map((b) => loadComparison(b.product).catch(() => null)));
+  const comps: (ComparisonDTO | null)[] = new Array(o.board.length).fill(null);
+  let next = 0;
+  const worker = async () => {
+    while (next < o.board.length) {
+      const i = next++;
+      comps[i] = await loadComparison(o.board[i].product).catch(() => null);
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
   const totals = { apps: o.board.length, comparisons: 0, rows: 0, cells: 0, sources: 0, gaps: 0, probes: 0, products: o.release.counts?.products ?? 0, ...zero() };
   const apps: AppStat[] = [];
   o.board.forEach((b, i) => {
@@ -194,12 +194,17 @@ function sortTable<T>(caption: string, cols: Column<T>[], key: (t: T) => string,
       return d * dir || key(a).localeCompare(key(b));
     });
     ths.forEach((th, i) => th.setAttribute('aria-sort', cols[i].id === sortBy ? (dir === 1 ? 'ascending' : 'descending') : 'none'));
+    const fill = (tr: HTMLElement, item: T) => {
+      Array.from(tr.children).forEach((td, i) => setText(td, cols[i].show ? cols[i].show!(item) : String(cols[i].value(item))));
+    };
     keyed(tbody, sorted, {
       key,
-      create: () => h('tr', null, cols.map((c) => h('td', { class: c.num ? 'num' : null }))),
-      update: (tr, item) => {
-        Array.from(tr.children).forEach((td, i) => setText(td, cols[i].show ? cols[i].show!(item) : String(cols[i].value(item))));
+      create: (item) => {
+        const tr = h('tr', null, cols.map((c) => h('td', { class: c.num ? 'num' : null })));
+        fill(tr, item);
+        return tr;
       },
+      update: fill,
     });
   }
   return {
@@ -233,12 +238,6 @@ function nodeRows(flows: Flow[]): NodeRow[] {
     get(f.to).inV += f.value;
   }
   return [...map.values()];
-}
-
-function stat(label: string): { el: HTMLElement; value: HTMLElement; note: HTMLElement } {
-  const value = h('div', { class: 'fl-stat-value', text: '0' });
-  const note = h('div', { class: 'fl-stat-note', text: '\u00a0' });
-  return { el: h('div', { class: 'fl-stat' }, h('div', { class: 'fl-stat-label', text: label }), value, note), value, note };
 }
 
 function summarise(flows: Flow[]): { rows: number; formFull: number; rivalFull: number; rivalRows: number; leads: number; trails: number } {
@@ -281,16 +280,15 @@ export function mount(root: HTMLElement): () => void {
   const big = window.matchMedia('(min-width: 760px)').matches;
   const height = big ? 600 : 440;
 
-  const tabs = h('nav', { class: 'tabs fl-dashtabs', 'aria-label': 'Dashboards' },
-    DASH_TABS.map((t) => h('a', { class: 'tab', href: t.href, 'aria-current': t.id === 'flows' ? 'page' : null }, t.label)));
-  const subtitle = h('p', { class: 'fl-sub', text: 'Every parity row in the release, from its category to the Form app\u2019s grade, then to the best rival\u2019s grade on the same row.' });
-  const head = h('header', { class: 'fl-head' }, tabs, h('h1', { class: 'fl-title', text: 'How the family\u2019s rows grade' }), subtitle);
-
-  const sRows = stat('Parity rows');
-  const sForm = stat('Form app full');
-  const sRival = stat('Best rival full');
-  const sLead = stat('Rows the Form app leads');
-  const stats = h('div', { class: 'fl-stats' }, sRows.el, sForm.el, sRival.el, sLead.el);
+  const { page } = dashScaffold(root, 'flows', {
+    title: 'How the family\u2019s rows grade',
+    subtitle: 'Every parity row in the release, from its category to the Form app\u2019s grade, then to the best rival\u2019s grade on the same row.',
+  });
+  const kpis = cardGrid(page, { columns: 4 });
+  const kRows = kpiCard(kpis, { label: 'Parity rows', value: '0', caption: 'Sum of parity rows', spark: [] });
+  const kForm = kpiCard(kpis, { label: 'Form app full', value: '0%', caption: 'Share of rows graded full', spark: [] });
+  const kRival = kpiCard(kpis, { label: 'Best rival full', value: '0%', caption: 'Share of rows with a rival', spark: [] });
+  const kLead = kpiCard(kpis, { label: 'Rows the Form app leads', value: '0', caption: 'Both lanes graded', spark: [] });
 
   const viewIds = ['diagram', 'flows', 'nodes'] as const;
   type ViewId = (typeof viewIds)[number];
@@ -322,19 +320,20 @@ export function mount(root: HTMLElement): () => void {
   ], (n) => n.id, 'total');
   const paneFlows = h('div', { class: 'fl-pane fl-pane-table', id: 'fl-pane-flows', role: 'tabpanel', 'aria-labelledby': 'fl-tab-flows', hidden: true, style: { blockSize: `${height + 30}px` } }, flowsTable.el);
   const paneNodes = h('div', { class: 'fl-pane fl-pane-table', id: 'fl-pane-nodes', role: 'tabpanel', 'aria-labelledby': 'fl-tab-nodes', hidden: true, style: { blockSize: `${height + 30}px` } }, nodesTable.el);
-  const family = h('section', { class: 'fl-card', 'aria-label': 'Family flows' }, bar, paneDiagram, paneFlows, paneNodes);
+  const familyBody = card(cardGrid(page, { columns: 1 }), { title: 'Grade flows', subtitle: 'Category, then the Form app\u2019s grade, then the best rival\u2019s grade, one ribbon per pair.' });
+  familyBody.classList.add('fl-body');
+  familyBody.append(bar, paneDiagram, paneFlows, paneNodes);
   const stageTotal = new Map<Stage, number>();
 
-  const appSelect = h('select', { class: 'select fl-select', 'aria-label': 'Form app', disabled: true }, h('option', { value: '', text: 'Loading apps' }));
+  const appSelect = h('select', { class: 'input select fl-select', 'aria-label': 'Form app', disabled: true }, h('option', { value: '', text: 'Loading apps' }));
   const appNote = h('p', { class: 'fl-app-note', text: '\u00a0' });
   const appTools = h('div', { class: 'fl-tools' });
   const appBar = h('div', { class: 'fl-bar' }, h('label', { class: 'fl-pick' }, h('span', { class: 'fl-pick-label', text: 'App' }), appSelect), appTools);
   const appHost = h('div', { class: 'fl-pane' });
-  const appCard = h('section', { class: 'fl-card', 'aria-label': 'One app' }, appBar, appNote, appHost);
-  const appTitle = h('h2', { class: 'fl-h2', text: 'One app, row by row' });
-  const appSub = h('p', { class: 'fl-sub', text: 'Pick a Form app to follow its own rows: category, then its grade, then the grade of its strongest rival.' });
-
-  root.append(h('div', { class: 'fl' }, head, stats, family, appTitle, appSub, appCard));
+  const appSection = section(page, { title: 'One app, row by row', subtitle: 'Pick a Form app to follow its own rows: category, then its grade, then the grade of its strongest rival.' });
+  const appBody = card(cardGrid(appSection, { columns: 1 }), { title: 'App flows' });
+  appBody.classList.add('fl-body');
+  appBody.append(appBar, appNote, appHost);
 
   const common = { label: nodeLabel, colour: nodeColour, rank: nodeRank, unit: 'rows' };
   const chart: SankeyChart = sankey(paneDiagram, { ...common, flows: [], height, top: 50, toolbar, empty: 'Loading the release' });
@@ -381,14 +380,17 @@ export function mount(root: HTMLElement): () => void {
     flowsTable.set(flows);
     nodesTable.set(nodeRows(flows));
     const s = summarise(flows);
-    setText(sRows.value, fmt(s.rows));
-    setText(sRows.note, `${fmt(a.totals.comparisons)} comparisons, release ${a.release.version}`);
-    setText(sForm.value, pct(s.formFull, s.rows));
-    setText(sForm.note, `${fmt(s.formFull)} rows graded full`);
-    setText(sRival.value, pct(s.rivalFull, s.rivalRows));
-    setText(sRival.note, `${fmt(s.rivalFull)} of ${fmt(s.rivalRows)} rows with a rival`);
-    setText(sLead.value, fmt(s.leads));
-    setText(sLead.note, `Trails on ${fmt(s.trails)}, both graded`);
+    const ranked = a.apps.filter((x) => x.rows > 0);
+    const appRows = ranked.map((x) => x.grades.full + x.grades.partial + x.grades.none + x.grades.untested).sort((p, q) => q - p);
+    const appFull = ranked.map((x) => {
+      const n = x.grades.full + x.grades.partial + x.grades.none + x.grades.untested;
+      return n ? (x.grades.full / n) * 100 : 0;
+    }).sort((p, q) => q - p);
+    const rivalPct = ranked.map((x) => x.best_rival?.parity ?? 0).sort((p, q) => q - p);
+    kRows.update({ value: s.rows, caption: `Sum of parity rows, ${fmt(a.totals.comparisons)} comparisons`, spark: appRows });
+    kForm.update({ value: pct(s.formFull, s.rows), caption: `Sum of ${fmt(s.formFull)} rows graded full`, spark: appFull });
+    kRival.update({ value: pct(s.rivalFull, s.rivalRows), caption: `Sum of ${fmt(s.rivalFull)} of ${fmt(s.rivalRows)} rows with a rival`, spark: rivalPct });
+    kLead.update({ value: s.leads, caption: `Trails on ${fmt(s.trails)}, both lanes graded`, spark: [s.trails, s.leads] });
 
     const apps = a.apps.filter((x) => x.rows > 0);
     const wanted = new URLSearchParams(location.search).get('app');
@@ -418,6 +420,6 @@ export function mount(root: HTMLElement): () => void {
     alive = false;
     chart.destroy();
     appChart.destroy();
-    root.replaceChildren();
+    page.remove();
   };
 }
