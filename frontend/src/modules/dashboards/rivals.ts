@@ -1,12 +1,13 @@
-import type { Analytics, AppStat, GradeCounts, RivalStat } from '../../engine/analytics-types';
-import type { ComparisonDTO, ParityTallyDTO, ProductDTO } from '../../engine/types';
+import type { Analytics, GradeCounts, RivalStat } from '../../engine/analytics-types';
+import { loadAnalytics } from '../../engine/analytics';
+import type { ParityTallyDTO, ProductDTO } from '../../engine/types';
 import { products } from '../../engine/catalog';
 import { navigate, setQuery } from '../../app/router';
 import { withBase } from '../../app/base';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { card, cardGrid, kpiCard, legendChips } from '../../ui/dashkit';
-import { loadComparison, loadOverview, pctOf } from '../parity/store';
+import { loadComparisons, pctOf } from '../parity/store';
 import { bars, donut, dumbbell, series } from './rivals-charts';
 import { dashScaffold } from './tabs';
 import './rivals.css';
@@ -51,85 +52,6 @@ function round1(n: number): number {
 
 function pctLabel(n: number | null): string {
   return n === null ? 'n/a' : `${round1(n)}%`;
-}
-
-export async function demoAnalytics(): Promise<Analytics> {
-  const [ov, list] = await Promise.all([loadOverview(), products()]);
-  const byId = new Map(list.map((p) => [p.id, p]));
-  const comps = await Promise.all(ov.board.map((b) => loadComparison(b.product).catch(() => null)));
-  const apps: AppStat[] = [];
-  const rivals = new Map<string, RivalStat & { sum: number; n: number }>();
-  const totals = { apps: ov.board.length, comparisons: 0, rows: 0, cells: 0, sources: 0, gaps: 0, probes: 0, products: list.length, ...zero() };
-  const note = (c: ComparisonDTO, id: string, role: 'rival' | 'reference' | 'baseline') => {
-    const p = byId.get(id);
-    let r = rivals.get(id);
-    if (!r) {
-      r = {
-        product: id, name: p?.name ?? c.lane_names?.[id] ?? id, kind: p?.kind ?? 'unknown', licence: p?.licence ?? '',
-        latest_version: p?.latest?.version ?? p?.release?.version ?? p?.family?.released ?? '',
-        appears_in: [], role_counts: { rival: 0, reference: 0, baseline: 0 }, avg_parity: null, grades: zero(), sum: 0, n: 0,
-      };
-      rivals.set(id, r);
-    }
-    if (!r.appears_in.includes(c.product)) r.appears_in.push(c.product);
-    r.role_counts[role] += 1;
-    if (role === 'baseline') return;
-    const s = c.scores?.[id];
-    const t = tally(role === 'reference' ? s?.reference : s?.parity) ?? tally(s?.parity);
-    const pct = pctOf(role === 'reference' ? s?.reference ?? s?.parity : s?.parity);
-    if (pct !== null) {
-      r.sum += pct;
-      r.n += 1;
-    }
-    if (t) for (const g of GRADES) r.grades[g] += t[g] ?? 0;
-  };
-  ov.board.forEach((b, i) => {
-    const c = comps[i];
-    const form = c ? tally(c.scores?.[c.product]?.parity) : null;
-    let best: AppStat['best_rival'] = null;
-    if (c) {
-      totals.comparisons += 1;
-      totals.rows += c.rows.length;
-      totals.sources += c.sources.length;
-      for (const row of c.rows) {
-        if (row.gap) totals.gaps += 1;
-        if (row.probe) totals.probes += 1;
-        for (const cell of Object.values(row.grades ?? {})) {
-          totals.cells += 1;
-          const g = cell.grade as keyof GradeCounts;
-          if (g in totals) totals[g] += 1;
-        }
-      }
-      for (const id of c.rivals ?? []) note(c, id, 'rival');
-      for (const id of c.references ?? []) note(c, id, 'reference');
-      if (c.baseline) note(c, c.baseline, 'baseline');
-      for (const id of c.rivals ?? []) {
-        const pct = pctOf(c.scores?.[id]?.parity);
-        if (pct !== null && (best === null || (best.parity ?? -1) < pct)) best = { product: id, name: byId.get(id)?.name ?? c.lane_names?.[id] ?? id, parity: pct };
-      }
-    }
-    const tested = c ? Object.values(c.tested ?? {}).map((t) => t.date).filter((d): d is string => !!d).sort() : [];
-    apps.push({
-      product: b.product, name: b.name, category: b.wave, hue: byId.get(b.product)?.hue ?? '', status: b.status,
-      parity: b.parity, rank: b.rank, lanes: c?.lanes.length ?? 0, rows: b.rows, reference: b.reference, beyond: b.beyond,
-      grades: form ? { full: form.full, partial: form.partial, none: form.none, untested: form.untested } : zero(), untested: b.untested,
-      sources: c?.sources.length ?? 0, gaps: c ? c.rows.filter((r) => r.gap).length : 0, probes: c ? c.rows.filter((r) => r.probe).length : 0,
-      tested_oldest: tested[0] ?? null, best_rival: best,
-    });
-  });
-  const rel = (ov as { release?: { version?: string; released?: string; methodology_version?: string } }).release ?? {};
-  return {
-    release: { version: rel.version ?? '', released: rel.released ?? '', methodology_version: rel.methodology_version ?? '', previous: null },
-    totals,
-    deltas: Object.fromEntries(Object.keys(totals).map((k) => [k, null])),
-    apps,
-    categories: [],
-    series: { grade_changes: [], sources_read: [], lanes_tested: [] },
-    sources: { by_kind: [], by_publisher: [], age_days: [] },
-    flows: [],
-    rivals: [...rivals.values()].map(({ sum, n, ...r }) => ({ ...r, avg_parity: n ? round1(sum / n) : null })),
-    testing: { sessions: 0, results: 0, by_outcome: [], by_app: [], per_day: [] },
-  };
 }
 
 type SortKey = 'name' | 'kind' | 'licence' | 'version' | 'appears' | 'parity';
@@ -450,7 +372,7 @@ export function mount(root: HTMLElement): () => void {
       stat('Verified', p?.verified ? 'Yes' : 'No'));
     const token = ++peekToken;
     const apps = [...r.appears_in].sort((a, b) => appName(a).localeCompare(appName(b)));
-    peekList.replaceChildren(...apps.map((app) => {
+    const items = new Map(apps.map((app) => {
       const li = h('li', { class: 'rv-peek-item', 'data-app': app },
         h('a', { class: 'rv-peek-app', href: withBase(`/compare/${encodeURIComponent(app)}`), text: appName(app) }),
         h('span', { class: 'rv-peek-role' }),
@@ -458,8 +380,13 @@ export function mount(root: HTMLElement): () => void {
         h('span', { class: 'rv-peek-bar' }, gradeBar(zero())),
         h('span', { class: 'rv-peek-note' }));
       toggle(li, 'rv-loading', true);
-      void loadComparison(app).then((c) => {
-        if (token !== peekToken) return;
+      return [app, li] as const;
+    }));
+    peekList.replaceChildren(...items.values());
+    void loadComparisons(apps, (app, c) => {
+      const li = items.get(app);
+      if (token !== peekToken || !li) return;
+      if (c) {
         const role = c.baseline === id ? 'baseline' : (c.references ?? []).includes(id) ? 'reference' : 'rival';
         const s = c.scores?.[id];
         const raw = role === 'reference' ? s?.reference ?? s?.parity : s?.parity;
@@ -473,14 +400,9 @@ export function mount(root: HTMLElement): () => void {
         const tested = c.tested?.[id]?.version;
         const vs = form !== null && pct !== null ? `${appName(app)} ${round1(form)}%, ${form >= pct ? 'ahead by' : 'behind by'} ${round1(Math.abs(form - pct))}` : role === 'baseline' ? 'The product this Form app replaces' : '';
         setText(li.children[4], [vs, tested ? `tested ${tested}` : ''].filter(Boolean).join('; '));
-        toggle(li, 'rv-loading', false);
-      }, () => {
-        if (token !== peekToken) return;
-        setText(li.children[2], 'n/a');
-        toggle(li, 'rv-loading', false);
-      });
-      return li;
-    }));
+      } else setText(li.children[2], 'n/a');
+      toggle(li, 'rv-loading', false);
+    });
     show(scrim, true);
     show(peek, true);
     closeBtn.focus({ preventScroll: true });
@@ -523,7 +445,7 @@ export function mount(root: HTMLElement): () => void {
   renderFilters();
   renderTable();
   let alive = true;
-  void Promise.all([demoAnalytics(), products()]).then(([a, list]) => {
+  void Promise.all([loadAnalytics(), products()]).then(([a, list]) => {
     if (alive) fill(a, list);
   });
 

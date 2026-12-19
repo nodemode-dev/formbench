@@ -14,6 +14,7 @@ from app.parity import release
 
 GRADES = ("full", "partial", "none", "untested")
 RANK = {"none": 0, "partial": 1, "full": 2}
+LEVEL = {"untested": -1, **RANK}
 TOTAL_KEYS = ("apps", "comparisons", "rows", "cells", "sources", "gaps", "probes", "products", *GRADES)
 AGE_BUCKETS = ((7, "0-7"), (30, "8-30"), (90, "31-90"), (365, "91-365"))
 TOP_PUBLISHERS = 30
@@ -115,8 +116,8 @@ def change_day(days: dict[str, dict[str, int]], when: str | None, before: str, a
         return
     d = days.setdefault(when, {"count": 0, "up": 0, "down": 0})
     d["count"] += 1
-    if before in RANK and after in RANK and RANK[after] != RANK[before]:
-        d["up" if RANK[after] > RANK[before] else "down"] += 1
+    if before in LEVEL and after in LEVEL and LEVEL[after] != LEVEL[before]:
+        d["up" if LEVEL[after] > LEVEL[before] else "down"] += 1
 
 
 def series(comps: list[dict[str, Any]], revisions: list[tuple[str | None, str, str]]) -> dict[str, list[dict[str, Any]]]:

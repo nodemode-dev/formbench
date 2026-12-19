@@ -1,12 +1,13 @@
 import './history.css';
-import type { Analytics, DayCount, Grade } from '../../engine/analytics-types';
+import type { Analytics, Grade } from '../../engine/analytics-types';
+import { forgetAnalytics, loadAnalytics } from '../../engine/analytics';
 import type { ComparisonDTO, OverviewDTO } from '../../engine/types';
 import { navigate, setQuery } from '../../app/router';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { bars, stackedBars, type Chart, type BarsOpts, type StackedOpts as StackOpts } from '../../ui/charts';
 import { card, cardGrid, kpiCard, legendChips, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
-import { debounce, GRADE_LABEL, loadComparison, loadOverview, onComparison, onRelease } from '../parity/store';
+import { debounce, GRADE_LABEL, loadComparisons, loadOverview, onComparison, onRelease } from '../parity/store';
 
 type Gran = 'day' | 'week' | 'month';
 type Span = 'all' | '90d' | '30d';
@@ -31,7 +32,7 @@ interface Change {
 
 interface Data {
   analytics: Analytics;
-  changes: Change[];
+  changes: Change[] | null;
 }
 
 const RANK: Record<Grade, number> = { untested: 0, none: 1, partial: 2, full: 3 };
@@ -117,10 +118,11 @@ async function loadAll(fresh: boolean, progress?: Progress): Promise<{ overview:
   const overview = await loadOverview(fresh);
   const got: ComparisonDTO[] = [];
   const total = overview.board.length;
-  await Promise.allSettled(overview.board.map((b) => loadComparison(b.product, fresh).then((c) => {
+  await loadComparisons(overview.board.map((b) => b.product), (_, c) => {
+    if (!c) return;
     got.push(c);
     progress?.(overview, got.slice(), total);
-  })));
+  });
   return { overview, comparisons: got };
 }
 
@@ -152,75 +154,9 @@ function changesOf(overview: OverviewDTO, comparisons: ComparisonDTO[]): Change[
   return out;
 }
 
-function sparse(map: Map<string, number>): DayCount[] {
-  return [...map].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, count]) => ({ date, count }));
-}
-
-export async function demoAnalytics(fresh = false): Promise<Analytics> {
-  const { overview, comparisons } = await loadAll(fresh);
-  return analyticsFrom(overview, comparisons, changesOf(overview, comparisons));
-}
-
-function analyticsFrom(overview: OverviewDTO, comparisons: ComparisonDTO[], changes: Change[]): Analytics {
-  const gc = new Map<string, { count: number; up: number; down: number }>();
-  for (const c of changes) {
-    const v = gc.get(c.date) ?? { count: 0, up: 0, down: 0 };
-    v.count += 1;
-    if (RANK[c.to] > RANK[c.from]) v.up += 1;
-    else v.down += 1;
-    gc.set(c.date, v);
-  }
-  const seen = new Set<string>();
-  const sources = new Map<string, number>();
-  const lanes = new Map<string, number>();
-  const grades = { full: 0, partial: 0, none: 0, untested: 0 };
-  let rows = 0;
-  let cells = 0;
-  for (const c of comparisons) {
-    for (const s of c.sources) {
-      const d = day(s.date_read);
-      const k = s.url || `${c.product}:${s.id}`;
-      if (!d || seen.has(k)) continue;
-      seen.add(k);
-      sources.set(d, (sources.get(d) ?? 0) + 1);
-    }
-    for (const t of Object.values(c.tested ?? {})) {
-      const d = day(t?.date);
-      if (d) lanes.set(d, (lanes.get(d) ?? 0) + 1);
-    }
-    rows += c.rows.length;
-    for (const r of c.rows) for (const cell of Object.values(r.grades)) {
-      cells += 1;
-      grades[gradeOf(cell.grade)] += 1;
-    }
-  }
-  const rel = overview.release;
-  return {
-    release: { version: rel.version, released: rel.released, methodology_version: rel.methodology_version, previous: null },
-    totals: { apps: overview.board.length, comparisons: comparisons.length, rows, cells, sources: seen.size, gaps: 0, probes: 0, products: rel.counts.products, ...grades },
-    deltas: {},
-    apps: [],
-    categories: [],
-    series: {
-      grade_changes: [...gc].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, v]) => ({ date, ...v })),
-      sources_read: sparse(sources),
-      lanes_tested: sparse(lanes),
-    },
-    sources: { by_kind: [], by_publisher: [], age_days: [] },
-    flows: [],
-    rivals: [],
-    testing: { sessions: 0, results: 0, by_outcome: [], by_app: [], per_day: [] },
-  };
-}
-
-function dataOf(overview: OverviewDTO, comparisons: ComparisonDTO[]): Data {
-  const changes = changesOf(overview, comparisons);
-  return { analytics: analyticsFrom(overview, comparisons, changes), changes };
-}
-
-async function loadData(fresh: boolean, partial: (make: () => Data, done: number, total: number) => void): Promise<Data> {
-  const { overview, comparisons } = await loadAll(fresh, (o, cs, total) => partial(() => dataOf(o, cs), cs.length, total));
-  return dataOf(overview, comparisons);
+async function loadChanges(fresh: boolean, partial: (make: () => Change[], done: number, total: number) => void): Promise<Change[]> {
+  const { overview, comparisons } = await loadAll(fresh, (o, cs, total) => partial(() => changesOf(o, cs), cs.length, total));
+  return changesOf(overview, comparisons);
 }
 
 function readParam<T extends string>(name: string, allowed: readonly T[], fallback: T): T {
@@ -441,7 +377,7 @@ export function mount(root: HTMLElement): () => void {
 
   function inSpan(d: Data): Change[] {
     const { start } = bounds(d);
-    return d.changes.filter((c) => c.date >= start);
+    return (d.changes ?? []).filter((c) => c.date >= start);
   }
 
   function paint(): void {
@@ -456,17 +392,19 @@ export function mount(root: HTMLElement): () => void {
     const downs = sumBy(s.grade_changes, (x) => x.date, (x) => x.down, buckets, gran, start);
     const src = sumBy(s.sources_read, (x) => x.date, (x) => x.count, buckets, gran, start);
     const lanes = sumBy(s.lanes_tested, (x) => x.date, (x) => x.count, buckets, gran, start);
-    const of = (k: Kind) => sumBy(d.changes.filter((c) => c.kind === k), (c) => c.date, () => 1, buckets, gran, start);
+    const rows = d.changes;
+    const of = (k: Kind) => sumBy((rows ?? []).filter((c) => c.kind === k), (c) => c.date, () => 1, buckets, gran, start);
     const upg = of('up');
     const dng = of('down');
     const fresh = of('new');
     const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
     const unit = GRAN_UNIT[gran];
     const version = d.analytics.release.version;
+    const byKind = (v: number[]) => (rows ? { value: sum(v), delta: deltaOf(v), spark: v } : { value: '\u00a0', delta: null, spark: [] as number[] });
     kpis.changes.update({ label: `Grade changes, release ${version}`, value: sum(total), caption: 'Sum of grade changes', delta: deltaOf(total), spark: total });
-    kpis.up.update({ label: 'Upgrades', value: sum(upg), caption: 'Sum of graded cells moved up', delta: deltaOf(upg), spark: upg });
-    kpis.down.update({ label: 'Downgrades', value: sum(dng), caption: 'Sum of cells moved down or ungraded', delta: deltaOf(dng), spark: dng });
-    kpis.fresh.update({ label: 'Cells newly graded', value: sum(fresh), caption: 'Sum of untested cells given a grade', delta: deltaOf(fresh), spark: fresh });
+    kpis.up.update({ label: 'Upgrades', caption: 'Sum of graded cells moved up', ...byKind(upg) });
+    kpis.down.update({ label: 'Downgrades', caption: 'Sum of cells moved down or ungraded', ...byKind(dng) });
+    kpis.fresh.update({ label: 'Cells newly graded', caption: 'Sum of untested cells given a grade', ...byKind(fresh) });
     kpis.sources.update({ label: 'Sources read', value: sum(src), caption: 'Sum of sources by date read', delta: deltaOf(src), spark: src });
     kpis.lanes.update({ label: 'Lanes tested', value: sum(lanes), caption: 'Sum of lanes by test date', delta: deltaOf(lanes), spark: lanes });
     const range = `${bucketLabel(start, 'day')}, ${start.slice(0, 4)} to ${bucketLabel(end, 'day')}, ${end.slice(0, 4)}`;
@@ -486,7 +424,7 @@ export function mount(root: HTMLElement): () => void {
   }
 
   function paintTable(): void {
-    if (!data) return;
+    if (!data?.changes) return;
     const all = inSpan(data);
     const list = all.filter((c) => (kind === 'all' || c.kind === kind) && (!app || c.product === app) && (!query || c.hay.includes(query)));
     const shown = list.slice(0, limit);
@@ -500,7 +438,7 @@ export function mount(root: HTMLElement): () => void {
 
   function fillApps(d: Data): void {
     const apps = new Map<string, string>();
-    for (const c of d.changes) apps.set(c.product, c.app);
+    for (const c of d.changes ?? []) apps.set(c.product, c.app);
     const items = [{ id: '', name: 'All apps' }, ...[...apps].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name))];
     keyed(appSel, items, {
       key: (i) => i.id || '*',
@@ -515,23 +453,32 @@ export function mount(root: HTMLElement): () => void {
     if (loading) return;
     loading = true;
     toggle(page, 'is-refreshing', true);
-    let partial: { make: () => Data; done: number; total: number } | null = null;
+    if (fresh) forgetAnalytics();
+    let analytics: Analytics | null = null;
+    let partial: { make: () => Change[]; done: number; total: number } | null = null;
     const flush = debounce(() => {
-      if (disposed || !loading || !partial) return;
-      data = partial.make();
+      if (disposed || !loading || !partial || !analytics) return;
+      data = { analytics, changes: partial.make() };
       fillApps(data);
       paint();
       setText(count, `Reading ${partial.done} of ${partial.total} apps`);
     }, 300);
-    loadData(fresh, (make, done, total) => {
+    const first = loadAnalytics().then((a) => {
+      if (disposed) return a;
+      analytics = a;
+      data = { analytics: a, changes: data?.changes ?? null };
+      paint();
+      return a;
+    });
+    Promise.all([first, loadChanges(fresh, (make, done, total) => {
       partial = { make, done, total };
       flush();
-    })
-      .then((d) => {
+    })])
+      .then(([a, changes]) => {
         if (disposed) return;
         loading = false;
-        data = d;
-        fillApps(d);
+        data = { analytics: a, changes };
+        fillApps(data);
         paint();
       })
       .catch((err: unknown) => {

@@ -2,30 +2,21 @@ import './dashboard.css';
 import { registerView } from '../../app/registry';
 import { navigate, setQuery } from '../../app/router';
 import type { Analytics, AppStat, DayCount, Grade, GradeCounts } from '../../engine/analytics-types';
-import type { ComparisonDTO, OverviewDTO } from '../../engine/types';
+import { loadAnalytics } from '../../engine/analytics';
+import type { OverviewDTO } from '../../engine/types';
 import { h, setAttr, setText, show } from '../../ui/dom';
 import { card, cardGrid, kpiCard, type KpiOpts } from '../../ui/dashkit';
 import { openPopover } from '../../ui/overlay';
 import { checkGroup } from '../../ui/table';
 import { dashScaffold } from '../dashboards/tabs';
-import { categoryOf } from './board';
 import { noteRelease } from './release';
-import { daysSince, gradeOf, loadComparison, loadOverview, onOverview } from './store';
+import { daysSince, onOverview } from './store';
 import { bars, compact, donut, dumbbell, GRADE_COLOURS, histogram, stackedBars } from './viz/charts';
 
 const ROWS_KEY = 'formbench-board-rows';
 const ROW_H = 20;
-const POOL = 6;
 const GRADES: Grade[] = ['full', 'partial', 'none', 'untested'];
 const GRADE_NAME: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
-const RANK: Record<string, number> = { none: 0, untested: 0, partial: 1, full: 2 };
-
-interface OverviewProduct {
-  id: string;
-  official: { full: number; partial: number; none: number; untested: number; pct: number | null } | null;
-  best_rival: { name: string; pct: number } | null;
-}
-type OverviewFull = OverviewDTO & { products?: OverviewProduct[] };
 
 const zero = (): GradeCounts => ({ full: 0, partial: 0, none: 0, untested: 0 });
 
@@ -38,165 +29,6 @@ function median(values: number[]): number | null {
 
 function tally(map: Map<string, number>, key: string, n = 1): void {
   map.set(key, (map.get(key) ?? 0) + n);
-}
-
-function days(map: Map<string, number>): DayCount[] {
-  return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([date, count]) => ({ date, count }));
-}
-
-function pctOfScore(v: unknown): number | null {
-  if (typeof v === 'number') return v;
-  const p = (v as { pct?: unknown } | null)?.pct;
-  return typeof p === 'number' ? p : null;
-}
-
-export function buildAnalytics(o: OverviewFull, comps: (ComparisonDTO | null)[]): Analytics {
-  const products = new Map((o.products ?? []).map((p) => [p.id, p]));
-  const total = zero();
-  const changes = new Map<string, { count: number; up: number; down: number }>();
-  const read = new Map<string, number>();
-  const tested = new Map<string, number>();
-  const kinds = new Map<string, number>();
-  const publishers = new Map<string, number>();
-  const ages = new Map<string, number>([['0-7 d', 0], ['8-30 d', 0], ['31-90 d', 0], ['91-180 d', 0], ['181 d+', 0]]);
-  const flows = new Map<string, number>();
-  const lanes = new Set<string>();
-  let cells = 0;
-  let sources = 0;
-  let gaps = 0;
-  let probes = 0;
-  const apps: AppStat[] = o.board.map((b, i) => {
-    const c = comps[i];
-    const p = products.get(b.product);
-    const grades = zero();
-    if (p?.official) for (const g of GRADES) grades[g] = p.official[g] ?? 0;
-    let best: AppStat['best_rival'] = p?.best_rival ? { product: p.best_rival.name, name: p.best_rival.name, parity: p.best_rival.pct } : null;
-    let appSources = 0;
-    let appGaps = 0;
-    let appProbes = 0;
-    let oldest: string | null = null;
-    if (c) {
-      for (const lane of c.lanes) lanes.add(lane);
-      let bestLane: string | null = null;
-      for (const lane of c.rivals) {
-        const v = pctOfScore(c.scores[lane]?.parity);
-        if (v !== null && (bestLane === null || (best?.parity ?? -1) < v)) {
-          bestLane = lane;
-          best = { product: lane, name: c.lane_names?.[lane] ?? lane, parity: v };
-        }
-      }
-      const cat = categoryOf(b);
-      const fromCells = zero();
-      for (const r of c.rows) {
-        if (r.gap) appGaps += 1;
-        if (r.probe) appProbes += 1;
-        for (const lane of c.lanes) {
-          total[gradeOf(r.grades[lane])] += 1;
-          cells += 1;
-        }
-        if (r.section === 'parity' && r.scored && !r.retired_in) {
-          const g = gradeOf(r.grades[c.product]);
-          fromCells[g] += 1;
-          tally(flows, `${cat}\u0000form:${g}`);
-          if (bestLane) tally(flows, `form:${g}\u0000rival:${gradeOf(r.grades[bestLane])}`);
-        }
-        for (const ev of r.history ?? []) {
-          if (!ev.date) continue;
-          const d = ev.date.slice(0, 10);
-          const cur = changes.get(d) ?? { count: 0, up: 0, down: 0 };
-          cur.count += 1;
-          const from = RANK[ev.from ?? 'untested'] ?? 0;
-          const to = RANK[ev.to ?? 'untested'] ?? 0;
-          if (to > from) cur.up += 1;
-          else if (to < from) cur.down += 1;
-          changes.set(d, cur);
-        }
-      }
-      if (!p?.official) Object.assign(grades, fromCells);
-      for (const s of c.sources) {
-        appSources += 1;
-        tally(kinds, s.kind || 'other');
-        tally(publishers, s.publisher || 'Unknown');
-        if (s.date_read) {
-          tally(read, s.date_read.slice(0, 10));
-          const age = daysSince(s.date_read) ?? 0;
-          tally(ages, age <= 7 ? '0-7 d' : age <= 30 ? '8-30 d' : age <= 90 ? '31-90 d' : age <= 180 ? '91-180 d' : '181 d+');
-        }
-      }
-      for (const t of Object.values(c.tested ?? {})) {
-        if (!t?.date) continue;
-        tally(tested, t.date.slice(0, 10));
-        if (!oldest || t.date < oldest) oldest = t.date;
-      }
-    }
-    sources += appSources;
-    gaps += appGaps;
-    probes += appProbes;
-    return {
-      product: b.product, name: b.name, category: categoryOf(b), hue: '', status: b.status,
-      parity: b.parity, rank: b.rank, lanes: c?.lanes.length ?? 0, rows: b.rows,
-      reference: b.reference, beyond: b.beyond, grades, untested: b.untested,
-      sources: appSources, gaps: appGaps, probes: appProbes, tested_oldest: oldest, best_rival: best,
-    };
-  });
-  const cats = new Map<string, AppStat[]>();
-  for (const a of apps) cats.set(a.category, [...(cats.get(a.category) ?? []), a]);
-  const rel = o.release as unknown as { version: string; released?: string; methodology_version?: string };
-  return {
-    release: { version: rel.version, released: rel.released ?? '', methodology_version: rel.methodology_version ?? '', previous: null },
-    totals: { apps: apps.length, comparisons: comps.filter(Boolean).length, rows: apps.reduce((n, a) => n + a.rows, 0), cells, sources, gaps, probes, products: lanes.size, ...total },
-    deltas: {},
-    apps,
-    categories: Array.from(cats.entries()).map(([category, list]) => ({
-      category,
-      apps: list.length,
-      median_parity: median(list.map((a) => a.parity).filter((v): v is number => v !== null)),
-      grades: list.reduce((g, a) => ({ full: g.full + a.grades.full, partial: g.partial + a.grades.partial, none: g.none + a.grades.none, untested: g.untested + a.grades.untested }), zero()),
-    })),
-    series: {
-      grade_changes: Array.from(changes.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([date, v]) => ({ date, ...v })),
-      sources_read: days(read),
-      lanes_tested: days(tested),
-    },
-    sources: {
-      by_kind: Array.from(kinds.entries()).sort((a, b) => b[1] - a[1]).map(([kind, count]) => ({ kind, count })),
-      by_publisher: Array.from(publishers.entries()).sort((a, b) => b[1] - a[1]).map(([publisher, count]) => ({ publisher, count })),
-      age_days: Array.from(ages.entries()).map(([bucket, count]) => ({ bucket, count })),
-    },
-    flows: Array.from(flows.entries()).map(([k, value]) => {
-      const [from, to] = k.split('\u0000');
-      return { from, to, value };
-    }),
-    rivals: [],
-    testing: { sessions: 0, results: 0, by_outcome: [], by_app: [], per_day: [] },
-  };
-}
-
-export async function demoAnalytics(onProgress?: (a: Analytics, done: number, total: number) => void): Promise<Analytics> {
-  const o = (await loadOverview()) as OverviewFull;
-  const comps: (ComparisonDTO | null)[] = o.board.map(() => null);
-  let done = 0;
-  let timer = 0;
-  const tick = () => {
-    if (!onProgress || timer) return;
-    timer = window.setTimeout(() => {
-      timer = 0;
-      onProgress(buildAnalytics(o, comps), done, comps.length);
-    }, 700);
-  };
-  onProgress?.(buildAnalytics(o, comps), 0, comps.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < o.board.length) {
-      const i = next++;
-      comps[i] = await loadComparison(o.board[i].product).catch(() => null);
-      done += 1;
-      tick();
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(POOL, o.board.length) }, worker));
-  window.clearTimeout(timer);
-  return buildAnalytics(o, comps);
 }
 
 const dayFmt = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -243,7 +75,6 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   let search = (q.get('q') ?? '').toLowerCase();
   const cats = new Set<string>();
   let data: Analytics | null = null;
-  let progress = '';
   let filterAnchor: HTMLElement | null = null;
 
   const filterBody = h('div', { class: 'fb-pop-stack fb-dash-filter' });
@@ -302,7 +133,7 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   const blank = (label: string, caption: string, spark = false): KpiOpts => ({ label, value: '\u00a0', caption, spark: spark ? [0, 0] : undefined });
   const k = {
     apps: kpiCard(kpis, blank('Form apps in the release', 'Count of Form apps')),
-    cells: kpiCard(kpis, blank('Cells graded, every lane', 'Sum of graded cells')),
+    cells: kpiCard(kpis, blank('Cells, every lane', 'Sum of cells in every row and lane')),
     sources: kpiCard(kpis, blank('Sources read', 'Sum of sources read', true)),
     median: kpiCard(kpis, blank('Median parity', 'Median of Form app parity')),
     untested: kpiCard(kpis, blank('Untested cells', 'Sum of untested Form app cells')),
@@ -351,24 +182,22 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     const lanes = windowed(a.series.lanes_tested, span, (date) => ({ date, count: 0 }));
     const sum = (s: DayCount[]) => s.reduce((n, d) => n + d.count, 0);
     const when = RANGE_LABEL[range] ?? '';
-    setText(meta, `Release ${a.release.version} · ${a.apps.length} Form apps · showing ${apps.length}${progress ? ` · ${progress}` : ''}`);
+    setText(meta, `Release ${a.release.version} · ${a.apps.length} Form apps · showing ${apps.length}`);
 
     const parities = apps.map((x) => x.parity).filter((v): v is number => v !== null);
     const med = median(parities);
     const appGrades = apps.reduce((g, x) => ({ full: g.full + x.grades.full, partial: g.partial + x.grades.partial, none: g.none + x.grades.none, untested: g.untested + x.grades.untested }), zero());
-    const read_ = a.totals.comparisons > 0;
-    const wait = (n: number) => (read_ ? n : '\u00a0');
     k.apps.update({ value: apps.length });
-    k.cells.update({ value: wait(a.totals.cells - a.totals.untested) });
-    k.sources.update({ label: `Sources read, ${when}`, value: wait(sum(read)), delta: read_ ? dayDelta(read) : null, spark: read.length > 1 ? read.map((d) => d.count) : [0, 0] });
+    k.cells.update({ value: a.totals.cells });
+    k.sources.update({ label: `Sources read, ${when}`, value: sum(read), delta: dayDelta(read), spark: read.length > 1 ? read.map((d) => d.count) : [0, 0] });
     k.median.update({ value: med === null ? 'n/a' : `${med.toFixed(1)}%` });
     k.untested.update({ value: apps.reduce((n, x) => n + x.untested, 0) });
-    k.changes.update({ label: `Grade changes, ${when}`, value: wait(sum(changes)), delta: read_ ? dayDelta(changes) : null, spark: changes.length > 1 ? changes.map((d) => d.count) : [0, 0] });
-    k.lanes.update({ label: `Lanes tested, ${when}`, value: wait(sum(lanes)), delta: read_ ? dayDelta(lanes) : null, spark: lanes.length > 1 ? lanes.map((d) => d.count) : [0, 0] });
-    k.gaps.update({ value: wait(apps.reduce((n, x) => n + x.gaps, 0)) });
-    k.probes.update({ value: wait(apps.reduce((n, x) => n + x.probes, 0)) });
+    k.changes.update({ label: `Grade changes, ${when}`, value: sum(changes), delta: dayDelta(changes), spark: changes.length > 1 ? changes.map((d) => d.count) : [0, 0] });
+    k.lanes.update({ label: `Lanes tested, ${when}`, value: sum(lanes), delta: dayDelta(lanes), spark: lanes.length > 1 ? lanes.map((d) => d.count) : [0, 0] });
+    k.gaps.update({ value: apps.reduce((n, x) => n + x.gaps, 0) });
+    k.probes.update({ value: apps.reduce((n, x) => n + x.probes, 0) });
     k.rows.update({ value: apps.reduce((n, x) => n + x.rows, 0) });
-    k.products.update({ value: wait(a.totals.products) });
+    k.products.update({ value: a.apps.length + a.rivals.length });
 
     const appCells = GRADES.reduce((n, g) => n + appGrades[g], 0);
     c.donut.update({ data: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], value: appGrades[g], colour: GRADE_COLOURS[g] })), centreLabel: 'Sum of cells', centreValue: appCells.toLocaleString('en-US'), height: 260, label: 'Grade' });
@@ -405,14 +234,9 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   let pending: Promise<void> | null = null;
   const fetchAll = () => {
     if (pending) return pending;
-    pending = demoAnalytics((a, done, total) => {
-      data = a;
-      progress = done < total ? `reading comparisons, ${done} of ${total}` : '';
-      render();
-    })
+    pending = loadAnalytics()
       .then((a) => {
         data = a;
-        progress = '';
         show(failed, false);
         render();
       })

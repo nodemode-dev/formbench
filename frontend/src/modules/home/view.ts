@@ -7,7 +7,9 @@ import { icon } from '../../ui/icons';
 import { num, plural } from '../../ui/format';
 import { cmd } from '../../engine/client';
 import { ALL, GRADE_LABEL, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
-import { median, merge, mostUntested, summarize, versionOf, type AppTested, type Gap, type LaneFresh, type Probe, type Series, type Summary } from './data';
+import { cumulativeDays, median, merge, mostUntested, summarize, versionOf, type AppTested, type Gap, type LaneFresh, type Probe, type Series, type Summary } from './data';
+import { forgetAnalytics, loadAnalytics } from '../../engine/analytics';
+import type { Analytics } from '../../engine/analytics-types';
 import { kpiCard, type KpiCard, type KpiDelta } from '../../ui/dashkit';
 
 type Overview = OverviewDTO & {
@@ -244,6 +246,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   let pending = new Set<string>();
   let finished = false;
   let snap: Snapshot | null = null;
+  let figures: Analytics | null = null;
 
   function paintStrip(board: BoardItemDTO[] | null): void {
     const items = board ?? Array.from({ length: FAMILY }, (_, i) => ({ product: `skel-${i}` }) as BoardItemDTO);
@@ -282,7 +285,8 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     const r = o.release;
     const parities = o.board.map((b) => b.parity).filter((p): p is number => p !== null);
     const med = median(parities);
-    setText(meta, [`Release ${r.version}`, plural(o.board.length, 'app'), plural(r.counts.rows, 'row'), snap && snap.read >= snap.of ? plural(snap.sourceCount ?? snap.src.total, 'source') : 'Counting sources'].join(' \u00b7 '));
+    const sourceCount = figures ? figures.totals.sources : snap && snap.read >= snap.of ? snap.sourceCount ?? snap.src.total : null;
+    setText(meta, [`Release ${r.version}`, plural(o.board.length, 'app'), plural(r.counts.rows, 'row'), sourceCount === null ? 'Counting sources' : plural(sourceCount, 'source')].join(' \u00b7 '));
     setText(method, `Methodology ${r.methodology_version}`);
     setText(released, `Released ${dayText(r.released, true)}`);
     toggle(medianValue, 'hm-skel', false);
@@ -355,11 +359,24 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     }
   }
 
+  function paintFigures(a: Analytics): void {
+    figures = a;
+    const src = cumulativeDays(a.series.sources_read);
+    const changes = cumulativeDays(a.series.grade_changes);
+    const lanes = cumulativeDays(a.series.lanes_tested);
+    paintKpi(kSources, num(src.total), `Sum of sources, last read ${dayText(src.last) || 'never'}`, seriesDelta(src), src.points.map((p) => p.value));
+    paintKpi(kChanges, num(changes.total), `Sum of grade changes, last on ${dayText(changes.last) || 'no date'}`, seriesDelta(changes), changes.points.map((p) => p.value));
+    paintKpi(kLanes, num(lanes.total), `Sum of tested lanes in ${plural(a.totals.comparisons, 'comparison')}`, seriesDelta(lanes), lanes.points.map((p) => p.value));
+    if (overview) paintOverview(overview);
+  }
+
   function paintSnapshot(s: Snapshot): void {
     const partial = s.read < s.of ? `Read ${s.read} of ${s.of} comparisons` : '';
-    paintKpi(kSources, num(s.src.total), partial || `Sum of sources, last read ${dayText(s.src.last) || 'never'}`, seriesDelta(s.src), s.src.points.map((p) => p.value));
-    paintKpi(kChanges, num(s.changes.total), partial || `Sum of row history, last on ${dayText(s.changes.last) || 'no date'}`, seriesDelta(s.changes), s.changes.points.map((p) => p.value));
-    paintKpi(kLanes, num(s.lanes.total), partial || `Sum of tested lanes in ${plural(s.read, 'comparison')}`, seriesDelta(s.lanes), s.lanes.points.map((p) => p.value));
+    if (!figures) {
+      paintKpi(kSources, num(s.src.total), partial || `Sum of sources, last read ${dayText(s.src.last) || 'never'}`, seriesDelta(s.src), s.src.points.map((p) => p.value));
+      paintKpi(kChanges, num(s.changes.total), partial || `Sum of row history, last on ${dayText(s.changes.last) || 'no date'}`, seriesDelta(s.changes), s.changes.points.map((p) => p.value));
+      paintKpi(kLanes, num(s.lanes.total), partial || `Sum of tested lanes in ${plural(s.read, 'comparison')}`, seriesDelta(s.lanes), s.lanes.points.map((p) => p.value));
+    }
     if (overview) paintOverview(overview);
 
     list<AppTested>(recent, recentEmpty, s.recent, RECENT, {
@@ -472,8 +489,18 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     paintSnapshot(cached);
   }
 
+  let figuresTimer = 0;
+  const refreshFigures = (fresh: boolean): void => {
+    window.clearTimeout(figuresTimer);
+    figuresTimer = window.setTimeout(() => {
+      if (fresh) forgetAnalytics();
+      loadAnalytics().then(paintFigures, () => undefined);
+    }, fresh ? 400 : 0);
+  };
+
   onOverview((o) => paintOverview(o));
   onComparison((product) => {
+    refreshFigures(true);
     if (!overview) return;
     if (product === ALL) {
       loaded.clear();
@@ -489,6 +516,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
 
   let begun = false;
   const load = (): void => {
+    refreshFigures(false);
     Promise.all([loadOverview(), products().catch(() => [] as ProductDTO[])])
       .then(([o, list]) => {
         catalog = new Map(list.map((p) => [p.id, p]));

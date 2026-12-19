@@ -1,7 +1,9 @@
 import './testing.css';
 import { cmd, events } from '../../engine/client';
 import type { Analytics } from '../../engine/analytics-types';
-import type { ComparisonDTO, Observed, Page, ResultDTO, SessionDTO, SessionDetailDTO } from '../../engine/types';
+import { loadAnalytics } from '../../engine/analytics';
+import type { Observed, Page, ResultDTO, SessionDTO, SessionDetailDTO } from '../../engine/types';
+import { loadComparisons } from '../parity/store';
 import { h, setAttr, setText, show } from '../../ui/dom';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { card, cardGrid, emptyState, glyph, kpiCard, legendChips, skeleton, type KpiCard, type MenuItem } from '../../ui/dashkit';
@@ -12,10 +14,6 @@ import { bars, donut, lines, stackedBars, type Chart } from './testing.charts';
 type Via = 'stage' | 'test' | 'agent';
 interface Rec { result: ResultDTO; feature: string; via: Via; day: string }
 interface Loaded { analytics: Analytics; sessions: SessionDTO[]; recs: Rec[]; probes: Map<string, { listed: Set<string>; name: string }> }
-interface OverviewLite {
-  release: { version: string; released: string; methodology_version: string };
-  products: { id: string; name: string; hue: string | null; status: string; has_comparison: boolean }[];
-}
 
 const OUTCOMES: { key: Observed; label: string; color: string }[] = [
   { key: 'works', label: 'Works', color: 'var(--fb-testing-works)' },
@@ -71,29 +69,6 @@ async function pool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>)
   return out;
 }
 
-export async function demoAnalytics(): Promise<Analytics> {
-  const [ov, page] = await Promise.all([
-    cmd<OverviewLite>('overview.get'),
-    cmd<Page<SessionDTO>>('sessions.list', { limit: 1 }).catch(() => ({ items: [], next: null, total: 0 }) as Page<SessionDTO>),
-  ]);
-  const zero = { full: 0, partial: 0, none: 0, untested: 0 };
-  return {
-    release: { version: ov.release.version, released: ov.release.released, methodology_version: ov.release.methodology_version, previous: null },
-    totals: { apps: ov.products.filter((p) => p.has_comparison).length, comparisons: 0, rows: 0, cells: 0, sources: 0, gaps: 0, probes: 0, products: ov.products.length, ...zero },
-    deltas: {},
-    apps: ov.products.map((p) => ({
-      product: p.id, name: p.name, category: '', hue: p.hue ?? '', status: p.status, parity: null, rank: null, lanes: 0, rows: 0,
-      reference: null, beyond: 0, grades: { ...zero }, untested: 0, sources: 0, gaps: 0, probes: 0, tested_oldest: null, best_rival: null,
-    })),
-    categories: [],
-    series: { grade_changes: [], sources_read: [], lanes_tested: [] },
-    sources: { by_kind: [], by_publisher: [], age_days: [] },
-    flows: [],
-    rivals: [],
-    testing: { sessions: page.total ?? 0, results: 0, by_outcome: [], by_app: [], per_day: [] },
-  };
-}
-
 async function loadSessions(): Promise<SessionDTO[]> {
   const all: SessionDTO[] = [];
   let cursor: number | null = null;
@@ -107,7 +82,7 @@ async function loadSessions(): Promise<SessionDTO[]> {
 }
 
 async function load(probeCache: Map<string, Set<string>>): Promise<Loaded> {
-  const [analytics, sessions] = await Promise.all([demoAnalytics(), loadSessions()]);
+  const [analytics, sessions] = await Promise.all([loadAnalytics(), loadSessions()]);
   const details = await pool(sessions, 6, (s) => cmd<SessionDetailDTO>('sessions.get', { session: s.id }).catch(() => null));
   const recs: Rec[] = [];
   details.forEach((d, i) => {
@@ -119,13 +94,11 @@ async function load(probeCache: Map<string, Set<string>>): Promise<Loaded> {
   });
   recs.sort((a, b) => b.result.updated_at.localeCompare(a.result.updated_at) || b.result.id - a.result.id);
   const tested = [...new Set(recs.map((r) => r.result.product))];
-  await pool(tested.filter((p) => !probeCache.has(p)), 4, async (p) => {
-    const comp = await cmd<ComparisonDTO>('comparisons.get', { product: p }).catch(() => null);
+  await loadComparisons(tested.filter((p) => !probeCache.has(p)), (p, comp) => {
     probeCache.set(p, new Set((comp?.rows ?? []).filter((r) => r.probe && !r.retired_in).map((r) => r.id)));
   });
   const names = new Map(analytics.apps.map((a) => [a.product, a.name]));
   const probes = new Map(tested.map((p) => [p, { listed: probeCache.get(p) ?? new Set<string>(), name: names.get(p) ?? p }]));
-  analytics.testing.results = recs.length;
   return { analytics, sessions, recs, probes };
 }
 

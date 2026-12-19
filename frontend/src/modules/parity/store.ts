@@ -113,6 +113,43 @@ export function loadComparison(product: string, fresh = false): Promise<Comparis
   return p;
 }
 
+export const BULK_PARALLEL = 4;
+let bulkRunning = 0;
+const bulkQueue: (() => void)[] = [];
+
+function bulkSlot(): Promise<() => void> {
+  const release = () => {
+    bulkRunning -= 1;
+    bulkQueue.shift()?.();
+  };
+  if (bulkRunning < BULK_PARALLEL) {
+    bulkRunning += 1;
+    return Promise.resolve(release);
+  }
+  return new Promise((resolve) => bulkQueue.push(() => {
+    bulkRunning += 1;
+    resolve(release);
+  }));
+}
+
+export function loadComparisons(products: string[], each?: (product: string, c: ComparisonDTO | null) => void): Promise<(ComparisonDTO | null)[]> {
+  return Promise.all(products.map(async (product) => {
+    const known = comparisons.get(product);
+    let c: ComparisonDTO | null;
+    if (known) c = await known.catch(() => null);
+    else {
+      const release = await bulkSlot();
+      try {
+        c = await loadComparison(product).catch(() => null);
+      } finally {
+        release();
+      }
+    }
+    each?.(product, c);
+    return c;
+  }));
+}
+
 export function releaseStatus(): Promise<ReleaseStatusDTO> {
   return cmd<ReleaseStatusDTO>('parity.release.status');
 }

@@ -4,7 +4,7 @@ import { cmd, EngineError, events } from './client';
 import type { BoardItemDTO, ComparisonDTO, OverviewDTO, ParityCellDTO, ParityLaneScoreDTO, ParityRowDTO, ParityTallyDTO, ProductDTO } from './types';
 
 const GRADES: Grade[] = ['full', 'partial', 'none', 'untested'];
-const RANK: Record<string, number> = { none: 0, partial: 1, full: 2 };
+const LEVEL: Record<Grade, number> = { untested: -1, none: 0, partial: 1, full: 2 };
 const AGE_BUCKETS: [number, string][] = [[7, '0-7'], [30, '8-30'], [90, '31-90'], [365, '91-365']];
 const TOP_PUBLISHERS = 30;
 const OTHER = 'Other';
@@ -220,7 +220,7 @@ async function computeAnalytics(): Promise<Analytics> {
         const d = changes.get(when) ?? { count: 0, up: 0, down: 0 };
         d.count++;
         const from = gradeOf({ grade: h.from }), to = gradeOf({ grade: h.to });
-        if (from in RANK && to in RANK && RANK[from] !== RANK[to]) d[RANK[to] > RANK[from] ? 'up' : 'down']++;
+        if (LEVEL[from] !== LEVEL[to]) d[LEVEL[to] > LEVEL[from] ? 'up' : 'down']++;
         changes.set(when, d);
       }
       const grades = r.grades ?? {};

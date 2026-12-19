@@ -62,11 +62,15 @@ export function median(values: number[]): number | null {
 }
 
 export function cumulative(dates: string[]): Series {
+  return cumulativeDays(dates.map((date) => ({ date, count: 1 })));
+}
+
+export function cumulativeDays(counts: { date: string; count: number }[]): Series {
   const perDay = new Map<string, number>();
-  for (const raw of dates) {
+  for (const { date: raw, count } of counts) {
     const d = raw ? raw.slice(0, 10) : '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
-    perDay.set(d, (perDay.get(d) ?? 0) + 1);
+    perDay.set(d, (perDay.get(d) ?? 0) + count);
   }
   const days = Array.from(perDay.keys()).sort();
   const points: Point[] = [];

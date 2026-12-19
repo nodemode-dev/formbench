@@ -1,4 +1,5 @@
-import type { Analytics, AppStat, Flow, Grade, GradeCounts } from '../../engine/analytics-types';
+import type { Analytics, Flow, Grade } from '../../engine/analytics-types';
+import { loadAnalytics } from '../../engine/analytics';
 import type { ComparisonDTO } from '../../engine/types';
 import { setQuery } from '../../app/router';
 import { h, keyed, setText } from '../../ui/dom';
@@ -6,7 +7,7 @@ import { icon } from '../../ui/icons';
 import { sankey, seriesColour, type SankeyChart } from '../../ui/charts/sankey';
 import { card, cardGrid, kpiCard, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
-import { GRADE_ORDER, gradeOf, laneName, loadComparison, loadOverview, pctOf, pctText } from '../parity/store';
+import { GRADE_ORDER, gradeOf, laneName, loadComparison, pctOf, pctText } from '../parity/store';
 import './flows.css';
 
 const GRADE_WORD: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
@@ -69,90 +70,12 @@ export function comparisonFlows(c: ComparisonDTO): Flow[] {
     else map.set(k, { from, to, value: 1 });
   };
   for (const row of c.rows) {
-    if (row.section !== 'parity' || row.retired_in) continue;
+    if (row.section !== 'parity' || row.retired_in || row.scored === false) continue;
     const g = gradeOf(row.grades[c.product]);
     add(catName.get(row.category) ?? row.category, `form:${g}`);
     if (rival) add(`form:${g}`, `rival:${gradeOf(row.grades[rival])}`);
   }
   return [...map.values()];
-}
-
-function mergeFlows(lists: Flow[][]): Flow[] {
-  const map = new Map<string, Flow>();
-  for (const list of lists) {
-    for (const f of list) {
-      const k = `${f.from}\u0000${f.to}`;
-      const known = map.get(k);
-      if (known) known.value += f.value;
-      else map.set(k, { ...f });
-    }
-  }
-  return [...map.values()].sort((a, b) => b.value - a.value);
-}
-
-function zero(): GradeCounts {
-  return { full: 0, partial: 0, none: 0, untested: 0 };
-}
-
-export async function demoAnalytics(): Promise<Analytics> {
-  const o = await loadOverview();
-  const comps: (ComparisonDTO | null)[] = new Array(o.board.length).fill(null);
-  let next = 0;
-  const worker = async () => {
-    while (next < o.board.length) {
-      const i = next++;
-      comps[i] = await loadComparison(o.board[i].product).catch(() => null);
-    }
-  };
-  await Promise.all(Array.from({ length: 4 }, worker));
-  const totals = { apps: o.board.length, comparisons: 0, rows: 0, cells: 0, sources: 0, gaps: 0, probes: 0, products: o.release.counts?.products ?? 0, ...zero() };
-  const apps: AppStat[] = [];
-  o.board.forEach((b, i) => {
-    const c = comps[i];
-    const grades = zero();
-    let sources = 0;
-    let gaps = 0;
-    let probes = 0;
-    let rival: AppStat['best_rival'] = null;
-    if (c) {
-      totals.comparisons += 1;
-      sources = c.sources.length;
-      for (const row of c.rows) {
-        if (row.section !== 'parity' || row.retired_in) continue;
-        totals.rows += 1;
-        if (row.gap) gaps += 1;
-        if (row.probe) probes += 1;
-        for (const lane of c.lanes) {
-          totals.cells += 1;
-          totals[gradeOf(row.grades[lane])] += 1;
-        }
-        grades[gradeOf(row.grades[c.product])] += 1;
-      }
-      totals.sources += sources;
-      totals.gaps += gaps;
-      totals.probes += probes;
-      const r = bestRival(c);
-      if (r) rival = { product: r, name: laneName(c, r), parity: pctOf(c.scores?.[r]?.parity) };
-    }
-    apps.push({
-      product: b.product, name: b.name, category: b.wave, hue: '', status: b.status,
-      parity: b.parity, rank: b.rank, lanes: c?.lanes.length ?? 0, rows: b.rows,
-      reference: b.reference, beyond: b.beyond, grades, untested: b.untested,
-      sources, gaps, probes, tested_oldest: null, best_rival: rival,
-    });
-  });
-  return {
-    release: { version: o.release.version, released: o.release.released, methodology_version: o.release.methodology_version, previous: null },
-    totals,
-    deltas: {},
-    apps,
-    categories: [],
-    series: { grade_changes: [], sources_read: [], lanes_tested: [] },
-    sources: { by_kind: [], by_publisher: [], age_days: [] },
-    flows: mergeFlows(comps.map((c) => (c ? comparisonFlows(c) : []))),
-    rivals: [],
-    testing: { sessions: 0, results: 0, by_outcome: [], by_app: [], per_day: [] },
-  };
 }
 
 interface Column<T> {
@@ -368,7 +291,7 @@ export function mount(root: HTMLElement): () => void {
     });
   }
 
-  void demoAnalytics().then((a) => {
+  void loadAnalytics().then((a) => {
     if (!alive) return;
     const flows = a.flows;
     for (const s of ['category', 'form', 'rival'] as Stage[]) stageTotal.set(s, 0);
