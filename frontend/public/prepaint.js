@@ -46,6 +46,9 @@
       }
     }
     if (localStorage.getItem("formbench-nav") === "folded") d.setAttribute("data-nav", "folded");
+    var scale = localStorage.getItem("formbench-ui-scale");
+    if (scale === "90" || scale === "110" || scale === "125") d.setAttribute("data-ui-scale", scale);
+    if (localStorage.getItem("formbench-motion") === "reduce") d.setAttribute("data-motion", "reduce");
   } catch (e) {
     paint();
     d.setAttribute("data-role", "visitor");

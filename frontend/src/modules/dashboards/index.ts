@@ -17,7 +17,7 @@ for (const page of PAGES) {
   registerView({
     id: `dashboard-${page.id}`,
     path: `/dashboard/${page.id}`,
-    nav: 'board',
+    nav: 'dashboard',
     title: () => `${page.title} · Dashboards`,
     mount: (root) => {
       page.mount(root);

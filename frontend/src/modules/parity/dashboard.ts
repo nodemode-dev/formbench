@@ -264,7 +264,7 @@ export function registerDashboard(): void {
   registerView({
     id: 'dashboard',
     path: '/dashboard',
-    nav: 'board',
+    nav: 'dashboard',
     title: () => 'Benchmark overview',
     mount: (root) => {
       dash = mountDashboard(root);
