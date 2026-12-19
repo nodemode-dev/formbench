@@ -2,11 +2,12 @@ import { registerView } from '../../app/registry';
 import { h } from '../../ui/dom';
 
 const COPY: { title: string; body: string }[] = [
-  { title: 'Rows and grades', body: 'Each comparison lists the capabilities of the software a Form app replaces. Every row is graded Full, Partial or None for the Form app and for each rival that was measured alongside it.' },
-  { title: 'The official score', body: 'Full counts 1, Partial counts one half, None counts 0, taken over scored rows. The percentage is points divided by scored rows. Rows marked as beyond the baseline are shown but not scored.' },
-  { title: 'Strongest rival', body: 'On the overview a diamond marks the best score any rival reached in the same comparison, so a bar that stops short of its diamond means a rival leads.' },
-  { title: 'Community verification', body: 'Testers record what they observe on the current release. Verified results are shown beside the official grades and never change them.' },
-  { title: 'Changing a grade', body: 'Testers propose a grade with evidence. A maintainer accepts or rejects the proposal, and every change keeps its reason in the row history.' },
+  { title: 'Where the data comes from', body: 'Every grade comes from a formai-parity release published at formai.wiki. FormBench ships with one, keeps the newest it has downloaded, and Refresh checks for a newer one and verifies its checksum before loading it.' },
+  { title: 'Sections', body: 'Parity rows are the baseline\'s own capabilities: the paid product the Form app is used instead of. Reference rows are what another paid product it replaces has and the baseline lacks. Beyond rows are what the Form app or a rival has that no paid product in the comparison offers. Rivals-only comparisons have no fair baseline, so their rows are the lane\'s common capabilities.' },
+  { title: 'Grades and the score', body: 'Each lane is graded Full, Partial, None or Untested on every row, with its evidence and sources. Full counts 1, Partial one half, None 0, over scored parity rows; untested cells are left out and counted on their own. Reference lanes are shown and never counted.' },
+  { title: 'Rank', body: 'The Form app and its three to five open rivals are ranked by parity score. A rank reads as a place among the counted lanes, for example 2 of 5.' },
+  { title: 'Freshness', body: 'Every lane records the version and the date it was tested. A lane tested more than 30 days ago, or with no date, is stale and is marked so.' },
+  { title: 'Changing a grade', body: 'Grades change only through a proposal with evidence. The owner builds one in Maintain mode; FormBench writes it into the formai-parity checkout on its own branch, and it is reviewed and merged there.' },
 ];
 
 export function registerAbout(): void {

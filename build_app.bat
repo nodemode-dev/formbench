@@ -9,11 +9,11 @@ if not exist backend\venv\Scripts\python.exe call formbench_oc_install.bat || ex
 echo [formbench] the window, with no base path, into frontend\dist-desktop
 pushd frontend
 if not exist node_modules call npm ci || exit /b 1
-set FR_WINDOW_BASE=/
-set FR_WINDOW_OUT=dist-desktop
+set FB_WINDOW_BASE=/
+set FB_WINDOW_OUT=dist-desktop
 call npm run build || exit /b 1
-set FR_WINDOW_BASE=
-set FR_WINDOW_OUT=
+set FB_WINDOW_BASE=
+set FB_WINDOW_OUT=
 popd
 
 echo [formbench] the engine, frozen with PyInstaller
@@ -23,7 +23,7 @@ if not exist src-tauri\binaries mkdir src-tauri\binaries
 if not exist build\pyinstaller mkdir build\pyinstaller
 pushd backend
 set PYTHONPATH=.
-venv\Scripts\pyinstaller --noconfirm --clean --onefile --log-level WARN --name formbench-engine --paths . --collect-submodules app --collect-submodules uvicorn --collect-data webauthn --add-data "%CD%\..\THIRD-PARTY-NOTICES.txt;." --distpath ..\build\pyinstaller\dist --workpath ..\build\pyinstaller\work --specpath ..\build\pyinstaller desktop_engine.py || exit /b 1
+venv\Scripts\pyinstaller --noconfirm --clean --onefile --log-level WARN --name formbench-engine --paths . --collect-submodules app --collect-submodules uvicorn --collect-data webauthn --add-data "%CD%\..\THIRD-PARTY-NOTICES.txt;." --add-data "%CD%\app\stage\family_engines.json;app\stage" --distpath ..\build\pyinstaller\dist --workpath ..\build\pyinstaller\work --specpath ..\build\pyinstaller desktop_engine.py || exit /b 1
 popd
 copy /y build\pyinstaller\dist\formbench-engine.exe src-tauri\binaries\formbench-engine-%TRIPLE%.exe >nul || exit /b 1
 

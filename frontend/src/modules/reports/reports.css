@@ -9,7 +9,7 @@
 .rp-filter-row .select { max-inline-size: 18rem; }
 .rp-list { display: grid; gap: var(--sp-2); }
 .rp-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); }
-.rp-row[data-kind="bug"] .rp-kind { color: var(--fr-none, var(--accent)); }
+.rp-row[data-kind="bug"] .rp-kind { color: var(--fb-none, var(--accent)); }
 .rp-row[data-kind="feature"] .rp-kind, .rp-row[data-kind="idea"] .rp-kind { color: var(--accent); }
 .rp-kind { display: inline-grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; background: var(--pane); border: 1px solid var(--edge); color: var(--ink-soft); }
 .rp-kind-lg { inline-size: 3.25rem; block-size: 3.25rem; flex: none; color: var(--accent); }

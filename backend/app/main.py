@@ -3,6 +3,7 @@ import inspect
 import logging
 import mimetypes
 from contextlib import AsyncExitStack, asynccontextmanager
+from urllib.parse import quote
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
@@ -70,6 +71,19 @@ class StripBase:
 
     async def __call__(self, scope, receive, send):
         base = config.BASE_PATH
+        old = config.OLD_BASE_PATH
+        path = scope.get("path", "") if scope["type"] == "http" else ""
+        if base and base != old and path.startswith(old + "/api/hooks/"):
+            rest = path[len(old):]
+            await self.inner(dict(scope, path=rest, raw_path=rest.encode("utf-8")), receive, send)
+            return
+        if base and base != old and (path == old or path.startswith(old + "/")):
+            raw = scope.get("raw_path") or quote(path).encode("ascii")
+            tail = quote(raw.decode("latin-1")[len(old):], safe="/%:@!$&'()*+,;=-._~")
+            query = quote(scope.get("query_string", b"").decode("latin-1"), safe="/%:@!$&'()*+,;=-._~?")
+            target = base + tail + (f"?{query}" if query else "")
+            await Response(status_code=308, headers={"location": target})(scope, receive, send)
+            return
         if base and scope["type"] in ("http", "websocket"):
             path = scope.get("path", "")
             if path == base or path.startswith(base + "/"):

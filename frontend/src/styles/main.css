@@ -1,5 +1,6 @@
 @import "../../../design/tokens.css";
-@import "./fr-tokens.css";
+@import "./fb-tokens.css";
+@import "./fb-themes.css";
 @import "./base.css";
-@import "./fr-shell.css";
-@import "./fr-ui.css";
+@import "./fb-shell.css";
+@import "./fb-ui.css";

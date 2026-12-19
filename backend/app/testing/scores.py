@@ -6,8 +6,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import now
-from app.models.parity import GRADES, POINTS, Comparison, Product, Row, RowRevision
+from app.models.parity import POINTS, Comparison, Product, Row, RowRevision
 from app.models.report import Report
+from app.parity import importer, release
 from app.models.social import Vote
 from app.models.testing import OBSERVED_POINTS, Result, RowVerification
 
@@ -53,18 +54,15 @@ def categories(comparison: Comparison | None) -> list[dict[str, str]]:
     return out
 
 
-def lane_score(rows: list[Row], key: str) -> dict[str, Any]:
-    counts = {grade: 0 for grade in GRADES}
-    pts = 0.0
-    scored = [row for row in rows if row.scored]
-    for row in scored:
-        grade = grade_of(row, key)
-        if grade in counts:
-            counts[grade] += 1
-        pts += POINTS.get(grade, 0.0)
-    n = len(scored)
-    return {"pts": pts, "n": n, "full": counts["full"], "partial": counts["partial"], "none": counts["none"],
-            "pct": round(pts / n * 100, 1) if n else 0.0}
+def counted(row: Row) -> bool:
+    return bool(row.scored) and (row.section or "parity") == "parity" and not row.retired_in
+
+
+def lane_score(rows: list[Row], key: str, released: bool = True) -> dict[str, Any]:
+    if released:
+        docs = [{"section": row.section or "parity", "retired_in": row.retired_in, "scored": row.scored, "grades": row.grades or {}} for row in rows]
+        return release.lane_score(docs, key)
+    return importer.lane_score([{"scored": row.scored, "grades": row.grades or {}} for row in rows], key)
 
 
 def best_rival(comparison: Comparison, rows: list[Row]) -> dict[str, Any] | None:
@@ -72,7 +70,7 @@ def best_rival(comparison: Comparison, rows: list[Row]) -> dict[str, Any] | None
     for lane in comparison.lanes or []:
         if not isinstance(lane, dict) or lane.get("kind") != "rival" or not lane.get("key"):
             continue
-        score = lane_score(rows, str(lane["key"]))
+        score = lane_score(rows, str(lane["key"]), bool(comparison.release))
         if not score["n"]:
             continue
         found = {"name": str(lane.get("name") or lane["key"]), "pct": score["pct"], "pts": score["pts"], "n": score["n"]}
@@ -89,7 +87,7 @@ def product_dto(product: Product, comparison: Comparison | None, rows: list[Row]
         "id": product.id, "name": product.name, "kind": product.kind, "summary": product.summary, "alt_of": product.alt_of,
         "group": product.ranker_group, "status": product.status, "repository": product.repository, "hue": product.hue,
         "sort": product.sort, "release": release, "commits": product.commits, "has_comparison": comparison is not None,
-        "official": lane_score(rows, form_key(comparison)) if comparison is not None else None,
+        "official": lane_score(rows, form_key(comparison), bool(comparison.release)) if comparison is not None else None,
         "baseline": (comparison.baseline_name or None) if comparison is not None else None,
         "best_rival": best_rival(comparison, rows) if comparison is not None else None,
         "needs_reverify": bool(comparison.needs_reverify) if comparison is not None else False,
@@ -104,7 +102,7 @@ def verifications_for(db: Session, product_id: str, release: str | None) -> dict
 
 
 def community(rows: list[Row], verified: dict[str, RowVerification]) -> dict[str, Any]:
-    scored = [row for row in rows if row.scored]
+    scored = [row for row in rows if counted(row)]
     pts = 0.0
     count = 0
     for row in scored:

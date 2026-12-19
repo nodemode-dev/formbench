@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, now
 
-GRADES = ("full", "partial", "none")
+GRADES = ("full", "partial", "none", "untested")
 POINTS = {"full": 1.0, "partial": 0.5, "none": 0.0}
 
 
@@ -57,6 +57,8 @@ class Comparison(Base):
     score_check: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     needs_reverify: Mapped[bool] = mapped_column(Boolean, default=False)
     reverify_release: Mapped[str | None] = mapped_column(String(40))
+    release: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    release_version: Mapped[str | None] = mapped_column(String(40))
     updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"))
 
@@ -79,6 +81,12 @@ class Row(Base):
     added_in: Mapped[str | None] = mapped_column(String(40))
     grades: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     extra: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    section: Mapped[str] = mapped_column(String(20), default="parity")
+    category: Mapped[str] = mapped_column(String(80), default="")
+    gap: Mapped[Any] = mapped_column(JSON, nullable=True)
+    probe: Mapped[Any] = mapped_column(JSON, nullable=True)
+    history: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    retired_in: Mapped[str | None] = mapped_column(String(40))
     updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"))
 
@@ -150,3 +158,20 @@ class RowConflict(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
     resolved_by: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"))
     resolved_at: Mapped[datetime | None]
+
+
+class ParityRelease(Base):
+    __tablename__ = "parity_release"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[str] = mapped_column(String(40), default="")
+    released: Mapped[str] = mapped_column(String(40), default="")
+    methodology_version: Mapped[str] = mapped_column(String(40), default="")
+    source: Mapped[str] = mapped_column(String(20), default="bundled")
+    sha256: Mapped[str] = mapped_column(String(64), default="")
+    path: Mapped[str] = mapped_column(Text, default="")
+    counts: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    products: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    loaded_at: Mapped[datetime] = mapped_column(default=now)
+    newest_version: Mapped[str | None] = mapped_column(String(40))
+    newest_checked_at: Mapped[datetime | None]

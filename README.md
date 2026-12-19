@@ -11,11 +11,11 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.10.2" src="https://img.shields.io/badge/version-0.10.2-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
+  <img alt="version 0.12.0" src="https://img.shields.io/badge/version-0.12.0-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="https://formranker.formai.studio/"><b>Download FormBench on formai.studio</b></a> · <a href="#run-it-from-source">Run it from source</a>
+  <a href="https://formai.tools/formbench/"><b>Download FormBench on formai.tools</b></a> · <a href="#run-it-from-source">Run it from source</a>
 </p>
 
 <p align="center">
@@ -54,9 +54,9 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>26 products, 23 comparisons</h4>Form apps · the apps they replace, such as Illustrator and Lightroom Classic</td>
+    <td width="33%" valign="top"><h4>243 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
     <td width="33%" valign="top"><h4>Community</h4>Test sessions · reports · grade proposals · votes · comments · polls · follows · notifications · leaderboards</td>
-    <td width="33%" valign="top"><h4>Formats</h4>Opens: Parity Tracker HTML (v3.1, v5.x) · Saves: Parity Tracker HTML · Native: <code>data/parity/*.json</code></td>
+    <td width="33%" valign="top"><h4>Formats</h4>Opens: formai-parity release JSON, Parity Tracker HTML (v3.1, v5.x, retired) · Saves: formai-parity proposals, Parity Tracker HTML</td>
   </tr>
 </table>
 
@@ -79,16 +79,16 @@
 - **Engine:** Python FastAPI with SQLAlchemy and Alembic; modules register commands, hooks and routes.
 - **Window:** vanilla TypeScript and Vite, with views for parity, testing, reports, social, accounts and system.
 - **Desktop:** a Tauri 2 shell starts the engine, frozen with PyInstaller, on a free loopback port. Nothing listens beyond 127.0.0.1.
-- **Parity data:** 2,008 capability rows imported from Parity Tracker v5.16, with 0 import mismatches reported by `parity.verify_import`.
+- **Parity data:** the formai-parity release 2026.12.19 (3,543 capability rows over 47 comparisons) ships in `data/release/`; newer releases come from formai.wiki, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
 - **Tested:** 47 backend tests and a browser check of the window, run in CI.
 
 ## Download
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormBench for macOS](https://formai.studio/get/formranker/macos) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
-| Windows | [Download FormBench for Windows](https://formai.studio/get/formranker/windows) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
-| Linux | [Download FormBench for Linux](https://formai.studio/get/formranker/linux) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+| macOS | [Download FormBench for macOS](https://formai.tools/get/formbench/macos) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+| Windows | [Download FormBench for Windows](https://formai.tools/get/formbench/windows) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+| Linux | [Download FormBench for Linux](https://formai.tools/get/formbench/linux) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
 
 All FormBench builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
 
@@ -102,7 +102,7 @@ Prefer it in your browser, or want to contribute? Run the web UI straight from t
 git clone git@github.com:nodemode-dev/formbench.git
 cd formbench
 ./formbench_oc_install   # the engine's venv and the window's packages
-./formbench              # open the claim link the engine prints (http://127.0.0.1:5280/ranker/#claim=...)
+./formbench              # open the claim link the engine prints (http://127.0.0.1:5280/bench/#claim=...)
 ```
 
 `./formbench desktop` opens the desktop window instead (run `./formbench install-desktop` first; Rust is required). Desktop data lives in the `ai.nodemode.formbench` app folder.
@@ -114,17 +114,22 @@ formbench.bat
 
 | Service | URL | Notes |
 |---|---|---|
-| Window | http://127.0.0.1:5280/ranker/ | Vite dev server, proxies the engine |
-| Engine | http://127.0.0.1:8280 | FastAPI; `./formbench serve` also serves the built window |
+| Window | http://127.0.0.1:5280/bench/ | Vite dev server, proxies the engine |
+| Engine | http://127.0.0.1:8280 | FastAPI; `./formbench serve` also serves the built window under `/bench` (the old `/ranker` path redirects there) |
 
-Other commands: `./formbench build`, `./formbench import` (a parity tracker into `data/parity/*.json`), `./formbench tracker` (write the tracker HTML back out), `./formbench migrate` (add missing tables and columns to an older database; the engine also does this on every start), `./formbench doctor`.
+Other commands: `./formbench build`, `./formbench cli parity.release.refresh` (load the newest parity release from formai.wiki), `./formbench migrate` (add missing tables and columns to an older database; the engine also does this on every start), `./formbench doctor`. `./formbench import` and `./formbench tracker` still read and write the retired Parity Tracker HTML.
 
 | Variable | Purpose |
 |---|---|
-| `FR_PORT`, `FR_HOST` | where the engine listens |
-| `FR_DATA_DIR` | where the database and uploads live |
-| `FR_LOCAL` | keep one local owner signed in (on everywhere but `FR_ENV=production`) |
-| `FR_OWNER_HANDLE` | the local owner's handle, default `owner` |
+| `FB_PORT`, `FB_HOST` | where the engine listens |
+| `FB_DATA_DIR` | where the database, uploads and downloaded parity releases live |
+| `FB_LOCAL` | keep one local owner signed in (on everywhere but `FB_ENV=production`) |
+| `FB_OWNER_HANDLE` | the local owner's handle, default `owner` |
+| `FB_PARITY_URL` | where to look for new parity releases, default `https://formai.wiki/data/latest.json` |
+
+The old `FR_` names are still read for one release when the `FB_` name is not set.
+
+Moving a web deployment from `/ranker` to `/bench`: update the GitHub OAuth app's callback URL to `<public url>/bench/api/auth/github/callback` and the GitHub webhook URL to `<public url>/bench/api/hooks/github`. GitHub does not follow redirects for webhooks, so `/ranker/api/hooks/...` is answered in place for one release instead of redirected; every other `/ranker` path answers 308 to the same path under `/bench`.
 
 > [!IMPORTANT]
 > **Status:** pre-1.0. No release is published yet, and the GitHub issue link needs a GitHub App to be configured.
@@ -139,7 +144,7 @@ Other commands: `./formbench build`, `./formbench import` (a parity tracker into
 | `backend/app/engine/` | the command registry, discovery, hooks and settings |
 | `backend/app/{parity,testing,reports,social,tickets,auth}/` | the domains the commands work on |
 | `frontend/src/modules/` | the window's views |
-| `data/` | the registry of apps and the parity grades; `data/legacy/` holds the trackers they came from |
+| `data/` | `data/release/` holds the bundled formai-parity release; `registry.json`, `parity/` and `legacy/` hold the retired tracker data |
 | `design/` | the family's tokens and icon set |
 
 Docs: [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md)
@@ -160,5 +165,7 @@ Code owners are set in [`.github/CODEOWNERS`](.github/CODEOWNERS).
 ## License
 
 FormBench is licensed under the Apache License 2.0 ([`LICENSE`](LICENSE), SPDX `Apache-2.0`). Copyright 2026 NodeAgentc, Inc. Third-party notices: [`NOTICE.md`](NOTICE.md) (what each component is and why) and [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) (their full licence texts).
+
+One exception: the test stage's code adapted from FormDirector, in [`backend/app/stage/`](backend/app/stage/) and [`frontend/src/modules/stage/`](frontend/src/modules/stage/), stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0 (source-available, not open source), and the built app contains it. [`NOTICE.md`](NOTICE.md) lists those files, and the licence text is in each of those folders and in `THIRD-PARTY-NOTICES.txt`.
 
 <sub>Adobe Illustrator, Lightroom Classic, darktable and the other products named in the comparisons are trademarks of their respective owners. FormBench is an independent project and is not affiliated with or endorsed by them.</sub>

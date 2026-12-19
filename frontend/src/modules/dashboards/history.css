@@ -1,0 +1,250 @@
+.hist {
+  --fb-history-row-h: 44px;
+  --fb-history-pad: var(--fb-dash-pad, var(--sp-5));
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.hist.is-refreshing .dk-grid {
+  opacity: 0.6;
+}
+
+.hist-views {
+  display: inline-flex;
+  gap: var(--sp-1);
+  border-block-end: 1px solid var(--edge);
+}
+
+.hist-views button {
+  block-size: var(--control-h-compact);
+  padding-inline: var(--sp-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: var(--fs-s);
+  font-weight: var(--weight-strong);
+}
+
+.hist-views button:hover {
+  color: var(--ink);
+}
+
+.hist-views button[aria-selected="true"] {
+  border-block-end-color: var(--fb-series-1, var(--accent));
+  color: var(--ink);
+}
+
+.hist-views button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.hist-select {
+  block-size: var(--control-h-compact);
+  padding-inline: var(--sp-2);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-s);
+  background: var(--control);
+  color: var(--ink);
+  font-size: var(--fs-s);
+}
+
+.hist-stamp {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-chart-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.hist-chart-note {
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+}
+
+.hist-chart {
+  min-inline-size: 0;
+}
+
+.hist-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.hist-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.hist-count {
+  margin-inline-start: auto;
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-scroll {
+  overflow-x: auto;
+  margin-inline: calc(var(--fb-history-pad) * -1);
+  min-block-size: calc(var(--fb-history-row-h) * 6);
+}
+
+.hist-table {
+  inline-size: 100%;
+  min-inline-size: 1000px;
+  border-collapse: collapse;
+  font-size: var(--fs-s);
+}
+
+.hist-table th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-raised);
+  padding: var(--sp-2) var(--sp-3);
+  border-block-end: 1px solid var(--edge);
+  background: var(--pane);
+  color: var(--ink-faint);
+  font-size: var(--fs-xs);
+  font-weight: var(--weight-strong);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.hist-table th:first-child,
+.hist-table td:first-child {
+  padding-inline-start: var(--fb-history-pad);
+}
+
+.hist-table th:last-child,
+.hist-table td:last-child {
+  padding-inline-end: var(--fb-history-pad);
+}
+
+.hist-row {
+  position: relative;
+  block-size: var(--fb-history-row-h);
+  border-block-end: 1px solid var(--edge);
+}
+
+.hist-row:hover,
+.hist-row:focus-within {
+  background: var(--control);
+}
+
+.hist-row td {
+  padding: var(--sp-2) var(--sp-3);
+  vertical-align: middle;
+}
+
+.hist-date,
+.hist-app,
+.hist-lane {
+  white-space: nowrap;
+}
+
+.hist-app-ico {
+  margin-inline-end: var(--sp-2);
+  border-radius: 4px;
+}
+
+.hist-date {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-link {
+  display: grid;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.hist-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.hist-link:focus-visible {
+  outline: none;
+}
+
+.hist-row:has(.hist-link:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.hist-feat {
+  overflow: hidden;
+  max-inline-size: 22rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-id {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.hist-grade {
+  white-space: nowrap;
+}
+
+.hist-arrow {
+  display: inline-block;
+  inline-size: 1em;
+  margin-inline-end: var(--sp-1);
+  color: var(--fb-series-1, var(--accent));
+  font-weight: var(--weight-strong);
+}
+
+.hist-arrow[data-kind="down"] {
+  color: var(--fb-series-2, var(--fault));
+}
+
+.hist-reason,
+.hist-proposal {
+  overflow: hidden;
+  max-inline-size: 20rem;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-proposal {
+  max-inline-size: 14rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.hist-table.is-empty tbody::after {
+  content: "No changes match these filters.";
+  display: block;
+  padding: var(--sp-5);
+  color: var(--ink-faint);
+}
+
+.hist-more {
+  justify-self: center;
+}
+
+@media (max-width: 720px) {
+  .hist-stamp,
+  .hist-count {
+    margin-inline-start: 0;
+  }
+
+  .hist-stamp {
+    min-block-size: 2lh;
+  }
+}

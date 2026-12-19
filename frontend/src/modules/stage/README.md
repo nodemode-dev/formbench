@@ -1,0 +1,15 @@
+# frontend/src/modules/stage
+
+The window half of FormBench's test stage (`/stage`): pick a Form app and the version under test, install it through FormPortal or start it, show its own window in a frame, talk to it over the FormBench test bridge, and walk the comparison rows that carry a probe while recording Works, Partial, Broken, Missing or Skip through the test-session commands.
+
+## Licence
+
+This folder holds only code adapted from FormDirector 0.15.3's Studio (`nodemode-dev/formdirector` at d566ea6, first adapted from 0.14.1 at d2d9561; `frontend/src/ui/studio-view.ts` and `studio-link.ts`): the frame holder, its sandbox and permissions, the kept hidden frames, the status card, Reload from the frame's `base` and Open outside at the app's own address (`outside`). That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the page lives in `../stage-bench/` and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
+
+| File | Licence | What it does |
+| --- | --- | --- |
+| `view.ts` | FormDirector (`LICENSE`) | The Stage page: app tabs, tools row, frame, card, guided checks and recording. The tab strip and tools row follow the Studio's layout; the frame holder (FormDirector 0.15.3: base, outside, any secret in the address, the relay's address) is adapted from FormDirector; the page around it is FormBench's, under the same licence so the file has one |
+| `README.md`, `HASHOUT_LOG.md` | Apache-2.0 | FormBench's notes on this folder |
+| `LICENSE` | | FormDirector's licence text |
+
+In `../stage-bench/`, all Apache-2.0: `index.ts` (loads `../stage/view` and the stylesheet; the window shell finds modules by `modules/*/index.ts`), `bridge.ts` (the parent side of the test bridge: `bench.hello`, `ui.targets`, `ui.highlight`, `command.ran`), `types.ts` (the shapes the stage reads from the engine and the bridge), `dock.ts` (the resizable, foldable checks dock), `meter.ts` (the outcome bar over the app's probes) and `stage.css` (the page's styles, `fb-` names and tokens only). Code adapted from FormDirector goes in this folder and nowhere else. `docs/TEST-STAGE.md` explains the whole stage.

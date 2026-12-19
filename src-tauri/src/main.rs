@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod menu;
+
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -13,6 +15,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 const START_LIMIT: Duration = Duration::from_secs(90);
+const STOP_LIMIT: Duration = Duration::from_secs(12);
 const KEY_WAIT: Duration = Duration::from_secs(10);
 const KEY_MARK: &str = "formbench-window-key: ";
 const SPLASH: &str = "splash";
@@ -84,19 +87,20 @@ fn start_engine(app: &AppHandle, port: u16) -> Result<(Child, PathBuf, Receiver<
     let err = log.try_clone().map_err(|e| e.to_string())?;
     let mut command = Command::new(engine_program()?);
     command
-        .env("FR_ENV", "desktop")
-        .env("FR_HOST", "127.0.0.1")
-        .env("FR_PORT", port.to_string())
-        .env("FR_BASE_PATH", "/")
-        .env("FR_PUBLIC_URL", format!("http://127.0.0.1:{port}"))
-        .env("FR_DATA_DIR", &data)
-        .env("FR_REPO_DATA_DIR", resource(app, "data")?)
-        .env("FR_STATIC_DIR", resource(app, "window")?)
-        .env("FR_PARENT_PID", std::process::id().to_string())
-        .env("FR_STRICT_IMPORTS", "1")
-        .env("FR_WINDOW_KEY_STDOUT", "1")
+        .env("FB_ENV", "desktop")
+        .env("FB_HOST", "127.0.0.1")
+        .env("FB_PORT", port.to_string())
+        .env("FB_BASE_PATH", "/")
+        .env("FB_PUBLIC_URL", format!("http://127.0.0.1:{port}"))
+        .env("FB_DATA_DIR", &data)
+        .env("FB_REPO_DATA_DIR", resource(app, "data")?)
+        .env("FB_STATIC_DIR", resource(app, "window")?)
+        .env("FB_PARENT_PID", std::process::id().to_string())
+        .env("FB_STRICT_IMPORTS", "1")
+        .env("FB_WINDOW_KEY_STDOUT", "1")
+        .env("FB_STDIN_WATCH", "1")
         .current_dir(&data)
-        .stdin(Stdio::null())
+        .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(err);
     #[cfg(windows)]
@@ -147,6 +151,16 @@ fn serde_json_escape(text: &str) -> String {
     out
 }
 
+fn desktop_os() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(windows) {
+        "windows"
+    } else {
+        "linux"
+    }
+}
+
 /// The engine's page, with the window key set before any of its scripts run. Only that origin gets the key.
 fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
     let origin = format!("http://127.0.0.1:{port}");
@@ -157,6 +171,7 @@ fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
         .min_inner_size(900.0, 600.0)
         .center()
         .initialization_script(&format!("if (window.location.origin === {origin:?}) {{ window.__FORMBENCH_WINDOW_KEY = {key:?}; }}"))
+        .initialization_script(&format!("window.__FORMBENCH_OS = {os:?}; try {{ document.documentElement.setAttribute('data-desktop', {os:?}); }} catch (e) {{}}", os = desktop_os()))
         .build()
         .map_err(|e| e.to_string())?;
     if let Some(splash) = app.get_webview_window(SPLASH) {
@@ -189,6 +204,14 @@ fn stop(app: &AppHandle) {
     if let Some(state) = app.try_state::<Engine>() {
         if let Ok(mut slot) = state.0.lock() {
             if let Some(mut child) = slot.take() {
+                drop(child.stdin.take());
+                let asked = Instant::now();
+                while asked.elapsed() < STOP_LIMIT {
+                    if !matches!(child.try_wait(), Ok(None)) {
+                        return;
+                    }
+                    thread::sleep(Duration::from_millis(100));
+                }
                 let _ = child.kill();
                 let _ = child.wait();
             }
@@ -225,7 +248,11 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("mcp") {
         serve_mcp();
     }
-    let app = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if cfg!(target_os = "macos") {
+        builder = builder.menu(menu::build).on_menu_event(menu::handle);
+    }
+    let app = builder
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| focus(app)))
         .manage(Engine(Mutex::new(None)))
         .setup(|app| {

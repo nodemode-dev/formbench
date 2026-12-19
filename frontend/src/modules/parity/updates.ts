@@ -4,7 +4,7 @@ import type { UpdateQuestionDTO } from '../../engine/types';
 import { gradeLabel } from '../../ui/badges';
 import { busy, h, setText, show } from '../../ui/dom';
 import { toast } from '../../ui/overlay';
-import { keyedFull, onRowChange } from './data';
+import { keyedFull, onRowChange } from './store';
 
 const FIELD_LABEL: Record<string, string> = {
   feature: 'Feature',

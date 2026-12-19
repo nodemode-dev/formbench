@@ -16,6 +16,15 @@ export function productSync(id: string | null | undefined): ProductDTO | undefin
   return id ? byId.get(id) : undefined;
 }
 
+export function formApps(list: ProductDTO[]): ProductDTO[] {
+  return list.filter((p) => p.kind === 'form');
+}
+
+export function productVersion(p: ProductDTO | null | undefined): string {
+  if (!p) return '';
+  return p.tested?.version || p.release?.version || (p.kind === 'form' ? p.family?.released : p.latest?.version) || '';
+}
+
 export async function product(id: string): Promise<ProductDTO | undefined> {
   await products();
   return byId.get(id);

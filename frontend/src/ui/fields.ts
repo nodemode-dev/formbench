@@ -1,10 +1,10 @@
 import { h } from './dom';
-import { products } from '../engine/catalog';
+import { formApps, products } from '../engine/catalog';
 
 let uid = 0;
 
 export function field(label: string, control: HTMLElement, hint = ''): HTMLElement {
-  const id = control.id || `fr-f${++uid}`;
+  const id = control.id || `fb-f${++uid}`;
   control.id = id;
   return h('div', { class: 'field' }, h('label', { class: 'field-label', for: id, text: label }), control, hint ? h('p', { class: 'field-hint', text: hint }) : null);
 }
@@ -42,7 +42,7 @@ export function productSelect(value = '', opts: { allowSite?: boolean; placehold
   }
   void products().then((list) => {
     const group = h('optgroup', { label: 'Form apps' });
-    for (const p of list) group.appendChild(h('option', { value: p.id, text: p.alt_of ? `${p.name} · ${p.alt_of} alternative` : p.name, selected: p.id === value }));
+    for (const p of formApps(list)) group.appendChild(h('option', { value: p.id, text: p.name, selected: p.id === value }));
     el.appendChild(group);
     if (value) el.value = value;
   });

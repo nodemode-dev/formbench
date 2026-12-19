@@ -1,4 +1,6 @@
+import threading
 from collections import defaultdict
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +12,7 @@ from app.core.db import create_all, iso, new_session, now
 from app.engine.commands import CommandError, Ctx, command
 from app.models.account import Account
 from app.models.parity import GRADES, Comparison, GradeProposal, Product, Row, RowRevision, Source
-from app.parity import export, importer, tracker
+from app.parity import export, importer, release, tracker
 
 GROUPS = ("adobe", "other", "tools", "active")
 GROUP_RANK = {g: i for i, g in enumerate(importer.GROUP_TITLES)}
@@ -21,15 +23,23 @@ class Snapshot:
         self.products = list(db.scalars(select(Product)))
         self.products.sort(key=lambda p: (tracker.GROUP_ORDER.index(p.ranker_group) if p.ranker_group in tracker.GROUP_ORDER else 9, p.sort, p.id))
         self.comps = {c.product_id: c for c in db.scalars(select(Comparison))}
-        self.rows: dict[str, list[Row]] = defaultdict(list)
-        for r in db.scalars(select(Row).order_by(Row.product_id, Row.position)):
-            self.rows[r.product_id].append(r)
+        self.db = db
         self.by_id = {p.id: p for p in self.products}
+
+    @cached_property
+    def rows(self) -> dict[str, list[Row]]:
+        out: dict[str, list[Row]] = defaultdict(list)
+        for r in self.db.scalars(select(Row).order_by(Row.product_id, Row.position)):
+            out[r.product_id].append(r)
+        return out
 
     def scores(self, pid: str) -> dict[str, dict]:
         comp = self.comps.get(pid)
         if comp is None:
             return {}
+        if comp.release:
+            docs = [{"section": r.section, "retired_in": r.retired_in, "scored": r.scored, "grades": r.grades} for r in self.rows.get(pid, [])]
+            return {lane["key"]: release.lane_score(docs, lane["key"]) for lane in comp.lanes}
         rows = [{"scored": r.scored, "grades": r.grades} for r in self.rows.get(pid, [])]
         return {lane["key"]: importer.lane_score(rows, lane["key"]) for lane in comp.lanes}
 
@@ -54,7 +64,7 @@ def product_dto(snap: Snapshot, p: Product) -> dict:
     official = best = None
     if comp is not None:
         official = scores.get(form_lane(comp))
-        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") != "form" and lane["key"] in scores and scores[lane["key"]]["n"]]
+        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") == "rival" and lane["key"] in scores and scores[lane["key"]]["n"]]
         if rivals:
             lane, s = max(rivals, key=lambda x: x[1]["pct"])
             best = {"name": lane["name"], "pct": s["pct"], "pts": s["pts"], "n": s["n"]}
@@ -98,26 +108,34 @@ def seed(db: Session) -> dict:
 
 
 @lifecycle.on_startup(order=10)
-def seed_on_startup() -> None:
+def release_on_startup() -> None:
     create_all()
     db = new_session()
     try:
-        empty = db.scalar(select(func.count()).select_from(Product)) == 0
-        renamed = any(db.get(Product, old) is not None for old in importer.RENAMED)
-        shipped = importer.shipped_revision()
-        stale = shipped is not None and not empty and db.scalar(select(Comparison).where(Comparison.revision == shipped)) is None
-        if (empty or renamed or stale) and importer.registry_path().is_file():
-            seed(db)
-            db.commit()
+        release.boot(db)
+        db.commit()
+    except Exception:
+        db.rollback()
+        release.log.exception("the parity release could not be loaded at start")
     finally:
         db.close()
 
 
-@command("products.list", "List the products in the registry", {"group": {"type": "string", "enum": list(GROUPS)}}, mutates=False,
-         tool="list_products", when="Use to see every Form app with its official parity score, optionally for one group.")
+@command("products.list", "List the products of the loaded parity release", {"group": {"type": "string", "enum": list(GROUPS)}}, mutates=False,
+         tool="list_products", when="Use to see every product the parity data names, the Form apps first, and which of them have a comparison.")
 def products_list(ctx: Ctx, group: str | None = None) -> list[dict]:
     snap = Snapshot(ctx.db)
-    return [product_dto(snap, p) for p in snap.products if not group or p.ranker_group == group]
+    records = release.products(ctx.db)
+    forms = [p for p in records if p.get("kind") == "form"]
+    rest = sorted((p for p in records if p.get("kind") != "form"), key=lambda p: str(p.get("name") or p["id"]).lower())
+    out = []
+    for p in [*forms, *rest]:
+        mine = snap.by_id.get(p["id"]) if p.get("kind") == "form" else None
+        if group and (mine is None or mine.ranker_group != group):
+            continue
+        extra = {"hue": mine.hue, "group": mine.ranker_group, "status": mine.status, "sort": mine.sort} if mine is not None else {}
+        out.append({**p, **extra, "has_comparison": p["id"] in snap.comps and bool(snap.comps[p["id"]].release)})
+    return out
 
 
 @command("products.get", "Get one product", {"product": {"type": "string", "required": True}}, mutates=False,
@@ -132,27 +150,64 @@ def products_get(ctx: Ctx, product: str) -> dict:
 @command("comparisons.get", "Get a product's full parity comparison", {"product": {"type": "string", "required": True}}, mutates=False,
          tool="get_comparison", when="Use to read every graded row, lane, source and written section for one product.")
 def comparisons_get(ctx: Ctx, product: str) -> dict:
-    snap = Snapshot(ctx.db)
-    p = snap.by_id.get(product)
+    p = ctx.db.get(Product, product)
     if p is None:
         raise CommandError(f"No product with id {product}", 404)
-    comp = snap.comps.get(product)
-    if comp is None:
+    key = comparison_key(ctx.db, product)
+    if key is None:
         raise CommandError(f"{p.name} has no comparison yet", 404)
-    sources = {s.tag: source_dto(s) for s in ctx.db.scalars(select(Source).where(Source.comparison_id == comp.id).order_by(Source.tag))}
-    return {"product": product_dto(snap, p), "title": comp.title, "h1": comp.h1,
-            "baseline": {"name": comp.baseline_name, "note": comp.baseline_note, "extra": comp.baseline_extra},
-            "revision": comp.revision, "tested_version": comp.tested_version, "lanes": comp.lanes, "categories": comp.categories,
-            "scores": snap.scores(product), "refs": comp.refs, "sections": comp.sections, "sources": sources,
-            "rows": [row_dto(r) for r in snap.rows.get(product, [])], "needs_reverify": comp.needs_reverify,
-            "reverify_release": comp.reverify_release, "updated_at": iso(comp.updated_at),
-            "archive_url": f"/api/archive/v3.1/{product}" if p.legacy_id else None}
+    ctx.db.commit()
+    with build_lock(product):
+        hit = _built.get(product)
+        if hit is None or hit[0] != key:
+            hit = (key, build_comparison(ctx.db, product))
+            _built[product] = hit
+    doc = hit[1]
+    open_props = ctx.db.execute(select(GradeProposal, Row).join(Row, Row.id == GradeProposal.row_id)
+                                .where(Row.product_id == product, GradeProposal.status == "open").order_by(GradeProposal.id.desc()))
+    return {**doc, "freshness": release.freshness(doc.get("tested") or {}, doc.get("lanes") or []),
+            "proposals": [proposal_dto(ctx.db, pr, row) for pr, row in open_props]}
+
+
+_built: dict[str, tuple[tuple, dict]] = {}
+_locks: dict[str, threading.Lock] = {}
+_locks_guard = threading.Lock()
+
+
+def build_lock(product: str) -> threading.Lock:
+    with _locks_guard:
+        return _locks.setdefault(product, threading.Lock())
+
+
+def comparison_key(db: Session, product: str) -> tuple | None:
+    comp = db.execute(select(Comparison.id, Comparison.updated_at).where(Comparison.product_id == product)).first()
+    if comp is None:
+        return None
+    rel = release.current(db)
+    head = (rel.version, rel.sha256, iso(rel.loaded_at)) if rel is not None else (None, None, None)
+    probe = select(
+        select(func.count(Row.id)).where(Row.product_id == product).scalar_subquery(),
+        select(func.max(Row.updated_at)).where(Row.product_id == product).scalar_subquery(),
+        select(func.count(Source.id)).where(Source.comparison_id == comp.id).scalar_subquery(),
+        select(func.max(Source.id)).where(Source.comparison_id == comp.id).scalar_subquery())
+    return (*head, comp.id, iso(comp.updated_at), *(iso(v) if hasattr(v, "isoformat") else v for v in db.execute(probe).one()))
+
+
+def build_comparison(db: Session, product: str) -> dict:
+    comp = db.scalars(select(Comparison).where(Comparison.product_id == product)).one()
+    rows = list(db.scalars(select(Row).where(Row.product_id == product).order_by(Row.position)))
+    doc = release.comparison_doc(db, comp, rows)
+    rel = release.current(db)
+    return {**doc, "release": {"version": rel.version if rel is not None else comp.release_version},
+            "lane_names": release.lane_names(db, comp, doc)}
 
 
 @command("overview.get", "Summarise parity across every product", mutates=False, tool="get_overview",
-         when="Use first for the big picture: how many apps are built, the average score, who leads and who trails.")
+         when="Use first for the big picture: every Form app's parity score, rank among its rivals, Beyond rows and freshness, best first.")
 def overview_get(ctx: Ctx) -> dict:
     snap = Snapshot(ctx.db)
+    by_id = {p["id"]: p for p in release.products(ctx.db)}
+    board = release.board([release.board_item(comp, snap.rows.get(pid, []), by_id) for pid, comp in snap.comps.items() if comp.release])
     dtos = [product_dto(snap, p) for p in snap.products]
     built = [d for d in dtos if d["official"] and d["official"]["n"]]
     pts = sum(d["official"]["pts"] for d in built)
@@ -162,6 +217,7 @@ def overview_get(ctx: Ctx) -> dict:
     low = min(built, key=lambda d: d["official"]["pct"], default=None)
     counted = [p for p in snap.products if p.commits is not None]
     return {
+        "release": release.status(ctx.db), "board": board,
         "built": len(built), "total": len(dtos),
         "mean_pct": round(sum(d["official"]["pct"] for d in built) / len(built), 1) if built else 0.0,
         "pts": pts, "rows": n, "overall_pct": round(pts / n * 100, 1) if n else 0.0,
@@ -257,7 +313,7 @@ def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
         comp.updated_by = ctx.account_id
         comp.updated_at = now()
         ctx.db.flush()
-        ctx.emit("row.updated", row=r.id, before=before, after=after, reason=reason)
+        ctx.emit("row.updated", row=r.id, product=r.product_id, before=before, after=after, reason=reason)
     return {"before": before, "after": after}
 
 
@@ -309,7 +365,7 @@ def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reas
     ctx.db.add(r)
     ctx.db.add(RowRevision(row_id=r.id, account_id=ctx.account_id, reason=reason, before={}, after={"feature": feature, "grade": grade}))
     ctx.db.flush()
-    ctx.emit("row.updated", row=r.id, before={}, after={"feature": feature, "grade": grade}, reason=reason)
+    ctx.emit("row.updated", row=r.id, product=r.product_id, before={}, after={"feature": feature, "grade": grade}, reason=reason)
     return row_dto(r)
 
 
@@ -413,6 +469,12 @@ def parity_verify_import(ctx: Ctx) -> dict:
             continue
         actual = snap.scores(p.id)
         lanes = []
+        if comp.release:
+            got = release.comparison_doc(ctx.db, comp, snap.rows.get(p.id, []))["scores"]
+            for key, exp in (comp.score_check.get("scores") or {}).items():
+                bad = [f for f in ("parity", "reference", "beyond", "rank", "of") if (got.get(key) or {}).get(f) != exp.get(f)]
+                mismatches += 1 if bad else 0
+                lanes.append({"lane": key, "name": key, "expected": exp, "actual": got.get(key), "mismatch": bad})
         for exp in comp.score_check.get("rows", []):
             got = actual.get(exp.get("key") or "", {})
             fields = ("pts", "n", "full", "partial", "none")
