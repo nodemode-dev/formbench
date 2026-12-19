@@ -1,21 +1,29 @@
 import { cmd } from '../engine/client';
-import type { SearchDTO } from '../engine/types';
-import { h, keyed, setAttr } from '../ui/dom';
+import type { BoardItemDTO, SearchDTO } from '../engine/types';
+import { ready, onMe } from '../engine/session';
+import { h, keyed, setAttr, setText } from '../ui/dom';
 import { icon } from '../ui/icons';
 import { openPopover, type PopoverHandle } from '../ui/overlay';
 import { gradePill } from '../ui/badges';
 import { toggleTheme } from '../ui/themes';
+import { loadOverview, onOverview } from '../modules/parity/store';
+import { stripBase } from './base';
 import { has, render } from './registry';
 import { navigate, onRoute } from './router';
+
+const FOLD_KEY = 'formbench-nav';
+const root = document.documentElement;
+const drawerQuery = window.matchMedia('(max-width: 900px)');
+const isMac = /Mac|iPhone|iPad/.test((navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? '');
 
 function setupTheme(): void {
   document.getElementById('fb-theme')?.addEventListener('click', toggleTheme);
 }
 
 function setupNav(): void {
-  const root = document.documentElement;
   const toggle = document.getElementById('fb-nav-toggle');
   const scrim = document.getElementById('fb-side-scrim');
+  const side = document.getElementById('fb-sidebar');
   const close = () => {
     if (!root.hasAttribute('data-nav-open')) return;
     root.removeAttribute('data-nav-open');
@@ -28,10 +36,55 @@ function setupNav(): void {
     setAttr(toggle, 'aria-expanded', String(open));
   });
   scrim?.addEventListener('click', close);
-  document.getElementById('fb-side')?.addEventListener('click', (e) => {
+  side?.addEventListener('click', (e) => {
     if ((e.target as Element).closest('a[href]')) close();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+  drawerQuery.addEventListener('change', close);
   onRoute(() => close());
+}
+
+function setupFold(): void {
+  const fold = document.getElementById('fb-side-fold');
+  const side = document.getElementById('fb-sidebar');
+  let settle = 0;
+  const paint = () => {
+    const folded = root.dataset.nav === 'folded';
+    const label = folded ? 'Expand the sidebar' : 'Collapse the sidebar to icons';
+    setAttr(fold, 'aria-expanded', String(!folded));
+    setAttr(fold, 'aria-label', label);
+    setAttr(fold, 'title', `${label} (${isMac ? 'Cmd' : 'Ctrl'} B)`);
+  };
+  const flip = () => {
+    const folded = root.dataset.nav !== 'folded';
+    root.setAttribute('data-side-moving', '');
+    window.clearTimeout(settle);
+    settle = window.setTimeout(() => root.removeAttribute('data-side-moving'), 400);
+    if (folded) root.dataset.nav = 'folded';
+    else delete root.dataset.nav;
+    try {
+      if (folded) localStorage.setItem(FOLD_KEY, 'folded');
+      else localStorage.removeItem(FOLD_KEY);
+    } catch {
+      paint();
+      return;
+    }
+    paint();
+  };
+  fold?.addEventListener('click', flip);
+  side?.addEventListener('transitionend', (e) => {
+    if (e.target === side && e.propertyName === 'inline-size') root.removeAttribute('data-side-moving');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'b' && (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey && !drawerQuery.matches) {
+      if ((e.target as Element).closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      flip();
+    }
+  });
+  paint();
 }
 
 function setupSearch(): void {
@@ -39,6 +92,7 @@ function setupSearch(): void {
   const box = document.getElementById('fb-search');
   const toggle = document.getElementById('fb-search-toggle');
   if (!input || !box) return;
+  setText(document.getElementById('fb-search-kbd'), isMac ? '\u2318K' : 'Ctrl K');
   let pop: PopoverHandle | null = null;
   let timer = 0;
   let seq = 0;
@@ -52,6 +106,19 @@ function setupSearch(): void {
   };
   const open = () => {
     if (!pop) pop = openPopover(box, content, { align: 'start', width: `${Math.max(box.getBoundingClientRect().width, 320)}px`, onClose: () => { pop = null; } });
+  };
+  const closeMobile = () => {
+    if (!root.hasAttribute('data-search-open')) return;
+    root.removeAttribute('data-search-open');
+    setAttr(toggle, 'aria-expanded', 'false');
+  };
+  const focusSearch = () => {
+    if (drawerQuery.matches && !root.hasAttribute('data-search-open')) {
+      root.setAttribute('data-search-open', '');
+      setAttr(toggle, 'aria-expanded', 'true');
+    }
+    input.focus();
+    input.select();
   };
   const run = async (q: string) => {
     const mine = ++seq;
@@ -94,30 +161,110 @@ function setupSearch(): void {
         navigate(first.getAttribute('href') ?? '/');
         close();
         input.blur();
+        closeMobile();
       }
+    } else if (e.key === 'Escape') {
+      close();
+      input.blur();
+      closeMobile();
     }
   });
   content.addEventListener('click', (e) => {
     if ((e.target as Element).closest('a[href]')) {
       close();
       input.value = '';
-      document.documentElement.removeAttribute('data-search-open');
+      closeMobile();
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !(e.target as Element).closest('input, textarea, select, [contenteditable]')) {
+    const inField = Boolean((e.target as Element).closest('input, textarea, select, [contenteditable]'));
+    if (e.key === '/' && !inField) {
       e.preventDefault();
-      input.focus();
+      focusSearch();
+    } else if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      focusSearch();
     }
   });
   toggle?.addEventListener('click', () => {
-    const root = document.documentElement;
     const on = !root.hasAttribute('data-search-open');
     if (on) root.setAttribute('data-search-open', '');
     else root.removeAttribute('data-search-open');
     setAttr(toggle, 'aria-expanded', String(on));
     if (on) input.focus();
   });
+}
+
+function appParts(name: string): [string, string] {
+  return /^Form[A-Z0-9]/.test(name) ? ['Form', name.slice(4)] : [name, ''];
+}
+
+function appInitial(name: string): string {
+  const [head, tail] = appParts(name);
+  return (tail || head).replace(/[^A-Za-z0-9]/g, '').slice(0, 1).toUpperCase() || 'F';
+}
+
+function pctLabel(v: number | null): string {
+  return v === null ? 'n/a' : `${Math.round(v)}%`;
+}
+
+function paintApp(a: HTMLElement, item: BoardItemDTO): void {
+  const [head, tail] = appParts(item.name);
+  setText(a.querySelector('.fb-sideapp-ico'), appInitial(item.name));
+  setText(a.querySelector('.fb-sideapp-head'), head);
+  setText(a.querySelector('.fb-sideapp-tail'), tail);
+  setText(a.querySelector('.fb-sideapp-pct'), pctLabel(item.parity));
+  const fill = a.querySelector<HTMLElement>('.fb-sideapp-fill');
+  fill?.style.setProperty('--fb-sideapp-p', String(Math.max(0, Math.min(100, item.parity ?? 0)) / 100));
+  setAttr(a, 'title', item.parity === null ? `${item.name}, not graded yet` : `${item.name}, ${item.parity.toFixed(1)}% parity`);
+  setAttr(a, 'aria-label', item.parity === null ? `${item.name}, not graded yet` : `${item.name}, ${Math.round(item.parity)} percent parity`);
+}
+
+function setupApps(): void {
+  const list = document.getElementById('fb-sideapps');
+  if (!list) return;
+  const mark = () => {
+    const m = /^\/compare\/([^/]+)\/?$/.exec(stripBase(location.pathname));
+    const id = m ? decodeURIComponent(m[1]) : '';
+    list.querySelectorAll<HTMLAnchorElement>('a.fb-sideapp').forEach((a) => setAttr(a, 'aria-current', a.dataset.product === id ? 'page' : null));
+  };
+  const fill = (items: BoardItemDTO[]) => {
+    keyed(list, items, {
+      key: (i) => i.product,
+      create: (i) => {
+        const a = h('a', { class: 'fb-sideapp', href: `/compare/${encodeURIComponent(i.product)}`, 'data-product': i.product },
+          h('span', { class: 'fb-sideapp-ico', 'aria-hidden': 'true' }),
+          h('span', { class: 'fb-sideapp-name', 'aria-hidden': 'true' }, h('span', { class: 'fb-sideapp-head' }), h('span', { class: 'fb-sideapp-tail' })),
+          h('span', { class: 'fb-sideapp-pct', 'aria-hidden': 'true' }),
+          h('span', { class: 'fb-sideapp-bar', 'aria-hidden': 'true' }, h('i', { class: 'fb-sideapp-fill' })));
+        paintApp(a, i);
+        return h('li', null, a);
+      },
+      update: (li, i) => {
+        const a = li.querySelector<HTMLElement>('a.fb-sideapp');
+        if (a) paintApp(a, i);
+      },
+    });
+    list.removeAttribute('aria-busy');
+    mark();
+  };
+  let have = false;
+  const load = () => {
+    if (have) return;
+    loadOverview()
+      .then((o) => {
+        have = true;
+        fill(o.board);
+      })
+      .catch(() => undefined);
+  };
+  onOverview((o) => {
+    have = true;
+    fill(o.board);
+  });
+  void ready.then(load);
+  onMe(load);
+  onRoute(mark);
 }
 
 function mountSlots(): void {
@@ -130,6 +277,8 @@ function mountSlots(): void {
 export function mountShell(): void {
   setupTheme();
   setupNav();
+  setupFold();
   setupSearch();
+  setupApps();
   mountSlots();
 }
