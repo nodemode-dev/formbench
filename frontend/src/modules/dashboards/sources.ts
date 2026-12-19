@@ -229,11 +229,11 @@ export function mount(root: HTMLElement): () => void {
   };
 
   const grid = cardGrid(page, { columns: 2 });
-  const kindBody = card(grid, { title: 'Sources by kind', height: 330 });
-  const kindLegend = h('div', { class: 'src-legend-host' });
+  const kindBody = card(grid, { title: 'Sources by kind', height: 380 });
+  const kindLegend = h('div', { class: 'src-legend-host src-legend-kinds' });
   const kindChart = h('div');
   kindBody.append(kindLegend, kindChart);
-  const pubBody = card(grid, { title: 'Top publishers', subtitle: 'Sum of sources, the twelve largest', height: 330 });
+  const pubBody = card(grid, { title: 'Top publishers', subtitle: 'Sum of sources, the twelve largest', height: 380 });
   const pubChart = h('div');
   pubBody.append(pubChart);
   const ageBody = card(grid, { title: 'Source age in days, at release', span: 2 });
