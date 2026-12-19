@@ -29,7 +29,7 @@
 .fb-vz-grid line[data-zero] { stroke-dasharray: none; }
 .fb-vz-ylab text, .fb-vz-xlab text { fill: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .fb-vz-vals text { fill: var(--ink-soft); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.fb-vz-vals text.fb-vz-onbar { fill: var(--ground); font-family: var(--font-ui); font-weight: 700; }
+.fb-vz-vals text.fb-vz-onbar { fill: var(--pane); font-family: var(--font-ui); font-weight: 700; }
 .fb-vz-bars path { fill: var(--fb-vz-s1); }
 .fb-vz-hit rect { fill: transparent; outline: none; }
 .fb-vz-hit rect:hover, .fb-vz-hit rect:focus-visible { fill: color-mix(in oklab, var(--ink) 6%, transparent); }
