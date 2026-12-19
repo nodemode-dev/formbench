@@ -23,6 +23,7 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 | cryptography | Apache-2.0 or BSD-3-Clause | the RS256 signature on GitHub App tokens (through PyJWT) |
 | markdown-it | MIT | report and comment text |
 | formai-parity release 2026.12.19 (`data/release/formai-parity-2026.12.19.json` and its `.sha256`) | MIT, NodeAgentc, Inc. | the parity data FormBench loads when nothing newer is cached; newer releases come from formai.wiki and are kept in the data folder |
+| The Form apps' icons (`frontend/public/app-icons/`, 47 files, the dark set from the FormAI family catalogue snapshot of December 18, 2026, scaled to 128 px) | NodeAgentc, Inc.'s own art, each from its app's own README | the app tiles and lists on the home page |
 | Bricolage Grotesque, Instrument Sans, JetBrains Mono (`@fontsource-variable`) | SIL OFL 1.1 | interface type |
 | Inter (`frontend/public/fonts/`, licence in `LICENSE-Inter.txt`) | SIL OFL 1.1 | interface type |
 | Vite, TypeScript, @types/markdown-it (build only) | MIT, Apache-2.0 | building the window; not shipped |
