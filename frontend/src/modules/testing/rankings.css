@@ -24,3 +24,9 @@ a.rk-lrow:hover { background: var(--fb-tbl-hover, var(--control)); }
 .rk-lmain { display: grid; flex: 1; min-inline-size: 0; }
 .rk-ltitle { overflow: hidden; font-size: var(--fs-s); font-weight: var(--weight-strong); text-overflow: ellipsis; white-space: nowrap; }
 .rk-lmeta { overflow: hidden; color: var(--ink-soft); font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 52rem) {
+  .rk-pod { min-block-size: 12.5rem; }
+  .rk-pod[data-place="1"] { min-block-size: 16.5rem; }
+  .ts-podium.rk-podium.reserve { min-block-size: calc(16.5rem + 2 * 12.5rem + 2 * var(--sp-3)); }
+}

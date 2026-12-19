@@ -64,7 +64,7 @@ export function diverging(host: HTMLElement, opts: DivergingOpts): Chart<Divergi
     const h = f.h;
     n = data.length;
     const most = Math.max(o.max ?? 0, ...data.map((d) => Math.abs(d.value ?? 0)), 1);
-    const tv = ticks(most, 2);
+    const tv = ticks(most, 3);
     const reach = tv[tv.length - 1] || 1;
     const marks = [...tv.slice(1).map((v) => -v).reverse(), ...tv];
     const gutter = Math.min(Math.ceil(data.reduce((m, d) => Math.max(m, d.label.length), 0) * CHAR_W) + 12, Math.round(w * 0.34));
@@ -78,7 +78,7 @@ export function diverging(host: HTMLElement, opts: DivergingOpts): Chart<Divergi
     const thick = Math.max(1, Math.min(16, band * 0.6));
     const mid = (left + right) / 2;
     const x = (v: number) => mid + (v / reach) * ((right - left) / 2);
-    valueGrid(ax, marks, x, top, bottom, true, bottom + 6, o.format ? (v) => (v > 0 ? `+${o.format!(v)}` : o.format!(v)) : signed);
+    valueGrid(ax, marks, x, top, bottom, true, bottom + 6, signed);
     const centres = data.map((_, i) => top + band * i + band / 2);
     catLabels(ax.y, data.map((d) => d.label), centres, left - 8, band, true, gutter - 12);
     const zx = Math.round(mid) + 0.5;

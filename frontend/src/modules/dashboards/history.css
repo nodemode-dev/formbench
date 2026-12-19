@@ -238,4 +238,8 @@
   .hist-count {
     margin-inline-start: 0;
   }
+
+  .hist-stamp {
+    min-block-size: 2lh;
+  }
 }

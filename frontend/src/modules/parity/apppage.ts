@@ -597,9 +597,9 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const wait = h('div', { class: 'fb-wait', role: 'status', hidden: true }, h('span', { class: 'fb-wait-bar', 'aria-hidden': 'true' }), h('span', { text: 'Loading the comparison' }));
   const failed = h('p', { class: 'fb-fail', hidden: true });
   const peek = createPeek({ onClose: () => closePeek(), onStep: (d) => step(d) });
-  const page = h('div', { class: 'page page-wide fb-app', 'data-fb-await': '' },
+  const page = h('div', { class: 'page page-wide fb-app', 'data-fb-await': '' }, wait, failed,
     h('header', { class: 'page-head fb-app-head' }, crumbs, title, tags, headline, rivalsOnly, baseline, tools),
-    lanes, tray.el, h('div', { class: 'fb-db' }, toolbar, h('div', { class: 'fb-app-stage' }, host, wait, failed)), peek.el);
+    lanes, tray.el, h('div', { class: 'fb-db' }, toolbar, h('div', { class: 'fb-app-stage' }, host)), peek.el);
   root.appendChild(page);
 
   const bodies = new Map<string, Body>();
