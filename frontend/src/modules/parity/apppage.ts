@@ -8,7 +8,8 @@ import { checkbox, select } from '../../ui/fields';
 import { num } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
-import { bars, categoryScores, changesByDay, donut, GRADE_KEYS, kpiCard, legend, stackedBars, tallyOf, type Chart, type BarsOpts, type DonutOpts, type KpiOpts, type StackOpts } from './appcharts';
+import { card, cardGrid, kpiCard } from '../../ui/dashkit';
+import { bars, categoryScores, changesByDay, donut, GRADE_KEYS, legend, stackedBars, tallyOf, type Chart, type BarsOpts, type DonutOpts, type StackOpts } from './appcharts';
 import { canMaintain, maintainTray, onDraft, pendingCell, type Tray } from './maintain';
 import { createPeek, gradeChip, setGrade } from './peek';
 import { releaseBadge } from './release';
@@ -185,11 +186,6 @@ interface Section {
   cols: Map<string, { el: HTMLElement; list: HTMLElement; count: HTMLElement }>;
 }
 
-function card(grid: HTMLElement, title: string, span = 1): HTMLElement {
-  const body = h('div', { class: 'fb-dcard-body' });
-  grid.appendChild(h('section', { class: 'fb-dcard', 'data-span': String(span) }, h('h3', { class: 'fb-dcard-title', text: title }), body));
-  return body;
-}
 
 interface Dash {
   el: HTMLElement;
@@ -202,20 +198,18 @@ function dateLabel(daysAgo: number): string {
 }
 
 function buildDash(c0: ComparisonDTO): Dash {
-  const grid = h('div', { class: 'fb-dash' });
-  const k1 = h('div', { class: 'fb-dcard fb-dcard-kpi', 'data-span': '2' });
-  const k2 = h('div', { class: 'fb-dcard fb-dcard-kpi', 'data-span': '2' });
-  const k3 = h('div', { class: 'fb-dcard fb-dcard-kpi', 'data-span': '1' });
-  const k4 = h('div', { class: 'fb-dcard fb-dcard-kpi', 'data-span': '1' });
-  const k5 = h('div', { class: 'fb-dcard fb-dcard-kpi', 'data-span': '1' });
-  const k6 = h('div', { class: 'fb-dcard fb-dcard-kpi', 'data-span': '1' });
-  grid.append(k1, k2, k3, k4, k5, k6);
-  const stackBody = card(grid, 'Grades per lane, parity rows', 2);
-  const donutBody = card(grid, 'Form app grades', 2);
-  const catBody = card(grid, 'Parity by category', 4);
-  const dayBody = card(grid, 'Grade changes per day, last 30 days', 4);
-  const blank: KpiOpts = { label: '\u00a0', value: '\u00a0', caption: '\u00a0' };
-  const kp = [kpiCard(k1, { ...blank, spark: [] }), kpiCard(k2, { ...blank, spark: [] }), kpiCard(k3, blank), kpiCard(k4, blank), kpiCard(k5, blank), kpiCard(k6, blank)];
+  const wrap = h('div', { class: 'fb-dash' });
+  const grid = cardGrid(wrap, { columns: 4 });
+  const blank = { label: '\u00a0', value: '\u00a0', caption: '\u00a0' };
+  const kp = [2, 2, 1, 1, 1, 1].map((span, i) => {
+    const k = kpiCard(grid, i < 2 ? { ...blank, spark: [] } : blank);
+    if (span > 1) k.el.dataset.span = String(span);
+    return k;
+  });
+  const stackBody = card(grid, { title: 'Grades per lane, parity rows', span: 2 });
+  const donutBody = card(grid, { title: 'Form app grades', span: 2 });
+  const catBody = card(grid, { title: 'Parity by category', span: 4 });
+  const dayBody = card(grid, { title: 'Grade changes per day, last 30 days', span: 4 });
   const legendHost = h('div', { class: 'fb-dcard-legend' });
   stackBody.appendChild(legendHost);
   legend(legendHost, { items: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g] })) });
@@ -263,7 +257,7 @@ function buildDash(c0: ComparisonDTO): Dash {
     setText(axis.children[2], 'Today');
   };
   update(c0);
-  return { el: grid, update };
+  return { el: wrap, update };
 }
 
 interface Body {

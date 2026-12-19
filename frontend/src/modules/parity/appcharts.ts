@@ -355,36 +355,3 @@ export function legend(host: HTMLElement, opts: LegendOpts): Chart<LegendOpts> {
   update(opts);
   return { update, destroy: () => el.remove() };
 }
-
-export interface KpiOpts {
-  label: string;
-  value: number | string;
-  caption: string;
-  delta?: { value: number; suffix: string } | null;
-  spark?: number[];
-}
-
-export function kpiCard(host: HTMLElement, opts: KpiOpts): Chart<KpiOpts> {
-  const label = h('p', { class: 'fb-kpi-label' });
-  const value = h('strong', { class: 'fb-kpi-value' });
-  const caption = h('small', { class: 'fb-kpi-cap' });
-  const delta = h('span', { class: 'fb-kpi-delta' });
-  const el = h('div', { class: 'fb-kpi' }, label, delta, h('div', { class: 'fb-kpi-num' }, value, caption));
-  host.appendChild(el);
-  let sp: Chart<SparkOpts> | null = null;
-  const update = (o: KpiOpts) => {
-    setText(label, o.label);
-    setText(value, typeof o.value === 'number' ? o.value.toLocaleString('en-US') : o.value);
-    setText(caption, o.caption);
-    const d = o.delta;
-    setText(delta, d ? `${d.value > 0 ? '+' : ''}${d.value} ${d.suffix}` : '');
-    setAttr(delta, 'data-sign', d ? (d.value > 0 ? 'up' : d.value < 0 ? 'down' : 'even') : null);
-    setAttr(el, 'data-spark', o.spark ? '' : null);
-    if (o.spark) {
-      if (!sp) sp = sparkArea(el, { values: o.spark, height: 64 });
-      else sp.update({ values: o.spark, height: 64 });
-    }
-  };
-  update(opts);
-  return { update, destroy: () => el.remove() };
-}
