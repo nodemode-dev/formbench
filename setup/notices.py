@@ -31,7 +31,8 @@ ADAPTED = (
      "https://github.com/nodemode-dev/formdirector at d566ea6",
      ("backend/app/stage", "frontend/src/modules/stage"),
      ("backend/app/stage/apps.py", "backend/app/stage/family.py", "backend/app/stage/family_engines.json",
-      "backend/app/stage/frame_proxy.py", "backend/app/stage/portal.py", "frontend/src/modules/stage/view.ts")),
+      "backend/app/stage/frame_proxy.py", "backend/app/stage/portal.py", "frontend/src/modules/stage/live.css",
+      "frontend/src/modules/stage/theme.ts", "frontend/src/modules/stage/view.ts")),
 )
 FOLDER_NOTES = ("README.md", "HASHOUT_LOG.md", "LICENSE", "__init__.py")
 RULE = "=" * 78

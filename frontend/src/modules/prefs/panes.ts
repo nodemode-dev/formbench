@@ -12,6 +12,7 @@ import { toast } from '../../ui/overlay';
 import { onRelease, releaseLoaded, releaseStatus } from '../parity/store';
 import { ACCENTS, APP_HUE, THEMES, applyAccent, applyTheme, currentAccent, currentTheme, followSystem, followsSystem, liveAccent, onAccent, onThemeChange, swatchOf, type ThemeDef } from './theme-api';
 import { MOTION_KEY, SCALES, SCALE_KEY, readMotion, readScale, setMotion, setScale } from './looks';
+import { framesFollowTheme, setFramesFollowTheme } from '../stage-bench/theme-follow';
 
 export interface Category {
   id: string;
@@ -300,11 +301,14 @@ function stage(): HTMLElement {
     setText(count, e.message);
   });
   const open = h('a', { class: 'btn btn-small', href: '/stage' }, icon('apps', 's'), h('span', { text: 'Open the stage' }));
+  const follow = toggleSwitch('Send my theme to apps on the Stage', framesFollowTheme(), setFramesFollowTheme);
   return h('div', { class: 'pf-pane-body' },
     group('Family root',
       h('div', { class: 'pf-field' }, h('span', { class: 'pf-row-label', text: 'Folder (read-only)' }), roots, count),
       note,
-      h('div', { class: 'pf-actions' }, open)));
+      h('div', { class: 'pf-actions' }, open)),
+    group('Theme',
+      row('Send my theme to apps on the Stage', 'Framed apps are sent your theme, accent and colours when they load and when you change them. Each app follows them once it listens for them.', follow.el)));
 }
 
 function account(): HTMLElement {

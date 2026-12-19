@@ -10,6 +10,8 @@ import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '.
 import { makeDock } from '../stage-bench/dock';
 import { makeMeter, type Tally } from '../stage-bench/meter';
 import type { BridgeHello, BridgeTarget, CommandRan, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from '../stage-bench/types';
+import { followTheme } from './theme';
+import './live.css';
 
 const KEY = 'formbench.stage';
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
@@ -146,7 +148,15 @@ registerView({
     const groupHere = h('optgroup', { label: 'On this computer' });
     const groupElse = h('optgroup', { label: 'Not on this computer' });
     const pick = h('select', { class: 'input select fb-stage-pick', 'aria-label': 'Open another Form app' }, h('option', { value: '', text: 'All Form apps' }), groupHere, groupElse);
-    const tabs = h('div', { class: 'fb-stage-tabs', role: 'tablist', 'aria-label': 'Form apps on the stage' });
+    const liveSet = h('div', { class: 'fb-stage-tabset' });
+    const restSet = h('div', { class: 'fb-stage-tabset' });
+    const liveCount = h('b', { text: '0' });
+    const restCount = h('b', { text: '0' });
+    const tabs = h('div', { class: 'fb-stage-tabs', role: 'tablist', 'aria-label': 'Form apps on the stage' },
+      h('span', { class: 'fb-stage-group', 'data-g': 'live' }, icon('play', 's'), h('span', { text: 'Live' }), liveCount),
+      liveSet,
+      h('span', { class: 'fb-stage-group', 'data-g': 'rest' }, h('span', { text: 'All apps' }), restCount),
+      restSet);
     const version = h('input', { class: 'input fb-stage-version', type: 'text', maxlength: '40', placeholder: 'Version', autocomplete: 'off', 'aria-label': 'Version you are testing' });
     const dot = h('i', { class: 'fb-stage-dot', 'aria-hidden': 'true' });
     const whoName = h('b', { class: 'fb-stage-name', text: 'Test stage' });
@@ -298,6 +308,7 @@ registerView({
       }
       if (held) return held;
       const frame = h('iframe', { class: 'fb-stage-frame', title: `${a.name} window`, sandbox: SANDBOX, allow: ALLOW, referrerpolicy: 'origin', 'data-app': a.product });
+      followTheme(frame);
       const nonce = newNonce();
       const claim = claims.get(a.product);
       const src = claim !== undefined && originOf(claim) === originOf(base) ? claim : base;
@@ -512,6 +523,7 @@ registerView({
       setAttr(el, 'tabindex', on ? '0' : '-1');
       setAttr(el, 'data-state', a.running ? (a.ready ? 'ready' : 'wait') : onComputer(a) ? 'idle' : 'absent');
       setAttr(el, 'data-framed', frames.get(a.product)?.loaded ? '' : null);
+      setAttr(el, 'data-live', a.running ? '' : null);
       const leds = el.children[2];
       setAttr(leds.children[0], 'data-on', a.engine ? '1' : a.run?.alive ? 'wait' : '0');
       setAttr(leds.children[1], 'data-on', a.window ? '1' : a.run?.alive && !a.ready ? 'wait' : '0');
@@ -523,9 +535,11 @@ registerView({
       const list = Array.from(apps.values())
         .filter((a) => onComputer(a) || frames.has(a.product) || a.product === selected)
         .sort((x, y) => x.name.localeCompare(y.name));
-      keyed(tabs, list, {
-        key: (a) => a.product,
-        create: (a) => {
+      const live = list.filter((a) => a.running);
+      const rest = list.filter((a) => !a.running);
+      const spec = {
+        key: (a: StageApp) => a.product,
+        create: (a: StageApp) => {
           const el = h('button', { class: 'fb-stage-tab', type: 'button', role: 'tab' },
             appIcon(a.product, a.name, 16, { cls: 'fb-stage-tab-dot', eager: true }),
             h('span', { class: 'fb-stage-tab-name' }),
@@ -534,7 +548,22 @@ registerView({
           return el;
         },
         update: fillTab,
-      });
+      };
+      const carry = (from: HTMLElement, to: HTMLElement, items: StageApp[]): void => {
+        for (const a of items) {
+          const node = Array.from(from.children).find((c) => (c as HTMLElement).dataset.key === a.product) as HTMLElement | undefined;
+          if (!node) continue;
+          const focused = document.activeElement === node;
+          to.appendChild(node);
+          if (focused) node.focus();
+        }
+      };
+      carry(restSet, liveSet, live);
+      carry(liveSet, restSet, rest);
+      keyed(liveSet, live, spec);
+      keyed(restSet, rest, spec);
+      setText(liveCount, live.length);
+      setText(restCount, rest.length);
       setAttr(tabs, 'data-empty', list.length ? null : '');
     };
 
@@ -707,7 +736,7 @@ registerView({
     const refresh = async (): Promise<void> => {
       let list: StageApp[];
       try {
-        list = await cmd<StageApp[]>('stage.apps');
+        list = (await cmd<StageApp[]>('stage.apps')).filter((a) => a.studio !== false);
       } catch {
         return;
       }
@@ -753,7 +782,7 @@ registerView({
       if (id) choose(id);
     });
     tabs.addEventListener('keydown', (e) => {
-      const all = Array.from(tabs.children) as HTMLElement[];
+      const all = Array.from(tabs.querySelectorAll<HTMLElement>('.fb-stage-tab'));
       const at = all.findIndex((t) => t.dataset.key === selected);
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       const jump = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
