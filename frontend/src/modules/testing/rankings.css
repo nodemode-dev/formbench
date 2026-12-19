@@ -1,0 +1,26 @@
+.rk-page { gap: var(--sp-4); }
+.rk-podium { margin-block-end: 0; }
+.rk-pod { position: relative; display: grid; justify-items: center; gap: var(--sp-1); padding: var(--sp-4); overflow: hidden; border: 1px solid var(--edge); border-radius: var(--radius-l); background: var(--pane); text-align: center; }
+.rk-pod::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 3px; background: var(--hue); }
+.rk-pod[data-place="1"] { border-color: color-mix(in oklab, var(--accent) 55%, var(--edge)); box-shadow: none; }
+.rk-pod .fb-appcell-name { font-size: var(--fs-m); }
+.rk-rank { color: var(--ink-faint); font: var(--weight-display) var(--fs-l)/1 var(--font-display); }
+.fb-tbl-row[data-rank="1"] .rk-rank { color: var(--accent); }
+.rk-metric { display: flex; align-items: center; gap: var(--sp-2); min-inline-size: 0; }
+.rk-metric .meter { flex: 1; min-inline-size: 2.5rem; }
+.rk-val { min-inline-size: 3.2rem; font: var(--weight-strong) var(--fs-s)/1 var(--font-mono); }
+.rk-sub { color: var(--ink-soft); font-size: var(--fs-xs); white-space: nowrap; }
+.fb-tbl[data-hot="official"] [data-col="official"],
+.fb-tbl[data-hot="community"] [data-col="community"],
+.fb-tbl[data-hot="satisfaction"] [data-col="satisfaction"],
+.fb-tbl[data-hot="bugs"] [data-col="bugs"],
+.fb-tbl[data-hot="momentum"] [data-col="momentum"] { background: color-mix(in oklab, var(--accent) 6%, transparent); }
+.rk-sides { grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: var(--sp-3); }
+.rk-side { gap: var(--sp-2); }
+.rk-list { display: grid; }
+.rk-lrow { display: flex; align-items: center; gap: var(--sp-3); min-block-size: 40px; padding-inline: var(--sp-1); border-block-end: 1px solid var(--edge); color: var(--ink); text-decoration: none; }
+.rk-lrow:last-child { border-block-end: 0; }
+a.rk-lrow:hover { background: var(--fb-tbl-hover, var(--control)); }
+.rk-lmain { display: grid; flex: 1; min-inline-size: 0; }
+.rk-ltitle { overflow: hidden; font-size: var(--fs-s); font-weight: var(--weight-strong); text-overflow: ellipsis; white-space: nowrap; }
+.rk-lmeta { overflow: hidden; color: var(--ink-soft); font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
