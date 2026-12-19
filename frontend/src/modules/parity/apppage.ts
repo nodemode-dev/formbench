@@ -895,7 +895,7 @@ export function registerAppPage(): void {
   registerView({
     id: 'compare',
     path: '/compare/:product',
-    nav: 'overview',
+    nav: 'compare',
     title: (ctx) => names.get(ctx.params.product) ?? 'Comparison',
     mount: (root) => {
       app = mountApp(root);
