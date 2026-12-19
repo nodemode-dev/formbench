@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## loadAnalytics and its fallback · _unreleased (src/engine/analytics.ts, src/engine/analytics-types.ts) {#analytics}
+
+- `loadAnalytics()` reads `analytics.get` once and keeps it per release version until a `release`, `row.updated`, `comparison` or `session` event, which drops it; the next call fetches again. `analytics-types.ts` is the data-viz contract's text, byte for byte.
+- An engine without the command (404 or unknown command) gets the same shape built here from `overview.get`, `products.list` and `comparisons.get`, with the engine's rules (board order, wave categories, flows, source ages from the release date, top 30 publishers, rounding with `toFixed(1)` like Python's `round`). It cannot see the previous release, so `previous` and the deltas are null; testing has the session count only.
+- The fallback fetches comparisons 4 at a time: 47 at once exhausted the engine's database pool (5 plus 10 overflow, 30 s timeout) and failed with a 500.
+
 ## Vite 8.4.4, and the window test's clash comes from a newer release · _unreleased (package.json, package-lock.json; tests/window/test_window.py clashing_engine) {#vite-844}
 
 - `npm audit` in CI failed on GHSA-p4f5-76q4-ffq7 (Vite 8.3.0 to 8.3.6, network-exposed dev server). Vite is pinned to 8.4.4, the fixed release; `npm audit` reports 0 findings. The window never exposed the dev server (`server.host: false`), but the family rule is zero findings. Both builds pass on 8.4.4.
