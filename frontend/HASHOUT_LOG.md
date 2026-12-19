@@ -5,6 +5,15 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## /dashboard/sources · _unreleased (src/modules/dashboards/sources.ts, sources-charts.ts, sources.css) {#dash-sources}
+
+- Six KPI cards (sources, publishers, read in the last 30 days, median age, cells with their own source, cells resting only on row sources), a donut by kind, the twelve largest publishers, a histogram of source age with the 30-day line, sourced and unsourced cells per app, and a database-style table of every source with kind, comparison and age filters, sort, paging and CSV export.
+- Ages count from the release date, not today, so the page reads the same for a given release on any day. The 30-day line comes from methodology 1.1 section 5, which is written for lanes; sources are measured against the same rule because a lane is only as fresh as what it was read from.
+- A cell "has its own source" when its grade lists sources; otherwise it "rests only on row sources" when the row lists some; untested cells are left out because they need none.
+- `demoAnalytics` builds the `Analytics` shape from `overview.get` and `comparisons.get`; swap it for `loadAnalytics` from src/engine/analytics.ts when that lands. The table, the histogram and the per-app chart read the comparisons directly because `Analytics.sources` holds only counts.
+- sources-charts.ts is a stand-in for src/ui/charts with the shared call shapes (`bars`, `stackedBars`, `donut`, `histogram`). `histogram` takes two extras the shared one should carry: `max` (an overflow bin for everything past it) and `threshold` ({value, label}, drawn as a dashed line). Delete the file and import from src/ui/charts once those exist.
+- The table pages by 50 and patches rows by key, so filtering never rebuilds the table. The header's Date range drives the same age filter as the table's age select; the two stay in step.
+
 ## Form theming: 26 themes and accent swapping · _unreleased (src/ui/themes.ts; src/styles/fb-tokens.css, fb-themes.css, main.css; public/prepaint.js; src/app/shell.ts setupTheme; src/styles/fb-shell.css theme icons; src/modules/testing/testing.css) {#form-themes}
 
 - The window carries the family's 26 themes (FormDirector's list, ids and labels). `<html data-theme>` is the theme id, `data-mode` is `dark` or `light`, `data-oled` marks FORM-DARK and AMOLED Black. Style light-only rules with `:root[data-mode="light"]`, never `[data-theme="light"]`, which now means the one theme called Light.
