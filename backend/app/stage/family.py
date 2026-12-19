@@ -52,6 +52,7 @@ class Run:
         self.secret = ""
         self.key_line = ""
         self.window_path = ""
+        self.key = ""
         self.proc: subprocess.Popen | None = None
         self.exit: int | None = None
         self.stopping = False
@@ -200,7 +201,7 @@ def _recipes() -> dict:
 def recipe(pid: str) -> dict:
     data = _recipes()
     out = {"programs": ["{id}-engine"], "args": [], "port_env": "{prefix}_PORT", "env": {}, "cwd": "{home}", "prefix": "", "none": "",
-           "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False}
+           "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False, "studio": True}
     out.update(data.get("default") or {})
     out.update((data.get("apps") or {}).get(pid) or {})
     out["prefix"] = out["prefix"] or re.sub(r"[^A-Z0-9]", "_", pid.upper())
@@ -524,6 +525,7 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
         "address": address,
         "base": _bare(address),
         "outside": direct,
+        "studio": recipe(a["id"])["studio"],
         "claim": bool(SECRET_URL.search(address)),
         "ready": ready,
         "frame": frame or {"state": "unknown", "reason": "", "notes": []},
@@ -548,9 +550,28 @@ def _window_args(launcher: Path) -> tuple[str, ...]:
     return ("boot",) if "boot" in found else ("dev",) if "dev" in found else ()
 
 
+def _playwright_home() -> str:
+    home = Path.home()
+    if sys.platform == "darwin":
+        return str(home / "Library" / "Caches" / "ms-playwright")
+    if os.name == "nt":
+        return str(Path(os.environ.get("LOCALAPPDATA") or home / "AppData" / "Local") / "ms-playwright")
+    return str(Path(os.environ.get("XDG_CACHE_HOME") or home / ".cache") / "ms-playwright")
+
+
+def held_key(pid: str) -> tuple[int, str]:
+    with _lock:
+        run = _runs.get(pid)
+        if run is None or not run.alive() or run.mode != "headless" or not run.key:
+            return 0, ""
+        return run.app["enginePort"], run.key
+
+
 def _env(pid: str) -> dict:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FR_", "FB_", "_PYI_", "_MEIPASS")) and k not in ("VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH")}
     env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    if env.get("PLAYWRIGHT_BROWSERS_PATH", "0") == "0":
+        env["PLAYWRIGHT_BROWSERS_PATH"] = _playwright_home()
     venv = os.environ.get("VIRTUAL_ENV")
     if venv:
         env["PATH"] = os.pathsep.join(p for p in env.get("PATH", "").split(os.pathsep) if p and not p.startswith(venv))
@@ -787,6 +808,7 @@ def start(pid: str) -> dict:
         cwd, where = str(Path.home()), str(exe)
     run = Run(a, mode, argv, where)
     run.secret, run.key_line, run.window_path = secret, key_line, window_path
+    run.key = env.get(recipe(pid)["key_env"], "") if recipe(pid)["key_env"] and secret else ""
     try:
         run.proc, master = _spawn(argv, cwd, env)
     except OSError as exc:

@@ -2,6 +2,17 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## FormDirector 0.16.0: frames inside a framed app, Playwright's browser, the studio flag and the held key · _unreleased (family.py, family_engines.json; ../../../frontend/src/modules/stage-bench/types.ts) {#director-0160}
+
+Ported from FormDirector's `backend/HASHOUT_LOG.md` entry of the same release (3878b27):
+
+- Frames inside a framed app were blank. `frame-ancestors` is checked against every ancestor, so an inner page that allows only `'self'` (FormAT's artifact previews, Form.md's and FormLedger's pages) or `'none'` (FormREC's main page) refuses once the app itself sits in the Stage. FormAT, FormLedger and FormREC are `frame: proxy` now. The relay already rewrites `frame-ancestors` on every response it carries, inner pages included, and FormBench's value, `'self'` plus its own window origins, names both ancestors an inner page has: the relay's own origin and the FormBench window.
+- FormAT's built-in browser looked for Chromium inside its PyInstaller folder: Playwright sets `PLAYWRIGHT_BROWSERS_PATH=0` in a frozen program unless the variable is set, while FormAT's installer and check use the platform cache. `_env` now gives every child `PLAYWRIGHT_BROWSERS_PATH`, the platform cache (`~/Library/Caches/ms-playwright` on macOS, `%LOCALAPPDATA%\ms-playwright` on Windows, `$XDG_CACHE_HOME` or `~/.cache` elsewhere), unless one other than `0` is set. The same mismatch exists in FormAT's own app; it belongs fixed there too.
+- `"studio": false` on FormPortal and FormTray keeps them off the Stage. `recipe` defaults `studio` to true and `entry` gives it as `studio` on every `stage.apps` item; the Stage page drops items where it is false from its tabs and its All Form apps list. The engine's commands are unchanged: the flag is about what the page offers.
+- `held_key(pid)` gives the engine port and the key FormBench made for a headless run it holds (`run.key`, set from `key_env` when the recipe has one, so FormDAM's `dam-key`), or `0` and an empty key. FormDirector's FormDAM connector uses it to send `x-dam-shell`; FormBench has no FormDAM connector and the stage opens FormDAM with its `dam-key` in the window address as before, so nothing calls it yet. It is kept so a connector or a command that needs the key has one place to ask.
+
+Kept FormBench's way: `family_engines.json`'s `about` stays reworded for FormBench and gains the `studio` sentence; the recipe's other entries are unchanged.
+
 ## FormDirector 0.15.3: installs open on the stage, signed in, and refusing engines show through a relay · _unreleased (family.py, frame_proxy.py, family_engines.json; ../engine/cmd_stage.py stage.open note; ../../../build_app, build_app.bat) {#director-0153}
 
 The owner fixed FormDirector so installed apps really open in its frame on macOS (FormDirector `backend/HASHOUT_LOG.md`, entries 0.15.0 to 0.15.3). Ported here, so the stage frames installs and checkouts the same way:

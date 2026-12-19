@@ -1,7 +1,7 @@
 {
   "format": "family-engines",
   "format_version": 1,
-  "about": "How FormBench's test stage starts an installed Form app's engine alone (headless), so the page it serves shows on the Stage. Adapted from FormDirector 0.15.3 (backend/app/data/family_engines.json at d566ea6). Each entry mirrors how that app's own desktop shell (src-tauri/src in its repository) starts its engine, read on 18 December 2026. An app not listed uses default. programs are tried in order, each beside the app's program (a Tauri externalBin sidecar), then in Resources/engine, engine, resources/engine and lib/[Name]/engine, each as the file itself or inside a folder of its own name. port_env is set to the app's engine port from the family table in apps.py; prefix replaces the one made from the id for port_env, HOST and WINDOW_CLAIM_PRINT. In args, env and cwd: {port}, {home}, {resources} (the install's resource folder), {engine_dir} (the folder of the program found) and {beside:NAME} (NAME beside the app's program). none names an app whose window is drawn inside the app and talks to it directly, so there is no page to show. {app_data:IDENTIFIER} is the folder Tauri gives an app with that bundle identifier. How the window is let in, as each app's own shell does it: claim_env names the variable that takes a launcher code FormBench makes (the window opens at window_path, /#claim={claim} unless given); key_env names the variable that takes a key FormBench makes, put in window_path as {key}; key_line is the start of the line the engine prints its key on, put in window_path as {key}. frame proxy shows the window through a loopback relay that lets only FormBench's own windows frame it, for engines that refuse every frame or isolate their page. page_once marks an engine that gives its page's token only to the first load of its page, so FormBench never loads that page itself. frame_ports is the range the relay and a moved engine take.",
+  "about": "How FormBench's test stage starts an installed Form app's engine alone (headless), so the page it serves shows on the Stage. Adapted from FormDirector 0.16.0 (backend/app/data/family_engines.json at 3878b27). Each entry mirrors how that app's own desktop shell (src-tauri/src in its repository) starts its engine, read on 18 December 2026. An app not listed uses default. programs are tried in order, each beside the app's program (a Tauri externalBin sidecar), then in Resources/engine, engine, resources/engine and lib/[Name]/engine, each as the file itself or inside a folder of its own name. port_env is set to the app's engine port from the family table in apps.py; prefix replaces the one made from the id for port_env, HOST and WINDOW_CLAIM_PRINT. In args, env and cwd: {port}, {home}, {resources} (the install's resource folder), {engine_dir} (the folder of the program found) and {beside:NAME} (NAME beside the app's program). none names an app whose window is drawn inside the app and talks to it directly, so there is no page to show. {app_data:IDENTIFIER} is the folder Tauri gives an app with that bundle identifier. How the window is let in, as each app's own shell does it: claim_env names the variable that takes a launcher code FormBench makes (the window opens at window_path, /#claim={claim} unless given); key_env names the variable that takes a key FormBench makes, put in window_path as {key}; key_line is the start of the line the engine prints its key on, put in window_path as {key}. frame proxy shows the window through a loopback relay that lets only FormBench's own windows frame it, for engines that refuse every frame or isolate their page. page_once marks an engine that gives its page's token only to the first load of its page, so FormBench never loads that page itself. frame_ports is the range the relay and a moved engine take. studio false keeps an app out of the Stage's tabs (FormPortal and FormTray, the family's own tools).",
   "frame_ports": [47300, 47399],
   "default": {
     "programs": ["{id}-engine"],
@@ -22,7 +22,7 @@
     },
     "formtxt": { "env": { "FORMTXT_ENGINE_PORT": "0" } },
     "formdam": { "programs": ["formdam-backend"], "cwd": "{engine_dir}", "key_env": "FORMDAM_SHELL_KEY", "window_path": "/#dam-key={key}" },
-    "format": { "claim_env": "FORMAT_WINDOW_CLAIM" },
+    "format": { "claim_env": "FORMAT_WINDOW_CLAIM", "frame": "proxy" },
     "formencoder": { "claim_env": "FORMENCODER_WINDOW_CLAIM" },
     "formsurface": { "claim_env": "FORMSURFACE_CLAIM_CODE" },
     "formanything": { "claim_env": "FORMANYTHING_WINDOW_CLAIM", "frame": "proxy" },
@@ -54,7 +54,8 @@
       "port_env": "",
       "env": { "FORMLEDGER_ADDR": "127.0.0.1:{port}", "FORMLEDGER_DATA": "{home}/FormLedger", "FORMLEDGER_DESKTOP": "1", "FORMLEDGER_KEY_HOME": "{app_data:ai.nodemode.formledger}" },
       "key_line": "formledger-window-key: ",
-      "window_path": "/desktop/enter?key={key}"
+      "window_path": "/desktop/enter?key={key}",
+      "frame": "proxy"
     },
     "formsocial": {
       "programs": ["formsocial-server"],
@@ -70,11 +71,12 @@
     "formrec": {
       "programs": ["formrec-node"],
       "args": ["{resources}/app/dist/src/cli.js", "serve"],
-      "cwd": "{resources}/app"
+      "cwd": "{resources}/app",
+      "frame": "proxy"
     },
     "formmcp": { "none": "FormMCP draws its window inside the app and talks to it directly, with no page served on a port, so it opens only as its own app." },
-    "formportal": { "none": "FormPortal draws its window inside the app and talks to it directly, with no page served on a port, so it opens only as its own app." },
+    "formportal": { "none": "FormPortal draws its window inside the app and talks to it directly, with no page served on a port, so it opens only as its own app.", "studio": false },
     "formskills": { "none": "FormSkills draws its window inside the app and talks to it directly, with no page served on a port, so it opens only as its own app." },
-    "formtray": { "none": "FormTray lives in the menu bar and draws its window inside the app, with no page served on a port, so it opens only as its own app." }
+    "formtray": { "none": "FormTray lives in the menu bar and draws its window inside the app, with no page served on a port, so it opens only as its own app.", "studio": false }
   }
 }
