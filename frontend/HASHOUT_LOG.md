@@ -5,6 +5,11 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Vite 8.4.4, and the window test's clash comes from a newer release · _unreleased (package.json, package-lock.json; tests/window/test_window.py clashing_engine) {#vite-844}
+
+- `npm audit` in CI failed on GHSA-p4f5-76q4-ffq7 (Vite 8.3.0 to 8.3.6, network-exposed dev server). Vite is pinned to 8.4.4, the fixed release; `npm audit` reports 0 findings. The window never exposed the dev server (`server.host: false`), but the family rule is zero findings. Both builds pass on 8.4.4.
+- `test_data_updates_ask_about_a_field_changed_on_both_sides` made its clash by editing the shipped tracker files (`registry.json`, `parity/formvis.json`). The engine no longer loads the tracker at start, so no data update was raised and the card never appeared. The fixture now ships a newer formai-parity release beside the bundled one (version 9999.12.31, formvis.r001's feature changed, its `.sha256` written), which is the path real updates take. The test's checks are unchanged.
+
 ## Products are release records; the header search reads the Form app's lane · _unreleased (src/engine/types.ts ProductDTO, ProductSummaryDTO, SearchDTO; src/engine/catalog.ts formApps, productVersion; src/ui/fields.ts productSelect; src/modules/testing/test.ts; src/app/shell.ts; src/engine/client.ts, session.ts, src/modules/accounts/signin.ts) {#products-release}
 
 - `products.list` answers the release's product records (Form apps first, rivals and references too) with `has_comparison`, plus `hue`, `group`, `status` and `sort` for Form apps. `ProductDTO` now has that shape: `kind`, `vendor`, `licence`, `homepage`, `repository`, `lane`, `family`, `latest`, `verified`, and optionally `tested` and `release` when the engine adds them. The old engine product shape (`alt_of`, `official`, `best_rival`) lives on as `ProductSummaryDTO` for what still returns it (rankings, row detail, search).
@@ -100,7 +105,7 @@ The owner's credit for every form* app is "by nodemode.ai", lowercase, so the to
 ```
 frontend/
 ├── index.html                  static shell (nav, top bar, slots, overlay roots), meta marker
-├── package.json                vite 8.3.4, typescript 7.0.2, markdown-it 15.0.2, all pinned
+├── package.json                vite 8.4.4, typescript 7.0.2, markdown-it 15.0.2, all pinned
 ├── tsconfig.json               strict, bundler resolution, JSON modules
 ├── vite.config.ts              127.0.0.1:5280, host false, proxy to the engine on 8280
 ├── oc_install(.bat)            npm install

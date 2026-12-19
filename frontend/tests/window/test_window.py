@@ -1,3 +1,4 @@
+import hashlib
 import os
 import shutil
 import socket
@@ -157,12 +158,14 @@ def clashing_engine():
     halt(proc)
     edit = [sys.executable, "-m", "app.cli", "rows.update", "row=formvis.r001", "reason=checked by hand", "feature=My wording"]
     subprocess.run(edit, cwd=ENGINE_DIR, env=env, check=True, capture_output=True, timeout=120)
-    for path, change in ((sandbox / "shipped" / "registry.json", None), (sandbox / "shipped" / "parity" / "formvis.json", "Shipped wording")):
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        doc["revision"] = "v9.99"
-        if change:
-            doc["rows"][0]["feature"] = change
-        path.write_text(json.dumps(doc), encoding="utf-8")
+    releases = sandbox / "shipped" / "release"
+    shipped = sorted(releases.glob("formai-parity-*.json"))[-1]
+    doc = json.loads(shipped.read_text(encoding="utf-8"))
+    doc["version"] = "9999.12.31"
+    next(c for c in doc["comparisons"] if c["product"] == "formvis")["rows"][0]["feature"] = "Shipped wording"
+    newer = releases / "formai-parity-9999.12.31.json"
+    newer.write_bytes(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8") + b"\n")
+    (releases / (newer.name + ".sha256")).write_text(f"{hashlib.sha256(newer.read_bytes()).hexdigest()}  {newer.name}\n", encoding="utf-8")
     proc, _env = boot(sandbox, port)
     yield f"http://127.0.0.1:{port}"
     halt(proc)
