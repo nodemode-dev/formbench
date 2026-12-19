@@ -490,6 +490,11 @@ th[aria-sort="ascending"] .rv-sort-ic {
   text-overflow: ellipsis;
 }
 
+.rv-peek-ico {
+  margin-inline-end: var(--sp-2);
+  border-radius: 4px;
+}
+
 .rv-peek-app:hover {
   text-decoration: underline;
 }

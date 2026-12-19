@@ -152,6 +152,11 @@
   white-space: nowrap;
 }
 
+.hist-app-ico {
+  margin-inline-end: var(--sp-2);
+  border-radius: 4px;
+}
+
 .hist-date {
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;

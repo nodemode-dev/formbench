@@ -41,6 +41,7 @@
 .fb-tt-table tbody tr:hover td { background: var(--fb-hover, var(--inset)); }
 .fb-tt-table td:nth-child(3) { white-space: normal; min-inline-size: 14rem; }
 .fb-tt-date { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.fb-tt-app-ico { margin-inline-end: var(--sp-2); border-radius: 4px; }
 .fb-tt-row { color: var(--ink); text-decoration: none; }
 .fb-tt-row:hover { text-decoration: underline; }
 .fb-tt-rowid { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }

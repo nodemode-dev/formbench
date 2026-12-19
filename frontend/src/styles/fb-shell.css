@@ -430,15 +430,7 @@ html:not([data-signed-in]) [data-min-role="tester"] {
 }
 
 .fb-sideapp-ico {
-  display: grid;
-  place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
   border-radius: 6px;
-  background: color-mix(in oklab, var(--hue) 24%, var(--fb-shell-raised));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 40%, transparent);
-  color: var(--hue);
-  font: 700 0.625rem/1 var(--font-mono);
 }
 
 .fb-sideapp-name {

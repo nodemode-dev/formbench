@@ -6,6 +6,7 @@ import { checkbox, select } from '../../ui/fields';
 import { num } from '../../ui/format';
 import './apppage.css';
 import { diverging } from '../../ui/charts';
+import { appIcon, setAppIcon } from '../../ui/appicon';
 import { ALL, categoryScores, gradeOf, GRADE_LABEL, keyedFull, laneName, laneRole, loadComparison, loadOverview, onComparison, ROLE_LABEL, SECTIONS } from './store';
 
 const DIV_ROW = 26;
@@ -78,11 +79,14 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
     const scored = shared.filter((r) => r.scored && r.section === 'parity');
     keyedFull(sumBody, chosen, {
       key: (l) => l,
-      create: () => h('div', { class: 'fb-lc' }, h('div', { class: 'fb-lc-top' }, h('strong', { class: 'fb-lc-name' }), h('span', { class: 'fb-lc-role' })), h('div', { class: 'fb-lc-score' }, h('span', { class: 'fb-lc-pct' })), h('small', { class: 'fb-lc-tally' })),
+      create: () => h('div', { class: 'fb-lc' }, h('div', { class: 'fb-lc-top' }, h('span', { class: 'fb-lc-who' }, appIcon('', '', 20, { cls: 'fb-lc-ico' }), h('strong', { class: 'fb-lc-name' })), h('span', { class: 'fb-lc-role' })), h('div', { class: 'fb-lc-score' }, h('span', { class: 'fb-lc-pct' })), h('small', { class: 'fb-lc-tally' })),
       update: (node, lane) => {
         const role = laneRole(c, lane);
         setAttr(node, 'data-role', role);
         setText(node.querySelector('.fb-lc-name'), laneName(c, lane));
+        const ico = node.querySelector<HTMLElement>('.fb-lc-ico');
+        show(ico, role === 'form');
+        if (role === 'form') setAppIcon(ico, lane, laneName(c, lane));
         setText(node.querySelector('.fb-lc-role'), ROLE_LABEL[role]);
         let pts = 0;
         let full = 0;
@@ -181,7 +185,7 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
     keyedFull(chips, c.lanes, {
       key: (l) => l,
       create: (l) => {
-        const b = h('button', { class: 'btn btn-small fb-cmp-chip', type: 'button', 'aria-pressed': 'false' });
+        const b = h('button', { class: 'btn btn-small fb-cmp-chip', type: 'button', 'aria-pressed': 'false' }, appIcon('', '', 16, { cls: 'fb-cmp-chip-ico', eager: true }), h('span', { class: 'fb-cmp-chip-name' }));
         b.addEventListener('click', () => {
           const cur = data.get(product);
           if (!cur) return;
@@ -194,8 +198,12 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
         return b;
       },
       update: (b, l) => {
-        setText(b, laneName(c, l));
-        setAttr(b, 'data-role', laneRole(c, l));
+        const role = laneRole(c, l);
+        setText(b.querySelector('.fb-cmp-chip-name'), laneName(c, l));
+        const ico = b.querySelector<HTMLElement>('.fb-cmp-chip-ico');
+        show(ico, role === 'form');
+        if (role === 'form') setAppIcon(ico, l, laneName(c, l));
+        setAttr(b, 'data-role', role);
         setAttr(b, 'aria-pressed', String(lanes.includes(l)));
       },
     });

@@ -9,6 +9,7 @@ import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { card, cardGrid, emptyState, glyph, kpiCard, legendChips, skeleton, type KpiCard, type MenuItem } from '../../ui/dashkit';
 import { navigate } from '../../app/router';
 import { dashScaffold } from './tabs';
+import { appIcon, setAppIcon } from '../../ui/appicon';
 import { bars, donut, lines, stackedBars, type Chart } from '../../ui/charts';
 
 type Via = 'stage' | 'test' | 'agent';
@@ -219,7 +220,9 @@ export function mount(root: HTMLElement): () => void {
   const tbody = h('tbody');
   const trs = Array.from({ length: TABLE_ROWS }, () => {
     const date = h('td', { class: 'fb-tt-date' });
-    const app = h('td');
+    const appIco = appIcon('', '', 18, { cls: 'fb-tt-app-ico' });
+    const appName = h('span');
+    const app = h('td', { class: 'fb-tt-app' }, appIco, appName);
     const link = h('a', { class: 'fb-tt-row', onclick: (e: MouseEvent) => {
       const href = link.getAttribute('href');
       if (!href || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -233,7 +236,7 @@ export function mount(root: HTMLElement): () => void {
     const tr = h('tr', null, date, app, h('td', null, link, rowId), h('td', null, chip), tester, h('td', null, via));
     tr.hidden = true;
     tbody.appendChild(tr);
-    return { tr, date, app, link, rowId, chip, tester, via };
+    return { tr, date, app: appName, appIco, link, rowId, chip, tester, via };
   });
   const table = h('table', { class: 'fb-tt-table' },
     h('thead', null, h('tr', null, ['Date', 'App', 'Capability', 'Outcome', 'Tester', 'Via'].map((t) => h('th', { scope: 'col', text: t })))), tbody);
@@ -346,6 +349,7 @@ export function mount(root: HTMLElement): () => void {
       setText(t.date, when.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
       setAttr(t.date, 'title', when.toLocaleString());
       setText(t.app, nameOf(res.product));
+      setAppIcon(t.appIco, res.product, nameOf(res.product));
       setText(t.link, r.feature || res.row);
       setAttr(t.link, 'href', `/compare/${encodeURIComponent(res.product)}?row=${encodeURIComponent(res.row)}`);
       setText(t.rowId, res.row);

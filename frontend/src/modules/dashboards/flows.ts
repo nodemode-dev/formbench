@@ -4,6 +4,7 @@ import type { ComparisonDTO } from '../../engine/types';
 import { setQuery } from '../../app/router';
 import { h, keyed, setText } from '../../ui/dom';
 import { icon } from '../../ui/icons';
+import { appIcon, setAppIcon } from '../../ui/appicon';
 import { sankey, seriesColour, type SankeyChart } from '../../ui/charts/sankey';
 import { card, cardGrid, kpiCard, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
@@ -251,7 +252,8 @@ export function mount(root: HTMLElement): () => void {
   const appSelect = h('select', { class: 'input select fl-select', 'aria-label': 'Form app', disabled: true }, h('option', { value: '', text: 'Loading apps' }));
   const appNote = h('p', { class: 'fl-app-note', text: '\u00a0' });
   const appTools = h('div', { class: 'fl-tools' });
-  const appBar = h('div', { class: 'fl-bar' }, h('label', { class: 'fl-pick' }, h('span', { class: 'fl-pick-label', text: 'App' }), appSelect), appTools);
+  const appIco = appIcon('', '', 24, { cls: 'fl-pick-ico' });
+  const appBar = h('div', { class: 'fl-bar' }, h('label', { class: 'fl-pick' }, h('span', { class: 'fl-pick-label', text: 'App' }), appIco, appSelect), appTools);
   const appHost = h('div', { class: 'fl-pane' });
   const appSection = section(page, { title: 'One app, row by row', subtitle: 'Pick a Form app to follow its own rows: category, then its grade, then the grade of its strongest rival.' });
   const appBody = card(cardGrid(appSection, { columns: 1 }), { title: 'App flows' });
@@ -278,6 +280,7 @@ export function mount(root: HTMLElement): () => void {
   function showApp(product: string, a: Analytics | null): void {
     const token = ++appToken;
     const info = a?.apps.find((x) => x.product === product);
+    setAppIcon(appIco, product, info?.name ?? product);
     setText(appNote, info?.best_rival ? `Best rival: ${info.best_rival.name}, parity ${pctText(info.best_rival.parity)}. ${info.name} parity ${pctText(info.parity)}.` : 'Loading');
     void loadComparison(product).then((c) => {
       if (!alive || token !== appToken) return;

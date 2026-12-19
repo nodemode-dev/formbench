@@ -7,6 +7,7 @@ import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom
 import { checkbox, select } from '../../ui/fields';
 import { num } from '../../ui/format';
 import { icon } from '../../ui/icons';
+import { appIcon, setAppIcon } from '../../ui/appicon';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { card, cardGrid, kpiCard } from '../../ui/dashkit';
 import { bars, donut, legend, stackedBars, type Chart, type BarsOpts, type DonutOpts, type StackedOpts as StackOpts } from '../../ui/charts';
@@ -475,7 +476,7 @@ function laneCard(): HTMLElement {
   const catsHost = h('div', { class: 'fb-lc-catbars' });
   const vsHost = h('div', { class: 'fb-lc-vsbars' });
   const node = h('div', { class: 'fb-lc' },
-    h('div', { class: 'fb-lc-top' }, h('strong', { class: 'fb-lc-name' }), h('span', { class: 'fb-lc-role' })),
+    h('div', { class: 'fb-lc-top' }, h('span', { class: 'fb-lc-who' }, appIcon('', '', 20, { cls: 'fb-lc-ico' }), h('strong', { class: 'fb-lc-name' })), h('span', { class: 'fb-lc-role' })),
     h('div', { class: 'fb-lc-main' }, ringHost,
       h('div', { class: 'fb-lc-nums' },
         h('div', { class: 'fb-lc-score' }, h('span', { class: 'fb-lc-pct' }), h('span', { class: 'fb-lc-rank' })),
@@ -496,6 +497,9 @@ function updateLaneCard(node: HTMLElement, c: ComparisonDTO, lane: string): void
   const s = c.scores[lane];
   setAttr(node, 'data-role', role);
   setText(node.querySelector('.fb-lc-name'), laneName(c, lane));
+  const ico = node.querySelector<HTMLElement>('.fb-lc-ico');
+  show(ico, role === 'form');
+  if (role === 'form') setAppIcon(ico, lane, laneName(c, lane));
   setText(node.querySelector('.fb-lc-role'), ROLE_LABEL[role]);
   const tally = s && typeof s.parity === 'object' && s.parity ? s.parity : null;
   const counts = tally ? { full: tally.full, partial: tally.partial, none: tally.none, untested: tally.untested ?? 0 } : tallyOf(c, lane);
@@ -528,6 +532,8 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const crumbApp = h('span', { class: 'fb-ap-crumb-here', text: '\u00a0' });
   const crumbs = h('nav', { class: 'fb-ap-crumbs', 'aria-label': 'Breadcrumb' }, h('a', { href: '/board', text: 'Parity board' }), h('span', { class: 'fb-ap-crumb-sep', 'aria-hidden': 'true', text: '/' }), crumbApp);
   const title = h('h1', { class: 'page-title fb-app-title', text: '\u00a0' });
+  const titleIcon = appIcon('', '', 40, { cls: 'fb-app-titleicon', eager: true });
+  const titleRow = h('div', { class: 'fb-app-titlerow' }, titleIcon, title);
   const tagStatus = h('span', { class: 'fb-tag', 'data-tone': 'status' });
   const tagMethod = h('span', { class: 'fb-tag', 'data-tone': 'method' });
   const tagData = h('span', { class: 'fb-tag', 'data-tone': 'data' });
@@ -598,7 +604,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const failed = h('p', { class: 'fb-fail', hidden: true });
   const peek = createPeek({ onClose: () => closePeek(), onStep: (d) => step(d) });
   const page = h('div', { class: 'page page-wide fb-app', 'data-fb-await': '' }, wait, failed,
-    h('header', { class: 'page-head fb-app-head' }, crumbs, title, tags, headline, rivalsOnly, baseline, tools),
+    h('header', { class: 'page-head fb-app-head' }, crumbs, titleRow, tags, headline, rivalsOnly, baseline, tools),
     lanes, tray.el, h('div', { class: 'fb-db' }, toolbar, h('div', { class: 'fb-app-stage' }, host)), peek.el);
   root.appendChild(page);
 
@@ -764,6 +770,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const header = (c: ComparisonDTO) => {
     const name = laneName(c, c.product);
     setText(crumbApp, name);
+    setAppIcon(titleIcon, c.product, name);
     setText(title, c.rivals_only ? `${name} among its rivals` : `${name} vs ${c.baseline_label || laneName(c, c.baseline ?? '')}`);
     setText(document.getElementById('fb-title'), name);
     document.title = `${name} · FormBench`;
@@ -864,6 +871,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
       const product = ctx.params.product;
       if (product !== current) {
         current = product;
+        setAppIcon(titleIcon, product, names.get(product) ?? product);
         if (peek.rowId()) {
           peek.close();
         }

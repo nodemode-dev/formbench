@@ -7,6 +7,7 @@ import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { bars, stackedBars, type Chart, type BarsOpts, type StackedOpts as StackOpts } from '../../ui/charts';
 import { card, cardGrid, kpiCard, legendChips, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
+import { appIcon } from '../../ui/appicon';
 import { debounce, GRADE_LABEL, loadComparisons, loadOverview, onComparison, onRelease } from '../parity/store';
 
 type Gran = 'day' | 'week' | 'month';
@@ -195,7 +196,7 @@ function rowFor(c: Change): HTMLElement {
   const href = `/compare/${encodeURIComponent(c.product)}?row=${encodeURIComponent(c.row)}`;
   return h('tr', { class: 'hist-row', 'data-kind': c.kind },
     h('td', { class: 'hist-date' }, h('time', { datetime: c.date, text: `${bucketLabel(c.date, 'day')}, ${c.date.slice(0, 4)}` })),
-    h('td', { class: 'hist-app', text: c.app }),
+    h('td', { class: 'hist-app' }, appIcon(c.product, c.app, 18, { cls: 'hist-app-ico' }), c.app),
     h('td', { class: 'hist-feature' }, h('a', { href, class: 'hist-link' }, h('span', { class: 'hist-feat', text: c.feature }), h('span', { class: 'hist-id', text: c.row }))),
     h('td', { class: 'hist-lane', text: c.laneName }),
     h('td', { class: 'hist-grade' }, gradePill(c.from)),

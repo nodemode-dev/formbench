@@ -8,6 +8,8 @@ import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { chip, dataTable, setChip, viewTabs, type TableColumn } from '../../ui/table';
 import { appIcon, patchIcon } from '../parity/board';
+import { names } from '../parity/store';
+import { appIcon as formIcon } from '../../ui/appicon';
 import { fillMeter, meter, needsDecimal, num, pct1, scoreMeterValues, setStars, stars } from './shared';
 
 type Sort = 'official' | 'community' | 'satisfaction' | 'momentum' | 'bugs';
@@ -48,7 +50,7 @@ function buildPod(r: RankingDTO): HTMLElement {
   const rank = h('span', { class: 'ts-pod-rank ts-num' });
   const value = h('span', { class: 'ts-pod-value ts-num' });
   const label = h('span', { class: 'ts-pod-label' });
-  const ic = appIcon(true);
+  const ic = appIcon(true, true);
   patchIcon(ic, { product: r.product.id, name: r.product.name });
   const el = h('article', { class: 'ts-pod rk-pod', 'data-product': r.product.id }, rank, ic, h('a', { class: 'fb-appcell-name', href: `/compare/${r.product.id}`, text: r.product.name }), value, label);
   pods.set(el, { rank, value, label });
@@ -234,6 +236,7 @@ registerView({
           h(
             'a',
             { class: 'rk-lrow', href: `/compare/${r.product}?row=${encodeURIComponent(r.row)}` },
+            formIcon(r.product, names.get(r.product) ?? r.product, 20),
             h('span', { class: 'rk-lmain' }, h('span', { class: 'rk-ltitle', text: r.feature }), h('span', { class: 'rk-lmeta', text: r.detail })),
             h('span', { class: 'fb-chip', 'data-tone': 'muted', text: String(Math.round(r.score)) }),
           ),

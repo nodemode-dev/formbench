@@ -42,7 +42,7 @@
 .fb-lcs, .fb-cmp-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--sp-3); min-block-size: 7.5rem; }
 .fb-lc { display: grid; gap: var(--sp-1); align-content: start; padding: var(--sp-3); border: 1px solid var(--edge); border-radius: var(--radius-m); background: var(--pane); }
 .fb-lc[data-role="form"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--edge)); }
-.fb-lc-top { display: flex; justify-content: space-between; gap: var(--sp-2); align-items: baseline; }
+.fb-lc-top { display: flex; justify-content: space-between; gap: var(--sp-2); align-items: center; }
 .fb-lc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fb-lc-role { color: var(--ink-faint); font: 500 var(--fs-xs)/1 var(--font-mono); text-transform: uppercase; }
 .fb-lc-score { display: flex; align-items: baseline; gap: var(--sp-2); }

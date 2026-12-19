@@ -4,6 +4,7 @@ import type { ComparisonDTO } from '../../engine/types';
 import { loadComparisons, loadOverview } from '../parity/store';
 import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { icon } from '../../ui/icons';
+import { appIcon, setAppIcon } from '../../ui/appicon';
 import { card, cardGrid, kpiCard, legendChips, type KpiCard } from '../../ui/dashkit';
 import { bars, donut, histogram, seriesColor, stackedBars, type HistogramOpts } from '../../ui/charts';
 import { dashScaffold } from './tabs';
@@ -262,8 +263,9 @@ export function mount(root: HTMLElement): () => void {
     setText(dateText, r.date ?? 'Not recorded');
     setText(ageText, r.age === null ? '' : `${fmt(r.age)}d`);
     setAttr(ageText, 'data-stale', r.age === null || r.age > FRESH_DAYS ? 'yes' : 'no');
-    const a = comp.firstElementChild as HTMLElement;
+    const a = comp.lastElementChild as HTMLElement;
     setText(a, r.productName);
+    setAppIcon(comp.firstElementChild, r.product, r.productName);
     setAttr(a, 'href', `/compare/${encodeURIComponent(r.product)}`);
     const out = link.firstElementChild as HTMLElement;
     setAttr(out, 'href', r.url || null);
@@ -277,7 +279,7 @@ export function mount(root: HTMLElement): () => void {
       h('td', { class: 'c-pub' }),
       h('td', { class: 'c-kind' }, h('span', { class: 'src-chip' })),
       h('td', { class: 'c-date' }, h('span'), h('span', { class: 'src-age' })),
-      h('td', { class: 'c-comp' }, h('a', { class: 'src-comp' })),
+      h('td', { class: 'c-comp' }, appIcon('', '', 18, { cls: 'src-comp-ico' }), h('a', { class: 'src-comp' })),
       h('td', { class: 'c-link' }, h('a', { class: 'src-link', target: '_blank', rel: 'noopener noreferrer' }, icon('link', 's'))));
     patchRow(tr, r);
     return tr;

@@ -6,6 +6,7 @@ import { navigate, setQuery } from '../../app/router';
 import { withBase } from '../../app/base';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
+import { appIcon } from '../../ui/appicon';
 import { card, cardGrid, kpiCard, legendChips } from '../../ui/dashkit';
 import { loadComparisons, pctOf } from '../parity/store';
 import { bars, donut, dumbbell, seriesColor } from '../../ui/charts';
@@ -376,7 +377,7 @@ export function mount(root: HTMLElement): () => void {
     const apps = [...r.appears_in].sort((a, b) => appName(a).localeCompare(appName(b)));
     const items = new Map(apps.map((app) => {
       const li = h('li', { class: 'rv-peek-item', 'data-app': app },
-        h('a', { class: 'rv-peek-app', href: withBase(`/compare/${encodeURIComponent(app)}`), text: appName(app) }),
+        h('a', { class: 'rv-peek-app', href: withBase(`/compare/${encodeURIComponent(app)}`) }, appIcon(app, appName(app), 18, { cls: 'rv-peek-ico' }), appName(app)),
         h('span', { class: 'rv-peek-role' }),
         h('span', { class: 'rv-peek-score num', text: '\u00a0' }),
         h('span', { class: 'rv-peek-bar' }, gradeBar(zero())),

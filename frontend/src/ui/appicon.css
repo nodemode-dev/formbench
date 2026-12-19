@@ -1,0 +1,41 @@
+.fb-ico {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--fb-ico, 24px);
+  block-size: var(--fb-ico, 24px);
+  border-radius: 24%;
+  overflow: hidden;
+  vertical-align: middle;
+  contain: strict;
+}
+
+.fb-ico[data-app=""] {
+  visibility: hidden;
+}
+
+.fb-ico img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.fb-ico.is-bare {
+  background: linear-gradient(135deg, var(--hue, var(--accent)), color-mix(in oklab, var(--hue, var(--accent)) 45%, var(--ground)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue, var(--accent)) 55%, transparent);
+}
+
+.fb-ico.is-bare img {
+  visibility: hidden;
+}
+
+.fb-ico.is-bare::after {
+  content: attr(data-initial);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  font: 700 calc(var(--fb-ico, 24px) * 0.45)/1 var(--font-display);
+}

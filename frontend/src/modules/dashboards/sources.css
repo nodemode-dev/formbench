@@ -60,6 +60,7 @@
 .src-chip[data-c="7"] { --c: var(--fb-src-s8); }
 .src-chip[data-c="8"] { --c: var(--fb-src-s9); }
 .src-comp { color: var(--ink); text-decoration: none; }
+.src-comp-ico { margin-inline-end: var(--sp-2); border-radius: 4px; }
 .src-comp:hover { text-decoration: underline; }
 .src-link { display: inline-flex; padding: var(--sp-1); border-radius: var(--radius-s); color: var(--ink-soft); }
 .src-link:hover { background: var(--control-hover); color: var(--ink); }

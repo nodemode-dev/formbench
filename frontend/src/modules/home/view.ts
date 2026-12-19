@@ -4,6 +4,7 @@ import { products } from '../../engine/catalog';
 import type { BoardItemDTO, ComparisonDTO, OverviewDTO, ProductDTO } from '../../engine/types';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
+import { appIcon as formIcon, setAppIcon } from '../../ui/appicon';
 import { num, plural } from '../../ui/format';
 import { cmd } from '../../engine/client';
 import { ALL, GRADE_LABEL, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
@@ -83,19 +84,12 @@ function paintName(el: HTMLElement, name: string): void {
   el.replaceChildren(name.slice(0, cut), h('span', { class: 'hm-name-tail', text: name.slice(cut) }));
 }
 
-function appIcon(id: string, size: number): HTMLElement {
-  const img = h('img', { src: withBase(`/app-icons/${id}.png`), width: size, height: size, alt: '', decoding: 'async', loading: 'lazy', draggable: 'false' });
-  const tile = h('span', { class: 'hm-ic', 'data-app': id, 'aria-hidden': 'true' }, img);
-  img.addEventListener('error', () => tile.classList.add('is-bare'), { once: true });
-  return tile;
+function appIcon(id: string, size: number, name = '', eager = false): HTMLElement {
+  return formIcon(id, name, size, { cls: 'hm-ic', eager });
 }
 
-function setIcon(tile: HTMLElement | null, id: string): void {
-  if (!tile || tile.dataset.app === id) return;
-  tile.dataset.app = id;
-  tile.classList.remove('is-bare');
-  const img = tile.querySelector('img');
-  if (img) img.src = withBase(`/app-icons/${id}.png`);
+function setIcon(tile: HTMLElement | null, id: string, name = ''): void {
+  setAppIcon(tile, id, name);
 }
 
 function kpi(host: HTMLElement, label: string, caption: string, describe: string): KpiCard {
@@ -126,7 +120,7 @@ function row(href: string, id: string, prefetch: boolean): HTMLElement {
 
 function fillRow(el: HTMLElement, id: string, name: string, meta: string, end: string, warn = false): void {
   setAttr(el, 'data-app', id);
-  setIcon(el.querySelector<HTMLElement>('.hm-ic'), id);
+  setIcon(el.querySelector<HTMLElement>('.hm-ic'), id, name);
   paintName(el.querySelector<HTMLElement>('.hm-name')!, name);
   setText(el.querySelector('.hm-row-meta'), meta);
   const e = el.querySelector('.hm-row-end');
@@ -255,7 +249,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
       create: (b) => {
         if (!board) return h('span', { class: 'hm-tile is-skel', 'aria-hidden': 'true' }, h('span', { class: 'hm-ic hm-skel' }), h('i', { class: 'hm-skel hm-skel-line' }), h('i', { class: 'hm-skel hm-skel-line is-short' }));
         const el = h('a', { class: 'hm-tile', href: `/compare/${b.product}`, 'data-fb-prefetch': b.product, 'data-app': b.product },
-          appIcon(b.product, 40),
+          appIcon(b.product, 40, b.name, true),
           appName(b.name),
           h('span', { class: 'hm-tile-foot' }, h('span', { class: 'hm-tile-score' }), h('small', { class: 'hm-tile-ver' })),
           h('span', { class: 'hm-tile-bar', 'aria-hidden': 'true' }, h('i')));
@@ -427,7 +421,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
 
   function fillGap(el: HTMLElement, g: Gap): void {
     setAttr(el, 'data-app', g.product);
-    setIcon(el.querySelector<HTMLElement>('.hm-ic'), g.product);
+    setIcon(el.querySelector<HTMLElement>('.hm-ic'), g.product, g.app);
     setText(el.querySelector('.hm-gap-feature'), g.feature);
     setText(el.querySelector('.hm-row-meta'), `${g.app} \u00b7 ${g.category}${g.ahead > 1 ? ` \u00b7 ${g.ahead} rivals ahead` : ''}`);
     const mine = el.querySelector('.hm-gap-mine');

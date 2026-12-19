@@ -6,6 +6,7 @@ import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom
 import { num, plural } from '../../ui/format';
 import { checkGroup, chip, dataTable, popover, searchField, setButtonCount, setChip, toolButton, viewTabs, type SortDir, type TableColumn } from '../../ui/table';
 import { icon } from '../../ui/icons';
+import { appIcon as formIcon, setAppIcon } from '../../ui/appicon';
 import { noteRelease, releaseBadge } from './release';
 import { freshText, loadOverview, onOverview, pctText, STATUS_LABEL } from './store';
 
@@ -28,14 +29,12 @@ export function categoryIndex(items: BoardItemDTO[]): Map<string, number> {
   return new Map(names.map((n, i) => [n, Math.min(i + 1, 8)]));
 }
 
-export function appIcon(large = false): HTMLElement {
-  return h('span', { class: `fb-appicon${large ? ' fb-appicon-l' : ''}`, 'aria-hidden': 'true' });
+export function appIcon(large = false, eager = false): HTMLElement {
+  return formIcon('', '', large ? 40 : 24, { cls: 'fb-appicon', eager });
 }
 
 export function patchIcon(el: Element | null, b: { product: string; name: string }): void {
-  const rest = b.name.replace(/^form/i, '').replace(/[^a-z0-9]/gi, '');
-  setText(el, (rest || b.name).slice(0, 1));
-  setAttr(el, 'data-product', b.product);
+  setAppIcon(el, b.product, b.name);
 }
 
 export function parityBar(): HTMLElement {

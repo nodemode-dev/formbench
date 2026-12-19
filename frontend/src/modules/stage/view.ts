@@ -4,6 +4,7 @@ import type { Observed, Page, SessionDetailDTO, SessionDTO } from '../../engine/
 import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { detectOS, segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
+import { appIcon } from '../../ui/appicon';
 import { toast } from '../../ui/overlay';
 import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '../stage-bench/bridge';
 import { makeDock } from '../stage-bench/dock';
@@ -526,7 +527,7 @@ registerView({
         key: (a) => a.product,
         create: (a) => {
           const el = h('button', { class: 'fb-stage-tab', type: 'button', role: 'tab' },
-            h('i', { class: 'fb-stage-tab-dot', 'aria-hidden': 'true' }),
+            appIcon(a.product, a.name, 16, { cls: 'fb-stage-tab-dot', eager: true }),
             h('span', { class: 'fb-stage-tab-name' }),
             h('span', { class: 'fb-stage-leds', 'aria-hidden': 'true' }, h('i', { 'data-led': 'engine' }), h('i', { 'data-led': 'window' })));
           fillTab(el, a);

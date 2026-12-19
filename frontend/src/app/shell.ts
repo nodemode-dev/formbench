@@ -3,6 +3,7 @@ import type { BoardItemDTO, SearchDTO } from '../engine/types';
 import { ready, onMe } from '../engine/session';
 import { h, keyed, setAttr, setText } from '../ui/dom';
 import { icon } from '../ui/icons';
+import { appIcon, hasAppIcon, setAppIcon } from '../ui/appicon';
 import { openPopover, type PopoverHandle } from '../ui/overlay';
 import { gradePill } from '../ui/badges';
 import { toggleTheme } from '../ui/themes';
@@ -134,12 +135,12 @@ function setupSearch(): void {
     const items: { key: string; el: () => HTMLElement }[] = [];
     if (found.products.length) items.push({ key: 'g-products', el: () => h('div', { class: 'search-group', text: 'Apps' }) });
     for (const p of found.products) {
-      items.push({ key: `p-${p.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${p.id}`, 'data-product': p.id }, h('i', { class: 'chip-dot', 'aria-hidden': 'true' }), h('span', { text: p.name }), h('span', { class: 'fine', text: typeof p.official?.pct === 'number' ? `${p.official.pct}%` : 'untested' })) });
+      items.push({ key: `p-${p.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${p.id}`, 'data-product': p.id }, hasAppIcon(p.id) ? appIcon(p.id, p.name, 16, { eager: true }) : h('i', { class: 'chip-dot', 'aria-hidden': 'true' }), h('span', { text: p.name }), h('span', { class: 'fine', text: typeof p.official?.pct === 'number' ? `${p.official.pct}%` : 'untested' })) });
     }
     if (found.rows.length) items.push({ key: 'g-rows', el: () => h('div', { class: 'search-group', text: 'Capabilities' }) });
     for (const r of found.rows) {
       const own = r.row.grades?.[r.product];
-      items.push({ key: `r-${r.row.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${r.product}?row=${encodeURIComponent(r.row.id)}` }, icon('compare', 's'), h('span', { text: r.row.feature }), own ? gradePill(own.grade) : h('span')) });
+      items.push({ key: `r-${r.row.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${r.product}?row=${encodeURIComponent(r.row.id)}` }, hasAppIcon(r.product) ? appIcon(r.product, r.product, 16, { eager: true }) : icon('compare', 's'), h('span', { text: r.row.feature }), own ? gradePill(own.grade) : h('span')) });
     }
     keyed(list, items, { key: (i) => i.key, create: (i) => i.el() });
     open();
@@ -199,18 +200,13 @@ function appParts(name: string): [string, string] {
   return /^Form[A-Z0-9]/.test(name) ? ['Form', name.slice(4)] : [name, ''];
 }
 
-function appInitial(name: string): string {
-  const [head, tail] = appParts(name);
-  return (tail || head).replace(/[^A-Za-z0-9]/g, '').slice(0, 1).toUpperCase() || 'F';
-}
-
 function pctLabel(v: number | null): string {
   return v === null ? 'n/a' : `${Math.round(v)}%`;
 }
 
 function paintApp(a: HTMLElement, item: BoardItemDTO): void {
   const [head, tail] = appParts(item.name);
-  setText(a.querySelector('.fb-sideapp-ico'), appInitial(item.name));
+  setAppIcon(a.querySelector('.fb-sideapp-ico'), item.product, item.name);
   setText(a.querySelector('.fb-sideapp-head'), head);
   setText(a.querySelector('.fb-sideapp-tail'), tail);
   setText(a.querySelector('.fb-sideapp-pct'), pctLabel(item.parity));
@@ -233,7 +229,7 @@ function setupApps(): void {
       key: (i) => i.product,
       create: (i) => {
         const a = h('a', { class: 'fb-sideapp', href: `/compare/${encodeURIComponent(i.product)}`, 'data-product': i.product },
-          h('span', { class: 'fb-sideapp-ico', 'aria-hidden': 'true' }),
+          appIcon(i.product, i.name, 20, { cls: 'fb-sideapp-ico', eager: true }),
           h('span', { class: 'fb-sideapp-name', 'aria-hidden': 'true' }, h('span', { class: 'fb-sideapp-head' }), h('span', { class: 'fb-sideapp-tail' })),
           h('span', { class: 'fb-sideapp-pct', 'aria-hidden': 'true' }),
           h('span', { class: 'fb-sideapp-bar', 'aria-hidden': 'true' }, h('i', { class: 'fb-sideapp-fill' })));
