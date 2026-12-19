@@ -41,6 +41,7 @@ const GRAN_UNIT: Record<Gran, string> = { day: 'day', week: 'week', month: 'mont
 const SPAN_LABEL: Record<Span, string> = { all: 'All time', '90d': 'Past 90 days', '30d': 'Past 30 days' };
 const SPANS: Span[] = ['all', '90d', '30d'];
 const GRANS: Gran[] = ['day', 'week', 'month'];
+const MAX_BUCKETS: Record<Gran, number> = { day: 120, week: 104, month: 240 };
 const KIND_LABEL: Record<Kind | 'all', string> = { all: 'All changes', up: 'Upgrades', down: 'Downgrades', new: 'Newly graded' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const PAGE = 50;
@@ -86,7 +87,7 @@ function bucketsBetween(start: string, end: string, g: Gran): string[] {
   const out: string[] = [];
   let t = utc(bucketOf(start, g));
   const last = utc(bucketOf(end, g));
-  while (t <= last && out.length < 2000) {
+  while (t <= last && out.length < 40000) {
     const b = iso(t);
     out.push(b);
     if (g === 'day') t += 86400000;
@@ -410,14 +411,19 @@ export function mount(root: HTMLElement): () => void {
     return s > all ? s : all;
   }
 
-  function bounds(d: Data): { start: string; end: string } {
+  function bounds(d: Data): { start: string; end: string; buckets: string[]; clipped: boolean } {
     const s = d.analytics.series;
     const dates = [...s.grade_changes, ...s.sources_read, ...s.lanes_tested].map((x) => x.date).filter((x) => day(x));
     const rel = day(d.analytics.release.released);
     const first = dates.length ? dates.reduce((a, b) => (a < b ? a : b)) : rel ?? iso(Date.now());
     let end = dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : first;
     if (rel && rel > end) end = rel;
-    return { start: windowStart(end, first), end };
+    const start = windowStart(end, first);
+    const all = bucketsBetween(start, end, gran);
+    const cap = MAX_BUCKETS[gran];
+    if (all.length <= cap) return { start, end, buckets: all, clipped: false };
+    const buckets = all.slice(-cap);
+    return { start: buckets[0], end, buckets, clipped: true };
   }
 
   function deltaOf(values: number[]): { value: number; suffix: string } | null {
@@ -438,8 +444,7 @@ export function mount(root: HTMLElement): () => void {
   function paint(): void {
     if (!data) return;
     const d = data;
-    const { start, end } = bounds(d);
-    const buckets = bucketsBetween(start, end, gran);
+    const { start, end, buckets, clipped } = bounds(d);
     const labels = buckets.map((b) => bucketLabel(b, gran));
     const s = d.analytics.series;
     const total = sumBy(s.grade_changes, (x) => x.date, (x) => x.count, buckets, gran, start);
@@ -461,7 +466,8 @@ export function mount(root: HTMLElement): () => void {
     kpis.sources.update({ label: 'Sources read', value: sum(src), caption: 'Sum of sources by date read', delta: deltaOf(src), spark: src });
     kpis.lanes.update({ label: 'Lanes tested', value: sum(lanes), caption: 'Sum of lanes by test date', delta: deltaOf(lanes), spark: lanes });
     const range = `${bucketLabel(start, 'day')}, ${start.slice(0, 4)} to ${bucketLabel(end, 'day')}, ${end.slice(0, 4)}`;
-    setText(stamp, `${range} \u00b7 ${buckets.length} ${unit}${buckets.length === 1 ? '' : 's'}`);
+    const shown = `${buckets.length} ${unit}${buckets.length === 1 ? '' : 's'}`;
+    setText(stamp, clipped ? `${range} \u00b7 the last ${shown}; Month covers all time` : `${range} \u00b7 ${shown}`);
     setText(gcMeta.querySelector('.hist-chart-note'), `Per ${unit}`);
     setText(srcNote, `Per ${unit}, by the date each source was read`);
     setText(laneNote, `Per ${unit}, by the date each lane was last tested`);
