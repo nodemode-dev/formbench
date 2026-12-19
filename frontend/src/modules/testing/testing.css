@@ -6,7 +6,7 @@
 .ts-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
 .ts-step { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-m); background: var(--pane); box-shadow: 0 0 0 1px var(--edge); }
 .ts-step p { margin: 2px 0 0; color: var(--ink-soft); font-size: var(--fs-s); }
-.ts-step-n { display: grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-pill); background: var(--accent, var(--fb-gold)); color: var(--bg, #111); font-family: var(--font-display); font-weight: var(--weight-strong); }
+.ts-step-n { display: grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-weight: var(--weight-strong); }
 .ts-app { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
 .ts-app-head { display: grid; gap: 2px; }
 .ts-app-name { margin: 0; font-family: var(--font-display); font-size: var(--fs-l); }
@@ -47,9 +47,9 @@
 .ts-feature { font-weight: var(--weight-strong); }
 .ts-baseline { color: var(--ink-soft); font-size: var(--fs-xs); }
 .ts-row-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-.ts-outcomes button[aria-pressed="true"][data-value="works"] { background: var(--fb-full); color: var(--bg, #111); }
-.ts-outcomes button[aria-pressed="true"][data-value="partial"] { background: var(--fb-part); color: var(--bg, #111); }
-.ts-outcomes button[aria-pressed="true"][data-value="broken"], .ts-outcomes button[aria-pressed="true"][data-value="missing"] { background: var(--fb-none); color: var(--bg, #111); }
+.ts-outcomes button[aria-pressed="true"][data-value="works"] { background: var(--fb-full); color: var(--on-ink); }
+.ts-outcomes button[aria-pressed="true"][data-value="partial"] { background: var(--fb-part); color: var(--on-ink); }
+.ts-outcomes button[aria-pressed="true"][data-value="broken"], .ts-outcomes button[aria-pressed="true"][data-value="missing"] { background: var(--fb-none); color: var(--on-ink); }
 .ts-outcomes button:disabled { opacity: 0.55; }
 .ts-note-btn.has-note { color: var(--accent, var(--fb-gold)); }
 .ts-note-box .ts-note { inline-size: 100%; }
