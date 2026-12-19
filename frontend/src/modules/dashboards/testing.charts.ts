@@ -195,6 +195,9 @@ export function stackedBars(host: HTMLElement, opts: StackedOpts): Chart<Stacked
     grid(g, left, w, y, max);
     const slot = (w - left) / Math.max(1, o.categories.length);
     const bw = Math.max(4, Math.min(36, slot * 0.56));
+    let prefix = 0;
+    const first = o.categories[0] ?? '';
+    while (o.categories.length > 1 && prefix < first.length && o.categories.every((c) => c.length > prefix + 2 && c[prefix] === first[prefix])) prefix++;
     o.categories.forEach((cat, i) => {
       const x = left + i * slot + (slot - bw) / 2;
       let acc = 0;
@@ -211,7 +214,8 @@ export function stackedBars(host: HTMLElement, opts: StackedOpts): Chart<Stacked
       });
       const lab = s('text', { class: 'fbc-axis', x: x + bw / 2, y: hh - bottom + 16, 'text-anchor': 'middle' });
       const maxChars = Math.max(3, Math.floor(slot / 7));
-      lab.textContent = cat.length > maxChars ? `${cat.slice(0, maxChars - 1)}.` : cat;
+      const short = o.categories.some((c) => c.length > maxChars) ? cat.slice(prefix) : cat;
+      lab.textContent = short.length > maxChars ? `${short.slice(0, maxChars - 1)}.` : short;
       g.append(lab);
       const hit = s('rect', { class: 'fbc-hit', x: left + i * slot, y: 0, width: slot, height: hh });
       hit.addEventListener('pointerenter', () => f.tipAt(x + bw, y(totals[i]), [[null, cat, fmt(totals[i])] as TipLine,
