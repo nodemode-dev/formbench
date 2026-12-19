@@ -5,6 +5,17 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Dashboard kit and the dashboard routes · _unreleased (src/ui/dashkit/index.ts, glyphs.ts, dashkit.css; src/modules/dashboards/index.ts, tabs.ts, flows.ts, history.ts, rivals.ts, sources.ts, testing.ts; src/engine/analytics-types.ts) {#dashkit}
+
+- The page chrome follows the owner's form.md dashboards: a title, a view tab strip with icons and an ink underline on the active tab, a right toolbar (Filter, Date range, Search, More, a "+ New" split button), KPI cards, a card grid, sections with their own tab strip, legend chips, skeletons and an empty state. Written for FormBench; no form.md source was available.
+- KPI cards have two layouts. Without a sparkline the number is centred (form.md's "Sum of" cards). With one, the label, number and delta sit on a grid (`label / value delta / caption / spark`) so a long delta wraps beside the number instead of covering it, and the area sparkline bleeds to the card's lower edge. `kpiCard` returns `update()` so pages patch the text and path in place; the sparkline space is reserved by `--fb-dash-spark-h` whether or not values have arrived.
+- The kit draws its own tiny sparkline path rather than importing the chart library, so it works before `src/ui/charts/` merges; `kpiCard().spark` is the slot a page can hand to `sparkArea` instead.
+- `--fb-dash-primary` reads `--fb-series-1` (purple, from the charts stylesheet) and falls back to `--accent`, so the "+ New" button and the sparklines are orange until the chart tokens land.
+- The grid uses `auto-fill` with a track floor of `max(15rem, 1/cols of the row)`: exactly `cols` columns when there is room, fewer when not, one column at 640px and below. Spans of 3 and 4 become full width under 1080px and every span does under 760px, so a span never makes implicit columns.
+- Phone layout: the bar turns into a column with `flex-wrap: nowrap`. With wrap on, a column flex line takes the widest item's max-content width, so the tab strip's full width pushed the toolbar and "+ New" off the screen. The tab strip scrolls sideways and a ResizeObserver scrolls the active tab into view once the strip has a width (it has none while its view is still hidden at mount).
+- Filter and More render disabled until a page passes a handler or menu items, so no control looks live while doing nothing.
+- Every `/dashboard/*` route registers with `nav: 'board'`, the sidebar key the shell highlights. The five page files are placeholders (header and skeletons through `placeholderPage`) that the page agents replace; each exports `mount(root): () => void`.
+
 ## Vite 8.4.4, and the window test's clash comes from a newer release · _unreleased (package.json, package-lock.json; tests/window/test_window.py clashing_engine) {#vite-844}
 
 - `npm audit` in CI failed on GHSA-p4f5-76q4-ffq7 (Vite 8.3.0 to 8.3.6, network-exposed dev server). Vite is pinned to 8.4.4, the fixed release; `npm audit` reports 0 findings. The window never exposed the dev server (`server.host: false`), but the family rule is zero findings. Both builds pass on 8.4.4.
