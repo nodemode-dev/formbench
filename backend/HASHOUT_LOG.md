@@ -5,6 +5,17 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.11.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## analytics.get, the dashboards' one read · _unreleased (app/engine/cmd_analytics.py; app/parity/analytics.py) {#analytics}
+
+- One visitor read returns the `Analytics` shape of the window's `src/engine/analytics-types.ts`, so the dashboards need no 47 `comparisons.get` calls. It reads the database (local edits included) through `release.comparison_doc`, so every app's parity, rank, Beyond, untested and rows are exactly the board's, and the totals' `rows` and `comparisons` are the board's sums.
+- `totals.full` to `untested` count the Form app's own lane on its parity rows (scored, not retired), the same cells its parity score uses; `cells` counts every grade cell in every lane and section, so the two do not add up to each other.
+- `apps` counts Form products in the registry (`overview.get` `total`); `comparisons` counts comparisons from the release.
+- Categories are the product's `family.wave`; flows run wave to `form:<grade>` to `rival:<grade>` of the app's best rival (highest parity rival lane) on the same row, a missing rival cell counted untested.
+- `series.grade_changes` counts the release's row history entries plus local `RowRevision` grade changes, per day; up and down compare none, partial, full, and a move from or to untested is neither.
+- Source age buckets are days before the release date, not today, so the answer holds for the whole release. Publishers beyond the top 30 are summed as Other.
+- The previous release is the newest file in the release cache folder older than the loaded one, read with its SHA-256 check; its totals are kept in memory per path and digest. None there: `previous` and every delta are null.
+- The cache key is a fingerprint (release version, digest, load time; row count and newest row change; newest revision; comparison, product and result changes; session count), read in one query (about 8 ms), so a release load, `row.updated` from any process (the MCP server included) or a test result recomputes it (about 400 ms). The `row.updated` and `release.published` hooks also drop it.
+
 ## The FormDirector licence in the notices · _unreleased (setup/notices.py ADAPTED, adapted_sections, _adapted_problems, INTRO; setup/licence_texts/adapted/FormDirector-0.14.1/; THIRD-PARTY-NOTICES.txt) {#notices-adapted}
 
 - Installers carry only `LICENSE`, `NOTICE.md` and `THIRD-PARTY-NOTICES.txt`, so the FormDirector licence text has to be in the notices file for an installed user to find it. A new section kind, `adapted`, sorts first: `adapted: FormDirector 0.14.1`, its licence, source and commit, a note naming every FormDirector-licensed file, and the full text from `setup/licence_texts/adapted/FormDirector-0.14.1/LICENSE` (the canonical copy; `SOURCE.txt` says where it came from).
