@@ -4,7 +4,7 @@ The engine half of FormBench's test stage: which Form apps are on this computer,
 
 ## Licence
 
-This folder holds only code and data adapted from FormDirector 0.15.3 (`nodemode-dev/formdirector` at d566ea6; first adapted from 0.14.1 at d2d9561). That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the stage lives outside this folder and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
+This folder holds only code and data adapted from FormDirector 0.16.0 (`nodemode-dev/formdirector` at 3878b27; first adapted from 0.14.1 at d2d9561). That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the stage lives outside this folder and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
 
 | File | Licence | Adapted from | What it does |
 | --- | --- | --- | --- |

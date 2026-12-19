@@ -4,7 +4,7 @@ The window half of FormBench's test stage (`/stage`): pick a Form app and the ve
 
 ## Licence
 
-This folder holds only code adapted from FormDirector 0.15.3's Studio (`nodemode-dev/formdirector` at d566ea6, first adapted from 0.14.1 at d2d9561; `frontend/src/ui/studio-view.ts` and `studio-link.ts`): the frame holder, its sandbox and permissions, the kept hidden frames, the status card, Reload from the frame's `base` and Open outside at the app's own address (`outside`). That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the page lives in `../stage-bench/` and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
+This folder holds only code adapted from FormDirector 0.16.0's Studio (`nodemode-dev/formdirector` at 3878b27, first adapted from 0.14.1 at d2d9561; `frontend/src/ui/studio-view.ts`, `studio-link.ts` and `frame-theme.ts`, and the Live group's rules in `frontend/src/styles/studio.css`): the frame holder, its sandbox and permissions, the kept hidden frames, the status card, Reload from the frame's `base` and Open outside at the app's own address (`outside`), the Live group of tabs and the theme message. That code stays under FormDirector's licence, the NodeAgentc Revenue-Limited License 1.0, in `LICENSE` beside this file. FormBench's own code for the page lives in `../stage-bench/` and is Apache-2.0 (the repository's `LICENSE`); `NOTICE.md` records the split and `python3 setup/notices.py --check` keeps it.
 
 | File | Licence | What it does |
 | --- | --- | --- |
