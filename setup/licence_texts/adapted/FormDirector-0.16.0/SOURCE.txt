@@ -1,5 +1,5 @@
 FormDirector's licence, the canonical copy of the text FormBench's FormDirector-licensed folders carry as LICENSE.
 Repository: https://github.com/nodemode-dev/formdirector
-Ref: d566ea6
+Ref: 3878b27
 Files:
-  LICENSE: https://github.com/nodemode-dev/formdirector/blob/d566ea6/LICENSE
+  LICENSE: https://github.com/nodemode-dev/formdirector/blob/3878b27/LICENSE

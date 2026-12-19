@@ -24,6 +24,7 @@ export interface StageApp {
   address: string;
   base: string;
   outside: string;
+  studio: boolean;
   claim: boolean;
   ready: boolean;
   frame: FrameState;

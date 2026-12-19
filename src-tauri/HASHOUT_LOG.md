@@ -7,6 +7,10 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ---
 
+## blob: addresses and frames inside a framed app need nothing here · _unreleased {#stage-blob}
+
+- FormDirector 0.16.0's `stays_home` guard cancelled every `blob:` navigation, so a framed app's downloads and blob previews did nothing until it passed a `blob:` address whose inner address it would pass. FormBench's shell has no `on_navigation` guard (see the next entry), so a `blob:` address is never cancelled here and nothing was changed in `src/main.rs`. The Stage's iframe already carries `allow-downloads` in its sandbox. Frames inside a framed app load through the relay, which `backend/app/stage/` now uses for FormAT, FormLedger and FormREC. If a guard is added, it must pass `blob:` when the address inside it would pass.
+
 ## Frames on the stage relay's ports need nothing here · _unreleased {#stage-relay}
 
 - FormDirector 0.15.0 and 0.15.3 had to let frames through its `on_navigation` guard (`family_frames.rs`: the family ports, then the relay's 47300 to 47399), because wry calls that guard for iframes too on macOS and Linux. FormBench's shell sets no `on_navigation` handler on the `main` window, so nothing cancels a frame on any loopback port, the family's or the relay's; there is no allow-list to extend and no FormDirector-derived Rust in this crate. The `main` window loads the engine's own page (`WebviewUrl::External`), whose origin, `http://127.0.0.1:<port>`, is in the relay's `frame-ancestors`. If a navigation guard is ever added here, it must pass `http` loopback on the family ports and on 47300 to 47399, and that code, being FormDirector's, goes in its own file listed in `setup/notices.py` `ADAPTED` and `NOTICE.md`.

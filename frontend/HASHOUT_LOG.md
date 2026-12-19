@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Preferences > Stage: send my theme to framed apps · _unreleased (src/modules/prefs/panes.ts; src/modules/stage-bench/theme-follow.ts) {#stage-theme-pref}
+
+- The Stage pane gains a Theme group with one switch, "Send my theme to apps on the Stage", on by default. It reads and writes `formbench-stage-theme` through `theme-follow.ts` and does not import the FormDirector-licensed `modules/stage/` code. Why the Stage sends the theme and what it carries is in `src/modules/stage/HASHOUT_LOG.md` (`#director-0160`).
+
 ## loadAnalytics and its fallback · _unreleased (src/engine/analytics.ts, src/engine/analytics-types.ts) {#analytics}
 
 - `loadAnalytics()` reads `analytics.get` once and keeps it per release version until a `release`, `row.updated`, `comparison` or `session` event, which drops it; the next call fetches again. `analytics-types.ts` is the data-viz contract's text, byte for byte.
