@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## loadAnalytics and its fallback · _unreleased (src/engine/analytics.ts, src/engine/analytics-types.ts) {#analytics}
+
+- `loadAnalytics()` reads `analytics.get` once and keeps it per release version until a `release`, `row.updated`, `comparison` or `session` event, which drops it; the next call fetches again. `analytics-types.ts` is the data-viz contract's text, byte for byte.
+- An engine without the command (404 or unknown command) gets the same shape built here from `overview.get`, `products.list` and `comparisons.get`, with the engine's rules (board order, wave categories, flows, source ages from the release date, top 30 publishers, rounding with `toFixed(1)` like Python's `round`). It cannot see the previous release, so `previous` and the deltas are null; testing has the session count only.
+- The fallback fetches comparisons 4 at a time: 47 at once exhausted the engine's database pool (5 plus 10 overflow, 30 s timeout) and failed with a 500.
+
 ## Form theming: 26 themes and accent swapping · _unreleased (src/ui/themes.ts; src/styles/fb-tokens.css, fb-themes.css, main.css; public/prepaint.js; src/app/shell.ts setupTheme; src/styles/fb-shell.css theme icons; src/modules/testing/testing.css) {#form-themes}
 
 - The window carries the family's 26 themes (FormDirector's list, ids and labels). `<html data-theme>` is the theme id, `data-mode` is `dark` or `light`, `data-oled` marks FORM-DARK and AMOLED Black. Style light-only rules with `:root[data-mode="light"]`, never `[data-theme="light"]`, which now means the one theme called Light.
