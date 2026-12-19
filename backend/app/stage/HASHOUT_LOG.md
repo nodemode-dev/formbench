@@ -2,6 +2,25 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## FormDirector 0.15.3: installs open on the stage, signed in, and refusing engines show through a relay · _unreleased (family.py, frame_proxy.py, family_engines.json; ../engine/cmd_stage.py stage.open note; ../../../build_app, build_app.bat) {#director-0153}
+
+The owner fixed FormDirector so installed apps really open in its frame on macOS (FormDirector `backend/HASHOUT_LOG.md`, entries 0.15.0 to 0.15.3). Ported here, so the stage frames installs and checkouts the same way:
+
+- An install starts its bundled engine alone (`mode` headless on the run), found and started by its recipe in `family_engines.json` (copied from FormDirector with its `about` reworded for FormBench): the program beside the app's program or in its resources, its arguments, environment, working folder, `[PREFIX]_PORT`, `_HOST`, `_WINDOW_CLAIM_PRINT` and `_NO_SHELL=1`. Before, the stage ran the install's desktop program, which opened its own window outside FormBench on a port the family table cannot name. An install with no such engine (an AppImage, or FormMCP, FormPortal, FormSkills and FormTray, marked `none`) still starts as its own app; `stage.apps` says why in `why`, `opens_here` is false, and `stage.open`'s note says it opened outside.
+- Every child gets `PYINSTALLER_RESET_ENVIRONMENT=1` and no `_PYI_` or `_MEIPASS` variables, since FormBench's engine is frozen too and a frozen child would otherwise take itself for FormBench's.
+- The launcher chooses the claim per app: `claim_env` apps get a fresh `secrets.token_hex(32)` and open at `/#claim=<code>`, FormDAM gets its `dam-key`, and `key_line` apps (Form.md, FormSocial, FormLedger) print a key that is read from the output, withheld from the log and opened at `/desktop/enter?key=<key>`. FormNET's printed `/?token=...#claim=...` now matches `CLAIM`. The claim stays on FormBench's own run and goes only to the local window, as before.
+- A port counts as the app's only when `/api/health` or `/` names it (cached 10 s); an engine FormBench started and holds is its own without a GET. Anything else on the app's ports is listed in `strangers` and never framed; an install whose engine port a stranger holds starts on a free port in 47300 to 47399, kept on the run. A checkout or an install with no bundled engine refuses with the port named. `page_once` apps (FormCAD, FormLingo, FormMark, FormSocial) are never loaded at `/` by FormBench, neither by the probe nor by `frame_check`, so the window keeps its one-time page token.
+- `frame: proxy` apps are framed through `frame_proxy` on a port in 47300 to 47399. `entry` gives `address` (the frame's, through the relay when marked), `base` (that address with any secret dropped, for Reload and for telling frames apart), `outside` (the engine's own address; with the claim only for the local window) and `claim` for any secret in the address (`#claim=`, `#dam-key=`, `?key=`, `?token=`). Relays close when their run ends, when the app stops answering, and in `stop_all` at shutdown. The frozen engine carries `family_engines.json` through an `--add-data` in both build scripts.
+
+Kept FormBench's way, where FormDirector's differs:
+
+- The relay's `frame-ancestors` is `'self'` plus FormBench's own window origins (`config.window_origins()`: ports 5280 and 5281 on localhost and 127.0.0.1, `tauri://localhost`, `http://tauri.localhost`) and the engine's own origin (the desktop window, `http://127.0.0.1:<FB_PORT>`), not FormDirector's `http://127.0.0.1:*` and `http://localhost:*`. The relay lifts an engine's own refusal, so it lets in only the window that asked for it, not any local page.
+- Launchers must still be regular, owned by the user and executable, and are never run through `bash` (FormDirector falls back to `bash` for a non-executable launcher). Checkouts are still found only in `FB_FAMILY_ROOT` and, in a source run, beside this checkout; there is no `family.locate` or settings key. Installs still come from FormPortal's `installed.json` first.
+- Checkouts still start with their window (`boot` or `dev`); the stage has no mode picker, so FormDirector's headless checkout mode (`serve`, `mcp --headless`) is not taken.
+- A moved engine takes only a port in 47300 to 47399; when none is free the start refuses instead of taking any port.
+- `frame_check` keeps FormBench's wildcard reading of `frame-ancestors` (`_allows`).
+- `stage-started.json` and `reap`, the claim kept per started app, the 403 off `config.LOCAL` and the window-only claim are unchanged. No watch thread and no event stream: `stage.apps` probes on each call, as before.
+
 ## One licence per folder · _unreleased (app/stage/__init__.py, apps.py; app/engine/stage_ids.py; app/engine/cmd_stage.py) {#licence-split}
 
 - This folder holds only FormDirector-derived code: `family.py`, `portal.py` and `apps.py`. `apps.py` keeps the family table and `table()`, whose window and engine port split is FormDirector's `family.apps()`.
