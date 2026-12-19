@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod menu;
+
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -149,6 +151,16 @@ fn serde_json_escape(text: &str) -> String {
     out
 }
 
+fn desktop_os() -> &'static str {
+    if cfg!(target_os = "macos") {
+        "macos"
+    } else if cfg!(windows) {
+        "windows"
+    } else {
+        "linux"
+    }
+}
+
 /// The engine's page, with the window key set before any of its scripts run. Only that origin gets the key.
 fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
     let origin = format!("http://127.0.0.1:{port}");
@@ -159,6 +171,7 @@ fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
         .min_inner_size(900.0, 600.0)
         .center()
         .initialization_script(&format!("if (window.location.origin === {origin:?}) {{ window.__FORMBENCH_WINDOW_KEY = {key:?}; }}"))
+        .initialization_script(&format!("window.__FORMBENCH_OS = {os:?}; try {{ document.documentElement.setAttribute('data-desktop', {os:?}); }} catch (e) {{}}", os = desktop_os()))
         .build()
         .map_err(|e| e.to_string())?;
     if let Some(splash) = app.get_webview_window(SPLASH) {
@@ -235,7 +248,11 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("mcp") {
         serve_mcp();
     }
-    let app = tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    if cfg!(target_os = "macos") {
+        builder = builder.menu(menu::build).on_menu_event(menu::handle);
+    }
+    let app = builder
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| focus(app)))
         .manage(Engine(Mutex::new(None)))
         .setup(|app| {
