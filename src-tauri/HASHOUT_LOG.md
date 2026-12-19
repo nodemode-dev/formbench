@@ -7,6 +7,10 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ---
 
+## Frames on the stage relay's ports need nothing here · _unreleased {#stage-relay}
+
+- FormDirector 0.15.0 and 0.15.3 had to let frames through its `on_navigation` guard (`family_frames.rs`: the family ports, then the relay's 47300 to 47399), because wry calls that guard for iframes too on macOS and Linux. FormBench's shell sets no `on_navigation` handler on the `main` window, so nothing cancels a frame on any loopback port, the family's or the relay's; there is no allow-list to extend and no FormDirector-derived Rust in this crate. The `main` window loads the engine's own page (`WebviewUrl::External`), whose origin, `http://127.0.0.1:<port>`, is in the relay's `frame-ancestors`. If a navigation guard is ever added here, it must pass `http` loopback on the family ports and on 47300 to 47399, and that code, being FormDirector's, goes in its own file listed in `setup/notices.py` `ADAPTED` and `NOTICE.md`.
+
 ## The engine is asked to stop before it is killed · _unreleased (src/main.rs start_engine, stop, STOP_LIMIT) {#graceful-stop}
 
 - The engine starts with a piped stdin and `FB_STDIN_WATCH=1`. On quit `stop` closes that pipe; the engine reads end of file, stops the Form apps the test stage started and exits. Only if it is still running after 12 s does the shell kill it. Closing a pipe works the same on macOS, Linux and Windows, needs no signal crate and no new endpoint, and also fires if the shell itself crashes. Before this the shell sent SIGKILL at once and the stage's apps, started in their own sessions, outlived FormBench. The engine also records what it started and ends leftovers at its next start (`backend/app/stage/HASHOUT_LOG.md#stage-local`).
