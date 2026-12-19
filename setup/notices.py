@@ -27,11 +27,11 @@ FONTS = (
     ("inter", "4", "OFL-1.1", "https://github.com/rsms/inter", "frontend/public/fonts/LICENSE-Inter.txt"),
 )
 ADAPTED = (
-    ("FormDirector", "0.14.1", "NodeAgentc Revenue-Limited License 1.0",
-     "https://github.com/nodemode-dev/formdirector at d2d9561",
+    ("FormDirector", "0.15.3", "NodeAgentc Revenue-Limited License 1.0",
+     "https://github.com/nodemode-dev/formdirector at d566ea6",
      ("backend/app/stage", "frontend/src/modules/stage"),
-     ("backend/app/stage/apps.py", "backend/app/stage/family.py", "backend/app/stage/portal.py",
-      "frontend/src/modules/stage/view.ts")),
+     ("backend/app/stage/apps.py", "backend/app/stage/family.py", "backend/app/stage/family_engines.json",
+      "backend/app/stage/frame_proxy.py", "backend/app/stage/portal.py", "frontend/src/modules/stage/view.ts")),
 )
 FOLDER_NOTES = ("README.md", "HASHOUT_LOG.md", "LICENSE", "__init__.py")
 RULE = "=" * 78
