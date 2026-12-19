@@ -204,7 +204,8 @@ export function stackedBars(host: HTMLElement, opts: StackOpts): Chart<StackOpts
     const slot = pw / Math.max(1, n);
     const gap = slot > 6 ? Math.min(Math.max(2, slot * 0.28), 14) : 1;
     const bw = Math.max(1, slot - gap);
-    const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 64))));
+    const longest = o.categories.reduce((m, c) => Math.max(m, c.length), 0);
+    const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / Math.max(64, longest * 6.5 + 16)))));
     for (let i = 0; i < n; i += every) {
       const t = svgEl('text', { x: left + i * slot + slot / 2, y: h - 6, 'text-anchor': 'middle' });
       t.textContent = o.categories[i];
