@@ -61,6 +61,7 @@ const missing = new Set<string>();
 let selected = '';
 let activeRow = '';
 let listed = false;
+let wantRow = '';
 
 function stored(): string {
   try {
@@ -616,9 +617,22 @@ registerView({
         versions.set(product, { value: info.tested, touched: false });
       }
       void loadSession(product);
+      const asked = wantRow !== '' && rowsNow().some((r) => r.id === wantRow);
+      if (asked) activeRow = wantRow;
+      wantRow = '';
       if (!rowsNow().some((r) => r.id === activeRow)) activeRow = firstOpen();
       paint();
+      if (asked) reveal(activeRow);
       void highlight();
+    };
+
+    const reveal = (id: string): void => {
+      const li = rowsList.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(id)}"]`);
+      if (!li) return;
+      const box = rowsList.getBoundingClientRect();
+      const at = li.getBoundingClientRect();
+      const pad = 12;
+      if (at.top < box.top + pad || at.bottom > box.bottom) rowsList.scrollTop += at.top - box.top - pad;
     };
 
     const firstOpen = (): string => {
@@ -765,7 +779,7 @@ registerView({
       if (note.value !== keep) note.value = keep;
       setText(dMsg, '');
       paint();
-      btn.scrollIntoView({ block: 'nearest' });
+      reveal(id);
       void highlight();
     });
     dTargets.addEventListener('click', (e) => {
@@ -816,7 +830,7 @@ registerView({
             }
           }
           paint();
-          rowsList.querySelector<HTMLElement>(`[data-key="${CSS.escape(activeRow)}"]`)?.scrollIntoView({ block: 'nearest' });
+          reveal(activeRow);
         } catch (err) {
           toast((err as Error).message, 'fault');
         } finally {
@@ -902,11 +916,31 @@ registerView({
       if (listed && apps.has(id)) choose(id);
       else if (id) selected = id;
     };
+    openRow = (id: string) => {
+      dock.setOpen(true);
+      const li = rowsList.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(id)}"]`);
+      if (!rowsOf.has(selected) || !li) {
+        wantRow = rowsOf.has(selected) ? '' : id;
+        return;
+      }
+      if (id !== activeRow) {
+        notes.set(activeRow, note.value);
+        activeRow = id;
+        const keep = notes.get(id) ?? '';
+        if (note.value !== keep) note.value = keep;
+        setText(dMsg, '');
+        paint();
+        void highlight();
+      }
+      reveal(id);
+    };
     paint();
   },
   enter(ctx) {
     const want = ctx.query.get('app');
     if (want) chooseApp(want);
+    const row = ctx.query.get('row');
+    if (row) openRow(row);
     startPolling();
   },
   leave() {
@@ -917,3 +951,4 @@ registerView({
 let startPolling = (): void => undefined;
 let stopPolling = (): void => undefined;
 let chooseApp = (_id: string): void => undefined;
+let openRow = (_id: string): void => undefined;

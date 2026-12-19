@@ -8,8 +8,8 @@ This folder holds only code adapted from FormDirector 0.15.3's Studio (`nodemode
 
 | File | Licence | What it does |
 | --- | --- | --- |
-| `view.ts` | FormDirector (`LICENSE`) | The Stage page: app and version, frame, card, guided checks and recording. The frame holder (FormDirector 0.15.3: base, outside, any secret in the address, the relay's address) is adapted from FormDirector; the page around it is FormBench's, under the same licence so the file has one |
+| `view.ts` | FormDirector (`LICENSE`) | The Stage page: app tabs, tools row, frame, card, guided checks and recording. The tab strip and tools row follow the Studio's layout; the frame holder (FormDirector 0.15.3: base, outside, any secret in the address, the relay's address) is adapted from FormDirector; the page around it is FormBench's, under the same licence so the file has one |
 | `README.md`, `HASHOUT_LOG.md` | Apache-2.0 | FormBench's notes on this folder |
 | `LICENSE` | | FormDirector's licence text |
 
-In `../stage-bench/`, all Apache-2.0: `index.ts` (loads `../stage/view` and the stylesheet; the window shell finds modules by `modules/*/index.ts`), `bridge.ts` (the parent side of the test bridge: `bench.hello`, `ui.targets`, `ui.highlight`, `command.ran`), `types.ts` (the shapes the stage reads from the engine and the bridge) and `stage.css` (the page's styles, `fb-` names and tokens only). Code adapted from FormDirector goes in this folder and nowhere else. `docs/TEST-STAGE.md` explains the whole stage.
+In `../stage-bench/`, all Apache-2.0: `index.ts` (loads `../stage/view` and the stylesheet; the window shell finds modules by `modules/*/index.ts`), `bridge.ts` (the parent side of the test bridge: `bench.hello`, `ui.targets`, `ui.highlight`, `command.ran`), `types.ts` (the shapes the stage reads from the engine and the bridge), `dock.ts` (the resizable, foldable checks dock), `meter.ts` (the outcome bar over the app's probes) and `stage.css` (the page's styles, `fb-` names and tokens only). Code adapted from FormDirector goes in this folder and nowhere else. `docs/TEST-STAGE.md` explains the whole stage.
