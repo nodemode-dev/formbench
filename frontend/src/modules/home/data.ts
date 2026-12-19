@@ -188,6 +188,7 @@ const byGap = (a: Gap, b: Gap) => b.size - a.size || b.ahead - a.ahead || a.app.
 
 export interface Summary {
   product: string;
+  sourceCount: number;
   sources: string[];
   history: string[];
   tested: string[];
@@ -201,6 +202,7 @@ export function summarize(c: ComparisonDTO, names: Map<string, string>): Summary
   const one = [c];
   return {
     product: c.product,
+    sourceCount: c.sources?.length ?? 0,
     sources: sourceDates(one),
     history: historyDates(one),
     tested: testedDates(one),
@@ -212,6 +214,7 @@ export function summarize(c: ComparisonDTO, names: Map<string, string>): Summary
 }
 
 export interface Merged {
+  sourceCount: number;
   sources: Series;
   history: Series;
   tested: Series;
@@ -226,6 +229,7 @@ export function merge(list: Summary[], limits: { recent: number; need: number; g
   const all = <T>(pick: (s: Summary) => T[]): T[] => list.flatMap(pick);
   const found = all((s) => s.gaps).sort(byGap);
   return {
+    sourceCount: list.reduce((n, s) => n + s.sourceCount, 0),
     sources: cumulative(all((s) => s.sources)),
     history: cumulative(all((s) => s.history)),
     tested: cumulative(all((s) => s.tested)),

@@ -36,6 +36,7 @@ interface Snapshot {
   probes: Probe[];
   gaps: Gap[];
   gapCount: number;
+  sourceCount?: number;
 }
 
 function cachedSnapshot(): Snapshot | null {
@@ -281,7 +282,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     const r = o.release;
     const parities = o.board.map((b) => b.parity).filter((p): p is number => p !== null);
     const med = median(parities);
-    setText(meta, [`Release ${r.version}`, plural(o.board.length, 'app'), plural(r.counts.rows, 'row'), snap && snap.read >= snap.of ? plural(snap.src.total, 'source') : 'Counting sources'].join(' \u00b7 '));
+    setText(meta, [`Release ${r.version}`, plural(o.board.length, 'app'), plural(r.counts.rows, 'row'), snap && snap.read >= snap.of ? plural(snap.sourceCount ?? snap.src.total, 'source') : 'Counting sources'].join(' \u00b7 '));
     setText(method, `Methodology ${r.methodology_version}`);
     setText(released, `Released ${dayText(r.released, true)}`);
     toggle(medianValue, 'hm-skel', false);
@@ -324,6 +325,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
       probes: m.probes,
       gaps: m.gaps,
       gapCount: m.gapCount,
+      sourceCount: m.sourceCount,
     };
   }
 
