@@ -5,6 +5,7 @@
   --fb-prefs-port: 10px;
   --fb-prefs-wire: var(--accent);
   --fb-prefs-panel-bg: color-mix(in srgb, var(--float) 97%, transparent);
+  --fb-prefs-shadow: var(--fb-shadow-window, var(--shadow-tile));
   --fb-prefs-veil: color-mix(in srgb, var(--veil) 72%, transparent);
 }
 
@@ -103,7 +104,7 @@
   display: grid;
   border-radius: var(--radius-l);
   background: var(--fb-prefs-panel-bg);
-  box-shadow: 0 0 0 1px var(--edge), var(--shadow-tile);
+  box-shadow: 0 0 0 1px var(--fb-glass-edge, var(--edge)), var(--fb-prefs-shadow);
   color: var(--ink);
   transition: opacity var(--dur) var(--ease-out), scale var(--dur) var(--ease-out);
   transform-origin: center;
@@ -489,6 +490,7 @@
   inline-size: 11px;
   block-size: 11px;
   border-radius: var(--radius-pill);
+  background: var(--fb-hue, var(--accent));
 }
 
 .pf-theme-name {
@@ -520,6 +522,52 @@
 
 .pf-accent[aria-checked="true"] {
   box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--pf-accent-c, var(--accent));
+}
+
+.pf-accent-pick {
+  inline-size: 22px;
+  block-size: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: conic-gradient(var(--fb-series-1, var(--accent)), var(--fb-series-2, var(--fb-full)), var(--fb-series-3, var(--fb-rival)), var(--fb-series-4, var(--fb-part)), var(--fb-series-5, var(--fb-none)), var(--fb-series-1, var(--accent)));
+  cursor: pointer;
+}
+
+.pf-accent-pick::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.pf-accent-pick::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-pill);
+  opacity: 0;
+}
+
+.pf-accent-pick[aria-checked="true"]::-webkit-color-swatch {
+  opacity: 1;
+}
+
+.pf-accent-pick[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--accent);
+}
+
+.pf-row-stack {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+.pf-inline-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.pf-row-stack .pf-accents {
+  justify-content: flex-start;
+  max-inline-size: none;
 }
 
 .pf-switch {

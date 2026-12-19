@@ -1,93 +1,16 @@
-export interface ThemeDef {
-  id: string;
-  label: string;
-  light?: boolean;
-  oled?: boolean;
-}
+import { accentColor, onAccentChange, savedTheme, type ThemeDef } from '../../ui/themes';
 
-export type AccentDef = string | { id: string; label?: string; color?: string; hex?: string; value?: string };
-
-interface ThemeModule {
-  THEMES?: ThemeDef[];
-  currentTheme?: () => string;
-  applyTheme?: (id: string) => void;
-  onThemeChange?: (cb: (id: string) => void) => () => void;
-  ACCENTS?: readonly AccentDef[];
-  currentAccent?: () => string;
-  applyAccent?: (id: string) => void;
-}
+export { ACCENTS, APP_HUE, THEMES, applyAccent, applyTheme, currentAccent, currentTheme, followSystem, onAccentChange, onThemeChange, savedTheme, type ThemeDef } from '../../ui/themes';
 
 export interface Swatch {
   ground: string;
   pane: string;
   ink: string;
-  accent: string;
   edge: string;
 }
 
-const found = import.meta.glob<ThemeModule>('../../ui/themes.ts', { eager: true });
-const api: ThemeModule = Object.values(found)[0] ?? {};
-const LEGACY_KEY = 'formbench-theme';
-
-const LEGACY_THEMES: ThemeDef[] = [
-  { id: 'dark', label: 'Dark' },
-  { id: 'light', label: 'Light', light: true },
-];
-
-export const hasThemeApi = Array.isArray(api.THEMES) && api.THEMES.length > 0 && typeof api.applyTheme === 'function';
-
-export function themes(): ThemeDef[] {
-  return hasThemeApi ? (api.THEMES as ThemeDef[]) : LEGACY_THEMES;
-}
-
-export function currentTheme(): string {
-  if (hasThemeApi && api.currentTheme) return api.currentTheme();
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-}
-
-export function applyTheme(id: string): void {
-  if (hasThemeApi && api.applyTheme) {
-    api.applyTheme(id);
-    return;
-  }
-  const root = document.documentElement;
-  if (id === 'light') root.setAttribute('data-theme', 'light');
-  else root.removeAttribute('data-theme');
-  try {
-    localStorage.setItem(LEGACY_KEY, id === 'light' ? 'light' : 'dark');
-  } catch {
-    return;
-  }
-}
-
-export function onThemeChange(cb: (id: string) => void): () => void {
-  const offApi = hasThemeApi && api.onThemeChange ? api.onThemeChange(cb) : null;
-  const watcher = new MutationObserver(() => cb(currentTheme()));
-  watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => {
-    offApi?.();
-    watcher.disconnect();
-  };
-}
-
-export function accents(): { id: string; label: string; color: string }[] {
-  if (!Array.isArray(api.ACCENTS) || typeof api.applyAccent !== 'function') return [];
-  return api.ACCENTS.map((a) => {
-    if (typeof a === 'string') return { id: a, label: a, color: a };
-    const color = a.color ?? a.hex ?? a.value ?? a.id;
-    return { id: a.id, label: a.label ?? a.id, color };
-  });
-}
-
-export function currentAccent(): string {
-  return api.currentAccent ? api.currentAccent() : '';
-}
-
-export function applyAccent(id: string): void {
-  api.applyAccent?.(id);
-}
-
-const KEYS: (keyof Swatch)[] = ['ground', 'pane', 'ink', 'accent', 'edge'];
+const KEYS: (keyof Swatch)[] = ['ground', 'pane', 'ink', 'edge'];
+const LIGHT_BASE = ':root[data-mode="light"]';
 let declared: Map<string, Partial<Swatch>> | null = null;
 
 function collect(rules: CSSRuleList, into: Map<string, Partial<Swatch>>): void {
@@ -95,8 +18,8 @@ function collect(rules: CSSRuleList, into: Map<string, Partial<Swatch>>): void {
     if (rule instanceof CSSStyleRule) {
       for (const part of rule.selectorText.split(',')) {
         const sel = part.trim();
-        const m = /\[data-theme="([^"]+)"\]$/.exec(sel);
-        const key = m ? m[1] : sel === ':root' ? ':root' : null;
+        const m = /^:root\[data-theme="([^"]+)"\]$/.exec(sel);
+        const key = m ? m[1] : sel === ':root' || sel === LIGHT_BASE ? sel : null;
         if (!key) continue;
         const slot = into.get(key) ?? {};
         for (const k of KEYS) {
@@ -105,7 +28,7 @@ function collect(rules: CSSRuleList, into: Map<string, Partial<Swatch>>): void {
         }
         into.set(key, slot);
       }
-    } else if ('cssRules' in rule && rule instanceof CSSGroupingRule) {
+    } else if (rule instanceof CSSGroupingRule) {
       collect(rule.cssRules, into);
     }
   }
@@ -128,10 +51,20 @@ function declarations(): Map<string, Partial<Swatch>> {
 export function swatchOf(theme: ThemeDef): Swatch {
   const map = declarations();
   const own = map.get(theme.id) ?? {};
-  const base = theme.light ? map.get('light') ?? {} : {};
-  const root = map.get(':root') ?? {};
-  const live = getComputedStyle(document.documentElement);
+  const base = map.get(theme.light ? LIGHT_BASE : ':root') ?? {};
   const out = {} as Swatch;
-  for (const k of KEYS) out[k] = own[k] ?? base[k] ?? (theme.light ? undefined : root[k]) ?? live.getPropertyValue(`--${k}`).trim();
+  for (const k of KEYS) out[k] = own[k] ?? base[k] ?? 'transparent';
   return out;
+}
+
+export function followsSystem(): boolean {
+  return savedTheme() === null;
+}
+
+export function liveAccent(): string {
+  return accentColor();
+}
+
+export function onAccent(cb: () => void): () => void {
+  return onAccentChange(() => cb());
 }

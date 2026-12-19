@@ -10,7 +10,7 @@ import { dateTime, num, shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/overlay';
 import { onRelease, releaseLoaded, releaseStatus } from '../parity/store';
-import { accents, applyAccent, applyTheme, currentAccent, currentTheme, onThemeChange, swatchOf, themes, type ThemeDef } from './theme-api';
+import { ACCENTS, APP_HUE, THEMES, applyAccent, applyTheme, currentAccent, currentTheme, followSystem, followsSystem, liveAccent, onAccent, onThemeChange, swatchOf, type ThemeDef } from './theme-api';
 import { MOTION_KEY, SCALES, SCALE_KEY, readMotion, readScale, setMotion, setScale } from './looks';
 
 export interface Category {
@@ -69,7 +69,7 @@ function themeTile(t: ThemeDef, pick: (id: string) => void): HTMLElement {
     h('span', { class: 'pf-theme-chip-pane', style: { background: s.pane } },
       h('span', { class: 'pf-theme-chip-line', style: { background: s.ink } }),
       h('span', { class: 'pf-theme-chip-line pf-theme-chip-short', style: { background: s.ink } })),
-    h('span', { class: 'pf-theme-chip-dot', style: { background: s.accent } }));
+    h('span', { class: 'pf-theme-chip-dot' }));
   const b = h('button', { class: 'pf-theme', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-theme-id': t.id, title: t.label },
     chip, h('span', { class: 'pf-theme-name', text: t.label }));
   b.addEventListener('click', () => pick(t.id));
@@ -77,10 +77,11 @@ function themeTile(t: ThemeDef, pick: (id: string) => void): HTMLElement {
 }
 
 function appearance(): HTMLElement {
-  const list = themes();
+  const list = THEMES;
   const pick = (id: string) => {
     applyTheme(id);
     mark(id);
+    system.set(false);
   };
   const dark = h('div', { class: 'pf-themes', role: 'radiogroup', 'aria-label': 'Dark themes' }, list.filter((t) => !t.light).map((t) => themeTile(t, pick)));
   const light = h('div', { class: 'pf-themes', role: 'radiogroup', 'aria-label': 'Light themes' }, list.filter((t) => t.light).map((t) => themeTile(t, pick)));
@@ -105,30 +106,51 @@ function appearance(): HTMLElement {
   };
   dark.addEventListener('keydown', roving);
   light.addEventListener('keydown', roving);
+  const system = toggleSwitch('Follow the system', followsSystem(), (on) => {
+    if (on) followSystem();
+    else applyTheme(currentTheme());
+    mark(currentTheme());
+  });
   mark(currentTheme());
-  onThemeChange((id) => mark(id || currentTheme()));
+  onThemeChange((id) => {
+    mark(id);
+    system.set(followsSystem());
+  });
 
-  const accentList = accents();
-  let accentRow: HTMLElement | null = null;
-  if (accentList.length) {
-    const wrap = h('div', { class: 'pf-accents', role: 'radiogroup', 'aria-label': 'Accent colour' });
-    const paint = () => {
-      const cur = currentAccent();
-      for (const b of Array.from(wrap.children) as HTMLElement[]) setAttr(b, 'aria-checked', String(b.dataset.accent === cur));
-    };
-    for (const a of accentList) {
-      const b = h('button', { class: 'pf-accent', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-accent': a.id, 'aria-label': a.label, title: a.label });
-      b.style.setProperty('--pf-accent-c', a.color);
-      b.addEventListener('click', () => {
-        applyAccent(a.id);
-        paint();
-      });
-      wrap.appendChild(b);
-    }
-    paint();
-    onThemeChange(paint);
-    accentRow = row('Accent colour', 'Used for highlights, focus rings and the wire.', wrap);
+  const swatches = h('div', { class: 'pf-accents', role: 'radiogroup', 'aria-label': 'Accent colour' });
+  const custom = h('input', { class: 'pf-accent-pick', type: 'color', 'aria-label': 'Custom accent colour', title: 'Pick any colour' });
+  const reset = h('button', { class: 'btn btn-small btn-ghost', type: 'button', text: 'Reset' });
+  const paintAccent = () => {
+    const cur = currentAccent();
+    for (const b of Array.from(swatches.querySelectorAll<HTMLElement>('.pf-accent'))) setAttr(b, 'aria-checked', String(b.dataset.accent === cur));
+    const hex = liveAccent();
+    if (document.activeElement !== custom && custom.value !== hex) custom.value = hex;
+    setAttr(custom, 'aria-checked', String(!ACCENTS.some((a) => a.id === cur)));
+    reset.disabled = hex === APP_HUE;
+  };
+  for (const a of ACCENTS) {
+    const b = h('button', { class: 'pf-accent', type: 'button', role: 'radio', 'aria-checked': 'false', 'data-accent': a.id, 'aria-label': a.label, title: a.label });
+    b.style.setProperty('--pf-accent-c', a.hex);
+    b.addEventListener('click', () => {
+      applyAccent(a.id);
+      paintAccent();
+    });
+    swatches.appendChild(b);
   }
+  swatches.appendChild(custom);
+  custom.addEventListener('input', () => {
+    applyAccent(custom.value);
+    paintAccent();
+  });
+  reset.addEventListener('click', () => {
+    applyAccent(null);
+    paintAccent();
+  });
+  paintAccent();
+  onAccent(paintAccent);
+  const accentRow = h('div', { class: 'pf-row pf-row-stack' },
+    h('div', { class: 'pf-row-text' }, h('span', { class: 'pf-row-label', text: 'Accent colour' }), h('span', { class: 'pf-row-hint', text: 'Highlights, focus rings, the first chart series and the wire. Light themes show it a shade deeper.' })),
+    h('div', { class: 'pf-inline-end' }, swatches, reset));
 
   const scale = seg('Interface size', SCALES.map((v) => ({ value: String(v), label: `${v}%` })), String(readScale()), (v) => setScale(Number(v)));
   const motion = toggleSwitch('Reduce motion', readMotion(), setMotion);
@@ -139,6 +161,7 @@ function appearance(): HTMLElement {
 
   return h('div', { class: 'pf-pane-body' },
     group('Theme', h('p', { class: 'pf-note', text: `${list.length} themes. The window changes at once and remembers your choice.` }),
+      row('Follow the system', 'Use FORM-DARK or Light to match your computer until you pick a theme.', system.el),
       h('h4', { class: 'pf-sub', text: 'Dark' }), dark,
       light.children.length ? h('h4', { class: 'pf-sub', text: 'Light' }) : null, light.children.length ? light : null),
     group('Look', accentRow,
