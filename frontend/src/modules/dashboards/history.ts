@@ -3,11 +3,10 @@ import type { Analytics, DayCount, Grade } from '../../engine/analytics-types';
 import type { ComparisonDTO, OverviewDTO } from '../../engine/types';
 import { navigate, setQuery } from '../../app/router';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
-import { gradePill } from '../../ui/badges';
 import { bars, stackedBars, type Chart, type BarsOpts, type StackOpts } from '../../ui/charts';
 import { card, cardGrid, kpiCard, legendChips, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
-import { debounce, loadComparison, loadOverview, onComparison, onRelease } from '../parity/store';
+import { debounce, GRADE_LABEL, loadComparison, loadOverview, onComparison, onRelease } from '../parity/store';
 
 type Gran = 'day' | 'week' | 'month';
 type Span = 'all' | '90d' | '30d';
@@ -269,6 +268,10 @@ function rowFor(c: Change): HTMLElement {
     h('td', { class: 'hist-proposal', title: c.proposal, text: c.proposal }));
 }
 
+function gradePill(g: Grade): HTMLElement {
+  return h('span', { class: 'pill', 'data-grade': g, text: GRADE_LABEL[g] });
+}
+
 export function mount(root: HTMLElement): () => void {
   let gran: Gran = readParam('view', GRANS, 'day');
   let span: Span = readParam('range', SPANS, 'all');
@@ -445,7 +448,8 @@ export function mount(root: HTMLElement): () => void {
     if (!data) return;
     const d = data;
     const { start, end, buckets, clipped } = bounds(d);
-    const labels = buckets.map((b) => bucketLabel(b, gran));
+    const years = gran !== 'month' && buckets.length > 0 && buckets[0].slice(0, 4) !== buckets[buckets.length - 1].slice(0, 4);
+    const labels = buckets.map((b) => (years ? `${bucketLabel(b, gran)} ${b.slice(0, 4)}` : bucketLabel(b, gran)));
     const s = d.analytics.series;
     const total = sumBy(s.grade_changes, (x) => x.date, (x) => x.count, buckets, gran, start);
     const ups = sumBy(s.grade_changes, (x) => x.date, (x) => x.up, buckets, gran, start);
