@@ -6,6 +6,8 @@ import { detectOS, segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/overlay';
 import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '../stage-bench/bridge';
+import { makeDock } from '../stage-bench/dock';
+import { makeMeter, type Tally } from '../stage-bench/meter';
 import type { BridgeHello, BridgeTarget, CommandRan, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from '../stage-bench/types';
 
 const KEY = 'formbench.stage';
@@ -98,6 +100,7 @@ const sameWindow = (x: string, y: string): boolean => {
 };
 const clean = (v: string): string => v.trim().replace(/^[vV](?=\d)/, '');
 const sessionKey = (product: string, version: string): string => `${product}|${clean(version)}`;
+const onComputer = (a: StageApp): boolean => Boolean(a.installed || a.checkout || a.running);
 const embeddable = (a: StageApp): boolean => a.run?.stopping !== true && a.ready && a.address !== '' && (a.frame.state === 'ok' || a.frame.state === 'unknown');
 
 function where(a: StageApp): string {
@@ -108,7 +111,6 @@ function where(a: StageApp): string {
   if (a.window) parts.push(`window on localhost:${a.ports.window}`);
   else if (a.engine) parts.push(`engine on 127.0.0.1:${a.ports.engine}`);
   else parts.push('not running');
-  if (a.address && originOf(a.address) !== originOf(a.outside)) parts.push(`framed through a relay on ${originOf(a.address).replace(/^https?:\/\//, '')}`);
   if (a.started_by_formbench) parts.push('started by FormBench');
   if (a.ports.shared_with_formbench.length) parts.push(`shares port ${a.ports.shared_with_formbench.join(', ')} with FormBench`);
   return parts.join(' · ');
@@ -139,13 +141,22 @@ registerView({
   nav: 'stage',
   title: () => 'Test stage',
   mount(root) {
-    const pick = h('select', { class: 'input select fb-stage-pick', 'aria-label': 'App to test' }, h('option', { value: '', text: 'Choose an app' }));
+    const groupHere = h('optgroup', { label: 'On this computer' });
+    const groupElse = h('optgroup', { label: 'Not on this computer' });
+    const pick = h('select', { class: 'input select fb-stage-pick', 'aria-label': 'Open another Form app' }, h('option', { value: '', text: 'All Form apps' }), groupHere, groupElse);
+    const tabs = h('div', { class: 'fb-stage-tabs', role: 'tablist', 'aria-label': 'Form apps on the stage' });
     const version = h('input', { class: 'input fb-stage-version', type: 'text', maxlength: '40', placeholder: 'Version', autocomplete: 'off', 'aria-label': 'Version you are testing' });
     const dot = h('i', { class: 'fb-stage-dot', 'aria-hidden': 'true' });
+    const whoName = h('b', { class: 'fb-stage-name', text: 'Test stage' });
+    const addr = h('code', { class: 'fb-stage-addr', hidden: true });
+    const relay = h('span', { class: 'fb-stage-relay', hidden: true }, icon('link', 's'), 'Relay');
     const whereText = h('span', { class: 'fb-stage-where', text: 'Looking for Form apps on this computer.' });
+    const who = h('div', { class: 'fb-stage-who' }, dot, whoName, addr, relay, whereText);
+    const btnRun = h('button', { class: 'btn btn-small', type: 'button', disabled: true, title: 'Start it and show its window here' }, icon('play', 's'), 'Start');
     const btnReload = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('refresh', 's'), 'Reload');
     const btnOutside = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('external', 's'), 'Open outside');
     const btnStop = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('close', 's'), 'Stop');
+    const btnChecks = h('button', { class: 'btn btn-small fb-stage-checks-btn', type: 'button', 'aria-pressed': 'true' }, icon('test', 's'), h('span', { class: 'fb-stage-checks-label', text: 'Checks' }));
 
     const framesHost = h('div', { class: 'fb-stage-frames' });
     const kicker = h('span', { class: 'eyebrow', text: 'Test stage' });
@@ -159,12 +170,11 @@ registerView({
     const card = h('div', { class: 'fb-stage-card' }, h('div', { class: 'card fb-stage-note' }, kicker, cardTitle, cardBody, cardNotes, cardLink, h('div', { class: 'actions' }, btnInstall, btnStart, btnCardOutside)));
 
     const sideTitle = h('h2', { class: 'fb-stage-side-title', text: 'Guided checks' });
-    const progress = h('span', { class: 'fb-stage-progress', text: '' });
+    const meter = makeMeter();
     const bridgeText = h('p', { class: 'fb-stage-bridge', text: 'Test bridge: off (no window)' });
     const ranText = h('p', { class: 'fb-stage-ran', text: '' });
     const rowsList = h('ol', { class: 'fb-stage-rows' });
     const rowsEmpty = h('p', { class: 'empty fb-stage-empty', text: 'Pick an app to see its guided checks.' });
-    const dFeature = h('h3', { class: 'fb-stage-feature', text: '' });
     const dMeta = h('p', { class: 'fb-stage-meta', text: '' });
     const dSteps = h('p', { class: 'fb-stage-steps', text: '' });
     const dExpect = h('p', { class: 'fb-stage-expect', text: '' });
@@ -178,22 +188,38 @@ registerView({
     const note = textArea({ rows: 3, maxLength: 4000, placeholder: 'What you did and what happened' });
     const btnRecord = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('check', 's'), 'Record');
     const detail = h('section', { class: 'fb-stage-detail', hidden: true },
-      dFeature, dMeta,
+      dMeta,
       h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Steps' }), dSteps),
       h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Expect' }), dExpect),
       dTargets, dMsg, dSeen,
-      h('div', { class: 'fb-stage-record' }, seg.el, note, h('div', { class: 'actions' }, btnRecord)));
+      h('div', { class: 'fb-stage-record' }, h('span', { class: 'eyebrow', text: 'What you saw' }), seg.el, note, h('div', { class: 'actions' }, btnRecord)));
+
+    const body = h('div', { class: 'fb-stage-body' });
+    const side = h('aside', { class: 'fb-stage-side', 'aria-label': 'Guided checks' });
+    const dock = makeDock({ node: side, host: body, widthVar: '--fb-stage-dock-w', storeKey: 'formbench.stage.dock', label: 'Guided checks', min: 300, max: 640 });
+    side.append(
+      h('header', { class: 'fb-stage-side-head' },
+        h('div', { class: 'fb-stage-side-line' }, sideTitle, dock.closeButton),
+        h('label', { class: 'fb-stage-version-field' }, h('span', { text: 'Version under test' }), version),
+        meter.el,
+        h('div', { class: 'fb-stage-wire' }, bridgeText, ranText)),
+      rowsList, rowsEmpty);
+    body.append(h('div', { class: 'fb-stage-view' }, framesHost, card), side);
 
     root.appendChild(h('div', { class: 'page fb-stage-page' },
-      h('header', { class: 'fb-stage-bar' },
-        h('div', { class: 'fb-stage-choose' }, pick, version),
-        h('div', { class: 'fb-stage-state' }, dot, whereText),
-        h('div', { class: 'fb-stage-acts' }, btnReload, btnOutside, btnStop)),
-      h('div', { class: 'fb-stage-body' },
-        h('div', { class: 'fb-stage-view' }, framesHost, card),
-        h('aside', { class: 'fb-stage-side', 'aria-label': 'Guided checks' },
-          h('header', { class: 'fb-stage-side-head' }, h('div', { class: 'fb-stage-side-line' }, sideTitle, progress), bridgeText, ranText),
-          rowsList, rowsEmpty, detail))));
+      h('div', { class: 'fb-stage-shell' },
+        h('div', { class: 'fb-stage-strip' }, tabs, h('div', { class: 'fb-stage-more' }, pick)),
+        h('header', { class: 'fb-stage-tools' },
+          who,
+          h('div', { class: 'fb-stage-acts' }, btnRun, btnReload, btnOutside, btnStop, h('i', { class: 'fb-stage-sep', 'aria-hidden': 'true' }), btnChecks)),
+        body)));
+    const paintDock = (open: boolean): void => {
+      setAttr(btnChecks, 'aria-pressed', String(open));
+      setAttr(btnChecks, 'title', open ? 'Hide the guided checks' : 'Show the guided checks');
+    };
+    dock.onChange(paintDock);
+    paintDock(dock.isOpen);
+    btnChecks.addEventListener('click', () => dock.toggle());
 
     const current = (): StageApp | undefined => apps.get(selected);
     const rowsNow = (): StageRow[] => rowsOf.get(selected)?.rows ?? [];
@@ -376,7 +402,7 @@ registerView({
     };
 
     const makeRow = (): HTMLElement => h('li', { class: 'fb-stage-row-item' },
-      h('button', { class: 'fb-stage-row', type: 'button' },
+      h('button', { class: 'fb-stage-row', type: 'button', 'aria-expanded': 'false' },
         h('span', { class: 'fb-stage-row-name' }),
         h('span', { class: 'fb-stage-row-cat' }),
         h('span', { class: 'fb-stage-row-state' })));
@@ -384,12 +410,16 @@ registerView({
     const fillRow = (el: HTMLElement, row: StageRow): void => {
       const btn = el.firstElementChild as HTMLElement;
       const st = rowState(row);
+      const on = row.id === activeRow;
       setText(btn.children[0], row.feature);
       setText(btn.children[1], rowsOf.get(selected)?.categories.get(row.category ?? '') ?? row.category ?? '');
       setText(btn.children[2], st.text);
       setAttr(btn, 'data-observed', st.observed || null);
       setAttr(btn, 'data-seen', st.seen ? '' : null);
-      setAttr(btn, 'aria-current', row.id === activeRow ? 'true' : null);
+      setAttr(btn, 'aria-current', on ? 'true' : null);
+      setAttr(btn, 'aria-expanded', String(on));
+      setAttr(el, 'data-observed', st.observed || null);
+      setAttr(el, 'data-open', on ? '' : null);
     };
 
     const paintRows = (): void => {
@@ -405,10 +435,16 @@ registerView({
       setText(rowsEmpty, empty);
       show(rowsEmpty, empty !== '');
       const rec = recordedNow();
+      const tally: Tally = { works: 0, partial: 0, broken: 0, missing: 0, skip: 0 };
+      for (const r of list) {
+        const got = rec.get(r.id);
+        if (got && got in tally) tally[got as keyof Tally] += 1;
+      }
       const done = list.filter((r) => rec.has(r.id)).length;
       const sawn = list.filter((r) => seen.has(r.id)).length;
       setText(sideTitle, a ? `${a.name} checks` : 'Guided checks');
-      setText(progress, list.length ? `${done} of ${list.length} recorded · ${sawn} seen` : '');
+      meter.set(tally, list.length, sawn);
+      setText(dock.tabCount, list.length ? `${done}/${list.length}` : '');
     };
 
     const targetsOf = (row: StageRow): { kind: 'target' | 'command'; id: string }[] => [
@@ -418,10 +454,11 @@ registerView({
 
     const paintDetail = (): void => {
       const row = rowsNow().find((r) => r.id === activeRow);
-      show(detail, Boolean(row));
-      if (!row) return;
+      const home = row ? rowsList.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(row.id)}"]`) : null;
+      show(detail, Boolean(row && home));
+      if (!row || !home) return;
+      if (detail.parentElement !== home) home.appendChild(detail);
       const info = rowsOf.get(selected);
-      setText(dFeature, row.feature);
       setText(dMeta, [info?.categories.get(row.category ?? '') ?? row.category, row.section, row.id].filter(Boolean).join(' · '));
       setText(dSteps, row.probe?.steps || 'No steps written for this check.');
       setText(dExpect, row.probe?.expect || 'No expected result written for this check.');
@@ -448,7 +485,6 @@ registerView({
       setText(dSeen, was ? `Seen in the app: ${was.command} ran${was.ok ? '' : ' and failed'} (via ${was.via}).` : '');
       if (outcomeRow !== `${selected}|${row.id}`) {
         outcomeRow = `${selected}|${row.id}`;
-        detail.scrollTop = 0;
         outcome = recordedNow().get(row.id) ?? '';
         seg.set(outcome);
       }
@@ -466,10 +502,55 @@ registerView({
       setAttr(bridgeText, 'data-state', held?.status === 'on' ? 'on' : held?.status === 'off' ? 'off' : null);
     };
 
+    const fillTab = (el: HTMLElement, a: StageApp): void => {
+      const on = a.product === selected;
+      setText(el.children[1], a.name);
+      setAttr(el, 'data-product', a.product);
+      setAttr(el, 'aria-selected', String(on));
+      setAttr(el, 'tabindex', on ? '0' : '-1');
+      setAttr(el, 'data-state', a.running ? (a.ready ? 'ready' : 'wait') : onComputer(a) ? 'idle' : 'absent');
+      setAttr(el, 'data-framed', frames.get(a.product)?.loaded ? '' : null);
+      const leds = el.children[2];
+      setAttr(leds.children[0], 'data-on', a.engine ? '1' : a.run?.alive ? 'wait' : '0');
+      setAttr(leds.children[1], 'data-on', a.window ? '1' : a.run?.alive && !a.ready ? 'wait' : '0');
+      const state = a.running ? (a.ready ? 'running' : 'starting') : a.installed ? 'installed, not running' : a.checkout ? 'checkout, not running' : 'not installed';
+      setAttr(el, 'title', `${a.name}: ${state}${frames.get(a.product)?.loaded ? ', window kept on the stage' : ''}`);
+    };
+
+    const paintTabs = (): void => {
+      const list = Array.from(apps.values())
+        .filter((a) => onComputer(a) || frames.has(a.product) || a.product === selected)
+        .sort((x, y) => x.name.localeCompare(y.name));
+      keyed(tabs, list, {
+        key: (a) => a.product,
+        create: (a) => {
+          const el = h('button', { class: 'fb-stage-tab', type: 'button', role: 'tab' },
+            h('i', { class: 'fb-stage-tab-dot', 'aria-hidden': 'true' }),
+            h('span', { class: 'fb-stage-tab-name' }),
+            h('span', { class: 'fb-stage-leds', 'aria-hidden': 'true' }, h('i', { 'data-led': 'engine' }), h('i', { 'data-led': 'window' })));
+          fillTab(el, a);
+          return el;
+        },
+        update: fillTab,
+      });
+      setAttr(tabs, 'data-empty', list.length ? null : '');
+    };
+
     const paint = (): void => {
       const a = current();
-      if (pick.value !== selected) pick.value = selected;
+      if (pick.value !== '') pick.value = '';
+      paintTabs();
+      setAttr(who, 'data-product', a?.product ?? null);
+      setAttr(card, 'data-product', a?.product ?? null);
       setAttr(dot, 'data-on', a?.running ? (a.ready ? '1' : 'wait') : '0');
+      setText(whoName, a?.name ?? 'Test stage');
+      const shownAt = a?.running && a.address ? plainOf(a).replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+      setText(addr, shownAt);
+      setAttr(addr, 'title', shownAt ? `The window's own address: ${plainOf(a as StageApp)}` : null);
+      show(addr, shownAt !== '');
+      const relayAt = a?.address && originOf(a.address) !== originOf(a.outside) ? originOf(a.address).replace(/^https?:\/\//, '') : '';
+      show(relay, relayAt !== '');
+      setAttr(relay, 'title', relayAt ? `This app's engine refuses to be framed, so FormBench shows it through a loopback relay on ${relayAt}.` : null);
       setText(whereText, a ? where(a) : listed ? 'Choose an app to test.' : 'Looking for Form apps on this computer.');
       setAttr(whereText, 'title', a ? [where(a), ...a.frame.notes].join('\n') : null);
       for (const [id] of frames) {
@@ -480,6 +561,7 @@ registerView({
       for (const [id, item] of frames) setAttr(item.frame, 'data-on', id === selected && item.loaded ? '' : null);
       show(card, !(held && held.loaded));
       paintCard(a, held);
+      btnRun.disabled = !a || a.running || !a.can_start;
       btnReload.disabled = !held;
       btnOutside.disabled = !a?.address;
       btnStop.disabled = !a?.started_by_formbench || Boolean(a.run?.stopping);
@@ -619,7 +701,8 @@ registerView({
       for (const a of list) noteApp(a);
       if (fresh) {
         const sorted = list.slice().sort((x, y) => x.name.localeCompare(y.name));
-        for (const a of sorted) pick.appendChild(h('option', { value: a.product, text: a.name }));
+        for (const a of sorted) (onComputer(a) ? groupHere : groupElse).appendChild(h('option', { value: a.product, text: a.name }));
+        show(groupHere, groupHere.childElementCount > 0);
         const want = selected || stored();
         selected = '';
         if (want && apps.has(want)) choose(want);
@@ -645,14 +728,35 @@ registerView({
       return got.session.id;
     };
 
-    pick.addEventListener('change', () => choose(pick.value));
+    pick.addEventListener('change', () => {
+      const id = pick.value;
+      pick.value = '';
+      if (id) choose(id);
+    });
+    tabs.addEventListener('click', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('.fb-stage-tab')?.dataset.key;
+      if (id) choose(id);
+    });
+    tabs.addEventListener('keydown', (e) => {
+      const all = Array.from(tabs.children) as HTMLElement[];
+      const at = all.findIndex((t) => t.dataset.key === selected);
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      const jump = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : -1;
+      if (!all.length || (!step && jump < 0)) return;
+      e.preventDefault();
+      const next = all[jump >= 0 ? jump : (at + step + all.length) % all.length];
+      const id = next?.dataset.key;
+      if (!id) return;
+      choose(id);
+      next.focus();
+    });
     version.addEventListener('change', () => {
       versions.set(selected, { value: version.value.trim(), touched: true });
       paint();
       void loadSession(selected);
     });
     rowsList.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('.fb-stage-row-item');
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('.fb-stage-row')?.parentElement;
       const id = btn?.dataset.key;
       if (!id || id === activeRow) return;
       notes.set(activeRow, note.value);
@@ -661,6 +765,7 @@ registerView({
       if (note.value !== keep) note.value = keep;
       setText(dMsg, '');
       paint();
+      btn.scrollIntoView({ block: 'nearest' });
       void highlight();
     });
     dTargets.addEventListener('click', (e) => {
@@ -731,10 +836,10 @@ registerView({
         }
       });
     });
-    btnStart.addEventListener('click', () => {
+    const start = (button: HTMLButtonElement): void => {
       const a = current();
       if (!a) return;
-      void busy(btnStart, async () => {
+      void busy(button, async () => {
         try {
           const got = await cmd<StageOpen>('stage.open', { product: a.product });
           noteApp(got);
@@ -743,8 +848,10 @@ registerView({
         } catch (err) {
           toast((err as Error).message, 'fault');
         }
-      });
-    });
+      }).finally(paint);
+    };
+    btnStart.addEventListener('click', () => start(btnStart));
+    btnRun.addEventListener('click', () => start(btnRun));
     const outside = (): void => {
       const a = current();
       if (!a?.address) return;
