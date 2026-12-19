@@ -17,7 +17,8 @@
   --fb-series-10: #6b7280;
 }
 
-.fb-chart {
+.fb-chart,
+.fb-legend {
   --fb-chart-primary: var(--fb-series-1, var(--accent));
   --fb-chart-area: color-mix(in oklab, var(--fb-chart-primary) 34%, transparent);
   --fb-chart-grid: var(--edge, #2f2b27);
