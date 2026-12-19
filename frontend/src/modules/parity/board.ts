@@ -195,7 +195,7 @@ export function registerBoard(): void {
   let board: { load: () => void } | null = null;
   registerView({
     id: 'overview',
-    path: '/',
+    path: '/board',
     nav: 'overview',
     title: () => 'Parity board',
     mount: (root) => {
