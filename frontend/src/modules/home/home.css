@@ -4,7 +4,7 @@
   --fb-home-card: var(--pane);
   --fb-home-line: var(--edge);
   --fb-home-hue: var(--accent);
-  --fb-home-spark: color-mix(in oklab, var(--fb-rival) 55%, var(--accent));
+  --fb-home-spark: var(--fb-series-1, var(--accent));
   gap: var(--sp-5);
 }
 
@@ -29,7 +29,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm-skel { animation: none; }
+  .hm-skel,
+  .hm-kpis .dk-kpi[data-state="loading"] .dk-kpi-value { animation: none; }
 }
 
 .hm-skel-line {
@@ -236,116 +237,16 @@
   gap: var(--sp-3);
 }
 
-.hm-kpi {
-  display: grid;
-  grid-template-rows: auto auto 72px;
-  gap: var(--sp-2);
-  min-inline-size: 0;
-  padding: var(--sp-4) var(--sp-4) 0;
-  border-radius: var(--radius-l);
-  background: var(--fb-home-card);
-  box-shadow: 0 0 0 1px var(--fb-home-line);
-  overflow: hidden;
-}
-
-.hm-kpi-title {
-  overflow: hidden;
-  color: var(--ink-soft);
-  font-size: var(--fs-s);
-  font-weight: var(--weight-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hm-kpi-figs {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  min-inline-size: 0;
-}
-
-.hm-kpi-num {
-  display: grid;
-  min-inline-size: 0;
-}
-
-.hm-kpi-value {
+.hm-kpis .dk-kpi[data-state="loading"] .dk-kpi-value {
   justify-self: start;
-  min-inline-size: 4ch;
-  font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--track-display);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
+  min-inline-size: 5ch;
+  border-radius: var(--radius-s);
+  background: var(--control);
+  animation: hm-pulse 1.4s var(--ease-out) infinite alternate;
 }
 
-.hm-kpi-caption {
-  overflow: hidden;
-  color: var(--ink-faint);
-  font-size: var(--fs-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hm-delta {
-  flex: none;
-  inline-size: 16ch;
-  max-inline-size: 55%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding-block: 2px;
-  color: var(--ink-soft);
-  font-size: 0.75rem;
-  font-weight: var(--weight-strong);
-  text-align: end;
-  white-space: nowrap;
-}
-
-.hm-delta[data-tone="up"] { color: var(--fb-full); }
-.hm-delta[data-tone="down"] { color: var(--fb-none); }
-
-.hm-spark {
-  position: relative;
-  margin-inline: calc(var(--sp-4) * -1);
-  block-size: 72px;
-}
-
-.hm-spark svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: visible;
-}
-
-.hm-spark-area {
-  fill: color-mix(in oklab, var(--fb-home-spark) 30%, transparent);
-}
-
-.hm-spark-line {
-  fill: none;
-  stroke: var(--fb-home-spark);
-  stroke-width: 2;
-}
-
-.hm-spark-base {
-  stroke: var(--fb-home-line);
-  stroke-width: 1;
-}
-
-.hm-kpi[data-state="loading"] .hm-spark-base {
-  stroke-dasharray: 4 4;
-}
-
-.hm-spark-dot {
-  position: absolute;
-  inset-inline-end: 3px;
-  inline-size: 7px;
-  block-size: 7px;
-  margin-block-start: -3.5px;
-  border-radius: 50%;
-  background: var(--fb-home-spark);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--fb-home-spark) 30%, transparent);
+.hm-kpis .dk-kpi[data-state="loading"] .dk-kpi-spark {
+  border-block-end: 1px dashed var(--fb-home-line);
 }
 
 .hm-section {
@@ -724,6 +625,6 @@ a.hm-gap:hover {
 [data-app="formwav"] { --fb-home-hue: #1fe5c0; }
 [data-app="formweb"] { --fb-home-hue: #36d3f5; }
 
-:root[data-theme="light"] .hm-name-tail {
+:root[data-mode="light"] .hm-name-tail {
   color: color-mix(in oklab, var(--fb-home-hue) 55%, var(--ink));
 }

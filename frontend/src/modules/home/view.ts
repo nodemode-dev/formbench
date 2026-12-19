@@ -7,7 +7,7 @@ import { icon } from '../../ui/icons';
 import { num, plural } from '../../ui/format';
 import { ALL, GRADE_LABEL, loadComparison, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
 import { cumulative, gaps, historyDates, median, mostUntested, probes, recentlyTested, sourceDates, stalestLanes, testedDates, versionOf, type AppTested, type Gap, type LaneFresh, type Probe, type Series } from './data';
-import { spark, type Spark } from './spark';
+import { kpiCard, type KpiCard, type KpiDelta } from '../../ui/dashkit';
 
 type Overview = OverviewDTO & {
   behind?: { product: string; rival: string }[];
@@ -94,42 +94,23 @@ function setIcon(tile: HTMLElement | null, id: string): void {
   if (img) img.src = withBase(`/app-icons/${id}.png`);
 }
 
-interface Kpi {
-  el: HTMLElement;
-  value: HTMLElement;
-  caption: HTMLElement;
-  delta: HTMLElement;
-  spark: Spark;
+function kpi(host: HTMLElement, label: string, caption: string, describe: string): KpiCard {
+  const card = kpiCard(host, { label, value: '\u00a0', caption, delta: null, spark: [] });
+  setAttr(card.el, 'data-state', 'loading');
+  setAttr(card.spark, 'role', 'img');
+  setAttr(card.spark, 'aria-label', describe);
+  return card;
 }
 
-function kpi(title: string, caption: string, label: string): Kpi {
-  const value = h('b', { class: 'hm-kpi-value hm-skel', text: '\u00a0' });
-  const delta = h('span', { class: 'hm-delta hm-skel', text: '\u00a0' });
-  const cap = h('span', { class: 'hm-kpi-caption', text: caption });
-  const s = spark(label);
-  const el = h('article', { class: 'hm-kpi', 'data-state': 'loading' },
-    h('h3', { class: 'hm-kpi-title', text: title }),
-    h('div', { class: 'hm-kpi-figs' }, h('div', { class: 'hm-kpi-num' }, value, cap), delta),
-    s.el);
-  return { el, value, caption: cap, delta, spark: s };
-}
-
-function paintKpi(k: Kpi, value: string, caption: string, delta: string, tone: 'up' | 'down' | 'flat', series: number[]): void {
+function paintKpi(k: KpiCard, value: string, caption: string, delta: KpiDelta | null, series: number[]): void {
   setAttr(k.el, 'data-state', 'ready');
-  toggle(k.value, 'hm-skel', false);
-  toggle(k.delta, 'hm-skel', false);
-  setText(k.value, value);
-  setText(k.caption, caption);
-  setText(k.delta, delta);
-  setAttr(k.delta, 'data-tone', tone);
-  k.spark.set(series);
+  k.update({ value, caption, delta, spark: series.length === 1 ? [0, series[0]] : series });
 }
 
-function seriesDelta(s: Series): { text: string; tone: 'up' | 'down' | 'flat' } {
-  if (!s.last) return { text: 'No dates yet', tone: 'flat' };
-  if (s.delta === null) return { text: `+${num(s.added)} on ${dayText(s.last)}`, tone: s.added ? 'up' : 'flat' };
-  const rounded = s.delta >= 10 ? Math.round(s.delta) : Math.round(s.delta * 10) / 10;
-  return { text: `${s.delta > 0 ? '+' : ''}${num(rounded)}% vs ${dayText(s.prev)}`, tone: s.delta > 0 ? 'up' : s.delta < 0 ? 'down' : 'flat' };
+function seriesDelta(s: Series): KpiDelta | null {
+  if (!s.last) return null;
+  if (s.delta === null) return { value: s.added, suffix: `on ${dayText(s.last)}` };
+  return { value: s.delta >= 10 ? Math.round(s.delta) : s.delta, suffix: `% vs ${dayText(s.prev)}` };
 }
 
 function row(href: string, id: string, prefetch: boolean): HTMLElement {
@@ -208,11 +189,11 @@ function mountHome(root: HTMLElement): { enter: () => void } {
       h('a', { class: 'hm-act', href: '/test' }, icon('test', 's'), h('span', { text: 'Start a guided test' })),
       h('a', { class: 'hm-act-link', href: '/about' }, h('span', { text: 'Read how scoring works' }), icon('link', 's'))));
 
-  const kSources = kpi('Sources read', 'Sum of sources', 'Sources read over time, cumulative by the date each was read');
-  const kChanges = kpi('Grade changes', 'Sum of row history', 'Grade changes over time, cumulative by row history date');
-  const kLanes = kpi('Lanes tested', 'Sum of tested lanes', 'Lanes tested over time, cumulative by test date');
-  const kParity = kpi('Median parity', 'Every app, highest to lowest', 'Parity of every Form app, highest to lowest');
-  const kpis = h('section', { class: 'hm-kpis', 'aria-label': 'Key figures' }, kSources.el, kChanges.el, kLanes.el, kParity.el);
+  const kpis = h('section', { class: 'hm-kpis', 'aria-label': 'Key figures' });
+  const kSources = kpi(kpis, 'Sources read', 'Sum of sources', 'Sources read over time, cumulative by the date each was read');
+  const kChanges = kpi(kpis, 'Grade changes', 'Sum of row history', 'Grade changes over time, cumulative by row history date');
+  const kLanes = kpi(kpis, 'Lanes tested', 'Sum of tested lanes', 'Lanes tested over time, cumulative by test date');
+  const kParity = kpi(kpis, 'Median parity', 'Every app, highest to lowest', 'Parity of every Form app, highest to lowest');
 
   const strip = h('div', { class: 'hm-strip' });
   const stripNote = h('small', { class: 'hm-section-note', text: '\u00a0' });
@@ -317,7 +298,8 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     paintStrip(o.board);
     const sortedDesc = parities.slice().sort((a, b) => b - a);
     const behind = o.behind?.length ?? 0;
-    paintKpi(kParity, pctText(med), `Lowest ${o.lowest ? `${names.get(o.lowest.product) ?? o.lowest.product} ${pctText(o.lowest.pct)}` : 'n/a'}`, behind ? `${behind} trail a rival` : 'Ahead of every rival', behind ? 'down' : 'up', sortedDesc);
+    const lowest = o.lowest ? `lowest ${names.get(o.lowest.product) ?? o.lowest.product} ${pctText(o.lowest.pct)}` : '';
+    paintKpi(kParity, pctText(med), [behind ? `${behind} trail a rival` : 'Ahead of every rival', lowest].filter(Boolean).join(', '), null, sortedDesc);
     list<BoardItemDTO>(untested, untestedEmpty, mostUntested(o.board, NEED), NEED, {
       key: (b) => b.product,
       href: (b) => `/compare/${b.product}`,
@@ -373,12 +355,9 @@ function mountHome(root: HTMLElement): { enter: () => void } {
 
   function paintSnapshot(s: Snapshot): void {
     const partial = s.read < s.of ? `Read ${s.read} of ${s.of} comparisons` : '';
-    const d1 = seriesDelta(s.src);
-    const d2 = seriesDelta(s.changes);
-    const d3 = seriesDelta(s.lanes);
-    paintKpi(kSources, num(s.src.total), partial || `Sum of sources, last read ${dayText(s.src.last) || 'never'}`, d1.text, d1.tone, s.src.points.map((p) => p.value));
-    paintKpi(kChanges, num(s.changes.total), partial || `Sum of row history, last on ${dayText(s.changes.last) || 'no date'}`, d2.text, d2.tone, s.changes.points.map((p) => p.value));
-    paintKpi(kLanes, num(s.lanes.total), partial || `Sum of tested lanes in ${plural(s.read, 'comparison')}`, d3.text, d3.tone, s.lanes.points.map((p) => p.value));
+    paintKpi(kSources, num(s.src.total), partial || `Sum of sources, last read ${dayText(s.src.last) || 'never'}`, seriesDelta(s.src), s.src.points.map((p) => p.value));
+    paintKpi(kChanges, num(s.changes.total), partial || `Sum of row history, last on ${dayText(s.changes.last) || 'no date'}`, seriesDelta(s.changes), s.changes.points.map((p) => p.value));
+    paintKpi(kLanes, num(s.lanes.total), partial || `Sum of tested lanes in ${plural(s.read, 'comparison')}`, seriesDelta(s.lanes), s.lanes.points.map((p) => p.value));
     if (overview) paintOverview(overview);
 
     list<AppTested>(recent, recentEmpty, s.recent, RECENT, {
