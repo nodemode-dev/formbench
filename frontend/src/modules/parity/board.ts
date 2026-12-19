@@ -33,7 +33,8 @@ export function appIcon(large = false): HTMLElement {
 }
 
 export function patchIcon(el: Element | null, b: { product: string; name: string }): void {
-  setText(el, b.name.replace(/^form/i, '').slice(0, 1) || b.name.slice(0, 1));
+  const rest = b.name.replace(/^form/i, '').replace(/[^a-z0-9]/gi, '');
+  setText(el, (rest || b.name).slice(0, 1));
   setAttr(el, 'data-product', b.product);
 }
 
@@ -131,7 +132,7 @@ function mountBoard(root: HTMLElement): { load: () => void } {
   const catOf = (b: BoardItemDTO) => catIdx.get(categoryOf(b)) ?? 8;
 
   const columns: TableColumn<BoardItemDTO>[] = [
-    { key: 'name', label: 'Form app', icon: 'feature', width: '13rem', rowHead: true, hideable: false, sort: (b) => sortValue(b, 'name'), first: 'asc',
+    { key: 'name', label: 'Form app', icon: 'feature', rowHead: true, hideable: false, sort: (b) => sortValue(b, 'name'), first: 'asc',
       create: () => h('span', { class: 'fb-appcell' }, appIcon(), h('a', { class: 'fb-appcell-name' })),
       update: (td, b) => {
         patchIcon(td.querySelector('.fb-appicon'), b);
@@ -140,36 +141,36 @@ function mountBoard(root: HTMLElement): { load: () => void } {
         setAttr(a, 'href', `/compare/${b.product}`);
         setAttr(a, 'data-fb-prefetch', b.product);
       } },
-    { key: 'baseline', label: 'Measured against', icon: 'compare', width: '12rem', sort: (b) => sortValue(b, 'baseline'), first: 'asc',
+    { key: 'baseline', label: 'Measured against', icon: 'compare', sort: (b) => sortValue(b, 'baseline'), first: 'asc',
       create: () => h('span', { class: 'fb-bd-base' }),
       update: (td, b) => {
         const s = td.firstElementChild;
         setText(s, b.rivals_only ? 'Rivals only' : b.baseline?.name ?? 'No baseline');
         setAttr(s, 'class', b.rivals_only || !b.baseline ? 'fb-bd-base fb-muted' : 'fb-bd-base');
       } },
-    { key: 'parity', label: 'Parity', icon: 'gauge', width: '11rem', sort: (b) => b.parity, first: 'desc', hideable: false,
+    { key: 'parity', label: 'Parity', icon: 'gauge', width: '9.5rem', sort: (b) => b.parity, first: 'desc', hideable: false,
       create: () => parityBar(), update: (td, b) => patchParityBar(td.firstElementChild, b.parity) },
-    { key: 'rank', label: 'Rank', icon: 'trophy', width: '6.5rem', sort: (b) => b.rank, first: 'asc',
+    { key: 'rank', label: 'Rank', icon: 'trophy', width: '6rem', sort: (b) => b.rank, first: 'asc',
       create: () => chip(), update: (td, b) => setChip(td.firstElementChild, rankLabel(b), b.rank === 1 ? 'gold' : 'muted') },
-    { key: 'reference', label: 'Reference', icon: 'bookmark', width: '7rem', numeric: true, sort: (b) => b.reference, first: 'desc',
+    { key: 'reference', label: 'Reference', icon: 'bookmark', width: '6.5rem', hidden: true, numeric: true, sort: (b) => b.reference, first: 'desc',
       create: () => h('span'), update: (td, b) => setText(td.firstElementChild, b.reference === null ? '' : pctText(b.reference)) },
-    { key: 'beyond', label: 'Beyond', icon: 'up', width: '6rem', numeric: true, sort: (b) => b.beyond, first: 'desc',
+    { key: 'beyond', label: 'Beyond', icon: 'up', width: '5.5rem', numeric: true, sort: (b) => b.beyond, first: 'desc',
       create: () => h('span'), update: (td, b) => setText(td.firstElementChild, num(b.beyond)) },
-    { key: 'untested', label: 'Untested', icon: 'alert', width: '6.5rem', numeric: true, sort: (b) => b.untested, first: 'desc',
+    { key: 'untested', label: 'Untested', icon: 'alert', width: '6rem', numeric: true, sort: (b) => b.untested, first: 'desc',
       create: () => h('span'),
       update: (td, b) => {
         setText(td.firstElementChild, num(b.untested));
         setAttr(td.firstElementChild, 'class', b.untested > 0 ? 'fb-warn' : 'fb-muted');
       } },
-    { key: 'freshness', label: 'Tested', icon: 'clock', width: '7rem', sort: (b) => b.freshness_days, first: 'asc',
+    { key: 'freshness', label: 'Tested', icon: 'clock', width: '6rem', sort: (b) => b.freshness_days, first: 'asc',
       create: () => chip(),
       update: (td, b) => {
         setChip(td.firstElementChild, freshLabel(b), b.stale ? 'warn' : 'muted');
         setAttr(td.firstElementChild, 'title', freshText(b.freshness_days, b.stale));
       } },
-    { key: 'status', label: 'Status', icon: 'flag', width: '7rem', sort: (b) => b.status, first: 'asc',
+    { key: 'status', label: 'Status', icon: 'flag', width: '6.5rem', sort: (b) => b.status, first: 'asc',
       create: () => chip(), update: (td, b) => setChip(td.firstElementChild, STATUS_LABEL[b.status] ?? b.status, STATUS_TONE[b.status] ?? 'muted') },
-    { key: 'category', label: 'Category', icon: 'polls', width: '11rem', sort: (b) => sortValue(b, 'category'), first: 'asc',
+    { key: 'category', label: 'Category', icon: 'polls', sort: (b) => sortValue(b, 'category'), first: 'asc',
       create: () => chip(), update: (td, b) => setChip(td.firstElementChild, categoryOf(b), 'hue') },
   ];
 
@@ -206,7 +207,7 @@ function mountBoard(root: HTMLElement): { load: () => void } {
     h('p', { class: 'eyebrow', text: 'Browse' }),
     h('h1', { class: 'fb-dbhead-title', text: 'Parity board' }),
     h('p', { class: 'fb-dbhead-lede', text: 'Every Form app, graded row by row against the paid product it replaces and ranked among the open rivals in its lane.' }),
-    h('div', { class: 'fb-dbhead-meta' }, summary, releaseBadge()));
+    h('div', { class: 'fb-dbhead-meta' }, releaseBadge(), summary));
 
   const filterBtn = toolButton('filter', 'Filter');
   const filterBody = h('div', { class: 'fb-pop-stack' });

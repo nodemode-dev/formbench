@@ -220,6 +220,11 @@ export function dataTable<T>(o: DataTableOptions<T>): DataTable<T> {
   const table = h('table', { class: 'fb-tbl', 'aria-label': o.label }, cols, h('thead', null, h('tr', null, ...heads)), tbody, h('tbody', { class: 'fb-tbl-foot' }, empty));
   const el = h('div', { class: 'fb-tbl-wrap', style: o.reserveRows ? `--fb-tbl-reserve: ${o.reserveRows}` : null }, table);
   if (o.reserveRows) el.classList.add('fb-tbl-reserving');
+  const fit = () => {
+    const need = parseFloat(getComputedStyle(table).minInlineSize) || 0;
+    toggle(el, 'fb-tbl-fits', el.offsetWidth >= need);
+  };
+  new ResizeObserver(fit).observe(el);
 
   function createRow(): HTMLElement {
     const tr = h('tr', { class: 'fb-tbl-row' });

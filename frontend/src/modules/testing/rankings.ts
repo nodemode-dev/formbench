@@ -154,7 +154,7 @@ registerView({
       onSort: (key) => choose(key as Sort),
       rowAttrs: (tr, r) => setAttr(tr, 'data-rank', String(r.rank)),
     });
-    const podium = h('div', { class: 'ts-podium rk-podium reserve', style: '--reserve: 15rem' });
+    const podium = h('div', { class: 'ts-podium rk-podium reserve', style: '--reserve: 16.75rem' });
     const empty = h('p', { class: 'empty', hidden: true, text: 'No rankings yet. Once apps have comparisons they will line up here.' });
 
     const gaps = leaderList();
@@ -162,7 +162,7 @@ registerView({
     const testers = leaderList();
     const reporters = leaderList();
     const side = (title: string, sub: string, ic: string, body: HTMLElement) =>
-      h('section', { class: 'ts-side fb-kit-card rk-side' }, h('header', { class: 'ts-side-head' }, icon(ic), h('div', null, h('h2', { class: 'fb-kit-card-title', text: title }), h('p', { class: 'fb-kit-card-note', text: sub }))), body);
+      h('section', { class: 'ts-side dk-card rk-side' }, h('header', { class: 'ts-side-head' }, icon(ic), h('div', null, h('h2', { class: 'dk-card-title', text: title }), h('p', { class: 'dk-card-sub', text: sub }))), body);
 
     root.appendChild(
       h(
