@@ -4,8 +4,20 @@
   --rv-db-h: 30rem;
 }
 
-.rv-kpis {
-  grid-template-columns: repeat(auto-fill, minmax(max(12rem, calc((100% - 5 * var(--fb-dash-gap, var(--sp-4))) / 6)), 1fr));
+.dk-grid.rv-kpis {
+  grid-template-columns: repeat(auto-fill, minmax(max(10rem, calc((100% - 5 * var(--fb-dash-gap, var(--sp-4))) / 6)), 1fr));
+}
+
+.rv-kpis .dk-kpi-main,
+.rv-kpis .dk-kpi-value,
+.rv-kpis .dk-kpi-caption {
+  justify-self: stretch;
+  inline-size: 100%;
+  text-align: center;
+}
+
+.rv-kpis .dk-kpi-value {
+  font-variant-numeric: tabular-nums;
 }
 
 .rv-kpis.rv-loading .dk-kpi-value,
@@ -118,7 +130,7 @@
 
 .rv-table {
   inline-size: 100%;
-  min-inline-size: 58rem;
+  min-inline-size: 60rem;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--fs-s);
@@ -196,32 +208,28 @@ th[aria-sort="ascending"] .rv-sort-ic {
 }
 
 .rv-c-name {
-  inline-size: 15rem;
+  inline-size: 12rem;
 }
 
 .rv-c-kind {
-  inline-size: 10rem;
-}
-
-.rv-c-lic {
-  inline-size: 14rem;
+  inline-size: 9.5rem;
 }
 
 .rv-c-ver {
-  inline-size: 8rem;
+  inline-size: 8.5rem;
   color: var(--ink-soft);
 }
 
 .rv-c-app {
-  inline-size: 11rem;
+  inline-size: 8.5rem;
 }
 
 .rv-c-par {
-  inline-size: 10rem;
+  inline-size: 9rem;
 }
 
 .rv-c-grade {
-  inline-size: 10rem;
+  inline-size: 8rem;
 }
 
 .rv-row {
@@ -287,7 +295,7 @@ th[aria-sort="ascending"] .rv-sort-ic {
 
 .rv-par-bar {
   display: inline-block;
-  inline-size: 4.5rem;
+  inline-size: 3.5rem;
   block-size: 6px;
   margin-inline-start: var(--sp-2);
   border-radius: var(--radius-pill);

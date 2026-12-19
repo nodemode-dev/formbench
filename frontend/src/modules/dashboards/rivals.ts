@@ -224,12 +224,12 @@ export function mount(root: HTMLElement): () => void {
   const kpiGrid = cardGrid(page, { columns: 6 });
   kpiGrid.classList.add('rv-kpis');
   const kpi = (label: string, caption: string) => kpiCard(kpiGrid, { label, value: '000', caption });
-  const kProducts = kpi('Products', 'Sum of products in the release');
-  const kRivals = kpi('Rivals', 'Distinct products graded as rivals');
-  const kRefs = kpi('References', 'Distinct reference products');
-  const kBase = kpi('Baselines', 'Distinct baselines replaced');
-  const kOpen = kpi('Open source share', 'Of the products that are not Form apps');
-  const kVerified = kpi('Verified share', 'Registry entries read and verified');
+  const kProducts = kpi('Products', 'Sum of products');
+  const kRivals = kpi('Rivals', 'Graded as rivals');
+  const kRefs = kpi('References', 'As references');
+  const kBase = kpi('Baselines', 'Baselines replaced');
+  const kOpen = kpi('Open source', 'Of non-Form products');
+  const kVerified = kpi('Verified', 'Of registry entries');
   toggle(kpiGrid, 'rv-loading', true);
 
   const charts = cardGrid(page, { columns: 3 });
@@ -237,7 +237,7 @@ export function mount(root: HTMLElement): () => void {
   const donutLegend = h('div');
   const donutHost = h('div');
   donutBody.append(donutLegend, donutHost);
-  const kindLegend = legendChips(donutLegend, { items: KINDS.map((k) => ({ key: k, label: kindLabel(k), color: kindColor(k) })) });
+  legendChips(donutLegend, { items: KINDS.map((k) => ({ key: k, label: kindLabel(k), color: kindColor(k) })) });
   const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '', height: 260 });
 
   const barsBody = card(charts, { title: `Rivals in the most comparisons, top ${TOP_N}`, span: 2 });
@@ -500,16 +500,12 @@ export function mount(root: HTMLElement): () => void {
     kRivals.update({ value: ids('rival') });
     kRefs.update({ value: ids('reference') });
     kBase.update({ value: ids('baseline') });
-    kOpen.update({ value: share(outside.filter((p) => p.kind === 'open-source').length, outside.length), caption: `${outside.filter((p) => p.kind === 'open-source').length} of ${outside.length} products that are not Form apps` });
-    kVerified.update({ value: share(list.filter((p) => p.verified).length, list.length), caption: `${list.filter((p) => p.verified).length} of ${list.length} registry entries verified` });
+    kOpen.update({ value: share(outside.filter((p) => p.kind === 'open-source').length, outside.length), caption: `${outside.filter((p) => p.kind === 'open-source').length} of ${outside.length}` });
+    kVerified.update({ value: share(list.filter((p) => p.verified).length, list.length), caption: `${list.filter((p) => p.verified).length} of ${list.length}` });
     toggle(kpiGrid, 'rv-loading', false);
 
     const kinds = [...KINDS.map((k) => k as string), ...new Set(list.map((p) => p.kind).filter((k) => !(KINDS as readonly string[]).includes(k)))];
     const kindData = kinds.map((k) => ({ key: k, label: kindLabel(k), value: list.filter((p) => p.kind === k).length, color: kindColor(k) })).filter((x) => x.value > 0);
-    for (const li of Array.from(kindLegend.children) as HTMLElement[]) {
-      const k = kindData.find((x) => x.key === li.dataset.key);
-      setText(li.lastElementChild, k ? `${k.label} ${k.value}` : kindLabel(li.dataset.key ?? ''));
-    }
     kindDonut.update({ data: kindData, centreLabel: 'Products', centreValue: list.length.toLocaleString(), height: 260 });
 
     const top = [...a.rivals].sort((x, y) => y.appears_in.length - x.appears_in.length || (y.avg_parity ?? -1) - (x.avg_parity ?? -1) || x.name.localeCompare(y.name)).slice(0, TOP_N);
