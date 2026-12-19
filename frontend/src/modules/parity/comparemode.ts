@@ -5,8 +5,11 @@ import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom
 import { checkbox, select } from '../../ui/fields';
 import { num } from '../../ui/format';
 import './apppage.css';
-import { categoryScores, diverging } from './appcharts';
-import { ALL, gradeOf, GRADE_LABEL, keyedFull, laneName, laneRole, loadComparison, loadOverview, onComparison, ROLE_LABEL, SECTIONS } from './store';
+import { diverging } from '../../ui/charts';
+import { ALL, categoryScores, gradeOf, GRADE_LABEL, keyedFull, laneName, laneRole, loadComparison, loadOverview, onComparison, ROLE_LABEL, SECTIONS } from './store';
+
+const DIV_ROW = 26;
+const DIV_AXIS = 18;
 
 const POINTS: Record<string, number> = { full: 1, partial: 0.5, none: 0 };
 
@@ -38,7 +41,7 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
   const divHost = h('div', { class: 'fb-cmp-div' });
   const divNote = h('small', { class: 'fb-muted', hidden: true, text: 'With more than two lanes chosen, the chart compares the first two.' });
   const divCard = h('section', { class: 'fb-dcard fb-cmp-divcard' }, divTitle, h('div', { class: 'fb-cmp-div-legend' }, divLeft, divRight), divHost, divNote);
-  const divChart = diverging(divHost, { data: [], height: 128 });
+  const divChart = diverging(divHost, { data: [], height: Math.max(1, c.categories.length) * DIV_ROW + DIV_AXIS, max: 10, format: (v) => v.toFixed(1), label: 'Score difference per category' });
   const el = h('div', { class: 'fb-cmp-body' }, sumBody, divCard, count, h('div', { class: 'fb-matrix fb-cmp-matrix' }, list), none);
 
   const renderDiv = (shared: ParityRowDTO[]) => {
@@ -57,7 +60,7 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
       const v = pa === null || pb === null ? null : pa - pb;
       return { key: x.id, label: x.name, value: v, text: v === null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(1)} pts` };
     });
-    divChart.update({ data });
+    divChart.update({ data, height: Math.max(1, data.length) * DIV_ROW + DIV_AXIS, max: 10, format: (v) => v.toFixed(1), label: 'Score difference per category' });
   };
 
   const render = () => {

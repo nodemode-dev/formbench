@@ -32,6 +32,10 @@
   --fb-chart-centre-fs: var(--fs-xl, 1.5rem);
   --fb-chart-chip: 10px;
   --fb-chart-tip-w: 240px;
+  --fb-chart-warn: var(--fb-grade-none, var(--fault));
+  --fb-chart-muted: color-mix(in oklab, var(--fb-chart-primary) 45%, var(--fb-track, var(--fb-chart-grid)));
+  --fb-chart-up: var(--fb-grade-full, var(--fb-full));
+  --fb-chart-down: var(--fb-grade-none, var(--fault));
 }
 
 :root[data-mode="light"] .fb-chart {
@@ -209,6 +213,45 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   justify-self: center;
+}
+
+.fb-chart[data-select] .fb-chart-svg {
+  cursor: pointer;
+}
+
+.fb-chart-rule line {
+  stroke: var(--fb-chart-warn);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.fb-chart-rule text {
+  font-family: var(--font-mono);
+  font-size: var(--fb-chart-axis-fs);
+  font-weight: var(--weight-strong);
+  fill: var(--fb-chart-warn);
+}
+
+.fb-chart-zero {
+  stroke: var(--fb-chart-axis);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.fb-chart-value[data-sign="up"] {
+  fill: var(--fb-chart-up);
+}
+
+.fb-chart-value[data-sign="down"] {
+  fill: var(--fb-chart-down);
+}
+
+.fb-chart-donut[data-size="s"] {
+  --fb-chart-centre-fs: var(--fs-s, 0.875rem);
+}
+
+.fb-chart-donut[data-size="s"] .fb-chart-centre span {
+  max-inline-size: 7ch;
 }
 
 .fb-chart-link {

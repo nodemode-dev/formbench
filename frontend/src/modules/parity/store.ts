@@ -264,6 +264,57 @@ export function keyedFull<T>(container: HTMLElement, items: T[], opts: { key: (i
   });
 }
 
+export const GRADE_POINTS: Record<ParityGrade, number> = { full: 1, partial: 0.5, none: 0, untested: 0 };
+
+export interface CategoryScore {
+  id: string;
+  name: string;
+  short: string;
+  pct: number | null;
+  graded: number;
+  rows: number;
+}
+
+export function categoryScores(c: ComparisonDTO, lane: string, rows?: ParityRowDTO[]): CategoryScore[] {
+  const list = (rows ?? c.rows).filter((r) => r.section === 'parity' && r.scored && !r.retired_in);
+  return c.categories
+    .map((cat) => {
+      const mine = list.filter((r) => r.category === cat.id);
+      let pts = 0;
+      let graded = 0;
+      for (const r of mine) {
+        const g = gradeOf(r.grades[lane]);
+        if (g === 'untested') continue;
+        graded += 1;
+        pts += GRADE_POINTS[g];
+      }
+      return { id: cat.id, name: cat.name, short: cat.short ?? cat.name, pct: graded ? (100 * pts) / graded : null, graded, rows: mine.length };
+    })
+    .filter((s) => s.rows > 0);
+}
+
+export function tallyOf(c: ComparisonDTO, lane: string, rows?: ParityRowDTO[]): Record<ParityGrade, number> {
+  const t: Record<ParityGrade, number> = { full: 0, partial: 0, none: 0, untested: 0 };
+  for (const r of rows ?? c.rows) {
+    if (r.section !== 'parity' || !r.scored || r.retired_in) continue;
+    t[gradeOf(r.grades[lane])] += 1;
+  }
+  return t;
+}
+
+export function changesByDay(c: ComparisonDTO, days: number, lane?: string): number[] {
+  const out = new Array<number>(days).fill(0);
+  for (const r of c.rows) {
+    for (const x of r.history) {
+      if (lane && x.lane !== lane) continue;
+      const d = daysSince(x.date);
+      if (d === null || d >= days) continue;
+      out[days - 1 - d] += 1;
+    }
+  }
+  return out;
+}
+
 export function rowCategory(c: ComparisonDTO, row: ParityRowDTO): string {
   return c.categories.find((x) => x.id === row.category)?.name ?? row.category;
 }

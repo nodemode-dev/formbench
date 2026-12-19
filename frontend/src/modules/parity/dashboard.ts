@@ -11,10 +11,12 @@ import { checkGroup } from '../../ui/table';
 import { dashScaffold } from '../dashboards/tabs';
 import { noteRelease } from './release';
 import { daysSince, onOverview } from './store';
-import { bars, compact, donut, dumbbell, GRADE_COLOURS, histogram, stackedBars } from './viz/charts';
+import { bars, donut, dumbbell, formatCompact, histogram, stackedBars } from '../../ui/charts';
 
 const ROWS_KEY = 'formbench-board-rows';
 const ROW_H = 20;
+const LEGEND = 32;
+const AXIS = 18;
 const GRADES: Grade[] = ['full', 'partial', 'none', 'untested'];
 const GRADE_NAME: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
 
@@ -150,17 +152,17 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   const tall = reserve * ROW_H;
   const pctFmt = (v: number) => `${v.toFixed(1)}%`;
   const c = {
-    donut: donut(card(grid, { title: 'Form app cells by grade', span: 2 }), { data: [], centreLabel: 'Sum of cells', centreValue: '\u00a0', height: 260, label: 'Grade' }),
-    hist: histogram(card(grid, { title: 'Parity distribution', subtitle: 'Form apps per 10 points', span: 2 }), { values: [], bins: 10, height: 260, min: 0, max: 100, label: 'Parity range', unit: 'apps' }),
-    stacked: stackedBars(card(grid, { title: 'Grades per Form app, its own lane', span: 4 }), { categories: [], series: [], height: tall, orientation: 'h', label: 'Form app' }),
-    parity: bars(card(grid, { title: 'Parity by Form app', span: 2 }), { data: [], height: tall, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Form app' }),
-    rival: dumbbell(card(grid, { title: 'Form app against its best rival', span: 2 }), { rows: [], height: tall, aName: 'Form app', bName: 'Best rival', label: 'Form app' }),
+    donut: donut(card(grid, { title: 'Form app cells by grade', span: 2 }), { data: [], centreLabel: 'Sum of cells', centreValue: '\u00a0', height: 260 + LEGEND, label: 'Grade' }),
+    hist: histogram(card(grid, { title: 'Parity distribution', subtitle: 'Form apps per 10 points', span: 2 }), { values: [], bins: 10, height: 260, domain: [0, 100], valueLabels: true, label: 'Parity range' }),
+    stacked: stackedBars(card(grid, { title: 'Grades per Form app, its own lane', span: 4 }), { categories: [], series: [], height: tall + LEGEND + AXIS, orientation: 'h', label: 'Form app' }),
+    parity: bars(card(grid, { title: 'Parity by Form app', span: 2 }), { data: [], height: tall + LEGEND + AXIS, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Form app' }),
+    rival: dumbbell(card(grid, { title: 'Form app against its best rival', span: 2 }), { rows: [], height: tall + LEGEND + AXIS, domain: [0, 100], aName: 'Form app', bName: 'Best rival', label: 'Form app' }),
     read: bars(card(grid, { title: 'Sources read per day', span: 2 }), { data: [], height: 240, orientation: 'v', label: 'Day', unit: 'sources' }),
-    changes: stackedBars(card(grid, { title: 'Grade changes per day', span: 2 }), { categories: [], series: [], height: 240, orientation: 'v', label: 'Day' }),
+    changes: stackedBars(card(grid, { title: 'Grade changes per day', span: 2 }), { categories: [], series: [], height: 240 + LEGEND, orientation: 'v', label: 'Day' }),
     category: bars(card(grid, { title: 'Median parity by category', span: 2 }), { data: [], height: 240, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Category' }),
     age: bars(card(grid, { title: 'Lanes by days since tested', span: 2 }), { data: [], height: 240, orientation: 'v', valueLabels: true, label: 'Age', unit: 'lanes', format: (v) => String(Math.round(v)) }),
-    perComp: bars(card(grid, { title: 'Sources per comparison', span: 2 }), { data: [], height: tall, orientation: 'h', valueLabels: true, label: 'Form app', unit: 'sources' }),
-    kinds: donut(card(grid, { title: 'Sources by kind', span: 2 }), { data: [], centreLabel: 'Sum of sources', centreValue: '\u00a0', height: 260, label: 'Kind' }),
+    perComp: bars(card(grid, { title: 'Sources per comparison', span: 2 }), { data: [], height: tall + LEGEND + AXIS, orientation: 'h', valueLabels: true, label: 'Form app', unit: 'sources' }),
+    kinds: donut(card(grid, { title: 'Sources by kind', span: 2 }), { data: [], centreLabel: 'Sum of sources', centreValue: '\u00a0', height: 260 + LEGEND, label: 'Kind' }),
   };
   page.appendChild(h('div', { class: 'fb-dash-ghosts' },
     h('button', { type: 'button', class: 'fb-tb-btn', disabled: true, title: 'Not available yet' }, h('span', { text: '+ Add a chart' })),
@@ -200,21 +202,21 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     k.products.update({ value: a.apps.length + a.rivals.length });
 
     const appCells = GRADES.reduce((n, g) => n + appGrades[g], 0);
-    c.donut.update({ data: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], value: appGrades[g], colour: GRADE_COLOURS[g] })), centreLabel: 'Sum of cells', centreValue: appCells.toLocaleString('en-US'), height: 260, label: 'Grade' });
-    c.hist.update({ values: parities, bins: 10, height: 260, min: 0, max: 100, label: 'Parity range', unit: 'apps' });
+    c.donut.update({ data: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], value: appGrades[g] })), centreLabel: 'Sum of cells', centreValue: appCells.toLocaleString('en-US'), height: 260 + LEGEND, label: 'Grade' });
+    c.hist.update({ values: parities, bins: 10, height: 260, domain: [0, 100], valueLabels: true, label: 'Parity range' });
     const byParity = apps.slice().sort((x, y) => (y.parity ?? -1) - (x.parity ?? -1) || x.name.localeCompare(y.name));
-    const tallH = Math.max(1, byParity.length) * ROW_H;
-    c.stacked.update({ categories: byParity.map((x) => x.name), keys: byParity.map((x) => x.product), series: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], values: byParity.map((x) => x.grades[g]), colour: GRADE_COLOURS[g] })), height: tallH, orientation: 'h', label: 'Form app' });
+    const tallH = Math.max(1, byParity.length) * ROW_H + LEGEND + AXIS;
+    c.stacked.update({ categories: byParity.map((x) => x.name), series: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], values: byParity.map((x) => x.grades[g]) })), height: tallH, orientation: 'h', label: 'Form app' });
     c.parity.update({ data: byParity.map((x) => ({ key: x.product, label: x.name, value: x.parity ?? 0, note: x.category })), height: tallH, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Form app' });
     const gap = (x: AppStat) => (x.parity ?? 0) - (x.best_rival?.parity ?? 0);
     const byGap = apps.slice().sort((x, y) => gap(y) - gap(x) || x.name.localeCompare(y.name));
-    c.rival.update({ rows: byGap.map((x) => ({ key: x.product, label: x.name, a: x.parity, b: x.best_rival?.parity ?? null, aLabel: x.parity === null ? 'n/a' : pctFmt(x.parity), bLabel: x.best_rival ? `${x.best_rival.name}, ${x.best_rival.parity === null ? 'n/a' : pctFmt(x.best_rival.parity)}` : 'No rival' })), height: tallH, aName: 'Form app', bName: 'Best rival', label: 'Form app' });
+    c.rival.update({ rows: byGap.map((x) => ({ label: x.name, a: x.parity, b: x.best_rival?.parity ?? null, aLabel: x.parity === null ? 'n/a' : pctFmt(x.parity), bLabel: x.best_rival ? `${x.best_rival.name}, ${x.best_rival.parity === null ? 'n/a' : pctFmt(x.best_rival.parity)}` : 'No rival' })), height: tallH, domain: [0, 100], aName: 'Form app', bName: 'Best rival', label: 'Form app' });
     c.read.update({ data: read.map((d) => ({ key: d.date, label: dayLabel(d.date), value: d.count })), height: 240, orientation: 'v', label: 'Day', unit: 'sources' });
-    c.changes.update({ categories: changes.map((d) => dayLabel(d.date)), keys: changes.map((d) => d.date), series: [
-      { key: 'up', label: 'Raised', values: changes.map((d) => d.up), colour: GRADE_COLOURS.full },
-      { key: 'down', label: 'Lowered', values: changes.map((d) => d.down), colour: GRADE_COLOURS.none },
-      { key: 'other', label: 'Other', values: changes.map((d) => d.count - d.up - d.down), colour: GRADE_COLOURS.untested },
-    ], height: 240, orientation: 'v', label: 'Day' });
+    c.changes.update({ categories: changes.map((d) => dayLabel(d.date)), series: [
+      { key: 'up', label: 'Raised', values: changes.map((d) => d.up), color: 'var(--fb-grade-full)' },
+      { key: 'down', label: 'Lowered', values: changes.map((d) => d.down), color: 'var(--fb-grade-none)' },
+      { key: 'other', label: 'Other', values: changes.map((d) => d.count - d.up - d.down), color: 'var(--fb-grade-untested)' },
+    ], height: 240 + LEGEND, orientation: 'v', label: 'Day' });
     const shownCats = a.categories.filter((x) => !cats.size || cats.has(x.category)).sort((x, y) => (y.median_parity ?? 0) - (x.median_parity ?? 0));
     c.category.update({ data: shownCats.map((x) => ({ key: x.category, label: x.category, value: x.median_parity ?? 0, note: `${x.apps} Form apps` })), height: 240, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Category' });
     const ages = new Map<string, number>([['Today', 0], ['1-7 d', 0], ['8-30 d', 0], ['31-90 d', 0], ['91 d+', 0]]);
@@ -223,12 +225,12 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
       tally(ages, age === 0 ? 'Today' : age <= 7 ? '1-7 d' : age <= 30 ? '8-30 d' : age <= 90 ? '31-90 d' : '91 d+', d.count);
     }
     const stale = (b: string) => b === '31-90 d' || b === '91 d+';
-    c.age.update({ data: Array.from(ages.entries()).map(([bucket, n]) => ({ key: bucket, label: bucket, value: n, colour: stale(bucket) ? GRADE_COLOURS.partial : undefined, note: stale(bucket) ? 'Stale: older than 30 days' : undefined })), height: 240, orientation: 'v', valueLabels: true, label: 'Age', unit: 'lanes', format: (v) => String(Math.round(v)) });
+    c.age.update({ data: Array.from(ages.entries()).map(([bucket, n]) => ({ key: bucket, label: bucket, value: n, color: stale(bucket) ? 'var(--fb-grade-partial)' : undefined, note: stale(bucket) ? 'Stale: older than 30 days' : undefined })), height: 240, orientation: 'v', valueLabels: true, label: 'Age', unit: 'lanes', format: (v) => String(Math.round(v)) });
     const bySources = apps.slice().sort((x, y) => y.sources - x.sources || x.name.localeCompare(y.name));
-    c.perComp.update({ data: bySources.map((x) => ({ key: x.product, label: x.name, value: x.sources })), height: Math.max(1, bySources.length) * ROW_H, orientation: 'h', valueLabels: true, label: 'Form app', unit: 'sources' });
+    c.perComp.update({ data: bySources.map((x) => ({ key: x.product, label: x.name, value: x.sources })), height: Math.max(1, bySources.length) * ROW_H + LEGEND + AXIS, orientation: 'h', valueLabels: true, label: 'Form app', unit: 'sources' });
     const kinds = a.sources.by_kind.slice(0, 7);
     const rest = a.sources.by_kind.slice(7).reduce((n, x) => n + x.count, 0);
-    c.kinds.update({ data: [...kinds.map((x) => ({ key: x.kind, label: x.kind, value: x.count })), ...(rest ? [{ key: 'other-kinds', label: 'Other', value: rest }] : [])], centreLabel: 'Sum of sources', centreValue: compact(a.totals.sources), height: 260, label: 'Kind' });
+    c.kinds.update({ data: [...kinds.map((x) => ({ key: x.kind, label: x.kind, value: x.count })), ...(rest ? [{ key: 'other-kinds', label: 'Other', value: rest }] : [])], centreLabel: 'Sum of sources', centreValue: formatCompact(a.totals.sources), height: 260 + LEGEND, label: 'Kind' });
   }
 
   let pending: Promise<void> | null = null;

@@ -5,7 +5,7 @@ import { loadComparisons, loadOverview } from '../parity/store';
 import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { card, cardGrid, kpiCard, legendChips, type KpiCard } from '../../ui/dashkit';
-import { bars, donut, histogram, series, stackedBars } from './sources-charts';
+import { bars, donut, histogram, seriesColor, stackedBars, type HistogramOpts } from '../../ui/charts';
 import { dashScaffold } from './tabs';
 import './sources.css';
 
@@ -26,7 +26,12 @@ interface Loaded {
   released: string;
 }
 
-const kindLabel = (k: string): string => (k === 'unknown' ? 'Unknown kind' : k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' '));
+const series = (i: number): string => seriesColor(undefined, i);
+const AGE_CHART = (values: number[]): HistogramOpts => ({
+  values, bins: 12, domain: [0, 120], overflow: true, height: 260, unit: 'd', label: 'Sources by days since read, at release',
+  threshold: { value: FRESH_DAYS, label: `${FRESH_DAYS}-day freshness rule` },
+});
+const kindLabel =(k: string): string => (k === 'unknown' ? 'Unknown kind' : k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' '));
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
 function dayDiff(from: string, to: string): number | null {
@@ -188,10 +193,10 @@ export function mount(root: HTMLElement): () => void {
   appBody.append(appLegend, appChart);
 
   const charts = {
-    kind: donut(kindChart, { data: [], centreLabel: 'Sum of sources', centreValue: '', height: 280 }),
-    pub: bars(pubChart, { data: [], height: 300, orientation: 'h', valueLabels: true }),
-    age: histogram(ageChart, { values: [], bins: 12, max: 120, height: 260, unit: 'days', threshold: { value: FRESH_DAYS, label: `${FRESH_DAYS}-day freshness rule` } }),
-    app: stackedBars(appChart, { categories: [], series: [], height: 340 }),
+    kind: donut(kindChart, { data: [], centreLabel: 'Sum of sources', centreValue: '', height: 280, legend: false }),
+    pub: bars(pubChart, { data: [], height: 300, orientation: 'h', valueLabels: true, unit: 'sources' }),
+    age: histogram(ageChart, AGE_CHART([])),
+    app: stackedBars(appChart, { categories: [], series: [], height: 340, legend: false }),
   };
 
   const tableGrid = cardGrid(page, { columns: 1 });
@@ -314,13 +319,13 @@ export function mount(root: HTMLElement): () => void {
     kpi.median.update({ value: med === null ? 'None' : `${fmt(med)} ${med === 1 ? 'day' : 'days'}`, caption: undated ? `Since read, at release; ${fmt(undated)} undated` : 'Since read, at release' });
     kpi.own.update({ value: own, caption: `${pct(own, graded)} of ${fmt(graded)} graded cells` });
     kpi.row.update({ value: row, caption: none ? `${pct(row, graded)} of graded cells; ${fmt(none)} with no source` : `${pct(row, graded)} of graded cells` });
-    charts.age.update({ values: ages, bins: 12, max: 120, height: 260, unit: 'days', threshold: { value: FRESH_DAYS, label: `${FRESH_DAYS}-day freshness rule` } });
+    charts.age.update(AGE_CHART(ages));
     const apps = [...d.cells].sort((x, y) => (y.own + y.row + y.none) - (x.own + x.row + x.none));
     charts.app.update({ categories: apps.map((c) => c.name), series: [
-      { key: 'own', label: 'Own source', values: apps.map((c) => c.own) },
-      { key: 'row', label: 'Row sources only', values: apps.map((c) => c.row) },
-      { key: 'none', label: 'No source', values: apps.map((c) => c.none) },
-    ], height: 340 });
+      { key: 'own', label: 'Own source', values: apps.map((c) => c.own), color: series(0) },
+      { key: 'row', label: 'Row sources only', values: apps.map((c) => c.row), color: series(1) },
+      { key: 'none', label: 'No source', values: apps.map((c) => c.none), color: series(2) },
+    ], height: 340, legend: false });
     for (const c of [...d.cells].sort((x, y) => x.name.localeCompare(y.name))) compSel.append(h('option', { value: c.product, text: c.name }));
     setText(status, `Release ${analytics?.release.version ?? ''}, released ${d.released}. Ages count from the release date.`);
     root.classList.remove('is-loading');
@@ -343,8 +348,8 @@ export function mount(root: HTMLElement): () => void {
     const kindData = topKinds.map((k) => ({ key: k.kind, label: kindLabel(k.kind), value: k.count }));
     if (rest) kindData.push({ key: 'other', label: 'Other kinds', value: rest });
     legendChips(kindLegend, { items: kindData.map((k, i) => ({ key: k.key, label: k.label, color: series(i) })) });
-    charts.kind.update({ data: kindData, centreLabel: 'Sum of sources', centreValue: fmt(a.totals.sources), height: 280 });
-    charts.pub.update({ data: a.sources.by_publisher.filter((p) => p.publisher !== 'Other').slice(0, 12).map((p) => ({ label: p.publisher, value: p.count })), height: 300, orientation: 'h', valueLabels: true });
+    charts.kind.update({ data: kindData.map((k, i) => ({ ...k, color: series(i) })), centreLabel: 'Sum of sources', centreValue: fmt(a.totals.sources), height: 280, legend: false });
+    charts.pub.update({ data: a.sources.by_publisher.filter((p) => p.publisher !== 'Other').slice(0, 12).map((p) => ({ label: p.publisher, value: p.count })), height: 300, orientation: 'h', valueLabels: true, unit: 'sources' });
     setText(ageNote, `Methodology ${a.release.methodology_version}, section 5: a lane more than ${FRESH_DAYS} days old at release is stale. Bars past the line are drawn in the warning colour; the last bar holds everything older than 120 days.`);
     for (const k of a.sources.by_kind) kindSel.append(h('option', { value: k.kind, text: `${kindLabel(k.kind)} (${fmt(k.count)})` }));
   }

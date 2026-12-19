@@ -9,11 +9,17 @@ import { num } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { card, cardGrid, kpiCard } from '../../ui/dashkit';
-import { bars, categoryScores, changesByDay, donut, GRADE_KEYS, legend, stackedBars, tallyOf, type Chart, type BarsOpts, type DonutOpts, type StackOpts } from './appcharts';
+import { bars, donut, legend, stackedBars, type Chart, type BarsOpts, type DonutOpts, type StackedOpts as StackOpts } from '../../ui/charts';
 import { canMaintain, maintainTray, onDraft, pendingCell, type Tray } from './maintain';
 import { createPeek, gradeChip, setGrade } from './peek';
 import { releaseBadge } from './release';
-import { ALL, beyondOf, daysSince, freshnessOf, freshText, GRADE_LABEL, GRADE_ORDER, gradeOf, keyedFull, laneName, laneRole, loadComparison, loadOverview, names, onComparison, pctOf, pctText, ROLE_LABEL, rowCategory, SECTIONS, STATUS_LABEL } from './store';
+import { ALL, beyondOf, categoryScores, changesByDay, daysSince, freshnessOf, freshText, GRADE_LABEL, GRADE_ORDER, gradeOf, keyedFull, laneName, laneRole, loadComparison, loadOverview, names, onComparison, pctOf, pctText, ROLE_LABEL, rowCategory, SECTIONS, STATUS_LABEL, tallyOf } from './store';
+
+const GRADE_KEYS = GRADE_ORDER;
+const LANE_ROW = 30;
+const VS_ROW = 16;
+const CAT_ROW = 26;
+const AXIS = 18;
 
 type ViewId = 'table' | 'category' | 'grade' | 'dashboard';
 type SortKey = 'default' | 'feature' | 'best' | 'worst' | 'spread';
@@ -213,17 +219,17 @@ function buildDash(c0: ComparisonDTO): Dash {
   const legendHost = h('div', { class: 'fb-dcard-legend' });
   stackBody.appendChild(legendHost);
   legend(legendHost, { items: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g] })) });
-  const stack: Chart<StackOpts> = stackedBars(stackBody, { categories: [], series: [], orientation: 'h' });
+  const scored0 = c0.lanes.filter((l) => laneRole(c0, l) !== 'reference').length;
+  const stack: Chart<StackOpts> = stackedBars(stackBody, { categories: [], series: [], orientation: 'h', height: Math.max(1, scored0) * LANE_ROW + AXIS, legend: false, label: 'Grades per lane' });
   const donutWrap = h('div', { class: 'fb-dcard-donut' });
   donutBody.appendChild(donutWrap);
-  const ring: Chart<DonutOpts> = donut(donutWrap, { data: [], centreLabel: '', centreValue: '', height: 200 });
+  const ring: Chart<DonutOpts> = donut(donutWrap, { data: [], centreLabel: '', centreValue: '', height: 200, legend: false });
   const dlegend = h('div', { class: 'fb-dcard-legend' });
   donutWrap.appendChild(dlegend);
   const dl = legend(dlegend, { items: [] });
-  const cats: Chart<BarsOpts> = bars(catBody, { data: [], orientation: 'h', valueLabels: true, max: 100 });
-  const perDay: Chart<BarsOpts> = bars(dayBody, { data: [], orientation: 'v', height: 180 });
-  const axis = h('div', { class: 'fb-dcard-axis' }, h('span'), h('span'), h('span'));
-  dayBody.appendChild(axis);
+  const cats0 = categoryScores(c0, c0.product).length;
+  const cats: Chart<BarsOpts> = bars(catBody, { data: [], orientation: 'h', valueLabels: true, max: 100, height: Math.max(1, cats0) * CAT_ROW + AXIS, label: 'Parity by category' });
+  const perDay: Chart<BarsOpts> = bars(dayBody, { data: [], orientation: 'v', height: 180, label: 'Grade changes per day', unit: 'changes' });
 
   const update = (c: ComparisonDTO) => {
     const name = laneName(c, c.product);
@@ -247,14 +253,12 @@ function buildDash(c0: ComparisonDTO): Dash {
     const lead = ranked[0] && mineP !== null ? mineP - (ranked[0].p ?? 0) : null;
     kp[5].update({ label: 'Rank', value: s?.rank && s.of ? `${s.rank} of ${s.of}` : 'n/a', caption: lead === null ? 'No rival scored' : `${lead >= 0 ? 'Ahead of' : 'Behind'} ${laneName(c, ranked[0].l)} by ${Math.abs(lead).toFixed(1)} pts` });
     const scoredLanes = c.lanes.filter((l) => laneRole(c, l) !== 'reference');
-    stack.update({ categories: scoredLanes.map((l) => laneName(c, l)), series: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g], values: scoredLanes.map((l) => tallyOf(c, l)[g]) })), orientation: 'h' });
-    ring.update({ data: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g], value: tally[g] })), centreLabel: 'Parity rows', centreValue: num(n), height: 200 });
+    stack.update({ categories: scoredLanes.map((l) => laneName(c, l)), series: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g], values: scoredLanes.map((l) => tallyOf(c, l)[g]) })), orientation: 'h', height: Math.max(1, scoredLanes.length) * LANE_ROW + AXIS, legend: false, label: 'Grades per lane' });
+    ring.update({ data: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g], value: tally[g] })), centreLabel: 'Parity rows', centreValue: num(n), height: 200, legend: false });
     dl.update({ items: GRADE_KEYS.map((g) => ({ key: g, label: `${GRADE_LABEL[g]} ${tally[g]}${n ? ` (${Math.round((100 * tally[g]) / n)}%)` : ''}` })) });
-    cats.update({ data: categoryScores(c, c.product).map((x) => ({ key: x.id, label: x.name, value: x.pct === null ? null : Number(x.pct.toFixed(1)), text: x.pct === null ? 'untested' : `${x.pct.toFixed(1)}%` })), orientation: 'h', valueLabels: true, max: 100 });
-    perDay.update({ data: all30.map((v, i) => ({ label: dateLabel(29 - i), value: v })), orientation: 'v', height: 180 });
-    setText(axis.children[0], dateLabel(29));
-    setText(axis.children[1], dateLabel(15));
-    setText(axis.children[2], 'Today');
+    const scores = categoryScores(c, c.product);
+    cats.update({ data: scores.map((x) => ({ key: x.id, label: x.name, value: x.pct === null ? null : Number(x.pct.toFixed(1)), text: x.pct === null ? 'untested' : `${x.pct.toFixed(1)}%` })), orientation: 'h', valueLabels: true, max: 100, height: Math.max(1, scores.length) * CAT_ROW + AXIS, label: 'Parity by category' });
+    perDay.update({ data: all30.map((v, i) => ({ label: i === 29 ? 'Today' : dateLabel(29 - i), value: v })), orientation: 'v', height: 180, label: 'Grade changes per day', unit: 'changes' });
   };
   update(c0);
   return { el: wrap, update };
@@ -480,9 +484,9 @@ function laneCard(): HTMLElement {
     h('div', { class: 'fb-lc-chart' }, h('span', { class: 'fb-lc-k', text: 'By category' }), catsHost),
     h('div', { class: 'fb-lc-chart' }, h('span', { class: 'fb-lc-k fb-lc-vsk', text: 'Against' }), vsHost));
   laneCharts.set(node, {
-    ring: donut(ringHost, { data: [], centreLabel: '', centreValue: '', height: 76 }),
-    cats: bars(catsHost, { data: [], orientation: 'v', height: 40, max: 100 }),
-    vs: bars(vsHost, { data: [], orientation: 'h', valueLabels: true, max: 100 }),
+    ring: donut(ringHost, { data: [], centreLabel: '', centreValue: '', height: 76, legend: false }),
+    cats: bars(catsHost, { data: [], orientation: 'v', height: 40, max: 100, axis: false, labels: false, label: 'Parity by category' }),
+    vs: bars(vsHost, { data: [], orientation: 'h', valueLabels: true, max: 100, axis: false, height: VS_ROW, label: 'Parity against the other lanes' }),
   });
   return node;
 }
@@ -513,10 +517,11 @@ function updateLaneCard(node: HTMLElement, c: ComparisonDTO, lane: string): void
   const ch = laneCharts.get(node);
   if (!ch) return;
   const total = GRADE_KEYS.reduce((a, g) => a + counts[g], 0);
-  ch.ring.update({ data: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g], value: counts[g] })), centreLabel: 'rows', centreValue: total, height: 76 });
-  ch.cats.update({ data: categoryScores(c, lane).map((x) => ({ label: x.name, value: x.pct === null ? null : Number(x.pct.toFixed(1)), text: x.pct === null ? 'untested' : `${x.pct.toFixed(1)}%` })), orientation: 'v', height: 40, max: 100 });
+  ch.ring.update({ data: GRADE_KEYS.map((g) => ({ key: g, label: GRADE_LABEL[g], value: counts[g] })), centreLabel: 'rows', centreValue: total, height: 76, legend: false });
+  ch.cats.update({ data: categoryScores(c, lane).map((x) => ({ label: x.name, value: x.pct === null ? null : Number(x.pct.toFixed(1)), text: x.pct === null ? 'untested' : `${x.pct.toFixed(1)}%` })), orientation: 'v', height: 40, max: 100, axis: false, labels: false, label: 'Parity by category' });
   const others = c.lanes.filter((l) => l !== lane && laneRole(c, l) !== 'reference');
-  ch.vs.update({ data: [lane, ...others].map((l) => ({ key: l, label: laneName(c, l), value: pctOf(c.scores[l]?.parity), text: pctText(pctOf(c.scores[l]?.parity)), tone: l === lane ? 'self' : laneRole(c, l) })), orientation: 'h', valueLabels: true, max: 100 });
+  const vs = [lane, ...others];
+  ch.vs.update({ data: vs.map((l) => ({ key: l, label: laneName(c, l), value: pctOf(c.scores[l]?.parity), text: pctText(pctOf(c.scores[l]?.parity)), color: l === lane ? undefined : laneRole(c, l) === 'form' ? 'var(--accent)' : 'var(--fb-chart-muted)' })), orientation: 'h', valueLabels: true, max: 100, axis: false, height: vs.length * VS_ROW, label: 'Parity against the other lanes' });
 }
 
 function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {

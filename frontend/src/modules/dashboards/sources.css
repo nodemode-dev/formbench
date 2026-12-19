@@ -24,27 +24,6 @@
 @keyframes src-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .src-root.is-loading .dk-kpi-value, .src-root.is-loading .dk-kpi-caption { animation: none; } }
 
-.src-chart { position: relative; inline-size: 100%; min-inline-size: 0; }
-.src-chart-svg { position: absolute; inset: 0 auto auto 0; display: block; overflow: visible; }
-.src-gridline { stroke: var(--grid); stroke-dasharray: 3 4; }
-.src-axis, .src-label, .src-value, .src-arc-label, .src-centre-label, .src-threshold-label { font-family: var(--font-ui); font-size: 11px; }
-.src-axis { fill: var(--ink-faint); }
-.src-label { fill: var(--ink-soft); }
-.src-value { fill: var(--ink); font-variant-numeric: tabular-nums; }
-.src-arc-label { fill: var(--on-ink); font-weight: var(--weight-strong); pointer-events: none; }
-.src-arc { stroke: var(--fb-dash-card, var(--pane)); stroke-width: 1.5; }
-.src-centre-value { fill: var(--ink); font-family: var(--font-display); font-size: 22px; font-weight: var(--weight-display); }
-.src-centre-label { fill: var(--ink-faint); }
-.src-mark { outline: none; }
-.src-mark:hover, .src-mark:focus-visible { filter: brightness(1.18); }
-.src-mark:focus-visible { stroke: var(--focus); stroke-width: 2; }
-.src-hit { fill: transparent; }
-.src-spark-area { fill: color-mix(in oklab, var(--fb-src-s1) 34%, transparent); }
-.src-spark-line { fill: none; stroke: var(--fb-src-s1); stroke-width: 1.5; }
-.src-threshold { stroke: var(--fb-src-warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.src-threshold-label { fill: var(--fb-src-warn); font-weight: var(--weight-strong); }
-.src-tip { position: absolute; inset: 0 auto auto 0; z-index: var(--z-tooltip); max-inline-size: 22rem; padding: var(--sp-1) var(--sp-2); border: 1px solid var(--edge-strong); border-radius: var(--radius-s); background: var(--float); color: var(--ink); font-size: var(--fs-xs); box-shadow: var(--shadow-lift); pointer-events: none; }
-.src-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .src-db-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); border-block-end: 1px solid var(--edge); padding-block-end: var(--sp-2); }
 .src-db-view { display: inline-flex; align-items: center; gap: var(--sp-1); padding-block: var(--sp-1); color: var(--ink); font-size: var(--fs-s); border-block-end: 2px solid var(--fb-src-s1); }

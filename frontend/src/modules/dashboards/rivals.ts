@@ -8,7 +8,9 @@ import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { card, cardGrid, kpiCard, legendChips } from '../../ui/dashkit';
 import { loadComparisons, pctOf } from '../parity/store';
-import { bars, donut, dumbbell, series } from './rivals-charts';
+import { bars, donut, dumbbell, seriesColor } from '../../ui/charts';
+
+const series = (i: number) => seriesColor(undefined, i);
 import { dashScaffold } from './tabs';
 import './rivals.css';
 
@@ -160,7 +162,7 @@ export function mount(root: HTMLElement): () => void {
   const donutHost = h('div');
   donutBody.append(donutLegend, donutHost);
   legendChips(donutLegend, { items: KINDS.map((k) => ({ key: k, label: kindLabel(k), color: kindColor(k) })) });
-  const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '', height: 260 });
+  const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '', height: 260, legend: false });
 
   const barsBody = card(charts, { title: `Rivals in the most comparisons, top ${TOP_N}`, span: 2 });
   const barsHost = h('div');
@@ -175,7 +177,7 @@ export function mount(root: HTMLElement): () => void {
   dbBody.append(dbLegendHost, h('div', { class: 'rv-db' }, dbHost));
   legendChips(dbLegendHost, { items: [{ key: 'form', label: 'Form app', color: series(0) }, { key: 'rival', label: 'Best rival', color: series(1) }] });
   const DB_ROW = 22;
-  const dbChart = dumbbell(dbHost, { rows: [], height: 40 * DB_ROW + 20 });
+  const dbChart = dumbbell(dbHost, { rows: [], height: 40 * DB_ROW + 20, domain: [0, 100], legend: false, aName: 'Form app', bName: 'Best rival' });
 
   const lbGrid = cardGrid(page, { columns: 1 });
   const lbBody = card(lbGrid, { title: 'Rival leaderboard' });
@@ -428,14 +430,14 @@ export function mount(root: HTMLElement): () => void {
 
     const kinds = [...KINDS.map((k) => k as string), ...new Set(list.map((p) => p.kind).filter((k) => !(KINDS as readonly string[]).includes(k)))];
     const kindData = kinds.map((k) => ({ key: k, label: kindLabel(k), value: list.filter((p) => p.kind === k).length, color: kindColor(k) })).filter((x) => x.value > 0);
-    kindDonut.update({ data: kindData, centreLabel: 'Products', centreValue: list.length.toLocaleString(), height: 260 });
+    kindDonut.update({ data: kindData, centreLabel: 'Products', centreValue: list.length.toLocaleString(), height: 260, legend: false });
 
     const top = [...a.rivals].sort((x, y) => y.appears_in.length - x.appears_in.length || (y.avg_parity ?? -1) - (x.avg_parity ?? -1) || x.name.localeCompare(y.name)).slice(0, TOP_N);
     topIds = top.map((r) => r.product);
     topBars.update({ data: top.map((r) => ({ label: r.name, value: r.appears_in.length })), height: TOP_N * 26 + 18, orientation: 'h', valueLabels: true, onSelect: (i) => topIds[i] && openPeek(topIds[i]) });
 
     const rows = a.apps.filter((x) => x.best_rival).sort((x, y) => ((y.parity ?? 0) - (y.best_rival?.parity ?? 0)) - ((x.parity ?? 0) - (x.best_rival?.parity ?? 0)));
-    dbChart.update({ rows: rows.map((x) => ({ label: x.name, a: x.parity, b: x.best_rival?.parity ?? null, aLabel: x.name, bLabel: x.best_rival?.name ?? 'Best rival' })), height: Math.max(1, rows.length) * DB_ROW + 20 });
+    dbChart.update({ rows: rows.map((x) => ({ label: x.name, a: x.parity, b: x.best_rival?.parity ?? null, aLabel: pctLabel(x.parity), bLabel: `${x.best_rival?.name ?? 'Best rival'}, ${pctLabel(x.best_rival?.parity ?? null)}` })), height: Math.max(1, rows.length) * DB_ROW + 20, domain: [0, 100], legend: false, aName: 'Form app', bName: 'Best rival' });
 
     renderFilters();
     renderTable();

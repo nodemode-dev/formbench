@@ -9,7 +9,7 @@ import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { card, cardGrid, emptyState, glyph, kpiCard, legendChips, skeleton, type KpiCard, type MenuItem } from '../../ui/dashkit';
 import { navigate } from '../../app/router';
 import { dashScaffold } from './tabs';
-import { bars, donut, lines, stackedBars, type Chart } from './testing.charts';
+import { bars, donut, lines, stackedBars, type Chart } from '../../ui/charts';
 
 type Via = 'stage' | 'test' | 'agent';
 interface Rec { result: ResultDTO; feature: string; via: Via; day: string }
@@ -208,9 +208,9 @@ export function mount(root: HTMLElement): () => void {
   pDays.body.prepend(legDays);
   legendChips(legDays, { items: [{ key: 'results', label: 'Results' }, { key: 'sessions', label: 'Sessions started' }] });
 
-  const cApps = stackedBars(pApps.host, { categories: [], series: [], height: 300 });
-  const cDonut = donut(pDonut.host, { data: [], centreLabel: 'results', centreValue: '0', height: 300 });
-  const cDays = lines(pDays.host, { x: [], series: [], height: 260 });
+  const cApps = stackedBars(pApps.host, { categories: [], series: [], height: 300, legend: false });
+  const cDonut = donut(pDonut.host, { data: [], centreLabel: 'results', centreValue: '0', height: 300, legend: false });
+  const cDays = lines(pDays.host, { x: [], series: [], height: 260, legend: false });
   const pctLabel = (v: number): string => `${Math.round(v)}%`;
   const cCover = bars(pCover.host, { data: [], height: 260, orientation: 'h', valueLabels: true, max: 100, format: pctLabel });
 
@@ -307,17 +307,17 @@ export function mount(root: HTMLElement): () => void {
     }
     const total = (m: Map<string, number>): number => [...m.values()].reduce((a, b) => a + b, 0);
     const apps = [...byApp.entries()].sort((a, b) => total(b[1]) - total(a[1])).slice(0, APPS_SHOWN);
-    cApps.update({ categories: apps.map(([p]) => nameOf(p)), series: OUTCOMES.map((o) => ({ key: o.key, label: o.label, values: apps.map(([, m]) => m.get(o.key) ?? 0) })), height: 300 });
+    cApps.update({ categories: apps.map(([p]) => nameOf(p)), series: OUTCOMES.map((o) => ({ key: o.key, label: o.label, values: apps.map(([, m]) => m.get(o.key) ?? 0), color: o.color })), height: 300, legend: false });
     show(pApps.empty, !apps.length);
 
-    const counts = OUTCOMES.map((o) => ({ key: o.key, label: o.label, value: recs.filter((r) => r.result.observed === o.key).length }));
-    cDonut.update({ data: counts, centreLabel: recs.length === 1 ? 'result' : 'results', centreValue: recs.length.toLocaleString('en-US'), height: 300 });
+    const counts = OUTCOMES.map((o) => ({ key: o.key, label: o.label, value: recs.filter((r) => r.result.observed === o.key).length, color: o.color }));
+    cDonut.update({ data: counts, centreLabel: recs.length === 1 ? 'result' : 'results', centreValue: recs.length.toLocaleString('en-US'), height: 300, legend: false });
     show(pDonut.empty, !recs.length);
 
     const range = lastDays(days);
     const resPer = range.map((k) => recs.filter((r) => r.day === k).length);
     const sesPer = range.map((k) => d.sessions.filter((s) => dayKey(new Date(s.started_at)) === k).length);
-    cDays.update({ x: range.map(dayLabel), series: [{ key: 'results', label: 'Results', values: resPer, area: true }, { key: 'sessions', label: 'Sessions started', values: sesPer }], height: 260 });
+    cDays.update({ x: range.map(dayLabel), series: [{ key: 'results', label: 'Results', values: resPer, area: true }, { key: 'sessions', label: 'Sessions started', values: sesPer }], height: 260, legend: false });
     show(pDays.empty, !resPer.some(Boolean) && !sesPer.some(Boolean));
 
     const cov = coverage(d);

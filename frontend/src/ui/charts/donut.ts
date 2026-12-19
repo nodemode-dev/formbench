@@ -55,6 +55,7 @@ export function donut(host: HTMLElement, opts: DonutOpts): Chart<DonutOpts> {
     cy = f.h / 2;
     r1 = Math.max(10, Math.min(f.w, f.h) / 2 - 4);
     r0 = r1 * 0.64;
+    set(f.root, 'data-size', r1 < 56 ? 's' : 'm');
     const paths = pool(g, 'path', data.length, 'fb-chart-donut-slice');
     indexMarks(paths);
     const texts = pool(labels, 'text', data.length, 'fb-chart-pct');

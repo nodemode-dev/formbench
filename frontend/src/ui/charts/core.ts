@@ -429,6 +429,14 @@ export function axes(parent: SVGElement): Axes {
   return { grid, y: svg('g', '', g), x: svg('g', '', g) };
 }
 
+export function clearAxes(ax: Axes, values: boolean, cats: boolean, horizontal: boolean): void {
+  if (values) {
+    pool(ax.grid, 'line', 0);
+    pool(horizontal ? ax.x : ax.y, 'text', 0);
+  }
+  if (cats) pool(horizontal ? ax.y : ax.x, 'text', 0);
+}
+
 export function valueGrid(ax: Axes, tv: number[], pos: (v: number) => number, from: number, to: number, horizontal: boolean, labelAt: number, format: (n: number) => string): void {
   const lines = pool(ax.grid, 'line', tv.length);
   const labels = pool(horizontal ? ax.x : ax.y, 'text', tv.length);
