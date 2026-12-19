@@ -2,6 +2,17 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## The Studio layout · _unreleased (view.ts; ../stage-bench/dock.ts, meter.ts, stage.css) {#studio-layout}
+
+- One window-like shell: a tab strip, a tools row, then the frame beside the checks dock, laid out as FormDirector's Studio is (tabs, then who and actions, then the stage). The page sizes the shell to the viewport under the shell's top bar, so nothing scrolls but the dock's card list.
+- Tabs list the apps on this computer (installed, a checkout or running), any app with a kept frame, and the selected one, so 47 apps never crowd the strip; All Form apps (a select in two groups, reset after each pick) reaches the rest, including the ones to install with FormPortal. Each tab carries the app's hue (`data-product`), an engine and a window LED, and an underline while its frame is kept. Arrow keys, Home and End move between tabs.
+- The tools row gives the status dot, the app's own address (`plainOf`, never a secret or a relay port), a Relay badge when the frame's origin is not the app's own (its title names the relay port; the where line no longer does), and Start, which calls the same `stage.open` as the card's Start and open.
+- The version field moved into the dock's head: it belongs to what is recorded. The progress text became a meter: a stacked bar and a legend of the five outcomes, all nodes made once, widths and counts patched. The legend always shows, zeros dimmed, so it never appears and pushes the list.
+- Each probe is a card; the open card holds the one detail section, moved into it with `appendChild` when the open row changes (no rebuild). The card list is a flex column: as a grid, its overflow-hidden items had an automatic minimum height of zero and were squeezed to slivers.
+- The dock (`dock.ts`, FormBench's own) resizes by its left edge with the pointer or the arrow keys, double-click resets it, and it folds to a vertical tab showing recorded/total; width and open state are kept in `formbench.stage.dock`. The frames ignore the pointer while dragging so an iframe never swallows the drag. Under 900 px the dock sits under the frame and folds to a horizontal bar.
+- `/stage?app=<product>&row=<row id>` (the app page's "Test this in the Stage") selects the app, opens the dock and opens that row's probe card. Before the rows load the id waits in `wantRow` and `loadRows` takes it; a row with no probe falls back to the first unrecorded one as before. Opening a card scrolls only the card list (`reveal`), never the page.
+- The shell needs `grid-template-columns: minmax(0, 1fr)`: without it the long where line set the column's minimum and pushed the actions and the dock past the right edge.
+
 ## FormDirector 0.15.3: base, outside, any secret, the relay · _unreleased (view.ts; ../stage-bench/types.ts) {#director-0153}
 
 - `stage.apps` now gives `base` (the frame's address with any secret dropped), `outside` (the app's own address) and `claim` for any secret, which may sit in the fragment (`#claim=`, `#dam-key=`) or the query (`/desktop/enter?key=`), on the relay's port for an engine that refuses frames. The page no longer cuts at `#` to find a base: frames are made and compared on `base`, a kept claim matches a frame by origin (a key link's path is not the base's), and Reload stays a real navigation (blank, then `base` with a new `#formbench=` nonce).
