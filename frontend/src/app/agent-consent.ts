@@ -141,6 +141,14 @@ async function pollOnce(header: string): Promise<void> {
   show(header);
 }
 
+export async function alwaysAllowed(): Promise<string[] | null> {
+  if (!key) return null;
+  const res = await fetch(`${BASE}/api/agent/consent`, { credentials: 'same-origin', headers: { 'x-formbench-window-key': key } }).catch(() => null);
+  if (!res?.ok) return null;
+  const body = await res.json().catch(() => ({})) as { always?: unknown };
+  return Array.isArray(body.always) ? body.always.filter((c): c is string => typeof c === 'string') : [];
+}
+
 export async function startAgentConsent(): Promise<void> {
   const header = 'x-formbench-window-key';
   key = given || remembered();
