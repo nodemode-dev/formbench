@@ -161,6 +161,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+.sk-top {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 520px) {
+  .sk-show {
+    display: none;
+  }
+
+  .sk-controls .seg button {
+    padding-inline: var(--sp-2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sk-link,
   .sk-rect,
