@@ -15,7 +15,7 @@ type Overview = OverviewDTO & {
   lowest?: { product: string; pct: number | null; baseline: string } | null;
 };
 
-const RECENT = 6;
+const RECENT = 10;
 const NEED = 3;
 const GAPS = 8;
 const FAMILY = 47;

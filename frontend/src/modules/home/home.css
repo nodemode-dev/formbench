@@ -245,6 +245,13 @@
   animation: hm-pulse 1.4s var(--ease-out) infinite alternate;
 }
 
+.hm-kpis .dk-kpi[data-layout="spark"] .dk-kpi-delta {
+  justify-self: stretch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hm-kpis .dk-kpi[data-state="loading"] .dk-kpi-spark {
   border-block-end: 1px dashed var(--fb-home-line);
 }
