@@ -10,3 +10,4 @@ export { lines, type LinesOpts, type LineSeries } from './lines';
 export { histogram, binValues, type HistogramOpts } from './histogram';
 export { dumbbell, type DumbbellOpts, type DumbbellRow } from './dumbbell';
 export { legend, type LegendOpts, type LegendItem } from './legend';
+export { sankey } from './sankey';

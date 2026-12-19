@@ -3,7 +3,7 @@ import type { Analytics, DayCount, Grade } from '../../engine/analytics-types';
 import type { ComparisonDTO, OverviewDTO } from '../../engine/types';
 import { navigate, setQuery } from '../../app/router';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
-import { bars, stackedBars, type Chart, type BarsOpts, type StackOpts } from '../../ui/charts';
+import { bars, stackedBars, type Chart, type BarsOpts, type StackedOpts as StackOpts } from '../../ui/charts';
 import { card, cardGrid, kpiCard, legendChips, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
 import { debounce, GRADE_LABEL, loadComparison, loadOverview, onComparison, onRelease } from '../parity/store';
