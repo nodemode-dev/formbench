@@ -1,5 +1,3 @@
-/* FormBench palette: the owner's v3.1 tracker, mapped onto the vendored token names.
-   Dark is the base state (system dark or data-theme dark); light is :root[data-theme="light"]. */
 :root {
   --font-ui: "Instrument Sans Variable", "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -11,39 +9,8 @@
   --track-tight: -0.01em;
   --track-eyebrow: 0.08em;
 
-  --ground: #121110;
-  --inset: #0e0d0c;
-  --pane: #1b1917;
-  --float: #221f1c;
-  --control: #26231f;
-  --control-hover: #302c27;
-  --control-press: #3a352f;
-  --edge: #2f2b27;
-  --edge-strong: #4a443d;
-  --grid: #2a2623;
-  --ink: #eee9e2;
-  --ink-soft: #a39a8e;
-  --ink-faint: #8a8176;
-  --on-ink: #121110;
-  --accent: #f07a2e;
-  --on-accent: #ffffff;
-  --focus: #f07a2e;
-  --fault: #f08a7c;
-  --veil: rgb(10 9 8 / 0.62);
-  --bar-veil: rgb(18 17 16 / 0.92);
-  --shadow-lift: 0 10px 26px -12px rgb(0 0 0 / 0.7);
-
-  --fb-full: #6fd29b;
-  --fb-part: #e7b553;
-  --fb-none: #f08a7c;
-  --fb-rival: #6f9be0;
+  --fb-hue: #f07a2e;
   --fb-gold: var(--accent);
-  --fb-bar: #e46f26;
-  --fb-bar-part: #8a4a22;
-  --fb-full-wash: #17301f;
-  --fb-part-wash: #352a12;
-  --fb-none-wash: #3a1c18;
-  --fb-rival-wash: #1b2a42;
   --fb-track: var(--grid);
   --fb-bd-row-h: 44px;
 
@@ -57,42 +24,91 @@
   --shell-max: 1240px;
 }
 
-:root[data-theme="light"] {
-  --ground: #f6f4f1;
-  --inset: #efebe5;
-  --pane: #fffdfa;
-  --float: #fffdfa;
-  --control: #efe9e0;
-  --control-hover: #e6dfd4;
-  --control-press: #ddd4c7;
-  --edge: #e3ddd4;
-  --edge-strong: #c9bfb0;
-  --grid: #ebe5dc;
-  --ink: #1d1a16;
-  --ink-soft: #6f675d;
-  --ink-faint: #81796d;
-  --on-ink: #fffdfa;
-  --accent: #d9590f;
-  --focus: #d9590f;
-  --fault: #9a3b31;
-  --veil: rgb(29 26 22 / 0.4);
-  --bar-veil: rgb(246 244 241 / 0.92);
-  --shadow-lift: 0 10px 26px -14px rgb(60 40 20 / 0.35);
+:root,
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --inset: color-mix(in srgb, var(--ground) 72%, #000000);
+  --float: color-mix(in srgb, var(--pane) 55%, var(--control));
+  --control-hover: color-mix(in srgb, var(--control) 88%, var(--ink));
+  --control-press: color-mix(in srgb, var(--control) 80%, var(--ink));
+  --grid: color-mix(in srgb, var(--edge) 75%, var(--ground));
+  --on-ink: var(--ground);
+  --accent: var(--fb-hue);
+  --on-accent: #000000;
+  --focus: var(--accent);
+  --fault: #f08a7c;
+  --veil: rgb(0 0 0 / 0.62);
+  --bar-veil: color-mix(in srgb, var(--ground) 92%, transparent);
+  --shadow-lift: 0 10px 26px -12px rgb(0 0 0 / 0.7);
+  --shadow-tile: 0 var(--sp-1) var(--sp-2) rgb(0 0 0 / 0.28), 0 var(--sp-4) var(--sp-6) calc(var(--sp-3) * -1) rgb(0 0 0 / 0.62);
+  --hue-depth: 0%;
 
-  --fb-full: #1f7a4d;
-  --fb-part: #b07a10;
-  --fb-none: #9a3b31;
-  --fb-rival: #2f5d9e;
-  --fb-bar: #d9590f;
-  --fb-bar-part: #eda57a;
-  --fb-full-wash: #dcefe3;
-  --fb-part-wash: #f8eed6;
-  --fb-none-wash: #f6e1dd;
-  --fb-rival-wash: #dfe8f5;
+  --fb-full: #6fd29b;
+  --fb-part: #e7b553;
+  --fb-none: #f08a7c;
+  --fb-rival: #6f9be0;
+  --fb-bar: color-mix(in srgb, var(--accent) 92%, #000000);
+  --fb-bar-part: color-mix(in srgb, var(--accent) 52%, var(--ground));
+  --fb-full-wash: color-mix(in srgb, var(--fb-full) 16%, var(--pane));
+  --fb-part-wash: color-mix(in srgb, var(--fb-part) 16%, var(--pane));
+  --fb-none-wash: color-mix(in srgb, var(--fb-none) 16%, var(--pane));
+  --fb-rival-wash: color-mix(in srgb, var(--fb-rival) 16%, var(--pane));
+
+  --fb-accent-soft: color-mix(in srgb, var(--accent) 16%, var(--pane));
+  --fb-accent-line: color-mix(in srgb, var(--accent) 50%, var(--edge-strong));
+  --fb-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  --fb-glass: color-mix(in srgb, var(--float) 84%, transparent);
+  --fb-glass-edge: color-mix(in srgb, var(--ink) 12%, transparent);
+  --fb-shadow-window: 0 24px 60px rgb(0 0 0 / 0.6);
+  --fb-series-1: var(--accent);
+  --fb-series-2: #6f9be0;
+  --fb-series-3: #6fd29b;
+  --fb-series-4: #e7b553;
+  --fb-series-5: #b48cf2;
+  --fb-series-6: #5fd1c4;
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) { color-scheme: light; }
+:root[data-mode="light"] {
+  color-scheme: light;
+  --inset: color-mix(in srgb, var(--ground) 96%, var(--ink));
+  --float: var(--pane);
+  --control-hover: color-mix(in srgb, var(--control) 93%, var(--ink));
+  --control-press: color-mix(in srgb, var(--control) 87%, var(--ink));
+  --accent: color-mix(in srgb, var(--fb-hue) 68%, #000000);
+  --on-accent: #ffffff;
+  --on-ink: var(--pane);
+  --focus: var(--accent);
+  --bar-veil: color-mix(in srgb, var(--ground) 92%, transparent);
+  --fault: #9a3b31;
+  --veil: color-mix(in srgb, var(--ink) 40%, transparent);
+  --shadow-lift: 0 10px 26px -14px rgb(60 40 20 / 0.35);
+  --shadow-tile: 0 var(--sp-1) var(--sp-2) rgb(20 22 27 / 0.08), 0 var(--sp-4) var(--sp-6) calc(var(--sp-3) * -1) rgb(20 22 27 / 0.22);
+  --hue-depth: 42%;
+
+  --fb-full: #1b6f45;
+  --fb-part: #7d5800;
+  --fb-none: #9a3b31;
+  --fb-rival: #2f5d9e;
+  --fb-bar: var(--accent);
+  --fb-bar-part: color-mix(in srgb, var(--accent) 45%, var(--pane));
+  --fb-full-wash: color-mix(in srgb, var(--fb-full) 13%, var(--pane));
+  --fb-part-wash: color-mix(in srgb, var(--fb-part) 13%, var(--pane));
+  --fb-none-wash: color-mix(in srgb, var(--fb-none) 13%, var(--pane));
+  --fb-rival-wash: color-mix(in srgb, var(--fb-rival) 13%, var(--pane));
+
+  --fb-accent-soft: color-mix(in srgb, var(--accent) 12%, var(--pane));
+  --fb-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --fb-shadow-window: 0 18px 48px rgb(60 50 30 / 0.22);
+  --fb-series-2: #2f5d9e;
+  --fb-series-3: #1b6f45;
+  --fb-series-4: #7d5800;
+  --fb-series-5: #6a48c9;
+  --fb-series-6: #00806a;
+}
+
+:root[data-oled] {
+  --float: color-mix(in srgb, var(--control) 60%, #000000);
+  --fb-glass: color-mix(in srgb, #000000 86%, transparent);
 }
 
 [data-product="formpdf"] { --hue: color-mix(in oklab, #ff5f8f calc(100% - var(--hue-depth)), #000); }

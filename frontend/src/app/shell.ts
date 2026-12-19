@@ -4,24 +4,12 @@ import { h, keyed, setAttr } from '../ui/dom';
 import { icon } from '../ui/icons';
 import { openPopover, type PopoverHandle } from '../ui/overlay';
 import { gradePill } from '../ui/badges';
+import { toggleTheme } from '../ui/themes';
 import { has, render } from './registry';
 import { navigate, onRoute } from './router';
 
-const THEME_KEY = 'formbench-theme';
-
 function setupTheme(): void {
-  const btn = document.getElementById('fb-theme');
-  btn?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const light = root.getAttribute('data-theme') !== 'light';
-    if (light) root.setAttribute('data-theme', 'light');
-    else root.removeAttribute('data-theme');
-    try {
-      localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
-    } catch {
-      return;
-    }
-  });
+  document.getElementById('fb-theme')?.addEventListener('click', toggleTheme);
 }
 
 function setupNav(): void {
