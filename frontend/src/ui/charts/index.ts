@@ -230,8 +230,8 @@ export function stackedBars(host: HTMLElement, opts: StackOpts): Chart<StackOpts
         if (hot && hot !== g) hot.classList.remove('is-hot');
         hot = g;
         g.classList.add('is-hot');
-        const rows = o.series.map((s, si) => ({ label: s.label, value: fmt(s.values[i] ?? 0), color: seriesColor(si) }));
-        if (o.series.length > 1) rows.push({ label: 'Total', value: fmt(totals[i]), color: '' });
+        const rows = o.series.map((s, si) => ({ label: s.label, value: (s.values[i] ?? 0).toLocaleString('en-US'), color: seriesColor(si) }));
+        if (o.series.length > 1) rows.push({ label: 'Total', value: totals[i].toLocaleString('en-US'), color: '' });
         showTip(f, x + bw / 2, top + ph - (totals[i] / max) * ph, o.categories[i], rows);
       };
       const hide = () => {
