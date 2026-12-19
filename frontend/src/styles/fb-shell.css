@@ -240,11 +240,11 @@ html:not([data-signed-in]) [data-min-role="tester"] {
   display: none;
 }
 
-:root[data-theme="light"] .theme-light {
+:root[data-mode="light"] .theme-light {
   display: block;
 }
 
-:root[data-theme="light"] .theme-dark {
+:root[data-mode="light"] .theme-dark {
   display: none;
 }
 
