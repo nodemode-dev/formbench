@@ -4,6 +4,8 @@ import type { BoardItemDTO, ComparisonDTO, ParityRowDTO } from '../../engine/typ
 import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { checkbox, select } from '../../ui/fields';
 import { num } from '../../ui/format';
+import './apppage.css';
+import { categoryScores, diverging } from './appcharts';
 import { ALL, gradeOf, GRADE_LABEL, keyedFull, laneName, laneRole, loadComparison, loadOverview, onComparison, ROLE_LABEL, SECTIONS } from './store';
 
 const POINTS: Record<string, number> = { full: 1, partial: 0.5, none: 0 };
@@ -30,10 +32,37 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
   const count = h('p', { class: 'fb-cmp-count', text: '\u00a0' });
   const list = h('div', { class: 'fb-cmp-rows' });
   const none = h('p', { class: 'fb-muted', hidden: true, text: 'These lanes share no graded rows. Pick other lanes.' });
-  const el = h('div', { class: 'fb-cmp-body' }, sumBody, count, h('div', { class: 'fb-matrix fb-cmp-matrix' }, list), none);
+  const divTitle = h('h3', { class: 'fb-dcard-title', text: '\u00a0' });
+  const divLeft = h('span');
+  const divRight = h('span');
+  const divHost = h('div', { class: 'fb-cmp-div' });
+  const divNote = h('small', { class: 'fb-muted', hidden: true, text: 'With more than two lanes chosen, the chart compares the first two.' });
+  const divCard = h('section', { class: 'fb-dcard fb-cmp-divcard' }, divTitle, h('div', { class: 'fb-cmp-div-legend' }, divLeft, divRight), divHost, divNote);
+  const divChart = diverging(divHost, { data: [], height: 128 });
+  const el = h('div', { class: 'fb-cmp-body' }, sumBody, divCard, count, h('div', { class: 'fb-matrix fb-cmp-matrix' }, list), none);
+
+  const renderDiv = (shared: ParityRowDTO[]) => {
+    const [a, b] = chosen;
+    show(divCard, Boolean(a && b));
+    if (!a || !b) return;
+    show(divNote, chosen.length > 2);
+    setText(divTitle, `Score difference per category, ${laneName(c, a)} minus ${laneName(c, b)}`);
+    setText(divLeft, `${laneName(c, b)} ahead`);
+    setText(divRight, `${laneName(c, a)} ahead`);
+    const sa = new Map(categoryScores(c, a, shared).map((x) => [x.id, x]));
+    const sb = new Map(categoryScores(c, b, shared).map((x) => [x.id, x]));
+    const data = Array.from(sa.values()).map((x) => {
+      const pa = x.pct;
+      const pb = sb.get(x.id)?.pct ?? null;
+      const v = pa === null || pb === null ? null : pa - pb;
+      return { key: x.id, label: x.name, value: v, text: v === null ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(1)} pts` };
+    });
+    divChart.update({ data });
+  };
 
   const render = () => {
     const shared = c.rows.filter((r) => !r.retired_in && sharedOn(r, chosen));
+    renderDiv(shared);
     const visible = shared.filter((r) => !onlyDiffer || differs(r, chosen));
     const ids = new Set(visible.map((r) => r.id));
     for (const node of Array.from(list.children) as HTMLElement[]) {
@@ -73,9 +102,11 @@ function buildCmp(c0: ComparisonDTO): CmpBody {
     const rows = c.rows.filter((r) => !r.retired_in).slice().sort((a, b) => (order.get(a.section) ?? 0) - (order.get(b.section) ?? 0));
     keyedFull(list, rows, {
       key: (r) => r.id,
-      create: () => h('div', { class: 'fb-row-sum fb-cmp-row' }, h('span', { class: 'fb-row-head' }, h('span', { class: 'fb-row-feature' }), h('small', { class: 'fb-row-note' })), h('span', { class: 'fb-row-cells' })),
+      create: () => h('div', { class: 'fb-row-sum fb-cmp-row' }, h('span', { class: 'fb-row-head' }, h('span', { class: 'fb-row-feature' }, h('a')), h('small', { class: 'fb-row-note' })), h('span', { class: 'fb-row-cells' })),
       update: (node, r) => {
-        setText(node.querySelector('.fb-row-feature'), r.feature);
+        const link = node.querySelector('.fb-row-feature a');
+        setText(link, r.feature);
+        setAttr(link, 'href', `/compare/${encodeURIComponent(c.product)}?row=${encodeURIComponent(r.id)}`);
         setText(node.querySelector('.fb-row-note'), SECTIONS.find((s) => s.id === r.section)?.title ?? r.section);
         keyedFull(node.querySelector('.fb-row-cells') as HTMLElement, c.lanes, {
           key: (l) => l,
