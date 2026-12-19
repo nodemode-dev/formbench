@@ -5,6 +5,16 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## The window shell in the FormPortal way · _unreleased (index.html; src/app/shell.ts setupNav, setupFold, setupSearch, setupApps; src/styles/fb-shell.css; src/ui/icons.ts home, stage, gear, side-fold) {#shell-portal}
+
+- Layout: `#fb-menubar` (hidden while `:empty`, for the menubar agent), the slim `#fb-topbar` across the full width, `#fb-sidebar` on the left and `#fb-stage`, as one grid on `.shell`. The top bar's three columns are `1fr | search | 1fr`, so the route title changing on the left never moves the centred search; the title column is padded by the sidebar width so it lines up with the stage.
+- The sidebar nav is static HTML with inline SVG so it paints with the page. Board points at `/board` with `data-nav="board"`, Home at `/` with `data-nav="home"`: the views that own those routes must set `nav` to those ids for the item to light up.
+- The "Form apps" list is built from `overview.get` through the parity store's `loadOverview` (the same promise the board uses, so no second request) and kept current by `onOverview`. It is its own scroll area (`flex: 1 1 0`) between the nav and the foot, so rows arriving never move anything; the window test's zero layout shift on `/` still holds. Its classes are `fb-sideapp*` because `.fb-app` belongs to the app page.
+- The bar per app is a `scaleX` of `--fb-app-p`, no width change. The current app (`/compare/<id>`) gets `aria-current` from the shell, since its links carry no `data-nav`.
+- Collapse to a rail reuses `data-nav="folded"` and the `formbench-nav` key that `public/prepaint.js` already reads before first paint. The column only animates while `data-side-moving` is set, so a stored rail never animates in on load. Ctrl B (Cmd B on macOS) toggles it on wide windows.
+- Ctrl K / Cmd K and `/` focus the search; the hint text is set in `mountShell`, before `data-fonts` makes `#app` visible. Under 900 px the sidebar is a drawer behind the menu button, closed by the scrim, Escape, a link or a route change, and search opens under the top bar.
+- The footer moved into the sidebar foot (links and the licence line), as FormPortal's social row.
+
 ## Vite 8.4.4, and the window test's clash comes from a newer release · _unreleased (package.json, package-lock.json; tests/window/test_window.py clashing_engine) {#vite-844}
 
 - `npm audit` in CI failed on GHSA-p4f5-76q4-ffq7 (Vite 8.3.0 to 8.3.6, network-exposed dev server). Vite is pinned to 8.4.4, the fixed release; `npm audit` reports 0 findings. The window never exposed the dev server (`server.host: false`), but the family rule is zero findings. Both builds pass on 8.4.4.
