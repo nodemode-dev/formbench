@@ -109,8 +109,7 @@ export function stalestLanes(list: ComparisonDTO[], names: Map<string, string>, 
       all.push({ key: `${c.product}:${lane}`, product: c.product, app: names.get(c.product) ?? c.product, lane: laneName(c, lane), days: f.days, date: c.tested?.[lane]?.date ?? null });
     }
   }
-  const rank = (l: LaneFresh) => (l.days === null ? Number.MAX_SAFE_INTEGER : l.days);
-  return all.sort((a, b) => rank(b) - rank(a) || a.app.localeCompare(b.app) || a.lane.localeCompare(b.lane)).slice(0, limit);
+  return all.sort(byStale).slice(0, limit);
 }
 
 export function recentlyTested(list: ComparisonDTO[], names: Map<string, string>, limit: number): AppTested[] {
@@ -125,7 +124,7 @@ export function recentlyTested(list: ComparisonDTO[], names: Map<string, string>
     const lanes = c.lanes.filter((l) => c.tested?.[l]?.date === newest).length;
     out.push({ product: c.product, app: names.get(c.product) ?? c.product, date: newest, lanes, version: c.tested?.[c.product]?.version ?? '' });
   }
-  return out.sort((a, b) => b.date.localeCompare(a.date) || b.lanes - a.lanes || a.app.localeCompare(b.app)).slice(0, limit);
+  return out.sort(byRecent).slice(0, limit);
 }
 
 export function mostUntested(board: BoardItemDTO[], limit: number): BoardItemDTO[] {
@@ -138,7 +137,7 @@ export function probes(list: ComparisonDTO[], names: Map<string, string>, limit:
     const rows = c.rows.filter((r) => r.probe && (r.probe.steps || r.probe.commands?.length || r.probe.targets?.length)).length;
     if (rows) out.push({ product: c.product, app: names.get(c.product) ?? c.product, rows });
   }
-  return out.sort((a, b) => b.rows - a.rows || a.app.localeCompare(b.app)).slice(0, limit);
+  return out.sort(byProbes).slice(0, limit);
 }
 
 export function gaps(list: ComparisonDTO[], names: Map<string, string>): Gap[] {
@@ -178,7 +177,64 @@ export function gaps(list: ComparisonDTO[], names: Map<string, string>): Gap[] {
       });
     }
   }
-  return out.sort((a, b) => b.size - a.size || b.ahead - a.ahead || a.app.localeCompare(b.app) || a.feature.localeCompare(b.feature));
+  return out.sort(byGap);
+}
+
+const staleRank = (l: LaneFresh) => (l.days === null ? Number.MAX_SAFE_INTEGER : l.days);
+const byStale = (a: LaneFresh, b: LaneFresh) => staleRank(b) - staleRank(a) || a.app.localeCompare(b.app) || a.lane.localeCompare(b.lane);
+const byRecent = (a: AppTested, b: AppTested) => b.date.localeCompare(a.date) || b.lanes - a.lanes || a.app.localeCompare(b.app);
+const byProbes = (a: Probe, b: Probe) => b.rows - a.rows || a.app.localeCompare(b.app);
+const byGap = (a: Gap, b: Gap) => b.size - a.size || b.ahead - a.ahead || a.app.localeCompare(b.app) || a.feature.localeCompare(b.feature);
+
+export interface Summary {
+  product: string;
+  sources: string[];
+  history: string[];
+  tested: string[];
+  recent: AppTested | null;
+  lanes: LaneFresh[];
+  probe: Probe | null;
+  gaps: Gap[];
+}
+
+export function summarize(c: ComparisonDTO, names: Map<string, string>): Summary {
+  const one = [c];
+  return {
+    product: c.product,
+    sources: sourceDates(one),
+    history: historyDates(one),
+    tested: testedDates(one),
+    recent: recentlyTested(one, names, 1)[0] ?? null,
+    lanes: stalestLanes(one, names, Number.MAX_SAFE_INTEGER),
+    probe: probes(one, names, 1)[0] ?? null,
+    gaps: gaps(one, names),
+  };
+}
+
+export interface Merged {
+  sources: Series;
+  history: Series;
+  tested: Series;
+  recent: AppTested[];
+  stale: LaneFresh[];
+  probes: Probe[];
+  gaps: Gap[];
+  gapCount: number;
+}
+
+export function merge(list: Summary[], limits: { recent: number; need: number; gaps: number }): Merged {
+  const all = <T>(pick: (s: Summary) => T[]): T[] => list.flatMap(pick);
+  const found = all((s) => s.gaps).sort(byGap);
+  return {
+    sources: cumulative(all((s) => s.sources)),
+    history: cumulative(all((s) => s.history)),
+    tested: cumulative(all((s) => s.tested)),
+    recent: all((s) => (s.recent ? [s.recent] : [])).sort(byRecent).slice(0, limits.recent),
+    stale: all((s) => s.lanes).sort(byStale).slice(0, limits.need),
+    probes: all((s) => (s.probe ? [s.probe] : [])).sort(byProbes).slice(0, limits.need),
+    gaps: found.slice(0, limits.gaps),
+    gapCount: found.length,
+  };
 }
 
 export function versionOf(p: ProductDTO | undefined): string {

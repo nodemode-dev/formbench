@@ -173,7 +173,7 @@
 }
 
 .hm-chip:first-child {
-  min-inline-size: 18ch;
+  min-inline-size: 21ch;
   border-color: color-mix(in oklab, var(--accent) 55%, var(--edge));
   color: var(--ink);
 }

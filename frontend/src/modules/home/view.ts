@@ -5,8 +5,9 @@ import type { BoardItemDTO, ComparisonDTO, OverviewDTO, ProductDTO } from '../..
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { num, plural } from '../../ui/format';
-import { ALL, GRADE_LABEL, loadComparison, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
-import { cumulative, gaps, historyDates, median, mostUntested, probes, recentlyTested, sourceDates, stalestLanes, testedDates, versionOf, type AppTested, type Gap, type LaneFresh, type Probe, type Series } from './data';
+import { cmd } from '../../engine/client';
+import { ALL, GRADE_LABEL, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
+import { median, merge, mostUntested, summarize, versionOf, type AppTested, type Gap, type LaneFresh, type Probe, type Series, type Summary } from './data';
 import { kpiCard, type KpiCard, type KpiDelta } from '../../ui/dashkit';
 
 type Overview = OverviewDTO & {
@@ -238,7 +239,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   let overview: Overview | null = null;
   let catalog = new Map<string, ProductDTO>();
   const names = new Map<string, string>();
-  const loaded = new Map<string, ComparisonDTO>();
+  const loaded = new Map<string, Summary>();
   let pending = new Set<string>();
   let finished = false;
   let snap: Snapshot | null = null;
@@ -310,20 +311,19 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   }
 
   function derive(): Snapshot {
-    const all = Array.from(loaded.values());
-    const found = gaps(all, names);
+    const m = merge(Array.from(loaded.values()), { recent: RECENT, need: NEED, gaps: GAPS });
     return {
       version: overview?.release.version ?? '',
-      read: all.length,
+      read: loaded.size,
       of: overview?.board.length ?? FAMILY,
-      src: cumulative(sourceDates(all)),
-      changes: cumulative(historyDates(all)),
-      lanes: cumulative(testedDates(all)),
-      recent: recentlyTested(all, names, RECENT),
-      stale: stalestLanes(all, names, NEED),
-      probes: probes(all, names, NEED),
-      gaps: found.slice(0, GAPS),
-      gapCount: found.length,
+      src: m.sources,
+      changes: m.history,
+      lanes: m.tested,
+      recent: m.recent,
+      stale: m.stale,
+      probes: m.probes,
+      gaps: m.gaps,
+      gapCount: m.gapCount,
     };
   }
 
@@ -434,8 +434,8 @@ function mountHome(root: HTMLElement): { enter: () => void } {
       while (running < PARALLEL && queue.length) {
         const id = queue.shift()!;
         running += 1;
-        loadComparison(id)
-          .then((c) => loaded.set(id, c))
+        cmd<ComparisonDTO>('comparisons.get', { product: id })
+          .then((c) => loaded.set(id, summarize(c, names)))
           .catch(() => loaded.delete(id))
           .finally(() => {
             running -= 1;
