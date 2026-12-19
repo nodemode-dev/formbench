@@ -13,12 +13,17 @@ export interface StageApp {
   installed: { version: string; channel: string; path: string } | null;
   checkout: string;
   can_start: boolean;
+  opens_here: boolean;
+  why: string;
+  strangers: number[];
   running: boolean;
   engine: boolean;
   window: boolean;
   started_by_formbench: boolean;
-  run: { pid: number; alive: boolean; exit: number | null; stopping: boolean; where: string; lines: string[] } | null;
+  run: { pid: number; alive: boolean; exit: number | null; stopping: boolean; where: string; mode: string; lines: string[] } | null;
   address: string;
+  base: string;
+  outside: string;
   claim: boolean;
   ready: boolean;
   frame: FrameState;
