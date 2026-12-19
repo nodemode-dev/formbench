@@ -1,5 +1,6 @@
 import inspect
 import logging
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -7,7 +8,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core import config, events, ratelimit
-from app.core.db import new_session
+from app.core.db import engine, new_session
 from app.models.account import RANK, Account
 
 log = logging.getLogger("formbench.commands")
@@ -161,6 +162,27 @@ def dispatch(cid: str, params: dict | None = None, identity: Identity | None = N
         raise CommandError(f"Unknown command: {cid}. List them with GET /api/commands or ./formbench cli list", 404)
     ident = identity or Identity()
     args = _check(spec, params or {})
+    with slots():
+        result, ctx = _run(spec, args, ident)
+    for kind, audience, payload in ctx.events:
+        events.publish(kind, audience=audience, **payload)
+    return result
+
+
+_slots: threading.BoundedSemaphore | None = None
+_slots_guard = threading.Lock()
+
+
+def slots() -> threading.BoundedSemaphore:
+    global _slots
+    with _slots_guard:
+        if _slots is None:
+            size = getattr(engine().pool, "size", None)
+            _slots = threading.BoundedSemaphore(max(1, size() if callable(size) else 5))
+        return _slots
+
+
+def _run(spec: Spec, args: dict, ident: Identity) -> tuple[Any, Ctx]:
     db = new_session()
     try:
         account = db.get(Account, ident.account_id) if ident.account_id is not None else None
@@ -176,9 +198,7 @@ def dispatch(cid: str, params: dict | None = None, identity: Identity | None = N
         raise
     finally:
         db.close()
-    for kind, audience, payload in ctx.events:
-        events.publish(kind, audience=audience, **payload)
-    return result
+    return result, ctx
 
 
 def catalogue() -> list[dict]:

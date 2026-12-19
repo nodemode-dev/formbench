@@ -1,4 +1,6 @@
+import threading
 from collections import defaultdict
+from functools import cached_property
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +23,15 @@ class Snapshot:
         self.products = list(db.scalars(select(Product)))
         self.products.sort(key=lambda p: (tracker.GROUP_ORDER.index(p.ranker_group) if p.ranker_group in tracker.GROUP_ORDER else 9, p.sort, p.id))
         self.comps = {c.product_id: c for c in db.scalars(select(Comparison))}
-        self.rows: dict[str, list[Row]] = defaultdict(list)
-        for r in db.scalars(select(Row).order_by(Row.product_id, Row.position)):
-            self.rows[r.product_id].append(r)
+        self.db = db
         self.by_id = {p.id: p for p in self.products}
+
+    @cached_property
+    def rows(self) -> dict[str, list[Row]]:
+        out: dict[str, list[Row]] = defaultdict(list)
+        for r in self.db.scalars(select(Row).order_by(Row.product_id, Row.position)):
+            out[r.product_id].append(r)
+        return out
 
     def scores(self, pid: str) -> dict[str, dict]:
         comp = self.comps.get(pid)
@@ -143,22 +150,56 @@ def products_get(ctx: Ctx, product: str) -> dict:
 @command("comparisons.get", "Get a product's full parity comparison", {"product": {"type": "string", "required": True}}, mutates=False,
          tool="get_comparison", when="Use to read every graded row, lane, source and written section for one product.")
 def comparisons_get(ctx: Ctx, product: str) -> dict:
-    snap = Snapshot(ctx.db)
-    p = snap.by_id.get(product)
+    p = ctx.db.get(Product, product)
     if p is None:
         raise CommandError(f"No product with id {product}", 404)
-    comp = snap.comps.get(product)
-    if comp is None:
+    key = comparison_key(ctx.db, product)
+    if key is None:
         raise CommandError(f"{p.name} has no comparison yet", 404)
-    rows = snap.rows.get(product, [])
-    doc = release.comparison_doc(ctx.db, comp, rows)
-    rel = release.current(ctx.db)
-    open_props = ctx.db.scalars(select(GradeProposal).where(GradeProposal.row_id.in_([r.id for r in rows]), GradeProposal.status == "open")
-                                .order_by(GradeProposal.id.desc())) if rows else []
-    by_row = {r.id: r for r in rows}
+    ctx.db.commit()
+    with build_lock(product):
+        hit = _built.get(product)
+        if hit is None or hit[0] != key:
+            hit = (key, build_comparison(ctx.db, product))
+            _built[product] = hit
+    doc = hit[1]
+    open_props = ctx.db.execute(select(GradeProposal, Row).join(Row, Row.id == GradeProposal.row_id)
+                                .where(Row.product_id == product, GradeProposal.status == "open").order_by(GradeProposal.id.desc()))
+    return {**doc, "freshness": release.freshness(doc.get("tested") or {}, doc.get("lanes") or []),
+            "proposals": [proposal_dto(ctx.db, pr, row) for pr, row in open_props]}
+
+
+_built: dict[str, tuple[tuple, dict]] = {}
+_locks: dict[str, threading.Lock] = {}
+_locks_guard = threading.Lock()
+
+
+def build_lock(product: str) -> threading.Lock:
+    with _locks_guard:
+        return _locks.setdefault(product, threading.Lock())
+
+
+def comparison_key(db: Session, product: str) -> tuple | None:
+    comp = db.execute(select(Comparison.id, Comparison.updated_at).where(Comparison.product_id == product)).first()
+    if comp is None:
+        return None
+    rel = release.current(db)
+    head = (rel.version, rel.sha256, iso(rel.loaded_at)) if rel is not None else (None, None, None)
+    probe = select(
+        select(func.count(Row.id)).where(Row.product_id == product).scalar_subquery(),
+        select(func.max(Row.updated_at)).where(Row.product_id == product).scalar_subquery(),
+        select(func.count(Source.id)).where(Source.comparison_id == comp.id).scalar_subquery(),
+        select(func.max(Source.id)).where(Source.comparison_id == comp.id).scalar_subquery())
+    return (*head, comp.id, iso(comp.updated_at), *(iso(v) if hasattr(v, "isoformat") else v for v in db.execute(probe).one()))
+
+
+def build_comparison(db: Session, product: str) -> dict:
+    comp = db.scalars(select(Comparison).where(Comparison.product_id == product)).one()
+    rows = list(db.scalars(select(Row).where(Row.product_id == product).order_by(Row.position)))
+    doc = release.comparison_doc(db, comp, rows)
+    rel = release.current(db)
     return {**doc, "release": {"version": rel.version if rel is not None else comp.release_version},
-            "lane_names": release.lane_names(ctx.db, comp, doc), "freshness": release.freshness(doc.get("tested") or {}, doc.get("lanes") or []),
-            "proposals": [proposal_dto(ctx.db, pr, by_row.get(pr.row_id)) for pr in open_props]}
+            "lane_names": release.lane_names(db, comp, doc)}
 
 
 @command("overview.get", "Summarise parity across every product", mutates=False, tool="get_overview",

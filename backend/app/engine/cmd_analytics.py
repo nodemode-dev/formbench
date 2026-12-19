@@ -25,6 +25,7 @@ hooks.on("release.published")(forget)
               "categories, grade-change history, sources by kind and age, grade flows, rivals and testing activity.")
 def analytics_get(ctx: Ctx) -> dict:
     key = analytics.fingerprint(ctx.db)
+    ctx.db.commit()
     with _lock:
         if _cache["key"] == key and _cache["value"] is not None:
             return _cache["value"]
