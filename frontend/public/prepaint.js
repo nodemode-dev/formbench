@@ -4,10 +4,33 @@
   document.addEventListener("readystatechange", function () {
     if (document.readyState !== "loading") d.removeAttribute("data-parsing");
   });
+  var grounds = { "form-dark": "#000000", studio: "#121110", "nodemode-dark": "#0a0a0a", light: "#f6f4f1", "harbor-dark": "#0d1117", midnight: "#0b1020", forest: "#0c130e", ember: "#140d0a", violet: "#100b1c", slate: "#101418", mono: "#0e0e0e", sand: "#efe8da", ocean: "#06131c", rose: "#170b10", terminal: "#050d05", contrast: "#000000", amoled: "#000000", paper: "#f4f4f2", mist: "#e6eaef", sage: "#e5ebe2", blossom: "#f1e6e8", graphite: "#16171a", dusk: "#15121c", fjord: "#1b212b", aurora: "#0a1716", cocoa: "#1a1411" };
+  var lights = { light: 1, sand: 1, paper: 1, mist: 1, sage: 1, blossom: 1 };
+  var oleds = { "form-dark": 1, amoled: 1 };
+  var hue = "#f07a2e";
   var light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+  var theme = light ? "light" : "form-dark";
+  var accent = null;
+  var paint = function () {
+    var mode = lights[theme] ? "light" : "dark";
+    d.setAttribute("data-theme", theme);
+    d.setAttribute("data-mode", mode);
+    if (oleds[theme]) d.setAttribute("data-oled", "");
+    d.style.colorScheme = mode;
+    d.style.backgroundColor = "var(--ground, " + grounds[theme] + ")";
+    if (accent) d.style.setProperty("--fb-hue", accent);
+    var n = parseInt((accent || hue).slice(1), 16), k = mode === "dark" ? 1 : 0.68;
+    var lin = function (c) { var s = Math.round(c * k) / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    var lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    d.style.setProperty("--on-accent", (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? "#000000" : "#ffffff");
+  };
   try {
-    var mode = localStorage.getItem("formbench-theme");
-    if (mode === "light" || (mode !== "dark" && light)) d.setAttribute("data-theme", "light");
+    var saved = localStorage.getItem("formbench-theme");
+    if (saved === "dark") saved = "studio";
+    if (saved && grounds[saved]) theme = saved;
+    var tint = localStorage.getItem("formbench-accent");
+    if (tint && /^#[0-9a-fA-F]{6}$/.test(tint)) accent = tint.toLowerCase();
+    paint();
     var who = localStorage.getItem("formbench-who");
     if (who) {
       var parts = who.split(":");
@@ -24,7 +47,7 @@
     }
     if (localStorage.getItem("formbench-nav") === "folded") d.setAttribute("data-nav", "folded");
   } catch (e) {
-    if (light) d.setAttribute("data-theme", "light");
+    paint();
     d.setAttribute("data-role", "visitor");
   }
 })();

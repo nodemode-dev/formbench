@@ -77,6 +77,15 @@ function store(id: string): void {
 }
 
 const baseOf = (url: string): string => url.split('#')[0] ?? '';
+const SECRET = /[?&#](?:claim|dam-key|key|token)=/;
+const originOf = (url: string): string => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return '';
+  }
+};
+const plainOf = (a: StageApp): string => (SECRET.test(a.outside) ? (originOf(a.outside) ? `${originOf(a.outside)}/` : '') : baseOf(a.outside));
 const sameWindow = (x: string, y: string): boolean => {
   if (x === y) return true;
   try {
@@ -99,6 +108,7 @@ function where(a: StageApp): string {
   if (a.window) parts.push(`window on localhost:${a.ports.window}`);
   else if (a.engine) parts.push(`engine on 127.0.0.1:${a.ports.engine}`);
   else parts.push('not running');
+  if (a.address && originOf(a.address) !== originOf(a.outside)) parts.push(`framed through a relay on ${originOf(a.address).replace(/^https?:\/\//, '')}`);
   if (a.started_by_formbench) parts.push('started by FormBench');
   if (a.ports.shared_with_formbench.length) parts.push(`shares port ${a.ports.shared_with_formbench.join(', ')} with FormBench`);
   return parts.join(' · ');
@@ -108,10 +118,10 @@ function noteApp(a: StageApp): StageApp {
   if (!a.running) {
     claims.delete(a.product);
     claimWait.delete(a.product);
-  } else if (a.claim && a.address.includes('#claim=') && !usedClaims.has(a.address)) {
+  } else if (a.claim && !usedClaims.has(a.address)) {
     claims.set(a.product, a.address);
   }
-  const app = { ...a, address: baseOf(a.address) };
+  const app = { ...a, address: a.base };
   apps.set(a.product, app);
   return app;
 }
@@ -252,7 +262,7 @@ registerView({
     };
 
     const hold = (a: StageApp): Held => {
-      const base = baseOf(a.address);
+      const base = a.base;
       let held = frames.get(a.product);
       if (held && !sameWindow(held.base, base)) {
         drop(a.product);
@@ -262,11 +272,11 @@ registerView({
       const frame = h('iframe', { class: 'fb-stage-frame', title: `${a.name} window`, sandbox: SANDBOX, allow: ALLOW, referrerpolicy: 'origin', 'data-app': a.product });
       const nonce = newNonce();
       const claim = claims.get(a.product);
-      const src = claim !== undefined && sameWindow(baseOf(claim), base) ? claim : base;
+      const src = claim !== undefined && originOf(claim) === originOf(base) ? claim : base;
       claims.delete(a.product);
       claimWait.delete(a.product);
       if (claim) usedClaims.add(claim);
-      const made: Held = { product: a.product, frame, base: baseOf(src), nonce, loaded: false, blanking: false, bridge: null, status: 'connecting', hello: null, targets: [] };
+      const made: Held = { product: a.product, frame, base, nonce, loaded: false, blanking: false, bridge: null, status: 'connecting', hello: null, targets: [] };
       frame.addEventListener('load', () => {
         if (made.blanking) {
           made.blanking = false;
@@ -325,9 +335,14 @@ registerView({
       }
       if (!a.running) {
         const ended = a.run && a.run.exit !== null && !a.run.stopping;
+        const why: string[] = [];
+        if (!a.opens_here && a.why) why.push(a.why);
+        if (a.strangers.length) why.push(`Another program, not ${a.name}, answers on port ${a.strangers.join(' and ')}, so FormBench does not show it here.${a.opens_here && !a.checkout ? ` Start and open runs ${a.name}'s engine on a free port instead.` : ''}`);
         setCard(ended ? 'Stopped' : 'Not running', ended ? `${a.name} stopped` : `${a.name} is not running`,
-          ended ? `It ended with exit code ${a.run?.exit}. Its last lines are below.` : `Start and open runs ${a.installed ? `the installed ${a.installed.version || 'copy'}` : `its checkout in ${a.checkout}`} and shows its window here.`,
-          ended ? lines : [], 'start');
+          ended ? `It ended with exit code ${a.run?.exit}. Its last lines are below.`
+            : a.opens_here ? `Start and open runs ${a.installed && !a.checkout ? `the engine of the installed ${a.installed.version || 'copy'} on its own` : `its checkout in ${a.checkout}`} and shows its window here.`
+            : `Start and open runs the installed ${a.installed?.version || 'copy'} as its own app, outside FormBench; you can still walk the checks and record here.`,
+          ended ? lines : why, 'start');
         return;
       }
       if (!a.ready) {
@@ -349,7 +364,7 @@ registerView({
         return;
       }
       if (!held.loaded) {
-        setCard('Loading', `Opening ${a.name}`, `Loading ${held.base}.`, a.frame.notes, '');
+        setCard('Loading', `Opening ${a.name}`, `Loading ${plainOf(a)}.`, a.frame.notes, '');
       }
     };
 
@@ -733,7 +748,14 @@ registerView({
     const outside = (): void => {
       const a = current();
       if (!a?.address) return;
-      window.open(baseOf(a.address), '_blank', 'noopener');
+      let url = plainOf(a);
+      const claim = claims.get(a.product);
+      if (claim !== undefined && !frames.has(a.product) && SECRET.test(a.outside)) {
+        usedClaims.add(claim);
+        claims.delete(a.product);
+        url = a.outside;
+      }
+      if (url) window.open(url, '_blank', 'noopener');
     };
     btnOutside.addEventListener('click', outside);
     btnCardOutside.addEventListener('click', outside);
