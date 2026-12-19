@@ -2,6 +2,14 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## FormDirector 0.15.3: base, outside, any secret, the relay · _unreleased (view.ts; ../stage-bench/types.ts) {#director-0153}
+
+- `stage.apps` now gives `base` (the frame's address with any secret dropped), `outside` (the app's own address) and `claim` for any secret, which may sit in the fragment (`#claim=`, `#dam-key=`) or the query (`/desktop/enter?key=`), on the relay's port for an engine that refuses frames. The page no longer cuts at `#` to find a base: frames are made and compared on `base`, a kept claim matches a frame by origin (a key link's path is not the base's), and Reload stays a real navigation (blank, then `base` with a new `#formbench=` nonce).
+- The nonce is still appended to whatever the address carries: `#claim=<code>&formbench=<n>`, `#dam-key=<key>&formbench=<n>`, `/desktop/enter?key=<key>#formbench=<n>` (the fragment survives the engine's redirect to `/`).
+- The bridge's origin is the frame's own origin, taken from `base`, so a relayed window's `http://127.0.0.1:473xx` is the origin the bridge posts to and accepts; nothing else changed in `bridge.ts`. The relay's `frame-ancestors` names FormBench's window origins, so the framed page loads in the window at 5280 and in the desktop window.
+- Open outside uses `outside`: the app's own origin when its address holds a secret, so it never shows a relay port or a key; when FormBench started the app and no frame has used its code yet, the code goes with it once (FormDirector's `spent` rule, here the existing `usedClaims`).
+- The not-running card adds `why` (an install that opens only as its own app) and names a port another program holds; the Loading card shows the app's own address. The status line says when the window is framed through a relay. Text only, in the existing nodes.
+
 ## One licence per folder · _unreleased (view.ts imports; ../stage-bench/index.ts, bridge.ts, types.ts, stage.css) {#licence-split}
 
 - This folder holds only `view.ts`, which carries the frame holder adapted from FormDirector's Studio and so stays under FormDirector's licence as a whole. `bridge.ts`, `types.ts`, `index.ts` and `stage.css` are FormBench's own and moved, unchanged, to `../stage-bench/` (Apache-2.0).
