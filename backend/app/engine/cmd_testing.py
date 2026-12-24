@@ -241,11 +241,16 @@ def sessions_list(ctx: Ctx, product: str | None = None, account: str | None = No
           "observed": {"type": "string", "required": True, "enum": list(OBSERVED),
                        "description": "works, partial, broken, missing, or skip when you could not test it"},
           "note": {"type": "string", "maxLength": 4000, "description": "Concrete evidence: what you did and what happened"},
-          "attachments": {"type": "array", "items": {"type": "integer"}, "description": "Ids of files you uploaded with POST /api/attachments"}},
+          "attachments": {"type": "array", "items": {"type": "integer"}, "description": "Ids of files you uploaded with POST /api/attachments"},
+          "guided": {"type": "boolean", "description": "true when the person followed the guide in the app's window; set by the FormBench window"},
+          "command_seen": {"type": "boolean", "description": "true when FormBench saw the app run the capability's command; set by the FormBench window"}},
          role="tester", scope="test", tool="record_result", rate="1200/hour",
          when="Use after you exercised one capability in the app and observed whether it works, partly works, is broken or is missing; put the concrete evidence in note.")
-def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str | None = None, attachments: list | None = None) -> dict:
+def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str | None = None, attachments: list | None = None,
+                    guided: bool | None = None, command_seen: bool | None = None) -> dict:
     account, item = _own_open(ctx, session)
+    if (guided or command_seen) and (ctx.scopes is not None or ctx.via != "window"):
+        raise CommandError("Only the FormBench window says that a capability was guided or that its command was seen", 403)
     row_id = _plain(row, "row:")
     if row_id not in (item.scope or []):
         raise CommandError("That capability is not part of this session", 422)
@@ -254,7 +259,8 @@ def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str |
     result = ctx.db.scalars(select(Result).where(Result.session_id == item.id, Result.row_id == row_id)).one_or_none()
     if result is None:
         result = Result(session_id=item.id, row_id=row_id, product_id=item.product_id, release=item.release, account_id=account.id,
-                        observed=observed, note=(note or "").strip(), attachments=files or [], created_at=now(), updated_at=now())
+                        observed=observed, note=(note or "").strip(), attachments=files or [], guided=bool(guided), command_seen=bool(command_seen),
+                        created_at=now(), updated_at=now())
         ctx.db.add(result)
     else:
         result.observed = observed
@@ -262,6 +268,10 @@ def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str |
             result.note = note.strip()
         if files is not None:
             result.attachments = files
+        if guided is not None:
+            result.guided = guided
+        if command_seen is not None:
+            result.command_seen = command_seen
         result.updated_at = now()
     ctx.db.flush()
     item.rows_done = _rows_done(ctx, item.id)

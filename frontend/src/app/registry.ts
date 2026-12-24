@@ -46,6 +46,7 @@ export interface Components {
   bell: () => HTMLElement;
   account: () => HTMLElement;
   reportButton: (opts: { product?: string | null; row?: string | null; kind?: string; label?: string }) => HTMLElement;
+  submitBenchmark: (sessionId: number) => HTMLElement;
 }
 
 const components = new Map<keyof Components, Components[keyof Components]>();

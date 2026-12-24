@@ -28,7 +28,7 @@ def result_dto(item: Result, accounts: dict[int, dict[str, Any]]) -> dict[str, A
     return {
         "id": item.id, "session": item.session_id, "row": item.row_id, "product": item.product_id, "release": item.release,
         "account": accounts.get(item.account_id), "observed": item.observed, "note": item.note or "",
-        "attachments": list(item.attachments or []), "created_at": iso(item.created_at), "updated_at": iso(item.updated_at),
+        "attachments": list(item.attachments or []), "guided": bool(item.guided), "command_seen": bool(item.command_seen), "created_at": iso(item.created_at), "updated_at": iso(item.updated_at),
     }
 
 

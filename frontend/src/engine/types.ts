@@ -632,6 +632,8 @@ export interface ResultDTO {
   observed: Observed;
   note: string;
   attachments: number[];
+  guided?: boolean;
+  command_seen?: boolean;
   created_at: string;
   updated_at: string;
 }

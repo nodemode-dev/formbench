@@ -5,6 +5,20 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.13.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## A result says whether it was guided and whether its command was seen · _unreleased (app/models/testing.py Result.guided, Result.command_seen; app/engine/cmd_testing.py sessions_record; app/testing/dto.py result_dto) {#result-guided}
+
+- A submission file carries `guided` and `command_seen` for each row, so a result has to hold them. Both columns are additive with a plain default, which `migrate.run` can add to an existing database; older results read as false.
+- `sessions.record` takes them from the window only. They say what FormBench itself saw, so an outside agent, a token or the command line is refused when it sends either as true.
+
+## The submission file · _unreleased (app/submissions/submission_file.py; ../data/schema/submission.schema.json) {#submission-file}
+
+- One module holds the builder and the checker and imports nothing from FormBench, because formai.tools runs a copy of it on what anyone posts. Change both copies together. `build` ends in `check`, so FormBench cannot make a file it would refuse.
+- Every key is required and unknown keys are refused; an absent note is `""` and an absent picture `null`. A key given twice is refused, because two JSON readers may each keep a different one.
+- `digest` is over the parsed file written again with sorted keys, not over the bytes, so a file someone re-indented is still the same submission. It is what a review signs.
+- Pictures: the type is read from the bytes, never from the name or the declared type, and a picture belongs to exactly one result. PNG must end in its IEND chunk and WebP must be at least as long as its header says, so a cut-off file is refused.
+- `plain` (builder) removes control characters and the characters that turn text round; `check` refuses them, so a name cannot be shown as something else.
+- The schema cannot say everything the checker checks (a row given twice, the SHA-256, the times' order); its description lists what is left.
+
 ## The replaced product, versions and first grades · _unreleased (app/parity/release.py baseline_lane, board_item; app/parity/versions.py; app/parity/analytics.py change_day, replaced, rivals; app/engine/cmd_parity.py, cmd_release.py; app/core/config.py) {#versus}
 
 - `baseline_lane` is always counted here, from the rows in the database, so it is right for a release made before the field existed and after a local edit; only its label comes from the release. The rule is the methodology's: the parity rows are the baseline's own features, so it is full on them and none elsewhere. A graded baseline (FormMCP, FormWav, FormWeb) has its real numbers.
