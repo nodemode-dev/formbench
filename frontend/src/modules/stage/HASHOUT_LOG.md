@@ -18,6 +18,7 @@ Why the Stage page is the way it is. Newest first. Source files stay comment-fre
 - The guide's line named a "test bridge", which only FormBench's own code knows. It says Guide.
 - The status card stood in the middle and moved up when its text grew. It now begins at a fixed height. The app's address and its Relay badge come in one frame, and the chosen app's tab is scrolled into view, also when its app starts or stops and the tab moves between Live and All apps (`tabInView`).
 - While the address stands in its own chip, the line beside it does not repeat it (`whereShort`); at 1280 px the repetition cut the line off. The whole line stays in its tooltip.
+- An app that opens in its own window (FormPortal, FormTray, FormSkills, FormMCP) answers on no port the Stage knows, so it stood as "not running" with an amber light while its window was up. `ownWindow` says "open as its own app" and gives the green light.
 
 ## One pointer at a time, and room for a control past the edge · _unreleased (view.ts highlight; ../stage-bench/walk.ts start, play, HERE; ../stage-bench/fit.ts widen, narrow) {#one-pointer}
 

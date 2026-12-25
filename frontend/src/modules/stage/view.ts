@@ -128,6 +128,8 @@ const sessionKey = (product: string, version: string): string => `${product}|${c
 const onComputer = (a: StageApp): boolean => Boolean(a.installed || a.checkout || a.running);
 const embeddable = (a: StageApp): boolean => a.run?.stopping !== true && a.ready && a.address !== '' && (a.frame.state === 'ok' || a.frame.state === 'unknown');
 
+const ownWindow = (a: StageApp): boolean => Boolean(a.run?.alive && !a.run.stopping && !a.opens_here && !a.ready);
+
 function where(a: StageApp): string {
   const parts: string[] = [];
   if (a.installed) parts.push(`installed ${a.installed.version || 'version unknown'}${a.installed.channel ? ` (${a.installed.channel})` : ''}`);
@@ -135,7 +137,7 @@ function where(a: StageApp): string {
   else parts.push('not installed');
   if (a.window) parts.push(`window on localhost:${a.ports.window}`);
   else if (a.engine) parts.push(`engine on 127.0.0.1:${a.ports.engine}`);
-  else parts.push('not running');
+  else parts.push(ownWindow(a) ? 'open as its own app' : 'not running');
   if (a.started_by_formbench) parts.push('started by FormBench');
   if (a.ports.shared_with_formbench.length) parts.push(`shares port ${a.ports.shared_with_formbench.join(', ')} with FormBench`);
   return parts.join(' · ');
@@ -639,13 +641,14 @@ registerView({
       setAttr(el, 'data-product', a.product);
       setAttr(el, 'aria-selected', String(on));
       setAttr(el, 'tabindex', on ? '0' : '-1');
-      setAttr(el, 'data-state', a.running ? (a.ready ? 'ready' : 'wait') : onComputer(a) ? 'idle' : 'absent');
+      const own = ownWindow(a);
+      setAttr(el, 'data-state', a.running ? (a.ready || own ? 'ready' : 'wait') : onComputer(a) ? 'idle' : 'absent');
       setAttr(el, 'data-framed', frames.get(a.product)?.loaded ? '' : null);
       setAttr(el, 'data-live', a.running ? '' : null);
       const leds = el.children[2];
-      setAttr(leds.children[0], 'data-on', a.engine ? '1' : a.run?.alive ? 'wait' : '0');
-      setAttr(leds.children[1], 'data-on', a.window ? '1' : a.run?.alive && !a.ready ? 'wait' : '0');
-      const state = a.running ? (a.ready ? 'running' : 'starting') : a.installed ? 'installed, not running' : a.checkout ? 'checkout, not running' : 'not installed';
+      setAttr(leds.children[0], 'data-on', a.engine || own ? '1' : a.run?.alive ? 'wait' : '0');
+      setAttr(leds.children[1], 'data-on', a.window ? '1' : a.run?.alive && !a.ready && !own ? 'wait' : '0');
+      const state = a.running ? (a.ready ? 'running' : own ? 'open as its own app' : 'starting') : a.installed ? 'installed, not running' : a.checkout ? 'checkout, not running' : 'not installed';
       setAttr(el, 'title', `${a.name}: ${state}${frames.get(a.product)?.loaded ? ', window kept on the stage' : ''}`);
     };
 
@@ -703,7 +706,7 @@ registerView({
       paintTabs();
       setAttr(who, 'data-product', a?.product ?? null);
       setAttr(card, 'data-product', a?.product ?? null);
-      setAttr(dot, 'data-on', a?.running ? (a.ready ? '1' : 'wait') : '0');
+      setAttr(dot, 'data-on', a?.running ? (a.ready || ownWindow(a) ? '1' : 'wait') : '0');
       setText(whoName, a?.name ?? 'Test stage');
       const shownAt = a?.running && a.ready && a.address ? plainOf(a).replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
       setText(addr, shownAt);
