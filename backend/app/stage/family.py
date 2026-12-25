@@ -206,7 +206,7 @@ def _recipes() -> dict:
 def recipe(pid: str) -> dict:
     data = _recipes()
     out = {"programs": ["{id}-engine"], "args": [], "port_env": "{prefix}_PORT", "env": {}, "cwd": "{home}", "prefix": "", "none": "",
-           "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False, "studio": True}
+           "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False, "own_bridge": False, "studio": True}
     out.update(data.get("default") or {})
     out.update((data.get("apps") or {}).get(pid) or {})
     out["prefix"] = out["prefix"] or re.sub(r"[^A-Z0-9]", "_", pid.upper())
@@ -319,9 +319,8 @@ def engine_launch(exe: Path, a: dict) -> tuple[list[str], str, dict] | None:
     port_env = fill(r["port_env"] or "")
     if port_env and a["enginePort"]:
         env[port_env] = port
-    env[r["prefix"] + "_HOST"] = "127.0.0.1"
-    env[r["prefix"] + "_WINDOW_CLAIM_PRINT"] = "1"
-    env[r["prefix"] + "_NO_SHELL"] = "1"
+    for prefix in {r["prefix"], re.sub(r"[^A-Z0-9]", "_", a["id"].upper())}:
+        env.update({prefix + "_HOST": "127.0.0.1", prefix + "_WINDOW_CLAIM_PRINT": "1", prefix + "_NO_SHELL": "1"})
     cwd = fill(r["cwd"] or "{home}")
     if not Path(cwd).is_dir():
         Path(cwd).mkdir(parents=True, exist_ok=True)
@@ -533,7 +532,7 @@ def _framed(a: dict, address: str, ready: bool, frame: dict | None) -> str:
     if recipe(a["id"])["frame"] != "proxy" and (frame or {}).get("state") != "ok":
         return address
     name = "127.0.0.1" if port == a["enginePort"] else "localhost"
-    relay = frame_proxy.ensure(port, frame_ports(), name, a["id"])
+    relay = frame_proxy.ensure(port, frame_ports(), name, a["id"], recipe(a["id"])["own_bridge"])
     if not relay:
         return address
     return re.sub(r"^https?://[^/?#]+", "http://127.0.0.1:%d" % relay, address, count=1)
@@ -685,6 +684,9 @@ def _line(run: Run, raw: bytes) -> None:
                 run.secret = run.window_path.replace("{key}", key)
             text = text.replace(key, "(withheld)")
     with _lock:
+        port = _port_of(fresh[-1]) if fresh and run.mode == "headless" else 0
+        if port and port not in (run.app["enginePort"], run.app["windowPort"]):
+            run.app = {**run.app, "enginePort": port}
         run.claims.extend(fresh)
         run.lines.append(SECRET.sub(lambda m: m.group(1) + "(withheld)", text))
 

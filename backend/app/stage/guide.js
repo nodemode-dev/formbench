@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const OWN_BRIDGE = document.currentScript?.dataset.bridge !== undefined;
   document.currentScript?.remove();
   if (window.parent === window || window.parent !== window.top) return;
 
@@ -79,8 +80,10 @@
   let lastDone = 0;
 
   function take() {
-    const parts = location.hash.replace(/^#/, '').split('&');
+    const parts = [...location.hash.replace(/^#/, '').split('&'), window.name];
     const mine = parts.find((p) => p.startsWith('formbench='));
+    if (window.name.startsWith('formbench=')) window.name = '';
+    if (!OWN_BRIDGE) tidy();
     if (!mine) return false;
     const value = mine.slice('formbench='.length);
     if (!NONCE.test(value)) return false;

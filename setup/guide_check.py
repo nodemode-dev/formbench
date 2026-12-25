@@ -149,24 +149,50 @@ def playwright() -> str:
     return str(Path(root) / "playwright" / "package.json")
 
 
-def begin(folder: Path, product: str, home: Path, wait: int) -> tuple[subprocess.Popen, str]:
+def checkout(folder: Path, product: str, home: Path, port: int, env: dict) -> tuple[list[str], str]:
     from app.stage import family
 
-    backend = folder / "backend"
+    backend, dist = folder / "backend", folder / "frontend" / "dist"
     python = next((p for p in (backend / "venv" / "bin" / "python", backend / "venv" / "Scripts" / "python.exe") if p.is_file()), None)
-    if python is None or not (backend / "app" / "main.py").is_file():
-        fail("%s has no backend/app/main.py with a backend/venv. Install the engine first, or start the app yourself and give its address." % folder)
-    dist = folder / "frontend" / "dist"
+    if python is None:
+        fail("%s has no backend/venv. Install the engine first, or start the app yourself and give its address." % folder)
     if not (dist / "index.html").is_file():
         fail("%s has no built window. Run npm ci and npm run build in frontend first." % folder)
-    port, recipe = free_port(), family.recipe(product)
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("FB_", "FR_")) and k not in ("VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH")}
-    for prefix in dict.fromkeys((product.upper(), recipe["prefix"], "FFB" if product == "formfabric" else product.upper())):
+    for prefix in dict.fromkeys((product.upper(), family.recipe(product)["prefix"])):
         env.update({prefix + "_PORT": str(port), prefix + "_ENGINE_PORT": str(port), prefix + "_HOST": "127.0.0.1", prefix + "_DATA_DIR": str(home / "data")})
         env.update({prefix + name: str(dist) for name in ("_DIST", "_STATIC", "_WINDOW_DIST", "_FRONTEND_DIST")})
         env[prefix + "_WINDOW_CLAIM_PRINT"] = "1"
+    return [str(python), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)], str(backend)
+
+
+def packaged(place: Path, product: str, home: Path, port: int, env: dict) -> tuple[list[str], str]:
+    from app.stage import family, portal
+
+    app = {**family.app(product), "enginePort": port}
+    exe = place if place.is_file() else portal.executable({"product": product, "path": str(place)})
+    if exe is None:
+        fail("%s is neither a checkout (backend/app/main.py) nor an installed package of %s." % (place, product))
+    os.environ["HOME"], before = str(home), os.environ.get("HOME", "")
+    program, image = family._opened(exe, app)
+    launch = family.engine_launch(program, app)
+    os.environ["HOME"] = before
+    if image is not None:
+        atexit.register(image.end)
+    if launch is None:
+        fail(family.headless_why(app, program) or "%s holds no engine that can start alone." % place)
+    argv, cwd, extra = launch
+    env.update(extra)
+    return argv, cwd
+
+
+def begin(folder: Path, product: str, home: Path, wait: int) -> tuple[subprocess.Popen, str]:
+    from app.stage import family
+
+    port = free_port()
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FB_", "FR_")) and k not in ("VIRTUAL_ENV", "PYTHONHOME", "PYTHONPATH")}
     env.update({"HOME": str(home), "XDG_DATA_HOME": str(home / "share"), "XDG_CONFIG_HOME": str(home / "config"), "BROWSER": "none", "NO_COLOR": "1", "PYTHONUNBUFFERED": "1"})
     (home / "data").mkdir()
+    argv, cwd = (checkout if (folder / "backend" / "app" / "main.py").is_file() else packaged)(folder, product, home, port, env)
     path, key_line, key_path = family._window_secret({"id": product}, env)
 
     def printed(until: float) -> str:
@@ -184,13 +210,12 @@ def begin(folder: Path, product: str, home: Path, wait: int) -> tuple[subprocess
             time.sleep(0.25)
 
     log = open(home / "engine.log", "wb")
-    proc = subprocess.Popen([str(python), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)], cwd=backend, env=env,
-                            stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
     end = time.time() + wait
     while time.time() < end and proc.poll() is None:
         try:
             with socket.create_connection(("127.0.0.1", port), timeout=1):
-                return proc, "http://127.0.0.1:%d%s" % (port, path or printed(time.time() + 6))
+                return proc, "http://127.0.0.1:%d%s" % (port, path or printed(time.time() + 10))
         except OSError:
             time.sleep(0.5)
     halt(proc)
@@ -239,8 +264,8 @@ def show(line: dict, quiet: bool) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Check that guided benchmark steps resolve in a running Form app.",
                                  epilog="Example: setup/guide_check.py http://127.0.0.1:8210/ guides.json --rows r001,r002 --shots /tmp/shots")
-    ap.add_argument("address", help="the running app's address, with its claim or key if it needs one, or the folder of an installed and built checkout, which is then started and stopped")
-    ap.add_argument("--app", default="", help="the app's id when the folder's name is not it, for example formlit")
+    ap.add_argument("address", help="the running app's address, with its claim or key if it needs one, or the folder of an installed and built checkout, or an installed package (its folder or its AppImage), which is then started and stopped")
+    ap.add_argument("--app", default="", help="the app's id, for example formlit, when neither the rows nor the folder's name say it")
     ap.add_argument("--start-wait", type=int, default=180, help="seconds a checkout's engine may take to answer (180)")
     ap.add_argument("file", type=Path, help="a comparison or a proposal whose rows have probe.guide, or a JSON object of {row: guide}")
     ap.add_argument("--wait", type=int, default=6000, help="milliseconds to look for each control before saying it is not there (6000)")
@@ -259,8 +284,8 @@ def main() -> int:
 
     folder = Path(args.address).expanduser()
     match = LOOPBACK.match(args.address)
-    if not match and not folder.is_dir():
-        fail("The address is http://127.0.0.1:PORT/... or http://localhost:PORT/..., or the folder of a checkout.")
+    if not match and not folder.exists():
+        fail("The address is http://127.0.0.1:PORT/... or http://localhost:PORT/..., the folder of a checkout, or an installed package (its folder or its AppImage).")
     wanted = [r.strip() for r in args.rows.split(",") if r.strip()]
     rows = load(args.file, wanted)
     if not rows:
@@ -284,20 +309,23 @@ def main() -> int:
     os.environ["FB_PORT"] = str(parent)
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(REPO / "backend"))
-    from app.stage import frame_proxy
+    os.environ.setdefault("FB_DATA_DIR", str(Path(tempfile.gettempdir()) / "formbench-guide-check"))
+    from app.stage import apps, family, frame_proxy
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
-    if folder.is_dir():
+    named = rows[0]["id"].split(".")[0]
+    product = args.app or (named if named in apps.FAMILY else folder.resolve().name.lower().replace(".", ""))
+    if not match:
         home = Path(tempfile.mkdtemp(prefix="formbench-app-"))
         atexit.register(shutil.rmtree, home, True)
-        engine, address = begin(folder.resolve(), args.app or folder.resolve().name.lower().replace(".", ""), home, args.start_wait)
+        engine, address = begin(folder.resolve(), product, home, args.start_wait)
         atexit.register(halt, engine)
         match = LOOPBACK.match(address)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", parent), _Parent)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     ran: list[str] = []
     frame_proxy.on_command(lambda _product, command, ok: ran.append(command + ("" if ok else " (failed)")))
-    relay = frame_proxy.ensure(int(match.group(2)), range(47400, 47500), match.group(1), "app")
+    relay = frame_proxy.ensure(int(match.group(2)), range(47400, 47500), match.group(1), product, family.recipe(product)["own_bridge"])
     if not relay:
         fail("No free port for the relay in 47400 to 47499.")
     base = "http://127.0.0.1:%d" % relay

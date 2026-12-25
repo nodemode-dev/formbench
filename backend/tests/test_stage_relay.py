@@ -47,6 +47,10 @@ class Engine(socketserver.BaseRequestHandler):
             "/data": b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 15\r\n\r\n{\"page\":\"<head>",
             "/api/commands/run": b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 12\r\n\r\n{\"ok\":false}",
         }
+        if path.startswith("/enter"):
+            own = b"%s:%d" % (path[7:].encode() or b"127.0.0.1", self.server.server_address[1])
+            self.request.sendall(b"HTTP/1.1 303 See Other\r\nLocation: http://" + own + b"/#/home\r\nContent-Length: 0\r\n\r\n")
+            return
         if path == "/slow":
             self.request.sendall(b"HTTP/1.1 200 OK\r\n" + HTML + b"\r\n" + DOC[:60])
             self.server.go.wait(5)
@@ -104,6 +108,34 @@ def test_an_inner_frame_is_left_alone_and_the_window_keeps_the_tag_when_it_reloa
     assert TAG in get(port, "/", OURS)[1]
     assert TAG in get(port, "/", inner)[1]
     assert TAG in get(port, "/", {"Accept": "text/html", "Referer": "http://127.0.0.1:%d/" % port})[1]
+
+
+def test_a_redirect_to_the_app_s_own_address_stays_on_the_relay(relay):
+    _, port = relay
+    for name in ("127.0.0.1", "localhost", "[::1]"):
+        assert get(port, "/enter/" + name, OURS)[0].getheader("location") == "http://127.0.0.1:%d/#/home" % port
+    assert stage_page.through(b"/#/home", 8790, b"127.0.0.1:47300") == b"/#/home"
+    assert stage_page.through(b"https://example.com:8790/", 8790, b"127.0.0.1:47300") == b"https://example.com:8790/"
+
+
+def test_only_an_app_with_its_own_bridge_is_marked_to_keep_the_nonce():
+    assert stage_page.tag("") == TAG and b" data-bridge" in stage_page.tag("", True)
+    assert [a["id"] for a in family.apps() if family.recipe(a["id"])["own_bridge"]] == ["formlit"]
+
+
+def test_an_engine_gets_its_variables_under_its_own_names(tmp_path):
+    a = family.app("formfabric")
+    window = program(tmp_path / "formfabric")
+    program(tmp_path / "formfabric-engine")
+    env = family.engine_launch(window, a)[2]
+    assert env["FFB_PORT"] == str(a["enginePort"]) and env["FORMFABRIC_NO_SHELL"] == env["FFB_WINDOW_CLAIM_PRINT"] == "1"
+
+
+def test_an_engine_that_moved_to_another_port_is_followed():
+    a = family.app("formtxt")
+    run = family.Run(a, "headless", ["formtxt-engine"], "")
+    family._line(run, b"formtxt window: open http://127.0.0.1:33601/#claim=" + b"c" * 32)
+    assert run.app["enginePort"] == 33601 and run.app["windowPort"] == a["windowPort"]
 
 
 def test_what_cannot_be_read_or_is_not_a_page_passes_through(relay):

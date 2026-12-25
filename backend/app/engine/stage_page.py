@@ -71,6 +71,10 @@ def framed_by_us(first: bytes, fields: Fields, ours: frozenset[bytes], known: se
     return bool(match) and (match.group(0) in ours or (match.group(0) == own and path_of(first) in known))
 
 
+def through(value: bytes, engine: int, relay: bytes) -> bytes:
+    return re.sub(rb"(?i)^(?:https?:)?//(?:127\.0\.0\.1|localhost|\[::1\]):%d(?=[/?#]|$)" % engine, lambda _m: b"http://" + relay, value, count=1)
+
+
 def asks_plain(fields: Fields) -> Fields:
     return [(n, v) for n, v in fields if n.lower() not in OWN] + [(b"Accept-Encoding", b"identity")]
 
@@ -144,8 +148,8 @@ def admit(policies: list[str], url: str) -> tuple[list[str], str] | None:
     return ["; ".join(" ".join(words) for words in parts) for parts in parsed], used
 
 
-def tag(nonce: str) -> bytes:
-    extra = ' nonce="%s"' % nonce if nonce else ""
+def tag(nonce: str, bridge: bool = False) -> bytes:
+    extra = (' nonce="%s"' % nonce if nonce else "") + (" data-bridge" if bridge else "")
     return ('<script src="%s"%s></script>' % (SCRIPT_PATH.decode(), extra)).encode("ascii")
 
 
@@ -180,11 +184,11 @@ class Chunks:
 
 
 class Page:
-    def __init__(self, fields: Fields, nonce: str, sniff: bool) -> None:
+    def __init__(self, fields: Fields, nonce: str, sniff: bool, bridge: bool = False) -> None:
         coding = value_of(fields, b"content-encoding").lower().strip()
         self.chunks = Chunks() if b"chunked" in value_of(fields, b"transfer-encoding").lower() else None
         self.zip = zlib.decompressobj(31) if coding in (b"gzip", b"x-gzip") else None
-        self.tag = tag(nonce)
+        self.tag = tag(nonce, bridge)
         self.sniff = sniff
         self.held: bytes | None = b""
 

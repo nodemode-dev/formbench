@@ -28,6 +28,16 @@ export function withNonce(address: string, nonce: string): string {
   return `${address}${address.includes('#') ? '&' : '#'}formbench=${nonce}`;
 }
 
+export function enterFrame(frame: HTMLIFrameElement, address: string, nonce: string): void {
+  frame.name = `formbench=${nonce}`;
+  try {
+    if (frame.contentWindow) frame.contentWindow.name = frame.name;
+  } catch {
+    frame.name = '';
+  }
+  frame.src = withNonce(address, nonce);
+}
+
 export class StageBridge {
   readonly origin: string;
   private seq = 0;

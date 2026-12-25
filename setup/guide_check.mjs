@@ -41,6 +41,7 @@ function helper() {
     origin = new URL(address).origin;
     window.events = [];
     const loaded = new Promise((done) => { frame.onload = done; setTimeout(done, wait); });
+    frame.contentWindow.name = `formbench=${nonce}`;
     frame.src = `${address}${address.includes('#') ? '&' : '#'}formbench=${nonce}`;
     await loaded;
     for (const end = Date.now() + 15000; Date.now() < end;) {

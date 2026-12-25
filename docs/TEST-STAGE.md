@@ -34,10 +34,11 @@ Check guides against a running app:
 
 ```bash
 setup/guide_check.py ../formtxt guides.json --shots /tmp/shots
+setup/guide_check.py formNET-0.14.1-linux-x64.AppImage guides.json
 setup/guide_check.py "http://127.0.0.1:8210/#claim=CODE" comparison.json --rows r001,r014
 ```
 
-It needs Google Chrome and Playwright for Node (`npm install -g playwright`), starts a checkout's engine with an empty data folder and stops it again, and prints which steps resolved and to what. `--help` lists the options.
+It needs Google Chrome and Playwright for Node (`npm install -g playwright`), starts the engine of a checkout or of an installed package with an empty home folder, lets its window in by the app's recipe, stops it again, and prints which steps resolved and to what. `--help` lists the options.
 
 ## Engine commands (`backend/app/engine/cmd_stage.py`)
 
@@ -56,7 +57,7 @@ Where FormBench looks: running apps by their default loopback ports (the family 
 
 The contract both sides build against; FormBench is the parent, the app the child.
 
-- FormBench loads the window address with `#formbench=<nonce>` (a fresh 128-bit hex nonce per load; with a claim link already in the fragment it is `#claim=<code>&formbench=<nonce>`). The frame uses `sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"` and `allow="clipboard-read; clipboard-write; fullscreen; autoplay"`, as FormDirector does, and then `camera`, `microphone` and `display-capture`, each for the app's own loopback address alone (`camera http://127.0.0.1:47300`). That lets the app ask; the browser still asks the person, in FormBench's name. In the packaged macOS app they are not available yet (`src-tauri/HASHOUT_LOG.md#stage-capture`): press Open outside for a check that records.
+- FormBench loads the window address with `#formbench=<nonce>` (a fresh 128-bit hex nonce per load; with a claim link already in the fragment it is `#claim=<code>&formbench=<nonce>`), and gives the frame the same text as its window name, for an app that answers with a redirect to a fragment of its own. The guide takes both away before the app's own scripts run, so the app finds its address as its own shell writes it. An app with a bridge of its own is marked `own_bridge` in `backend/app/stage/family_engines.json` and finds the nonce in the fragment. The frame uses `sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"` and `allow="clipboard-read; clipboard-write; fullscreen; autoplay"`, as FormDirector does, and then `camera`, `microphone` and `display-capture`, each for the app's own loopback address alone (`camera http://127.0.0.1:47300`). That lets the app ask; the browser still asks the person, in FormBench's name. In the packaged macOS app they are not available yet (`src-tauri/HASHOUT_LOG.md#stage-capture`): press Open outside for a check that records.
 - The app turns its bridge on only when that fragment is present, it is framed, and the first message's origin is a loopback origin (`http://127.0.0.1:<port>`, `http://localhost:<port>`, `tauri://localhost`, `http://tauri.localhost`, `https://tauri.localhost`); it removes the fragment without reloading and posts only to that origin.
 - Requests: `{formbench: 1, id, method, params, nonce}`. Replies: `{formbench: 1, id, result}` or `{formbench: 1, id, error: {code, message}}`. Events: `{formbench: 1, event, data}`. FormBench accepts messages only from the frame's own window and origin.
 - `bench.hello {nonce}` gives `{product, version, protocol: 1, targets}`. FormBench retries it every 600 ms for about nine seconds after the frame loads; no answer means the bridge is off and nothing is highlighted.

@@ -8,7 +8,7 @@ import { detectOS, segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
 import { appIcon } from '../../ui/appicon';
 import { toast } from '../../ui/overlay';
-import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '../stage-bench/bridge';
+import { BridgeError, NOT_IN_VERSION, StageBridge, enterFrame, newNonce } from '../stage-bench/bridge';
 import { makeDock } from '../stage-bench/dock';
 import { fitFrames } from '../stage-bench/fit';
 import { makeMeter, type Tally } from '../stage-bench/meter';
@@ -397,12 +397,12 @@ registerView({
       frame.addEventListener('load', () => {
         if (made.blanking || isBlank(frame)) {
           made.blanking = false;
-          frame.src = withNonce(made.base, made.nonce);
+          enterFrame(frame, made.base, made.nonce);
           return;
         }
         void connect(made);
       });
-      frame.src = withNonce(src, nonce);
+      enterFrame(frame, src, nonce);
       frames.set(a.product, made);
       framesHost.appendChild(frame);
       return made;

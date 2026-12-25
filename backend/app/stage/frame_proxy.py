@@ -26,8 +26,9 @@ class _Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
     allow_reuse_address = False
 
-    def __init__(self, port: int, engine: int, name: str = "127.0.0.1", product: str = "") -> None:
+    def __init__(self, port: int, engine: int, name: str = "127.0.0.1", product: str = "", bridge: bool = False) -> None:
         self.engine = engine
+        self.bridge = bridge
         self.name = name
         self.product = product
         self.ancestors = ancestors().encode("ascii")
@@ -202,7 +203,7 @@ class _Handler(socketserver.BaseRequestHandler):
                     for i in where:
                         joined = ", ".join(p for (j, _), p in zip(policies, kept) if j == i)
                         fields[i] = (fields[i][0], joined.encode("latin-1"))
-                    page = stage_page.Page(fields, nonce, sniffed)
+                    page = stage_page.Page(fields, nonce, sniffed, self.server.bridge)
                     fields = [(n, v) for n, v in fields if n.lower() not in stage_page.STALE
                               and n.lower() not in (b"content-length", b"content-encoding", b"transfer-encoding")]
                     fields += [(b"Cache-Control", b"no-store"), (b"Transfer-Encoding", b"chunked")]
@@ -219,7 +220,7 @@ class _Handler(socketserver.BaseRequestHandler):
                 elif low == b"content-security-policy-report-only":
                     value = FRAME_ANCESTORS.sub(lambda m: m.group(1), value)
                 elif low == b"location":
-                    value = value.replace(b"//" + theirs, b"//" + mine, 1).replace(b"//localhost:%d" % engine_port, b"//" + mine, 1)
+                    value = stage_page.through(value, engine_port, mine)
                 out.append((name, value))
             if html and not framed:
                 out.append((b"Content-Security-Policy", allowed))
@@ -257,7 +258,7 @@ def _tell(product: str, command: str, ok: bool) -> None:
         listener(product, command, ok)
 
 
-def ensure(engine: int, ports: range, name: str = "127.0.0.1", product: str = "") -> int:
+def ensure(engine: int, ports: range, name: str = "127.0.0.1", product: str = "", bridge: bool = False) -> int:
     with _lock:
         for port, (_, target) in _open.items():
             if target == engine:
@@ -267,7 +268,7 @@ def ensure(engine: int, ports: range, name: str = "127.0.0.1", product: str = ""
             if port in _open:
                 continue
             try:
-                server = _Server(port, engine, name, product)
+                server = _Server(port, engine, name, product, bridge)
             except OSError:
                 continue
             threading.Thread(target=server.serve_forever, name="stage-relay-%d" % port, daemon=True).start()
