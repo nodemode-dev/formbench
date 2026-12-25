@@ -11,6 +11,7 @@ Why the test stage's engine code is the way it is. Newest first. Source files st
 - A switched-off control was ringed as "Your turn". It keeps its ring, the card names it and says it is switched off, and the step goes on when it is switched on.
 - While the card waits for the start page, a window that page opens decides where the card stands, not the page.
 - FormCraft allows no frame at all and had no recipe. An app that FormBench started itself is now shown through the relay whatever its headers say, so the next such app needs no recipe. An app started outside FormBench is still refused with its reason, since its key is not known here.
+- Looking for a folded group, the guide climbed from FormSculpt's hidden Trackball switch to the whole window, found one popup button there, Preferences, and left that window open over the app. A folded group is part of a bar, so the climb ends at anything larger than 40 percent of the window, and what was opened in vain is closed again.
 - The reasons are shorter: the dock has three lines for them and cut the longer ones off.
 
 ## A start page is no question, and FormCite gets its key · _unreleased (guide.js HOME, homely, homePage, asks, reason, place; family.py CLAIM, SECRET_URL, SECRET; family_engines.json formcite; ../../../frontend/src/modules/stage-bench/walk.ts HERE; ../../../frontend/src/modules/stage/view.ts SECRET; ../../tests/test_stage_relay.py; ../../../frontend/tests/window/test_guide.py) {#start-page}

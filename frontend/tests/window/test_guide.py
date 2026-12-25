@@ -46,6 +46,7 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <section class="ap-home" style="position:absolute;inset:0;z-index:5;background:#ddd" hidden><h1>Good morning</h1><button id="new" style="position:absolute;right:20px;bottom:20px;width:300px;height:200px">New</button><button style="position:absolute;left:20px;bottom:20px;width:300px;height:200px">Open</button><div role="dialog" hidden>Not shown</div></section>
 <div id="left" role="dialog" aria-label="Left open" style="position:fixed;left:340px;top:160px;width:500px;height:420px;z-index:6;background:#eee" hidden><button>Use</button></div>
 <div style="position:absolute;left:700px;top:60px"><button id="unfiled" class="is-active" aria-current="page">Unfiled</button><button id="build" disabled>Build</button></div>
+<div id="whole" class="home" style="position:absolute;inset:0;z-index:4;background:#fff" hidden><button aria-haspopup="dialog" onclick="$('left').hidden = false">Preferences</button><div hidden><button id="deep">Deep</button></div></div>
 <div class="desk" style="position:absolute;inset:0;background:#fff" hidden><canvas id="view" style="position:absolute;inset:0;width:100%;height:100%"></canvas><i style="left:0;top:0;width:25%;height:100%"></i><i style="right:0;top:0;width:25%;height:100%"></i><i style="left:0;bottom:0;width:100%;height:25%"></i><i id="page" style="left:5%;top:5%;width:90%;height:90%" hidden></i></div>
 <div id="shell" style="position:absolute;left:0;top:300px;width:100%;height:300px;overflow:hidden" hidden><div style="position:relative;width:1800px;height:900px"><button id="right" style="position:absolute;left:1600px;top:20px">Right</button><button id="low" style="position:absolute;left:20px;top:700px">Low</button></div></div>
 <div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
@@ -63,7 +64,8 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('left').hidden 
 if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
 $('new').addEventListener('click', () => { document.querySelector('.ap-home').hidden = true; });
 if (location.pathname === '/home') document.querySelector('.ap-home').hidden = false;
-if (location.pathname === '/desk') document.querySelector('.desk').hidden = false;
+if (location.pathname === '/whole') $('whole').hidden = false;
+if (location.pathname === '/desk')document.querySelector('.desk').hidden = false;
 if (location.pathname === '/shell') $('shell').hidden = false;
 if (location.pathname === '/rule')$('rule').hidden = false;
 if (location.pathname === '/entry') $('entry').hidden = false;
@@ -154,6 +156,12 @@ def test_a_control_in_a_folded_group_or_a_more_button_is_reached(stage):
     assert page.evaluate("step({ do: 'look', find: { cmd: 'tool.rare' } })")["shown"]
     gone = page.evaluate("step({ do: 'look', find: { cmd: 'not.there' } })")
     assert gone["kind"] == "missing" and app.locator("#made").count() == 0
+
+
+def test_a_button_of_the_whole_window_is_not_taken_for_a_folded_group(stage):
+    page, app = stage("/whole")
+    assert page.evaluate("step({ do: 'look', find: { css: '#deep' } })")["kind"] == "start"
+    assert app.evaluate("$('left').hidden") is True
 
 
 def test_a_question_at_the_start_is_named_and_the_guide_goes_on_when_it_is_answered(stage):

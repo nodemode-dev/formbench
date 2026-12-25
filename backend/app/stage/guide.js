@@ -591,18 +591,25 @@
         if (by) return by;
       }
       if (at === el || !visible(at)) continue;
-      const near = Array.from(at.querySelectorAll('button, [role="button"], summary')).filter((n) => (n.getAttribute('aria-haspopup') ?? 'false') !== 'false' && opens(n));
+      const b = box(at);
+      if (b.width * b.height > innerWidth * innerHeight * 0.4) return null;
+      const near =Array.from(at.querySelectorAll('button, [role="button"], summary')).filter((n) => (n.getAttribute('aria-haspopup') ?? 'false') !== 'false' && opens(n));
       if (near.length) return near.length === 1 ? near[0] : null;
     }
     return null;
   }
   async function unfold(loc) {
+    const before = dialogs();
+    const tried = [];
     for (let i = 0; i < 3; i++) {
       const by = candidates(loc, true).filter((n) => !visible(n)).slice(0, 6).map(foldOf).find(Boolean);
-      if (!by) return false;
+      if (!by || tried.includes(by)) break;
+      tried.push(by);
       press(by);
       if (await until(() => { const r = resolve(loc, true); return r.el && !r.why; }, FOLD_WAIT)) return true;
     }
+    await putAway(dialogs().filter((d) => !before.includes(d)));
+    for (const by of tried.reverse()) if (by.isConnected && by.getAttribute('aria-expanded') === 'true') await shut(by);
     return false;
   }
   async function tryMore(loc) {
