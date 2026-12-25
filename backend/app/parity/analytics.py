@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.db import iso
 from app.models.parity import Comparison, Product, Row, RowRevision
 from app.models.testing import Result, TestSession
-from app.parity import release
+from app.parity import release, versions
 
 GRADES = ("full", "partial", "none", "untested")
 RANK = {"none": 0, "partial": 1, "full": 2}
@@ -42,6 +42,10 @@ def counted(r: dict[str, Any]) -> bool:
     return (r.get("section") or "parity") == "parity" and not r.get("retired_in") and r.get("scored", True)
 
 
+def in_force(c: dict[str, Any]) -> list[dict[str, Any]]:
+    return [r for r in c.get("rows") or [] if not r.get("retired_in")]
+
+
 def form_lane(c: dict[str, Any]) -> str:
     return str(c.get("form_lane") or c["product"])
 
@@ -65,11 +69,12 @@ def best_rival(c: dict[str, Any], s: dict[str, dict], names: dict[str, str]) -> 
     return best
 
 
-def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues: dict[str, str | None]) -> dict[str, Any]:
+def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues: dict[str, str | None],
+             live: dict[str, dict[str, Any]]) -> dict[str, Any]:
     pid = c["product"]
     mine = s.get(form_lane(c)) or {}
     parity = mine.get("parity") or {}
-    rows = c.get("rows") or []
+    rows = in_force(c)
     record = by_id.get(pid) or {}
     names = {k: v.get("name") or k for k, v in by_id.items()}
     tested = [d for d in (day_of((v or {}).get("date")) for v in (c.get("tested") or {}).values()) if d]
@@ -80,6 +85,9 @@ def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues
         "grades": {g: int(parity.get(g, 0)) for g in GRADES}, "untested": int(parity.get("untested", 0)),
         "sources": len(c.get("sources") or []), "gaps": sum(1 for r in rows if r.get("gap")), "probes": sum(1 for r in rows if r.get("probe")),
         "tested_oldest": min(tested) if tested else None, "best_rival": best_rival(c, s, names),
+        "missing": int(parity.get("none", 0)) + int(parity.get("partial", 0)),
+        "instead_of": {"product": c["baseline"], "name": names.get(c["baseline"], c["baseline"])} if c.get("baseline") else None,
+        "graded": versions.standing((c.get("tested") or {}).get(form_lane(c)), live.get(pid)),
     }
 
 
@@ -90,7 +98,7 @@ def board_order(apps: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def totals(comps: list[dict[str, Any]], products: list[dict[str, Any]], apps: list[dict[str, Any]]) -> dict[str, int]:
     out = {
         "apps": sum(1 for p in products if p.get("kind") == "form"), "comparisons": len(comps),
-        "rows": sum(a["rows"] for a in apps), "cells": sum(len(r.get("grades") or {}) for c in comps for r in c.get("rows") or []),
+        "rows": sum(a["rows"] for a in apps), "cells": sum(len(r.get("grades") or {}) for c in comps for r in in_force(c)),
         "sources": sum(a["sources"] for a in apps), "gaps": sum(a["gaps"] for a in apps), "probes": sum(a["probes"] for a in apps),
         "products": len(products),
     }
@@ -111,24 +119,27 @@ def categories(apps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(out, key=lambda c: (-c["apps"], c["category"].lower()))
 
 
-def change_day(days: dict[str, dict[str, int]], when: str | None, before: str, after: str) -> None:
-    if not when:
+def change_day(days: dict[str, dict[str, int]], first: Counter[str], when: str | None, before: str, after: str) -> None:
+    if not when or before == after:
+        return
+    if before == "untested":
+        first[when] += 1
         return
     d = days.setdefault(when, {"count": 0, "up": 0, "down": 0})
     d["count"] += 1
-    if before in LEVEL and after in LEVEL and LEVEL[after] != LEVEL[before]:
-        d["up" if LEVEL[after] > LEVEL[before] else "down"] += 1
+    d["up" if LEVEL[after] > LEVEL[before] else "down"] += 1
 
 
 def series(comps: list[dict[str, Any]], revisions: list[tuple[str | None, str, str]]) -> dict[str, list[dict[str, Any]]]:
     changes: dict[str, dict[str, int]] = {}
+    first: Counter[str] = Counter()
     read: Counter[str] = Counter()
     tested: Counter[str] = Counter()
     for c in comps:
         for r in c.get("rows") or []:
             for h in r.get("history") or []:
                 if isinstance(h, dict):
-                    change_day(changes, day_of(h.get("date")), grade_of({"grade": h.get("from")}), grade_of({"grade": h.get("to")}))
+                    change_day(changes, first, day_of(h.get("date")), grade_of({"grade": h.get("from")}), grade_of({"grade": h.get("to")}))
         for s in c.get("sources") or []:
             d = day_of(s.get("date_read"))
             if d:
@@ -138,8 +149,9 @@ def series(comps: list[dict[str, Any]], revisions: list[tuple[str | None, str, s
             if d:
                 tested[d] += 1
     for when, before, after in revisions:
-        change_day(changes, when, before, after)
+        change_day(changes, first, when, before, after)
     return {"grade_changes": [{"date": d, **changes[d]} for d in sorted(changes)],
+            "first_grades": [{"date": d, "count": first[d]} for d in sorted(first)],
             "sources_read": [{"date": d, "count": read[d]} for d in sorted(read)],
             "lanes_tested": [{"date": d, "count": tested[d]} for d in sorted(tested)]}
 
@@ -218,10 +230,11 @@ def rivals(comps: list[dict[str, Any]], scores: dict[str, dict], by_id: dict[str
     return sorted(out, key=lambda r: (-len(r["appears_in"]), r["avg_parity"] is None, -(r["avg_parity"] or 0.0), r["name"].lower()))
 
 
-def compute(comps: list[dict[str, Any]], products: list[dict[str, Any]], hues: dict[str, str | None] | None = None) -> dict[str, Any]:
+def compute(comps: list[dict[str, Any]], products: list[dict[str, Any]], hues: dict[str, str | None] | None = None,
+            live: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     by_id = {p["id"]: p for p in products}
     scores = {c["product"]: scored(c) for c in comps}
-    apps = board_order([app_stat(c, scores[c["product"]], by_id, hues or {}) for c in comps])
+    apps = board_order([app_stat(c, scores[c["product"]], by_id, hues or {}, live or {}) for c in comps])
     return {"comps": comps, "scores": scores, "by_id": by_id, "apps": apps, "totals": totals(comps, products, apps)}
 
 
@@ -287,7 +300,7 @@ def testing(db: Session) -> dict[str, Any]:
 
 def fingerprint(db: Session) -> tuple:
     rel = release.current(db)
-    head = (rel.version, rel.sha256, iso(rel.loaded_at)) if rel is not None else (None, None, None)
+    head = (rel.version, rel.sha256, iso(rel.loaded_at), (rel.family or {}).get("read_at")) if rel is not None else (None, None, None, None)
     probe = select(
         select(func.count(Row.id)).scalar_subquery(), select(func.max(Row.updated_at)).scalar_subquery(),
         select(func.max(RowRevision.id)).scalar_subquery(), select(func.max(Comparison.updated_at)).scalar_subquery(),
@@ -318,7 +331,8 @@ def build(db: Session, memo: dict[str, Any] | None = None) -> dict[str, Any]:
     rel = release.current(db)
     version = rel.version if rel is not None else None
     comps, hues = current_comps(db)
-    done = compute(comps, release.products(db), hues)
+    products = release.products(db)
+    done = compute(comps, products, hues, versions.current(db, [p for p in products if p.get("kind") == "form"]))
     prev_version, prev_totals = previous(version, memo if memo is not None else {})
     now_totals = done["totals"]
     deltas = {k: (now_totals[k] - prev_totals.get(k, 0)) if prev_totals is not None else None for k in TOTAL_KEYS}

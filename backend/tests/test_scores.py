@@ -161,3 +161,38 @@ def test_shipped_scores_equal_a_recount_of_the_data_file(client, comp):
     best = max(independent(comp, lane) for lane in rivals)
     assert got["pct"] == best
     assert got["name"] in [served["lane_names"][lane] for lane in rivals if independent(comp, lane) == best]
+
+
+@pytest.mark.parametrize("comp", RELEASE["comparisons"], ids=lambda c: c["product"])
+def test_the_replaced_product_is_a_lane_in_full_only_where_the_rule_says_so(client, comp):
+    lane = as_owner("comparisons.get", product=comp["product"])["baseline_lane"]
+    base = comp["baseline"]
+    if base is None:
+        assert lane is None
+        return
+    assert lane["product"] == base
+    assert lane["derived"] is (base not in comp["lanes"])
+    if lane["derived"]:
+        rows = [r for r in comp["rows"] if r["section"] == "parity" and r["scored"] and not r.get("retired_in")]
+        assert (lane["parity"]["pct"], lane["parity"]["n"], lane["beyond"]["rows"]) == (100.0, len(rows), 0)
+    else:
+        assert lane["parity"]["pct"] == independent(comp, base)
+
+
+@pytest.mark.parametrize("graded, current, expected", [
+    ("0.62.0", "0.64.1", True), ("0.23.0", "v0.23.0", False), ("2.0", "2.1.0", True), ("1.10.0", "1.9.3", False),
+    ("web app, no version number published", "1.0.0", None), ("16.1", None, None)])
+def test_a_grade_is_behind_only_when_both_versions_are_numbers(graded, current, expected):
+    from app.parity.versions import behind
+
+    assert behind(graded, current) is expected
+
+
+def test_a_first_grade_is_not_counted_as_a_change():
+    from app.parity.analytics import series
+
+    history = [{"date": "2026-12-18", "from": a, "to": b} for a, b in
+               (("untested", "full"), ("untested", "untested"), ("none", "partial"), ("full", "untested"))]
+    out = series([{"rows": [{"history": history}]}], [])
+    assert out["first_grades"] == [{"date": "2026-12-18", "count": 1}]
+    assert out["grade_changes"] == [{"date": "2026-12-18", "count": 2, "up": 1, "down": 1}]

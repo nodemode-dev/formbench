@@ -12,7 +12,7 @@ from app.core.db import create_all, iso, new_session, now
 from app.engine.commands import CommandError, Ctx, command
 from app.models.account import Account
 from app.models.parity import GRADES, Comparison, GradeProposal, Product, Row, RowRevision, Source
-from app.parity import export, importer, release, tracker
+from app.parity import export, importer, release, tracker, versions
 
 GROUPS = ("adobe", "other", "tools", "active")
 GROUP_RANK = {g: i for i, g in enumerate(importer.GROUP_TITLES)}
@@ -184,7 +184,7 @@ def comparison_key(db: Session, product: str) -> tuple | None:
     if comp is None:
         return None
     rel = release.current(db)
-    head = (rel.version, rel.sha256, iso(rel.loaded_at)) if rel is not None else (None, None, None)
+    head = (rel.version, rel.sha256, iso(rel.loaded_at), (rel.family or {}).get("read_at")) if rel is not None else (None, None, None, None)
     probe = select(
         select(func.count(Row.id)).where(Row.product_id == product).scalar_subquery(),
         select(func.max(Row.updated_at)).where(Row.product_id == product).scalar_subquery(),
@@ -198,8 +198,15 @@ def build_comparison(db: Session, product: str) -> dict:
     rows = list(db.scalars(select(Row).where(Row.product_id == product).order_by(Row.position)))
     doc = release.comparison_doc(db, comp, rows)
     rel = release.current(db)
+    records = {p["id"]: p for p in release.products(db)}
+    baseline = doc.get("baseline")
+    wanted = [records[p] for p in {*(doc.get("lanes") or []), baseline} if p in records]
+    live = versions.current(db, wanted)
     return {**doc, "release": {"version": rel.version if rel is not None else comp.release_version},
-            "lane_names": release.lane_names(db, comp, doc)}
+            "lane_names": release.lane_names(db, comp, doc),
+            "baseline_lane": release.baseline_lane(doc, doc["rows"], {p["id"]: p.get("name") or p["id"] for p in wanted}),
+            "current": live,
+            "standing": {lane: versions.standing((doc.get("tested") or {}).get(lane), live.get(lane)) for lane in doc.get("lanes") or []}}
 
 
 @command("overview.get", "Summarise parity across every product", mutates=False, tool="get_overview",
@@ -207,7 +214,8 @@ def build_comparison(db: Session, product: str) -> dict:
 def overview_get(ctx: Ctx) -> dict:
     snap = Snapshot(ctx.db)
     by_id = {p["id"]: p for p in release.products(ctx.db)}
-    board = release.board([release.board_item(comp, snap.rows.get(pid, []), by_id) for pid, comp in snap.comps.items() if comp.release])
+    live = versions.current(ctx.db, [p for p in by_id.values() if p.get("kind") == "form"])
+    board = release.board([release.board_item(comp, snap.rows.get(pid, []), by_id, live) for pid, comp in snap.comps.items() if comp.release])
     dtos = [product_dto(snap, p) for p in snap.products]
     built = [d for d in dtos if d["official"] and d["official"]["n"]]
     pts = sum(d["official"]["pts"] for d in built)
@@ -334,6 +342,7 @@ def rows_update(ctx: Ctx, row: str, reason: str, lane: str | None = None, grade:
         if key not in [la["key"] for la in comp.lanes]:
             raise CommandError(f"{comp.product_id} has no lane {key}", 422)
         cell = dict(r.grades.get(key) or {"grade": "none", "evidence": ""})
+        cell.pop("support", None)
         if grade is not None:
             cell["grade"] = grade
         if evidence is not None:

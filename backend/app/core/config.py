@@ -74,7 +74,7 @@ GITHUB_WEBHOOK_SECRET = _env("FB_GITHUB_WEBHOOK_SECRET")
 GITHUB_TOKEN = _env("FB_GITHUB_TOKEN")
 GITHUB_API = _env("FB_GITHUB_API", "https://api.github.com").rstrip("/")
 GITHUB_WEB = _env("FB_GITHUB_WEB", "https://github.com").rstrip("/")
-CATALOGUE_URL = _env("FB_CATALOGUE_URL", "https://formai.dev/catalog/v1/apps.json")
+CATALOGUE_URL = _env("FB_CATALOGUE_URL", "https://formai.tools/catalog/v1/apps.json")
 
 LOCAL = _flag("FB_LOCAL", not PRODUCTION)
 OWNER_HANDLE = _env("FB_OWNER_HANDLE", "owner").lower()

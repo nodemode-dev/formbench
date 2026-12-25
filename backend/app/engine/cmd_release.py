@@ -9,11 +9,13 @@ from typing import Any
 from app.core import config
 from app.engine import settings
 from app.engine.commands import CommandError, Ctx, command
-from app.parity import release
+from app.parity import release, versions
+from app.tickets import github
 
 OPS = ("grade", "source", "tested", "gap", "row-add", "row-retire", "probe", "field", "product", "section")
-CHANGE_KEYS = {"op", "row", "lane", "to", "evidence", "sources", "reason", "path"}
-TEXT_KEYS = ("row", "lane", "evidence", "reason", "path")
+CHANGE_KEYS = {"op", "row", "lane", "to", "evidence", "sources", "reason", "support", "path"}
+TEXT_KEYS = ("row", "lane", "evidence", "reason", "support", "path")
+SUPPORT = ("run", "independent", "single")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 MAX_CHANGES = 500
 GRADES = ("full", "partial", "none", "untested")
@@ -33,15 +35,26 @@ def release_status(ctx: Ctx) -> dict:
     return release.status(ctx.db)
 
 
-@command("parity.release.refresh", "Check formai.wiki for a newer parity release and load it", role="maintainer", scope="maintain",
-         tool="refresh_parity_release", rate="30/hour",
-         when="Use when the person wants the newest parity data; offline or a bad file keeps what is loaded and says why.")
+@command("parity.release.refresh", "Check formai.wiki for a newer parity release and formai.tools for the apps' current versions",
+         role="maintainer", scope="maintain", tool="refresh_parity_release", rate="30/hour",
+         when="Use when the person wants the newest parity data and which apps were graded at an older version; offline or a bad file "
+              "keeps what is loaded and says why.")
 def release_refresh(ctx: Ctx) -> dict:
     before = release.current(ctx.db)
     loaded = before.version if before is not None else None
     out = release.refresh(ctx.db)
-    if out.get("version") != loaded and "error" not in out:
+    moved = out.get("version") != loaded and "error" not in out
+    rel = release.current(ctx.db)
+    known = (rel.family or {}).get("versions") if rel is not None else None
+    if rel is not None:
+        try:
+            versions.refresh(rel)
+            out["versions_read_at"] = rel.family["read_at"]
+        except (github.GitHubError, ValueError) as err:
+            out["versions_error"] = str(err)
+    if moved or (rel is not None and (rel.family or {}).get("versions") != known):
         ctx.emit("comparison", product="*", action="updated")
+    if moved:
         ctx.emit("release", version=out.get("version"), previous=loaded)
     return out
 
@@ -118,6 +131,11 @@ def rule_of(change: dict[str, Any]) -> str:
         return "a grade change needs row, lane, a grade in to (full, partial, none or untested) and evidence"
     if op == "grade" and to != "untested" and not change.get("sources"):
         return "a grade change needs at least one source"
+    if change.get("support") is not None:
+        if op != "grade" or to == "untested" or change["support"] not in SUPPORT:
+            return f"support goes with a grade other than untested, and is one of {', '.join(SUPPORT)}"
+        if change["support"] == "independent" and len(set(change["sources"])) < 2:
+            return "support independent needs at least two sources"
     if op == "section" and (to not in SECTIONS or not change.get("row") or not change.get("reason")):
         return "a section change needs row, a section in to (parity, reference or beyond) and a reason"
     if op == "field" and change.get("path") not in FIELD_PATHS:
@@ -146,7 +164,7 @@ def banned(value: Any) -> bool:
     "comparison": {"type": "string", "required": True, "maxLength": 64, "description": "The comparison's product id, such as formlit"},
     "summary": {"type": "string", "required": True, "maxLength": 2000, "description": "What the proposal changes, in plain words"},
     "changes": {"type": "array", "required": True, "items": {"type": "object"},
-                "description": "Changes in formai-parity's proposal shape: op (grade, source, tested, gap, row-add, row-retire, probe, field, product, section), row, lane, to, evidence, sources, reason, path"},
+                "description": "Changes in formai-parity's proposal shape: op (grade, source, tested, gap, row-add, row-retire, probe, field, product, section), row, lane, to, evidence, sources, support (run, independent or single), reason, path"},
     "not_checked": {"type": "array", "items": {"type": "string"}, "description": "What was not checked, one sentence each"}},
     role="admin", scope="admin", tool="propose_parity_change",
     when="Use only when the owner has settled grade or source changes and wants them as a formai-parity proposal; it commits on a branch and never pushes.")

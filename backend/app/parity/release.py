@@ -17,7 +17,7 @@ from app.core import config
 from app.core.db import Base, iso, now
 from app.models.parity import (POINTS, Comparison, GradeProposal, ParityRelease, Product, Row, RowConflict, RowRevision,
                                ShippedRow, Source)
-from app.parity import importer, merge
+from app.parity import importer, merge, versions
 from app.version import VERSION
 
 log = logging.getLogger("formbench.parity")
@@ -154,6 +154,22 @@ def scores(product: str, lanes: list[str], rivals: list[str], rows: list[dict[st
         out[lane]["rank"] = None if pct is None else 1 + sum(1 for other in ranked if out[other]["parity"]["pct"] > pct)
         out[lane]["of"] = len(ranked)
     return out
+
+
+def baseline_lane(head: dict[str, Any], rows: list[dict[str, Any]], names: dict[str, str]) -> dict[str, Any] | None:
+    baseline = head.get("baseline")
+    if not baseline or head.get("rivals_only"):
+        return None
+    shipped = head.get("baseline_lane") if isinstance(head.get("baseline_lane"), dict) else {}
+    out = {"product": baseline, "label": shipped.get("label") or head.get("baseline_label") or names.get(baseline) or baseline}
+    extra = sum(1 for r in rows if r.get("section") == "beyond" and not r.get("retired_in"))
+    if baseline in (head.get("lanes") or []):
+        beyond = lane_score(rows, baseline, "beyond")
+        return {**out, "derived": False, "parity": lane_score(rows, baseline), "reference": lane_score(rows, baseline, "reference"),
+                "beyond": {"rows": beyond["full"] + beyond["partial"], "pts": beyond["pts"], "untested": beyond["untested"], "n": extra}}
+    by_rule = [{**r, "grades": {baseline: {"grade": "full" if r.get("section") == "parity" else "none"}}} for r in rows]
+    return {**out, "derived": True, "parity": lane_score(by_rule, baseline), "reference": lane_score(by_rule, baseline, "reference"),
+            "beyond": {"rows": 0, "pts": 0.0, "untested": 0, "n": extra}}
 
 
 def freshness(tested: dict[str, Any], lanes: list[str], today: date | None = None) -> dict[str, dict]:
@@ -372,7 +388,7 @@ def load(db: Session, doc: dict[str, Any], sha256: str, source: str, path: Path)
     rel.source = source
     rel.sha256 = sha256
     rel.path = str(path)
-    rel.counts = {"comparisons": len(doc["comparisons"]), "rows": sum(len(c["rows"]) for c in doc["comparisons"]),
+    rel.counts = {"comparisons": len(doc["comparisons"]), "rows": sum(1 for c in doc["comparisons"] for r in c["rows"] if not r.get("retired_in")),
                   "products": len(doc["products"])}
     rel.products = doc["products"]
     rel.loaded_at = now()
@@ -385,11 +401,13 @@ def load(db: Session, doc: dict[str, Any], sha256: str, source: str, path: Path)
 def status(db: Session, error: str | None = None) -> dict[str, Any]:
     rel = current(db)
     out: dict[str, Any] = {"version": None, "released": None, "methodology_version": None, "source": None, "sha256": None,
-                           "loaded_at": None, "counts": {"comparisons": 0, "rows": 0, "products": 0}, "newest": None}
+                           "loaded_at": None, "counts": {"comparisons": 0, "rows": 0, "products": 0}, "newest": None,
+                           "versions_read_at": None}
     if rel is not None:
         out.update(version=rel.version, released=rel.released, methodology_version=rel.methodology_version, source=rel.source,
                    sha256=rel.sha256, loaded_at=iso(rel.loaded_at), counts=rel.counts or out["counts"],
-                   newest={"version": rel.newest_version, "checked_at": iso(rel.newest_checked_at)} if rel.newest_checked_at else None)
+                   newest={"version": rel.newest_version, "checked_at": iso(rel.newest_checked_at)} if rel.newest_checked_at else None,
+                   versions_read_at=(rel.family or {}).get("read_at"))
     if error:
         out["error"] = error
     return out
@@ -544,22 +562,32 @@ def lane_names(db: Session, comp: Comparison, head: dict[str, Any]) -> dict[str,
     return {lane: by_id.get(lane, names.get(lane, lane)) for lane in head.get("lanes") or []}
 
 
-def board_item(comp: Comparison, rows: list[Row], by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def board_item(comp: Comparison, rows: list[Row], by_id: dict[str, dict[str, Any]],
+               now_at: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     head = head_of(comp)
     pid = comp.product_id
     form = form_of(head)
     docs = [{"section": r.section or "parity", "retired_in": r.retired_in, "scored": r.scored, "grades": r.grades or {}} for r in rows]
-    mine = scores(form, head.get("lanes") or [], head.get("rivals") or [], docs).get(form) or {}
+    every = scores(form, head.get("lanes") or [], head.get("rivals") or [], docs)
+    mine = every.get(form) or {}
     record = by_id.get(pid) or {}
     baseline = head.get("baseline")
     fresh = freshness(head.get("tested") or {}, [form]).get(form) or {"days": None, "stale": True}
     parity = mine.get("parity") or {}
+    lane = baseline_lane(head, docs, {baseline: (by_id.get(baseline) or {}).get("name") or ""} if baseline else {})
+    pcts = [(every[r]["parity"]["pct"], r) for r in head.get("rivals") or [] if r in every and every[r]["parity"]["pct"] is not None]
+    best = max(pcts, key=lambda x: x[0]) if pcts else None
     return {"product": pid, "name": record.get("name") or pid, "wave": (record.get("family") or {}).get("wave"),
             "status": head.get("status"), "rivals_only": bool(head.get("rivals_only")),
-            "baseline": {"id": baseline, "name": (by_id.get(baseline) or {}).get("name") or baseline} if baseline else None,
+            "baseline": {"id": baseline, "name": lane["label"] if lane else baseline, "derived": lane["derived"] if lane else False,
+                         "parity": lane["parity"]["pct"] if lane else None} if baseline else None,
+            "best_rival": {"product": best[1], "name": (by_id.get(best[1]) or {}).get("name") or best[1], "parity": best[0]} if best else None,
+            "grades": {g: parity.get(g, 0) for g in ("full", "partial", "none", "untested")},
+            "missing": parity.get("none", 0) + parity.get("partial", 0),
+            "graded": versions.standing((head.get("tested") or {}).get(form), (now_at or {}).get(pid)),
             "parity": parity.get("pct"), "reference": (mine.get("reference") or {}).get("pct"), "rank": mine.get("rank"),
             "of": mine.get("of"), "beyond": (mine.get("beyond") or {}).get("rows", 0), "untested": parity.get("untested", 0),
-            "rows": len(rows), "freshness_days": fresh["days"], "stale": fresh["stale"]}
+            "rows": sum(1 for r in rows if not r.retired_in), "freshness_days": fresh["days"], "stale": fresh["stale"]}
 
 
 def board(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
