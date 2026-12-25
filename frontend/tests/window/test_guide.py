@@ -44,6 +44,8 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <form id="entry" style="position:absolute;left:60px;top:260px;display:grid;gap:4px;width:420px" hidden><input id="code"><input><input><input><input><input><button type="button">Save</button></form>
 <div id="rule" role="dialog" aria-label="Rule" style="position:fixed;left:200px;top:100px;width:780px;height:640px;background:#eee" hidden><button style="position:absolute;right:20px;bottom:20px;width:200px;height:120px">Save</button><button style="position:absolute;right:20px;top:20px;width:200px;height:120px">Add</button></div>
 <section class="ap-home" style="position:absolute;inset:0;z-index:5;background:#ddd" hidden><h1>Good morning</h1><button id="new" style="position:absolute;right:20px;bottom:20px;width:300px;height:200px">New</button><button style="position:absolute;left:20px;bottom:20px;width:300px;height:200px">Open</button><div role="dialog" hidden>Not shown</div></section>
+<div id="left" role="dialog" aria-label="Left open" style="position:fixed;left:340px;top:160px;width:500px;height:420px;z-index:6;background:#eee" hidden><button>Use</button></div>
+<div style="position:absolute;left:700px;top:60px"><button id="unfiled" class="is-active" aria-current="page">Unfiled</button><button id="build" disabled>Build</button></div>
 <div class="desk" style="position:absolute;inset:0;background:#fff" hidden><canvas id="view" style="position:absolute;inset:0;width:100%;height:100%"></canvas><i style="left:0;top:0;width:25%;height:100%"></i><i style="right:0;top:0;width:25%;height:100%"></i><i style="left:0;bottom:0;width:100%;height:25%"></i><i id="page" style="left:5%;top:5%;width:90%;height:90%" hidden></i></div>
 <div id="shell" style="position:absolute;left:0;top:300px;width:100%;height:300px;overflow:hidden" hidden><div style="position:relative;width:1800px;height:900px"><button id="right" style="position:absolute;left:1600px;top:20px">Right</button><button id="low" style="position:absolute;left:20px;top:700px">Low</button></div></div>
 <div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
@@ -56,7 +58,8 @@ $('open').addEventListener('click', () => window.ran.push('open'));
 $('lists').addEventListener('click', () => flip($('lists'), $('body')));
 $('tools').addEventListener('click', () => { const on = $('tools').getAttribute('aria-expanded') === 'true'; $('tools').setAttribute('aria-expanded', String(!on)); if (on) $('made').remove(); else document.body.insertAdjacentHTML('beforeend', '<div class="pop" role="menu" id="made"><button data-cmd="tool.rare">Rare</button></div>'); });
 $('easy').addEventListener('click', () => { document.querySelector('.ask').hidden = true; });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } });
+$('unfiled').addEventListener('click', () => window.ran.push('unfiled'));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('left').hidden = true;$('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } });
 if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
 $('new').addEventListener('click', () => { document.querySelector('.ap-home').hidden = true; });
 if (location.pathname === '/home') document.querySelector('.ap-home').hidden = false;
@@ -174,8 +177,43 @@ def test_a_start_page_is_no_question_and_its_buttons_stay_free(stage):
     page, app = stage("/home")
     got = page.evaluate("step({ do: 'look', find: { css: '#tools' } })")
     assert got["kind"] == "start" and "start page" in got["reason"] and "asks" not in got["reason"]
+    app.evaluate("$('left').hidden = false")
+    page.wait_for_timeout(600)
+    assert app.evaluate("""() => {
+      const a = document.querySelector('formbench-guide').shadowRoot.querySelector('.card').getBoundingClientRect(), b = $('left').getBoundingClientRect();
+      return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    }""") is False, "the card leaves a window the page opened"
+    app.evaluate("$('left').hidden = true")
     app.locator("#new").click(timeout=3000)
     page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
+
+
+def test_a_menu_behind_the_start_page_is_opened_for_the_person(stage):
+    page, app = stage("/home")
+    assert page.evaluate("step({ do: 'open', find: { menu: ['Database', 'Open Database'] } }, 1)")["shown"]
+    assert app.evaluate("window.ran") == ["open"]
+
+
+def test_a_window_the_last_check_left_open_is_closed_and_one_this_check_opened_is_not(stage):
+    page, app = stage("/")
+    play = "(title) => call('guide.step', { step: { do: 'look', say: 'Look.', find: { css: '#tools' } }, n: 1, of: 3, title, wait: 800 })"
+    page.evaluate(play, "First")
+    app.locator("#unfiled").click()
+    app.evaluate("$('left').hidden = false")
+    page.evaluate(play, "First")
+    assert app.evaluate("$('left').hidden") is False
+    page.evaluate(play, "Second")
+    assert app.evaluate("$('left').hidden") is True
+
+
+def test_the_place_a_person_is_on_is_opened_again_and_a_dead_button_is_named(stage):
+    page, app = stage("/")
+    assert page.evaluate("step({ do: 'open', find: { css: '#unfiled' } }, 1)")["shown"]
+    assert app.evaluate("window.ran") == ["unfiled"]
+    got = page.evaluate("step({ do: 'act', find: { css: '#build' } })")
+    assert got["kind"] == "disabled" and got["reason"].startswith("Build is switched off")
+    app.evaluate("$('build').disabled = false")
+    page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=5000)
 
 
 @pytest.mark.parametrize(("path", "ring", "clear"), [("/rule", "#rule", "#rule button"), ("/entry", "#code", "#entry input, #entry button")])

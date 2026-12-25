@@ -20,6 +20,7 @@
   const FOLD_AFTER = 700;
   const FOLD_WAIT = 600;
   const SAME_WAIT = 10000;
+  const AGAIN_AFTER = 1500;
   const QUESTION_MAX = 14;
   const HOME = /(^|\s)([a-z]+--?)?((home|welcome)([-_]+(page|host|mount|view|screen|layer|root))?|start[-_]?(page|view|screen))(\s|$)|(^|\s)(ui-)?start(\s|$)/i;
   const MORE = /^(show )?(more|overflow)( (menus?|items?|tools?|commands?|controls?|options|actions|buttons|tabs|panels))?$/;
@@ -399,19 +400,23 @@
     if (loc.role && loc.name) return loc.name;
     if (loc.text) return `the text ${loc.text}`;
     if (loc.menu) return loc.menu.join(', ');
-    return 'what this step points at';
+    return 'this part of the app';
   }
   const exact = (loc) => (loc.menu || loc.text || (loc.role && loc.name) ? '' : String(loc.target ?? loc.cmd ?? loc.css ?? loc.role ?? ''));
-  const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const label = (el) => {
+    const text = String(el?.getAttribute('aria-label') || el?.innerText || '').replace(/\s+/g, ' ').trim();
+    return text && text.length <= 40 ? text : 'This control';
+  };
+  const cap = (text) =>text.charAt(0).toUpperCase() + text.slice(1);
   const REASONS = {
     missing: (loc) => `${cap(say(loc))} is not in the window now. It may not exist in this version.`,
-    hidden: (loc) => `${cap(say(loc))} is in the app but not on screen now.`,
+    hidden: (loc) => `${cap(say(loc))} is there but not on the screen now.`,
     start: () => 'Open or start something on the app\'s start page first. The guide then goes on by itself.',
-    asked: () => 'The app asks something first. Answer it, and the guide goes on by itself.',
-    covered: (loc) => `Something in the app is open in front of ${say(loc)}. Answer it or close it, and the guide goes on by itself.`,
-    page: (loc) => `${cap(say(loc))} is behind the page that is open now. Leave that page, and the guide goes on by itself.`,
-    outside: (loc) => `${cap(say(loc))} is past the edge of the app's window and cannot be reached at this size.`,
-    disabled: (loc) => `${cap(say(loc))} is switched off now. The app may need something open or selected first.`,
+    asked: () => 'The app asks something first. Answer or close it, and the guide goes on by itself.',
+    covered: (loc) => `Something in front covers ${say(loc)}. Close it, and the guide goes on.`,
+    page: (loc) => `${cap(say(loc))} is behind the open page. Leave that page, and the guide goes on.`,
+    outside: (loc) => `${cap(say(loc))} is past the window's edge and out of reach at this size.`,
+    disabled: (loc, el) => `${loc.css || loc.cmd || loc.target ? label(el) : cap(say(loc))} is switched off now. It may need something open or selected first.`,
   };
 
   function describe(el) {
@@ -453,7 +458,8 @@
     return getComputedStyle(el).cursor === 'pointer' ? el : null;
   }
   const isOpen = (el) => ['aria-expanded', 'aria-selected', 'aria-pressed', 'aria-checked'].some((a) => el.getAttribute(a) === 'true')
-    || /^(true|page|step|location)$/.test(el.getAttribute('aria-current') ?? '') || /(^|[\s_-])(active|open|selected)(\s|$)/.test(el.getAttribute('class') ?? '');
+    || (!el.matches('a[href], [aria-current], nav *, [role="navigation"] *') && /(^|[\s_-])(active|open|selected)(\s|$)/.test(el.getAttribute('class') ?? ''));
+  const dead = (el) => off(el) || off(el.closest(PRESSABLE) ?? el);
 
   const dialogs = () => all(DIALOGS).filter((n) => visible(n) && inView(n));
   function topDialog() {
@@ -493,6 +499,7 @@
 
   async function walkMenu(path, last) {
     const from = performance.now();
+    const behindHome = last && Boolean(homePage()) && !front(null);
     let more = null;
     const top = await until(() => {
       const got = topItems(path[0]);
@@ -502,6 +509,7 @@
     }, FIND_WAIT);
     if (!top) {
       const under = moreButtons(true).find(inBar);
+      if (under && behindHome) return follow(under, ['', ...path], path.length > 1);
       return { el: under ?? null, why: under ? 'covered' : 'missing', loc: { menu: [path[0]] } };
     }
     if (more) {
@@ -510,7 +518,7 @@
       await shut(more);
       if (!top.length) return { el: null, why: 'missing', loc: { menu: [path[0]] } };
     }
-    const at = top.find((n) => !covered(n));
+    const at = top.find((n) => !covered(n)) ?? (behindHome ? top.find(inBar) : null);
     if (!at) return { el: top[0], why: inView(top[0]) ? 'covered' : 'outside', loc: { menu: [path[0]] } };
     if (path.length === 1) {
       if (last && !isOpen(at)) press(at);
@@ -629,6 +637,7 @@
   }
 
   let present = [];
+  let playing = '';
   async function putAway(list) {
     for (const at of list.reverse()) {
       if (!visible(at)) continue;
@@ -639,7 +648,10 @@
     }
   }
   function blocked(loc) {
-    if (Array.isArray(loc.menu)) return !topItems(loc.menu[0]).some((n) => !covered(n)) && !moreButtons().some(inBar);
+    if (Array.isArray(loc.menu)) {
+      const own = topItems(loc.menu[0]);
+      return own.length ? own.every(covered) : !moreButtons().some(inBar);
+    }
     const r = resolve(loc);
     return !r.el || Boolean(r.why);
   }
@@ -668,8 +680,11 @@
     unprompted();
     if (n === 1 && !again) {
       const stale = dialogs().filter((d) => !present.includes(d) && !asking.has(d));
-      if (stale.length && blocked(loc)) await putAway(stale);
-      present = dialogs();
+      const next = String(p.title ?? '') !== playing;
+      const own = next && !menu ? resolve(loc).el : null;
+      if (stale.length && (next || blocked(loc))) await putAway(stale.filter((d) => !(own && within(d, own))));
+      playing = String(p.title ?? '');
+      if (next) present = dialogs();
     }
     let el = null;
     let why = '';
@@ -706,6 +721,7 @@
         }
       }
     }
+    if (el && !why && s.do === 'act' && dead(el)) why = 'disabled';
     if (why === 'disabled' && s.do === 'look') why = '';
     if (again && s.do === 'open' && why) { why = ''; el = topDialog(); }
     const cause = reason(el, why);
@@ -715,8 +731,8 @@
     step = {
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
-      free: s.do === 'open', asked: p, front: cause.over, stuck: Boolean(why) && (s.do === 'open' || menu) && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
-      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, last: n >= (Number(p.of) || n), dialog: topDialog(),
+      free: s.do === 'open', asked: p, front: cause.over, stuck: Boolean(why) && (s.do === 'open' || menu) && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc, el) : '',
+      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, shownAt: performance.now(), last: n >= (Number(p.of) || n), dialog: topDialog(),
     };
     raise();
     host.style.setProperty('display', 'block', 'important');
@@ -897,7 +913,7 @@
     if (step.why && step.do !== 'open') {
       let now = { el: null };
       try { now = resolve(step.find, true); } catch { now = { el: null }; }
-      if (now.el && !now.why && !(step.do === 'act' && off(now.el))) {
+      if (now.el && !now.why && !(step.do === 'act' && dead(now.el))) {
         step.why = '';
         step.el = now.el;
         step.front = null;
@@ -907,7 +923,7 @@
         return;
       }
     }
-    if (step.why && step.front && !(visible(step.front) && inView(step.front)) || step.why && step.stuck && !blocked(step.find)) {
+    if (step.why && step.front && !(visible(step.front) && inView(step.front)) || step.why && step.stuck && now - step.shownAt > AGAIN_AFTER && !blocked(step.find)) {
       const { n, asked } = step;
       step.stuck = false;
       step.front = null;
@@ -982,8 +998,9 @@
     if (parked) { move(ui.card, clampX(parked.x), clampY(parked.y), 0, 0); return; }
     const key = `${b ? [b.left, b.top, b.right, b.bottom].map(Math.round).join() : ''}|${vw}x${vh}|${ch}`;
     const dialog = step.dialog && step.dialog.isConnected ? step.dialog : null;
-    const over = step.front && step.front.isConnected ? step.front : null;
-    const wide = over && box(over).width * box(over).height > vw * vh * 0.8;
+    const ahead = step.front && step.front.isConnected ? step.front : null;
+    const wide = ahead && box(ahead).width * box(ahead).height > vw * vh * 0.8;
+    const over = wide && dialog && dialog !== ahead ? null : ahead;
     const block = over ? (wide ? null : box(over)) : dialog && !(el && within(dialog, el)) ? box(dialog) : null;
     const whole = `${key}|${block ? [block.left, block.top, block.right, block.bottom].map(Math.round).join() : ''}`;
     if (whole === ui.at) return;

@@ -2,6 +2,17 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## What a check finds when it begins · _unreleased (guide.js walkMenu behindHome, blocked, isOpen, dead, label, perform playing, check AGAIN_AFTER, place, REASONS; family.py RELAYED, entry; ../../../frontend/tests/window/test_guide.py) {#check-begins}
+
+- FormChem's Home lies over its menu bar. The guide found a More button there, took the step as possible and started it again four times a second, so the card stood at "One moment." for good. A menu that is there and covered now counts as blocked, and no step is started again within 1.5 seconds of its last answer.
+- An `open` step whose menu lies behind the app's start page is now done anyway: the guide presses the menu itself, and the step says it opens for you. That gives 39 of FormChem's 66 checks their first step on a fresh install. An `act` step is not done for the person.
+- A place that is marked as the current one (`aria-current`, or a class such as `is-active` on a link or in a navigation) is pressed all the same. FormCite kept Unfiled marked while Home was on the screen, and the guide said "opened" over Home. Only what would close again when pressed (`aria-expanded`, `aria-pressed`, `aria-checked`, `aria-selected`) is left alone.
+- A window that the last check left open was closed only when it covered the first control of the next one. Form.ext's Package and Sign stayed over four steps of the check after it. It is now closed when another check begins, unless that check's first control is in it. A check that starts again keeps its windows.
+- A switched-off control was ringed as "Your turn". It keeps its ring, the card names it and says it is switched off, and the step goes on when it is switched on.
+- While the card waits for the start page, a window that page opens decides where the card stands, not the page.
+- FormCraft allows no frame at all and had no recipe. An app that FormBench started itself is now shown through the relay whatever its headers say, so the next such app needs no recipe. An app started outside FormBench is still refused with its reason, since its key is not known here.
+- The reasons are shorter: the dock has three lines for them and cut the longer ones off.
+
 ## A start page is no question, and FormCite gets its key · _unreleased (guide.js HOME, homely, homePage, asks, reason, place; family.py CLAIM, SECRET_URL, SECRET; family_engines.json formcite; ../../../frontend/src/modules/stage-bench/walk.ts HERE; ../../../frontend/src/modules/stage/view.ts SECRET; ../../tests/test_stage_relay.py; ../../../frontend/tests/window/test_guide.py) {#start-page}
 
 - FormSculpt, FormShot and FormFabric open on their start page over the editor. It holds dialogs that are not shown, so it counted as a question, and every check said "The app asks something first" with nothing on the screen to answer. Only a dialog that is shown counts now, and a page the family names as its home or start page (`cv-home`, `ui-home`, `home`) is never a question.

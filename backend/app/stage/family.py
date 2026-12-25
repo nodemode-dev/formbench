@@ -479,12 +479,15 @@ def _allows(allowed: list[str], ours: set[str]) -> bool:
     return False
 
 
+RELAYED = "%s refuses to be framed by other pages, so FormBench shows it through a loopback relay that lets only FormBench's own window frame it; the app itself is unchanged."
+
+
 def frame_check(url: str, a: dict | None = None) -> dict:
     r = recipe(a["id"]) if a is not None else None
     if r is not None and (r["frame"] == "proxy" or r["page_once"]):
         notes = []
         if r["frame"] == "proxy":
-            notes.append("%s refuses to be framed by other pages, so FormBench shows it through a loopback relay that lets only FormBench's own window frame it; the app itself is unchanged." % a["name"])
+            notes.append(RELAYED % a["name"])
         return {"state": "ok", "reason": "", "notes": notes}
     base = _bare(url)
     req = urlreq.Request(base, method="GET", headers={"Accept": "text/html", "Sec-Fetch-Dest": "iframe", "Sec-Fetch-Mode": "navigate"})
@@ -561,6 +564,8 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
             frame = _frames.get(base)
         if frame is None and ready and check_frame:
             frame = frame_check(direct, live)
+            if frame["state"] == "refused" and run is not None and run.alive() and _port_of(direct) in (live["enginePort"], live["windowPort"]):
+                frame = {"state": "ok", "reason": "", "notes": frame["notes"] + [RELAYED % a["name"]]}
             with _lock:
                 _frames[base] = frame
     address = _framed(live, direct, ready, frame)
