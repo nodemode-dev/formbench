@@ -5,13 +5,22 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.13.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## The replaced product, versions and first grades · _unreleased (app/parity/release.py baseline_lane, board_item; app/parity/versions.py; app/parity/analytics.py change_day, replaced, rivals; app/engine/cmd_parity.py, cmd_release.py; app/core/config.py) {#versus}
+
+- `baseline_lane` is always counted here, from the rows in the database, so it is right for a release made before the field existed and after a local edit; only its label comes from the release. The rule is the methodology's: the parity rows are the baseline's own features, so it is full on them and none elsewhere. A graded baseline (FormMCP, FormWav, FormWeb) has its real numbers.
+- `versions.current` prefers the formai.tools catalogue for Form apps and falls back to what the release says. The catalogue is read only by `parity.release.refresh`, on a person's press, and kept in `parity_release.family`, so the engine makes no request of its own. A catalogue older than the release is ignored. `behind` is null when either version is not a dotted number.
+- A history entry from untested is a first grade, not a change; an entry whose from and to are equal is neither. A move back to untested counts as lowered. In release 2026.12.20 that splits 5,893 entries into 5,185 first grades, 699 changes and 9 that changed nothing.
+- `rivals` counts a baseline that is not a lane once per comparison, in `by_definition`, with no average.
+- `rows.update` drops a cell's `support`: it described how the old grade was backed.
+- New data is looked for at formai.tools/benchmarks first and at formai.wiki when that does not answer, so an install finds data whether or not the new page is up.
+
 ## analytics.get, the dashboards' one read · _unreleased (app/engine/cmd_analytics.py; app/parity/analytics.py) {#analytics}
 
 - One visitor read returns the `Analytics` shape of the window's `src/engine/analytics-types.ts`, so the dashboards need no 47 `comparisons.get` calls. It reads the database (local edits included) through `release.comparison_doc`, so every app's parity, rank, Beyond, untested and rows are exactly the board's, and the totals' `rows` and `comparisons` are the board's sums.
 - `totals.full` to `untested` count the Form app's own lane on its parity rows (scored, not retired), the same cells its parity score uses; `cells` counts every grade cell in every lane and section, so the two do not add up to each other.
 - `apps` counts Form products in the registry (`overview.get` `total`); `comparisons` counts comparisons from the release.
 - Categories are the product's `family.wave`; flows run wave to `form:<grade>` to `rival:<grade>` of the app's best rival (highest parity rival lane) on the same row, a missing rival cell counted untested.
-- `series.grade_changes` counts the release's row history entries plus local `RowRevision` grade changes, per day; up and down compare none, partial, full, and a move from or to untested is neither.
+- `series.grade_changes` counts the release's row history entries plus local `RowRevision` grade changes, per day; up and down compare untested, none, partial, full. First grades are in `series.first_grades` (`#versus`).
 - Source age buckets are days before the release date, not today, so the answer holds for the whole release. Publishers beyond the top 30 are summed as Other.
 - The previous release is the newest file in the release cache folder older than the loaded one, read with its SHA-256 check; its totals are kept in memory per path and digest. None there: `previous` and every delta are null.
 - The cache key is a fingerprint (release version, digest, load time; row count and newest row change; newest revision; comparison, product and result changes; session count), read in one query (about 8 ms), so a release load, `row.updated` from any process (the MCP server included) or a test result recomputes it (about 400 ms). The `row.updated` and `release.published` hooks also drop it.

@@ -1,14 +1,15 @@
 # Parity data
 
-FormBench's parity data now comes from the formai-parity release file: one JSON document with every product, comparison, row, grade, source, gap, probe and score, published at formai.wiki under the methodology it names. The HTML Parity Tracker path below is retired: its import and export stay in the code and on the command line under their old names, but nothing runs them at start any more, and they stay until the owner says to delete them.
+FormBench's parity data now comes from the formai-parity release file: one JSON document with every product, comparison, row, grade, source, gap, probe and score, published at formai.tools/benchmarks under the methodology it names. The HTML Parity Tracker path below is retired: its import and export stay in the code and on the command line under their old names, but nothing runs them at start any more, and they stay until the owner says to delete them.
 
 ## The release file
 
 | Where | What |
 | --- | --- |
 | `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.20), loaded when nothing newer is cached |
-| `releases/` in the data folder | releases downloaded from formai.wiki, each with its `.sha256` |
-| `https://formai.wiki/data/latest.json` | names the newest release, its file and its SHA-256 (`FB_PARITY_URL` overrides it) |
+| `releases/` in the data folder | downloaded releases, each with its `.sha256` |
+| `https://formai.tools/benchmarks/data/latest.json` | names the newest release, its file and its SHA-256. When it does not answer, `https://formai.wiki/data/latest.json` is asked instead; `FB_PARITY_URL` replaces both |
+| `https://formai.tools/catalog/v1/apps.json` | the current version of every Form app (`FB_CATALOGUE_URL` replaces it), kept with the loaded release |
 
 On every start (and before every `./formbench cli` command) the engine takes the newest release among the bundled and cached files, checks its SHA-256 against the `.sha256` beside it, and loads it when the database holds an older one. A file that fails the check is skipped and logged. Loading a release:
 
@@ -19,12 +20,21 @@ On every start (and before every `./formbench cli` command) the engine takes the
 
 Scores follow the methodology: full 1, partial 0.5, none 0, untested left out and counted beside the score; parity, reference and beyond each counted on their own rows; retired rows and rows not scored left out; rank among the Form app and its counted rivals. A lane is stale when its tested date is more than 30 days old or missing.
 
+Three things come with the numbers:
+
+- **The replaced product is a lane.** Where a comparison has a baseline that is not graded, its lane is worked out from the methodology's rule: full on every parity row, none on reference and beyond rows. It is `derived`, every screen says "by definition" beside it, and it is never ranked. FormMCP, FormWav and FormWeb have a graded baseline, and its real numbers are shown.
+- **The version a grade belongs to.** `standing` compares the version each lane was graded at with the newest one known: from the release, and for Form apps from the formai.tools catalogue once `parity.release.refresh` has read it. A grade older than the current release says so in words ("Graded at 0.62.0, now 0.64.1") on every screen that shows it.
+- **How well a grade is supported.** `support` on a cell is `run` ("Run and read"), `independent` ("Two independent sources") or `single` ("One source"). Editing a grade in FormBench drops it, because the words no longer describe the new grade.
+
+`analytics.get` counts a first grade (from untested) apart from a grade change: `series.first_grades` and `series.grade_changes`.
+
 | Command | What it does |
 | --- | --- |
 | `parity.release.status` | the loaded release: version, date, methodology, source (bundled, cache, download), SHA-256, counts, and the newest version seen |
-| `parity.release.refresh` | fetches `latest.json`; when it names a newer release, downloads it, checks its SHA-256, keeps it in `releases/` and loads it. Offline or a bad file keeps what is loaded and answers with an `error` |
-| `overview.get` | `release` and `board`: every comparison's parity, reference, rank, Beyond rows, untested cells, rows and freshness, best first |
-| `comparisons.get product=ID` | the release comparison with its scores, the release version, lane names, freshness per lane and the open proposals on its rows |
+| `parity.release.refresh` | fetches `latest.json`; when it names a newer release, downloads it, checks its SHA-256, keeps it in `releases/` and loads it, then reads the apps' current versions. Offline or a bad file keeps what is loaded and answers with an `error` (or `versions_error`) |
+| `overview.get` | `release` and `board`: every comparison's parity, replaced product, closest rival, grades, version graded, reference, rank, Beyond rows, untested cells, rows and freshness, best first |
+| `analytics.get` | the figures behind the dashboards in one read |
+| `comparisons.get product=ID` | the release comparison with its scores, the release version, lane names, the replaced product's lane, versions, freshness per lane and the open proposals on its rows |
 | `products.list` | the release's product records, Form apps first, with `has_comparison` |
 | `parity.propose` | writes a formai-parity proposal to `proposals/<comparison>-<date>-<n>.json` in the checkout named by the `parity_checkout` setting, on the branch `data/<comparison>-<date>` made from the checkout's `main` (or `origin/main`), commits it with that checkout's own git identity, switches back to the branch that was checked out and answers with the line that checks the data branch out and runs `formpr` to open the pull request. It never pushes, refuses a checkout with uncommitted changes, rejects what formai-parity's `tools/apply_proposal.py --check` rejects (a non-untested grade with no sources, a source kind outside `validate.py`'s list, banned dashes and emoji), and only the owner on a local FormBench can call it; `parity_checkout` must be a folder with `.git`, `comparisons/`, `tools/apply_proposal.py` and `schema/comparison.schema.json` |
 

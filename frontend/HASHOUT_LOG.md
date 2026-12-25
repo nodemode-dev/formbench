@@ -5,6 +5,33 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## The replaced product in every chart and table · _unreleased (src/modules/parity/product.ts, verdict.ts, matrix.ts, compare.ts, board.ts, lanes.ts, testers.ts, peek.ts, page.css, versus.css, compare.css; src/ui/charts/lanebars.ts, bargrid.ts, pairbars.ts, bands.ts, dumbbell.ts, vs.css; src/ui/format.ts) {#versus}
+
+- The app page is `product.ts`; `apppage.ts`, `appcharts.ts`, `comparemode.ts`, `apppage.css` and `browse.css` are gone, and the sections below that name them describe what they replaced. Its order is the order of a reader's questions: how close (one number and a bar of grades per product), where it falls short, where it is ahead, which parts are weak, then every row. The old Dashboard and By grade views are folded into that order; `?view=dashboard` and any other unknown view open the page as it is, so old links still work.
+- `lanes.ts` is the one place that decides what a lane is. `laneKeys` puts the Form app first, the replaced product second, then the open rivals by parity, then the rest. A `derived` lane has no cells in the data, so `gradeAt` answers for it from the section (full on parity rows, none elsewhere); it is hatched rather than coloured in every chart and "by definition" stands beside it. It has no rank, no version check and no Edit button.
+- `replacedName` is empty for a rivals-only comparison. The release still carries a label there ("No baseline (rivals only)"), which had reached sentences as if it were a product.
+- Grades are a circle and a word: full, half, empty, dashed. Colour alone does not part partial from none for every reader.
+- Missing first is the default order because the table is read to find what an app lacks. A press on a column head sorts by that product, worst grade first.
+- Tester results come from `submissions.list`. An engine without that command answers unknown command, and the block stays hidden for the rest of the visit. The mark on a row sits in the Form app's cell, out of the flow, so its late arrival moves nothing; the block with the words (what a tester saw, our grade, Awaiting review or Verified by a reviewer) is last on the page for the same reason. A pending result has the test icon, never the verified one. The reviewer is `review.by` as the site sends it, and only nodemode-ai and gbarnai are named.
+- The peek opens on the grades; section, category and row id moved to its end. "Probe" and "Gap" are headed "How to check it" and "Why it falls short"; Maintain keeps the data's own words. A row with no gap shows that block only in Maintain.
+- `/compare` opens on every paid product with the Form app used instead of it, because visitors know the product they have, not the Form app's name. `?app=` and `?lanes=` open the side by side, counted again over the rows all chosen products have a grade for. Until its data is there the controls and the stage are invisible but in place.
+- `bands` replaced a bee swarm: 47 dots needed a hover to be named, and a column of names per ten points needs none.
+- `parseTime` read a time with a negative offset as invalid, and a bare date was shown in local time, which is the day before in the Americas. Bare dates format in UTC now.
+
+## Dashboards that say what they count · _unreleased (src/modules/parity/dashboard.ts; src/modules/dashboards/*; src/ui/dashkit/dashkit.css; src/ui/charts/charts.css, dumbbell.ts) {#dash-honest}
+
+- "Grade changes 5,893" held 5,185 first grades and 9 entries that changed nothing. `series.first_grades` is its own figure now, and `grade_changes` holds the 699 that replaced a grade. Percent deltas are gone: nearly all of the data is from two days in December 2026, so a rate against the days before said nothing.
+- The overview lost its donut, histogram, fewest-sources and source-kind cards; the board's bands and the Sources page say the same with names on them. What is left is the three-way comparison, the grades per app, then what the grades rest on.
+- Figures have no box. Eight boxed numbers in two rows read as decoration; a rule above each keeps them apart, and captions reserve two lines so a longer one arriving later moves nothing.
+- Chart text is the interface font. The label width estimate (`CHAR_W`) was taken from the mono face and is wider than the interface font needs, so it never lets labels collide. A dumbbell row can carry a `short` label, used when the long one would take more than a third of the width.
+- The rival's dot is a ring and the Form app's is filled, so the pair reads without colour.
+- Raised and lowered use the grade colours on every page; History had them in the accent and blue.
+
+## Pick an app to test · _unreleased (src/modules/testing/pick.ts, pick.css, test.ts, rankings.ts) {#test-pick}
+
+- 47 cards with two score boxes each became one table: what the app is used instead of, its newest release, how many checks it has, your last test and the two ways in. An open session turns Checklist into Continue. `test.ts` keeps only the start dialog (`openStart`), which `?product=` still opens.
+- The rankings' side lists show only when they hold something. "Most wanted gaps" had listed six features nobody voted for, because the engine fills the list with ties at zero.
+
 ## Preferences > Stage: send my theme to framed apps · _unreleased (src/modules/prefs/panes.ts; src/modules/stage-bench/theme-follow.ts) {#stage-theme-pref}
 
 - The Stage pane gains a Theme group with one switch, "Send my theme to apps on the Stage", on by default. It reads and writes `formbench-stage-theme` through `theme-follow.ts` and does not import the FormDirector-licensed `modules/stage/` code. Why the Stage sends the theme and what it carries is in `src/modules/stage/HASHOUT_LOG.md` (`#director-0160`).
