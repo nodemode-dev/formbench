@@ -278,7 +278,7 @@ function submitBenchmark(sessionId: number): HTMLElement {
       await busy(button, () => work(w));
     } catch (err) {
       tell(status, said(err), 'fault');
-      if (button === send && preview) note(preview.drop_page, 'You can also press Save the file and drop it on ', preview.drop_page.replace(/^https?:\/\//, ''));
+      if (button === send && preview) note(preview.drop_page, said(err).includes('Save the file') ? 'The page is ' : 'You can also press Save the file and drop it on ', preview.drop_page.replace(/^https?:\/\//, ''));
     } finally {
       working = false;
       other.disabled = !preview?.ready;

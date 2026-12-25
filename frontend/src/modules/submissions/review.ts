@@ -61,8 +61,20 @@ function openProposal(b: Bench): void {
     const take = checkbox(r.feature, true);
     const grade = select(GRADES, r.implied);
     const evidence = textArea({ rows: 3, maxLength: 2000, value: plainDashes(`A tester ran ${b.name} ${b.version} on ${b.system} and saw: ${observedLabel(r.observed).toLowerCase()}. ${r.note ?? ''}`) });
-    return { r, take, grade, evidence, el: h('div', { class: 'sb-prop' }, take.el, h('p', { class: 'sb-hint' }, 'Now ', gradePill(r.official), ' The tester saw ', observedPill(r.observed)), field('New grade', grade), field('Evidence', evidence)) };
+    const short = textArea({ rows: 2, maxLength: 1000, value: plainDashes(r.gap?.reason || evidence.value) });
+    const shortField = field('Why it falls short', short, 'The row\u2019s gap in the comparison. formai-parity asks for one where a rival is Full.');
+    const fit = (): void => show(shortField, grade.value !== 'full');
+    grade.addEventListener('change', fit);
+    fit();
+    return { r, take, grade, evidence, short, el: h('div', { class: 'sb-prop' }, take.el, h('p', { class: 'sb-hint' }, 'Now ', gradePill(r.official), ' The tester saw ', observedPill(r.observed)), field('New grade', grade), field('Evidence', evidence), shortField) };
   });
+  type Part = (typeof parts)[number];
+  const gapChange = (p: Part): ProposalChangeDTO[] => {
+    if (p.grade.value === 'full') return p.r.gap ? [{ op: 'gap', row: p.r.row, to: null }] : [];
+    const reason = plainDashes(p.short.value);
+    if (reason === p.r.gap?.reason) return [];
+    return [{ op: 'gap', row: p.r.row, to: { plan: '', target_version: '', tracking: '', ...p.r.gap, reason } }];
+  };
   const summary = textInput({ maxLength: 200, value: `${plural(rows.length, 'grade')} a verified benchmark of ${b.name} ${b.version} disagrees with` });
   const out = h('p', { class: 'sb-status', role: 'status' });
   const done = h('pre', { class: 'sb-next', hidden: true });
@@ -84,9 +96,16 @@ function openProposal(b: Bench): void {
             setText(out, 'Choose at least one row.');
             return true;
           }
+          const bare = chosen.find((p) => !p.evidence.value.trim() || (p.grade.value !== 'full' && !p.short.value.trim()));
+          if (bare) {
+            setAttr(out, 'data-tone', 'fault');
+            setText(out, `${bare.r.feature} needs its evidence, and a reason where it falls short.`);
+            return true;
+          }
           const changes: ProposalChangeDTO[] = [
             { op: 'source', to: { id: source, kind: 'review', publisher: 'formai.tools', title: `Benchmark of ${b.name} ${b.version} on ${b.system}`, url: b.url, date_read: new Date().toISOString().slice(0, 10) } },
             ...chosen.map((p): ProposalChangeDTO => ({ op: 'grade', row: p.r.row, lane: p.r.lane, to: p.grade.value, evidence: plainDashes(p.evidence.value), sources: [source] })),
+            ...chosen.flatMap(gapChange),
           ];
           try {
             const made = await cmd<ProposeResultDTO>('parity.propose', { comparison: b.product, summary: plainDashes(summary.value), changes });
@@ -212,12 +231,19 @@ function reviewPanel(): HTMLElement {
       const back = h('button', { class: 'btn', type: 'button', text: 'Take it back' }) as HTMLButtonElement;
       const propose = b ? proposeButton(b) : null;
       const foot = h('div', { class: 'sb-decide' }, field('Reason', reason), h('div', { class: 'actions' }, verify, reject));
-      const after = h('div', { class: 'actions', hidden: true }, h('span', { class: 'pill', 'data-status': 'verified', text: 'Verified by you' }), back, propose);
+      const pill = h('span', { class: 'pill' });
+      const after = h('div', { class: 'actions', hidden: true }, pill, back, propose);
+      const decided = (as: 'verified' | 'rejected'): void => {
+        setText(pill, as === 'verified' ? 'Verified by you' : 'Rejected by you');
+        setAttr(pill, 'data-status', as === 'verified' ? as : null);
+        if (propose) show(propose, as === 'verified');
+        show(foot, false);
+        show(after, true);
+      };
       verify.addEventListener('click', async () => {
         if (!(await decide(item, 'verified', reason.value.trim(), verify, line))) return;
         tell(line, 'Verified. The badge, the notes and the pictures show on the page within a minute.', 'ok');
-        show(foot, false);
-        show(after, true);
+        decided('verified');
       });
       reject.addEventListener('click', async () => {
         if (!reason.value.trim()) {
@@ -228,7 +254,7 @@ function reviewPanel(): HTMLElement {
         if (!(await confirmDialog('Reject this benchmark?', 'It leaves the page. The reason is kept with the review.', 'Reject', true))) return;
         if (!(await decide(item, 'rejected', reason.value.trim(), reject, line))) return;
         tell(line, 'Rejected. It leaves the page within a minute.', 'ok');
-        show(foot, false);
+        decided('rejected');
       });
       back.addEventListener('click', async () => {
         if (!(await decide(item, 'pending', '', back, line))) return;

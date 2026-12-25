@@ -1,4 +1,4 @@
-import type { Observed } from '../../engine/types';
+import type { Observed, ParityGapDTO } from '../../engine/types';
 
 export type SentStatus = 'pending' | 'verified' | 'rejected' | 'gone';
 
@@ -83,6 +83,7 @@ export interface GradedResult {
   official: string;
   implied: string;
   lane: string;
+  gap: ParityGapDTO | null;
   differs: boolean;
   guided?: boolean;
   command_seen?: boolean;

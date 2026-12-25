@@ -8,6 +8,8 @@
 
 /* Session page */
 .ts-bar { position: sticky; inset-block-start: var(--top-h, 0); z-index: var(--z-chrome); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-m); background: var(--pane); box-shadow: 0 0 0 1px var(--edge); }
+.ts-bar.is-waiting { visibility: hidden; }
+.ts-bar.is-closed { position: static; }
 .ts-bar-id { display: grid; gap: 2px; }
 .ts-bar-release { color: var(--ink-soft); font-size: var(--fs-xs); font-family: var(--font-mono); }
 .ts-bar-progress { display: flex; align-items: baseline; gap: var(--sp-1); }
@@ -39,7 +41,7 @@
 .ts-note-btn.has-note { color: var(--accent, var(--fb-gold)); }
 .ts-note-box .ts-note { inline-size: 100%; }
 .ts-verified { margin-inline-start: auto; }
-.ts-submit { scroll-margin-block-start: 9rem; }
+.ts-submit { scroll-margin-block-start: calc(var(--top-h, 0px) + var(--sp-4)); }
 .ts-finish { display: grid; gap: var(--sp-3); }
 .ts-finish-figs { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
 .ts-mism { display: grid; gap: var(--sp-3); }

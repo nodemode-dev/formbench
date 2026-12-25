@@ -33,7 +33,7 @@ FormBench learns about reviews when someone presses **Check the review**, loads 
 
 ## Reviewing
 
-Reviewers are `nodemode-ai` and `gbarnai`. In **Moderation, Benchmarks**, choose who reviews and the SSH key file, then **Load the queue**. Each benchmark opens with what the tester saw beside the official grade, the notes and the pictures. **Verify**, or **Reject** with a reason. **Take it back** returns a verified one to the queue. For rows that differ from the grade, a verified benchmark offers **Open a proposal**, which writes one through `parity.propose` into the `parity_checkout` folder with the benchmark as its source.
+Reviewers are `nodemode-ai` and `gbarnai`. In **Moderation, Benchmarks**, choose who reviews and the SSH key file, then **Load the queue**. Each benchmark opens with what the tester saw beside the official grade, the notes and the pictures. **Verify**, or **Reject** with a reason. **Take it back** returns a verified or a rejected one to the queue; a rejected one only until the panel is loaded again, because it leaves every list. For rows that differ from the grade, a verified benchmark offers **Open a proposal**, which writes one through `parity.propose` into the `parity_checkout` folder with the benchmark as its source and, where the grade goes down, the reason the row falls short.
 
 - Every request is signed with `ssh-keygen -Y sign -n formbench-review -f <key>`. FormBench keeps the key's path (`review_key`) and never reads or copies the key.
 - FormBench never asks for a passphrase. A key with one has to be in the SSH agent (`ssh-add <key>`); a `.pub` file works too when the agent holds its private half. A key on a security key blinks for a touch.

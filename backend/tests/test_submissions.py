@@ -265,6 +265,44 @@ def test_two_testers_who_agree_are_information_and_only_a_review_verifies(owner,
             s.delete(s.get(TestSession, other))
 
 
+def test_every_part_of_the_public_list_and_of_the_queue_is_read(owner, monkeypatch):
+    from app.submissions import signing
+    from app.submissions import site as real
+
+    ids = [f"00000000-0000-4000-8000-00000000000{n}" for n in range(3)]
+    signed, asked = [], []
+
+    def call(method, path, content=None, params=None):
+        if path == "/review/queue":
+            after = json.loads(json.loads(content)["payload"]).get("after")
+        else:
+            after = (params or {}).get("after")
+            asked.append(after)
+        at = ids.index(after) + 1 if after else 0
+        view = {"id": ids[at], "product": PRODUCT, "version": VERSION, "status": "pending", "submission": None,
+                "results": [{"row": "formlit.r001", "observed": "works", "note": "Not for the public yet"}]}
+        return 200, {"items": [view], "waiting": 3, **({"next": ids[at]} if at < 2 else {})}, None
+
+    monkeypatch.setattr(real, "call", call)
+    monkeypatch.setattr(signing, "fingerprint", lambda key: "SHA256:test")
+    monkeypatch.setattr(signing, "sign", lambda key, text: signed.append(text) or "signature")
+    listed = go("submissions.list", owner, product=PRODUCT)["items"]
+    assert [item["id"] for item in listed] == ids and asked == [None, ids[0], ids[1]]
+    assert all(item["results"][0]["note"] == "" for item in listed)
+    go("settings.set", owner, key="review_login", value="nodemode-ai")
+    go("settings.set", owner, key="review_key", value=__file__)
+    try:
+        first = go("reviews.queue", owner)
+        assert first["waiting"] == 3 and first["next"] == ids[0]
+        last = go("reviews.queue", owner, after=go("reviews.queue", owner, after=first["next"])["next"])
+        assert [item["id"] for item in last["items"]] == [ids[2]] and last["next"] is None
+        times = [json.loads(text)["at"] for text in signed]
+        assert len(set(times)) == 3 and all("." in at for at in times)
+    finally:
+        for key in ("review_login", "review_key"):
+            go("settings.set", owner, key=key, value="")
+
+
 def test_a_review_signs_what_the_reviewer_was_shown(owner, finished, site, monkeypatch):
     from app.submissions import draft, signing, submission_file
 

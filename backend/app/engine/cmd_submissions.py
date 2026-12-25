@@ -182,11 +182,12 @@ def public_dto(item: dict[str, Any]) -> dict[str, Any] | None:
         return None
     if status not in ("pending", "verified") or not isinstance(item.get("results"), list):
         return None
-    rows = [{"row": r["row"], "observed": r["observed"]} for r in item["results"] if isinstance(r, dict) and isinstance(r.get("row"), str)
+    text = submission_file.plain
+    rows = [{"row": r["row"], "observed": r["observed"], "note": text(r.get("note"), submission_file.MAX_NOTE, lines=True) if status == "verified" else ""}
+            for r in item["results"] if isinstance(r, dict) and isinstance(r.get("row"), str)
             and submission_file.ROW.fullmatch(r["row"]) and r.get("observed") in submission_file.OBSERVED]
     system = item.get("system") if isinstance(item.get("system"), dict) else {}
     tester = item.get("tester") if isinstance(item.get("tester"), dict) else {}
-    text = submission_file.plain
     return {
         "id": sid, "product": product, "status": status, "version": text(item.get("version"), 40), "parity_release": text(item.get("parity_release"), 20),
         "system": {key: text(system.get(key), 40) for key in submission_file.SYSTEM_KEYS}, "tester": {"name": text(tester.get("name"), 40)},
@@ -265,6 +266,7 @@ def graded(ctx: Ctx, product: str, results: list[dict[str, Any]]) -> list[dict[s
         official = scores.grade_of(row, key) if row is not None else ""
         implied = scores.GRADE_FOR.get(item["observed"], "")
         out.append({**item, "feature": row.feature if row is not None else "", "official": official, "implied": implied, "lane": key,
+                    "gap": (row.gap or None) if row is not None else None,
                     "differs": bool(implied and official in ("full", "partial", "none") and implied != official)})
     return out
 

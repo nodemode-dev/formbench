@@ -49,7 +49,7 @@ registerView({
     const abandonBtn = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Abandon' }) as HTMLButtonElement;
     const bar = h(
       'div',
-      { class: 'ts-bar' },
+      { class: 'ts-bar is-waiting' },
       h('div', { class: 'ts-bar-id' }, product, release),
       h('div', { class: 'ts-bar-progress', 'aria-live': 'polite' }, big, total, h('span', { class: 'ts-bar-label', text: 'capabilities checked' })),
       prog.el,
@@ -317,6 +317,7 @@ registerView({
       finishBtn.disabled = s !== 'open';
       abandonBtn.disabled = s !== 'open';
       show(hint, s === 'open');
+      toggle(bar, 'is-closed', s !== 'open');
     };
 
     finishBtn.addEventListener('click', openFinish);
@@ -352,16 +353,17 @@ registerView({
         void ver;
         detail = d;
         sessionId = id;
-        const p = productSync(d.session.product);
-        product.replaceChildren(p ? mark(p, false) : d.session.product);
-        setText(release, `Release ${d.session.release}`);
         const status = await cmd<VerificationStatusDTO>('verification.status', { product: d.session.product, release: d.session.release }).catch(() => null);
         verification = status?.rows ?? {};
         const submit = await prepareSubmit(d.session);
         if (mine !== loadSeq) return;
+        const p = productSync(d.session.product);
+        product.replaceChildren(p ? mark(p, false) : d.session.product);
+        setText(release, `Release ${d.session.release}`);
         placeSubmit(d.session, submit);
         build(d);
         showBanner();
+        toggle(bar, 'is-waiting', false);
       } catch (e) {
         body.classList.remove('reserve');
         body.replaceChildren(h('p', { class: 'empty', text: (e as Error).message || 'This session could not be loaded.' }));

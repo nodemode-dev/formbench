@@ -1,3 +1,4 @@
+import { withBase } from '../../app/base';
 import { CLIENT_HEADER } from '../../engine/client';
 import type { AttachmentDTO } from '../../engine/types';
 import { h } from '../../ui/dom';
@@ -13,7 +14,8 @@ export function size(bytes: number): string {
 }
 
 export function systemText(s: BenchSystem): string {
-  return [`${s.os}${s.os_version && !s.os_version.startsWith(s.os) ? ` ${s.os_version}` : ''}`, s.arch].filter(Boolean).join(', ');
+  const os = s.os_version.startsWith(s.os) ? s.os_version : `${s.os} ${s.os_version}`.trim();
+  return [os, s.arch].filter(Boolean).join(', ');
 }
 
 function encode(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
@@ -23,7 +25,7 @@ function encode(canvas: HTMLCanvasElement, type: string, quality: number): Promi
 async function picture(url: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.decoding = 'async';
-  img.src = url;
+  img.src = withBase(url);
   await img.decode();
   return img;
 }
@@ -64,7 +66,8 @@ export function thumb(label: string): HTMLButtonElement {
   return button;
 }
 
-export function setThumb(button: HTMLElement, src: string): void {
+export function setThumb(button: HTMLElement, url: string): void {
+  const src = withBase(url);
   const img = button.querySelector('img');
   if (!img || img.getAttribute('src') === src) return;
   img.src = src;

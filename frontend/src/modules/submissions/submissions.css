@@ -3,7 +3,7 @@
 .sb-lede { margin: 0; max-inline-size: var(--prose-max); color: var(--ink-soft); font-size: var(--fs-s); }
 .sb-body { display: grid; gap: var(--sp-4); min-inline-size: 0; }
 .sb-body[hidden] { display: none; }
-.sb-steps { display: grid; gap: var(--sp-1); margin: 0; padding-inline-start: 1.25rem; color: var(--ink-soft); font-size: var(--fs-s); }
+.sb-steps { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none;color: var(--ink-soft); font-size: var(--fs-s); }
 .sb-steps strong { color: var(--ink); }
 
 .sb-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-2) var(--sp-4); margin: 0; }
@@ -71,6 +71,7 @@
 .sb-rmore .sb-note { flex: 1 1 14rem; min-inline-size: 0; }
 .sb-decide { display: grid; gap: var(--sp-3); }
 .sb-prop { display: grid; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--radius-m); background: var(--inset); }
+.sb-prop > [hidden] { display: none; }
 .sb-next { margin: 0; padding: var(--sp-3); overflow: auto; border-radius: var(--radius-s); background: var(--inset); font: var(--fs-xs) / 1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @container (max-width: 32rem) {
