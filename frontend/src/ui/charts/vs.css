@@ -57,17 +57,34 @@ button.bg-label:hover { color: var(--accent); text-decoration: underline; text-u
 .bg-cell[data-kind="form"] .bg-num, .bg-cell[data-ahead] .bg-num { color: var(--ink); font-weight: var(--weight-strong); }
 .bg-word { color: var(--fb-rival); }
 
-.sw { position: relative; inline-size: 100%; contain: layout style; }
-.sw-lines i { position: absolute; inset-block: 22px 20px; inset-inline-start: 0; inline-size: 1px; background: var(--edge); }
-.sw-lines i[data-end] { inline-size: 2px; background: var(--ink); }
-.sw-lines span { position: absolute; inset-block-start: calc(100% + 4px); inset-inline-start: 0; transform: translateX(-50%); color: var(--ink-faint); font: 500 var(--fs-xs)/1 var(--font-ui); font-style: normal; font-variant-numeric: tabular-nums; }
-.sw-lines i[data-end] span { transform: translateX(-80%); color: var(--ink); }
-.sw-end { position: absolute; inset-block-start: 0; inset-inline-end: 0; color: var(--ink); font: 500 var(--fs-xs)/1.2 var(--font-ui); }
-.sw-dot { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: block; inline-size: var(--sw-dot, 30px); block-size: var(--sw-dot, 30px); border-radius: 24%; outline-offset: 2px; }
-.sw-dot .fb-ico { inline-size: 100%; block-size: 100%; }
-.sw-dot .fb-ico img { inline-size: 100%; block-size: 100%; }
-.sw-dot:hover, .sw-dot:focus-visible { z-index: var(--z-raised); box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--accent); }
-.sw-dot[data-faded] { opacity: 0.18; }
+.bn { display: grid; grid-template-columns: repeat(var(--bn-n, 7), minmax(0, 1fr)); gap: 0 var(--sp-2); }
+.bn-band { display: grid; grid-template-rows: 1fr auto; min-inline-size: 0; }
+.bn-list { display: grid; align-content: end; gap: 2px; }
+.bn-item { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 5px; block-size: 24px; padding-inline: 5px 4px; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--ground)); color: var(--ink); font: 500 var(--fs-xs)/1 var(--font-ui); text-decoration: none; }
+.bn-item span:nth-child(2) { overflow: hidden; white-space: nowrap; }
+.bn-item b { color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; }
+.bn-item[data-trails] { border-color: var(--fb-rival); background: color-mix(in srgb, var(--fb-rival) 13%, var(--ground)); }
+.bn-item:hover, .bn-item:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--ground)); }
+.bn-item[data-trails]:hover, .bn-item[data-trails]:focus-visible { background: color-mix(in srgb, var(--fb-rival) 30%, var(--ground)); }
+.bn-item[data-faded] { opacity: 0.22; }
+.bn-foot { display: flex; justify-content: space-between; gap: var(--sp-2); margin: 4px 0 0; padding-block-start: 6px; border-block-start: 1px solid var(--edge-strong); color: var(--ink-soft); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bn-n { color: var(--ink-faint); }
+.bn-key { display: inline-block; inline-size: 14px; block-size: 12px; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--ground)); }
+.bn-key[data-trails] { border-color: var(--fb-rival); background: color-mix(in srgb, var(--fb-rival) 22%, var(--ground)); }
+@container (max-width: 62rem) {
+  .bn { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .bn-band { grid-template-rows: none; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--sp-3); padding-block: var(--sp-3); border-block-start: 1px solid var(--edge); }
+  .bn-band:nth-child(1) { order: 9; }
+  .bn-band:nth-child(2) { order: 8; }
+  .bn-band:nth-child(3) { order: 7; }
+  .bn-band:nth-child(4) { order: 6; }
+  .bn-band:nth-child(5) { order: 5; }
+  .bn-band:nth-child(6) { order: 4; }
+  .bn-band:nth-child(7) { order: 3; }
+  .bn-band:nth-child(8) { order: 2; }
+  .bn-list { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-content: start; gap: 4px; min-block-size: 24px; }
+  .bn-item { grid-template-columns: 16px auto auto; }
+  .bn-foot { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: start; gap: 2px; margin: 0; padding: 4px 0 0; border: 0; }}
 
 @container (max-width: 44rem) {
   .vs-lanehead { display: none; }

@@ -2,60 +2,34 @@ import './rankings.css';
 import { registerView } from '../../app/registry';
 import { setQuery } from '../../app/router';
 import { cmd } from '../../engine/client';
-import type { LeaderPersonDTO, LeaderRowDTO, RankingDTO } from '../../engine/types';
+import type { BoardItemDTO, LeaderPersonDTO, LeaderRowDTO, RankingDTO } from '../../engine/types';
 import { accountLink } from '../../ui/badges';
 import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { chip, dataTable, setChip, viewTabs, type TableColumn } from '../../ui/table';
-import { appIcon, patchIcon } from '../parity/board';
-import { names } from '../parity/store';
+import { againstOf, appIcon, patchIcon } from '../parity/board';
+import { shortVersion } from '../parity/lanes';
+import { loadOverview, names } from '../parity/store';
 import { appIcon as formIcon } from '../../ui/appicon';
 import { fillMeter, meter, needsDecimal, num, pct1, scoreMeterValues, setStars, stars } from './shared';
 
 type Sort = 'official' | 'community' | 'satisfaction' | 'momentum' | 'bugs';
 
 const SORTS: { value: Sort; label: string; note: string; icon: string }[] = [
-  { value: 'official', label: 'Official parity', note: 'How much of the baseline each app matches, per the published comparison.', icon: 'gauge' },
+  { value: 'official', label: 'Official parity', note: 'How much each app covers of the product it is used instead of. Every app is scored on its own product\'s features, so this is not one race.', icon: 'gauge' },
   { value: 'community', label: 'Community-verified', note: 'Parity on rows that two independent testers confirmed for the current release.', icon: 'verified' },
   { value: 'satisfaction', label: 'Satisfaction', note: 'Star ratings from the community, weighted so a handful of votes cannot top the table.', icon: 'star' },
-  { value: 'momentum', label: 'Momentum', note: 'Rows that improved minus rows that regressed in the recent window.', icon: 'pulse' },
-  { value: 'bugs', label: 'Open bugs', note: 'Fewest open bugs first.', icon: 'bug' },
+  { value: 'momentum', label: 'Momentum', note: 'Grades raised minus grades lowered in FormBench in the last 30 days.', icon: 'pulse' },
+  { value: 'bugs', label: 'Open bugs', note: 'Most open bugs first.', icon: 'bug' },
 ];
 
-function headline(r: RankingDTO, by: Sort, dec: { o: boolean; c: boolean }): string {
-  switch (by) {
-    case 'community':
-      return pct1(r.community.pct, dec.c);
-    case 'satisfaction':
-      return r.satisfaction.avg === null ? 'n/a' : r.satisfaction.avg.toFixed(1);
-    case 'momentum': {
-      const d = r.momentum.improved - r.momentum.regressed;
-      return `${d > 0 ? '+' : ''}${d}`;
-    }
-    case 'bugs':
-      return String(r.bugs.open);
-    default:
-      return pct1(r.official?.pct, dec.o);
-  }
-}
-
-interface Podium {
-  rank: HTMLElement;
-  value: HTMLElement;
-  label: HTMLElement;
-}
-const pods = new WeakMap<HTMLElement, Podium>();
-
-function buildPod(r: RankingDTO): HTMLElement {
-  const rank = h('span', { class: 'ts-pod-rank ts-num' });
-  const value = h('span', { class: 'ts-pod-value ts-num' });
-  const label = h('span', { class: 'ts-pod-label' });
-  const ic = appIcon(true, true);
-  patchIcon(ic, { product: r.product.id, name: r.product.name });
-  const el = h('article', { class: 'ts-pod rk-pod', 'data-product': r.product.id }, rank, ic, h('a', { class: 'fb-appcell-name', href: `/compare/${r.product.id}`, text: r.product.name }), value, label);
-  pods.set(el, { rank, value, label });
-  return el;
-}
+const EMPTY: Record<Sort, { has: (r: RankingDTO) => boolean; text: string }> = {
+  official: { has: () => true, text: '' },
+  community: { has: (r) => r.community.pct !== null, text: 'No row has been confirmed by two testers yet, so the apps are in order of official parity.' },
+  satisfaction: { has: (r) => r.satisfaction.avg !== null, text: 'Nobody has rated an app yet, so the apps are in order of official parity.' },
+  momentum: { has: (r) => r.momentum.improved + r.momentum.regressed > 0, text: 'No grade was changed here in the last 30 days, so the apps are in order of official parity.' },
+  bugs: { has: (r) => r.bugs.open > 0, text: 'No open bug is reported, so the apps are in order of official parity.' },
+};
 
 function leaderList(): { el: HTMLElement; list: HTMLElement; empty: HTMLElement } {
   const list = h('div', { class: 'rk-list' });
@@ -76,12 +50,13 @@ registerView({
     const cache = new Map<Sort, RankingDTO[]>();
     let seq = 0;
     let dec = { o: false, c: false };
+    let board = new Map<string, BoardItemDTO>();
 
     const columns: TableColumn<RankingDTO>[] = [
-      { key: 'rank', label: 'Rank', icon: 'trophy', width: '5.5rem', hideable: false,
+      { key: 'rank', label: 'Rank', width: '3.75rem', hideable: false,
         create: () => h('span', { class: 'rk-rank ts-num' }),
         update: (td, r) => setText(td.firstElementChild, r.rank) },
-      { key: 'app', label: 'Form app', icon: 'feature', width: '14rem', rowHead: true, hideable: false,
+      { key: 'app', label: 'Form app', width: '11.5rem', rowHead: true, hideable: false,
         create: () => h('span', { class: 'fb-appcell' }, appIcon(), h('a', { class: 'fb-appcell-name' })),
         update: (td, r) => {
           patchIcon(td.querySelector('.fb-appicon'), { product: r.product.id, name: r.product.name });
@@ -90,7 +65,13 @@ registerView({
           setAttr(a, 'href', `/compare/${r.product.id}`);
           setAttr(a, 'data-fb-prefetch', r.product.id);
         } },
-      { key: 'official', label: 'Official', icon: 'gauge', width: '12rem', sort: () => null, first: 'desc',
+      { key: 'baseline', label: 'Used instead of', create: () => h('span'),
+        update: (td, r) => {
+          const b = board.get(r.product.id);
+          setText(td.firstElementChild, b ? againstOf(b) : '');
+          setAttr(td.firstElementChild, 'class', b && !b.rivals_only ? null : 'fb-muted');
+        } },
+      { key: 'official', label: 'Official parity', width: '11rem', sort: () => null, first: 'desc',
         create: () => {
           const m = meter();
           const box = h('span', { class: 'rk-metric' }, h('strong', { class: 'rk-val ts-num' }), m.el);
@@ -101,8 +82,28 @@ registerView({
           const box = td.firstElementChild!;
           setText(box.querySelector('.rk-val'), pct1(r.official?.pct, dec.o));
           meters.get(box)?.set(...scoreMeterValues(r.official));
+          setAttr(td, 'title', r.official ? `${r.official.full} full, ${r.official.partial} in part, ${r.official.none} missing` : null);
         } },
-      { key: 'community', label: 'Community', icon: 'verified', width: '13rem', sort: () => null, first: 'desc',
+      { key: 'gaps', label: 'Gaps', width: '10.5rem', create: () => h('span'),
+        update: (td, r) => {
+          const bits = [r.official?.none ? `${num(r.official.none)} missing` : '', r.official?.partial ? `${num(r.official.partial)} in part` : ''].filter(Boolean);
+          setText(td.firstElementChild, bits.join(', ') || 'None');
+        } },
+      { key: 'rivals', label: 'Among rivals', width: '6.25rem', create: () => h('span', { class: 'fb-bd-rank' }),
+        update: (td, r) => {
+          const b = board.get(r.product.id);
+          setText(td.firstElementChild, b?.rank && b.of ? `${b.rank} of ${b.of}` : 'n/a');
+          setAttr(td.firstElementChild, 'data-first', b?.rank === 1 ? '' : null);
+        } },
+      { key: 'version', label: 'Version graded', width: '10rem', create: () => h('span', { class: 'fb-bd-ver' }, h('span'), h('small')),
+        update: (td, r) => {
+          const b = board.get(r.product.id);
+          setText(td.querySelector('span span'), shortVersion(b?.graded?.graded ?? '') || 'Unknown');
+          const old = Boolean(b?.graded?.behind);
+          setText(td.querySelector('small'), old ? `now ${shortVersion(b?.graded?.current ?? '')}` : b?.graded?.behind === false ? 'newest' : '');
+          setAttr(td.querySelector('small'), 'data-warn', old ? '' : null);
+        } },
+      { key: 'community', label: 'Community parity', width: '13rem', sort: () => null, first: 'desc',
         create: () => {
           const m = fillMeter();
           const box = h('span', { class: 'rk-metric' }, h('strong', { class: 'rk-val ts-num' }), m.el, h('span', { class: 'rk-sub ts-num' }));
@@ -115,17 +116,17 @@ registerView({
           meters.get(box)?.set(r.community.coverage_pct);
           setText(box.querySelector('.rk-sub'), `${Math.round(r.community.coverage_pct)}% verified`);
         } },
-      { key: 'satisfaction', label: 'Rating', icon: 'star', width: '11rem', sort: () => null, first: 'desc',
+      { key: 'satisfaction', label: 'Rating', width: '12rem', sort: () => null, first: 'desc',
         create: () => h('span', { class: 'rk-metric' }, stars(null), h('span', { class: 'rk-sub ts-num' })),
         update: (td, r) => {
           const box = td.firstElementChild!;
           setStars(box.querySelector('.ts-stars') as HTMLElement, r.satisfaction.avg);
           setText(box.querySelector('.rk-sub'), r.satisfaction.avg === null ? 'No ratings' : `${r.satisfaction.avg.toFixed(1)} from ${num(r.satisfaction.count)}`);
         } },
-      { key: 'bugs', label: 'Open bugs', icon: 'bug', width: '7.5rem', numeric: true, sort: () => null, first: 'asc',
+      { key: 'bugs', label: 'Open bugs', width: '7rem', numeric: true, sort: () => null, first: 'asc',
         create: () => chip(),
         update: (td, r) => setChip(td.firstElementChild, String(r.bugs.open), r.bugs.open ? 'warn' : 'muted') },
-      { key: 'momentum', label: 'Momentum', icon: 'pulse', width: '8rem', numeric: true, sort: () => null, first: 'desc',
+      { key: 'momentum', label: 'Momentum', width: '7rem', numeric: true, sort: () => null, first: 'desc',
         create: () => chip(),
         update: (td, r) => {
           const d = r.momentum.improved - r.momentum.regressed;
@@ -151,12 +152,11 @@ registerView({
       sortKey: by,
       sortDir: by === 'bugs' ? 'asc' : 'desc',
       external: true,
-      reserveRows: 19,
+      reserveRows: 47,
       empty: 'No rankings yet.',
       onSort: (key) => choose(key as Sort),
       rowAttrs: (tr, r) => setAttr(tr, 'data-rank', String(r.rank)),
     });
-    const podium = h('div', { class: 'ts-podium rk-podium reserve', style: '--reserve: 16.75rem' });
     const empty = h('p', { class: 'empty', hidden: true, text: 'No rankings yet. Once apps have comparisons they will line up here.' });
 
     const gaps = leaderList();
@@ -171,12 +171,10 @@ registerView({
         'div',
         { class: 'page page-wide fb-db ts-page rk-page' },
         h('header', { class: 'fb-dbhead' },
-          h('p', { class: 'eyebrow', text: 'Leaderboard' }),
           h('h1', { class: 'fb-dbhead-title', text: 'Rankings' }),
-          h('p', { class: 'fb-dbhead-lede', text: 'Which Form app leads the pack? Switch the board to see it through parity, community checks, ratings, momentum or bugs.' })),
-        podium,
+          h('p', { class: 'fb-dbhead-lede', text: 'The Form apps in order: by official parity, by what testers confirmed, by ratings, by recent changes or by open bugs.' })),
         h('section', { class: 'fb-db-section', 'aria-label': 'Ranking table' },
-          h('div', { class: 'fb-dbbar' }, tabs.el, h('div', { class: 'fb-tools' }, table.columnPicker(),
+          h('div', { class: 'fb-dbbar' }, tabs.el, h('div', { class: 'fb-tools' },
             h('a', { class: 'fb-tb-btn', href: '/board' }, icon('list', 's'), h('span', { text: 'Board' })),
             h('a', { class: 'fb-tb-btn fb-tb-primary', href: '/dashboard' }, icon('chart', 's'), h('span', { text: 'Dashboard' })))),
           note,
@@ -200,20 +198,8 @@ registerView({
       setAttr(table.table, 'data-hot', by);
       table.setSort(by, by === 'bugs' ? 'asc' : 'desc');
       table.setRows(items);
-      const byId = new Map(items.map((r) => [r.product.id, r]));
-      const top = items.slice(0, 3);
-      keyed(podium, top, { key: (r) => r.product.id, create: buildPod });
-      (Array.from(podium.children) as HTMLElement[]).forEach((el, i) => {
-        const r = byId.get(el.dataset.key ?? '');
-        const pd = pods.get(el);
-        if (!r || !pd) return;
-        el.dataset.place = String(i + 1);
-        setText(pd.rank, i + 1);
-        setText(pd.value, headline(r, by, dec));
-        setText(pd.label, SORTS.find((s) => s.value === by)?.label ?? '');
-      });
-      podium.classList.remove('reserve');
-      show(podium, top.length > 0);
+      const bare = items.length > 0 && !items.some(EMPTY[by].has);
+      setText(note, bare ? EMPTY[by].text : SORTS.find((s) => s.value === by)?.note ?? '');
     };
 
     const show_ = async () => {
@@ -221,8 +207,9 @@ registerView({
       const have = cache.get(by);
       if (have) apply(have);
       try {
-        const out = await cmd<{ by: Sort; items: RankingDTO[] }>('rankings.get', { by });
-        cache.set(by, out.items);
+        const [out, over] = await Promise.all([cmd<{ by: Sort; items: RankingDTO[] }>('rankings.get', { by }), loadOverview().catch(() => null)]);
+        if (over) board = new Map(over.board.map((b) => [b.product, b]));
+        cache.set(out.by, out.items);
         if (mine === seq) apply(out.items);
       } catch {
         if (mine === seq && !have) apply([]);

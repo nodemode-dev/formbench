@@ -330,11 +330,9 @@ export function dataTable<T>(o: DataTableOptions<T>): DataTable<T> {
           if (input.checked) next.delete(c.key);
           else next.add(c.key);
           setHidden(Array.from(next));
-          setButtonCount(btn, hidden.size);
         });
         list.appendChild(h('label', { class: 'fb-pop-row' }, input, h('span', { text: c.label })));
       }
-      setButtonCount(btn, hidden.size);
       return popover(btn, list, 'Shown columns');
     },
     sortMenu() {

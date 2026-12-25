@@ -13,6 +13,10 @@
 .fb-rel-label { color: var(--ink-soft); font: 500 var(--fs-xs)/1 var(--font-mono); text-transform: uppercase; letter-spacing: var(--track-eyebrow); }
 .fb-rel-version { min-inline-size: 6.5rem; font: var(--weight-strong) var(--fs-s)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .fb-rel-source { min-inline-size: 5.5rem; justify-content: center; }
+@media (max-width: 480px) {
+  .fb-rel { min-inline-size: 0; }
+  .fb-rel .fb-rel-source { display: none; }
+}
 .fb-rel-source[data-source="download"] { background: var(--fb-full-wash); color: var(--fb-full); }
 .fb-rel-source[data-source="cache"] { background: var(--fb-rival-wash); color: var(--fb-rival); }
 .fb-rel[data-newer] .fb-rel-refresh { color: var(--accent); }
