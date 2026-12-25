@@ -20,7 +20,7 @@ import './live.css';
 const KEY = 'formbench.stage';
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
 const ALLOW = 'clipboard-read; clipboard-write; fullscreen; autoplay';
-const CAPTURE = ['camera', 'microphone', 'display-capture'];
+const CAPTURE = ['camera', 'microphone', 'display-capture', 'speaker-selection', 'midi', 'hid', 'local-fonts', 'keyboard-map', 'window-management'];
 const LOOPBACK = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/;
 const POLL = 3000;
 const CLAIM_WAIT = 12000;
@@ -93,7 +93,7 @@ function store(id: string): void {
 
 const baseOf = (url: string): string => url.split('#')[0] ?? '';
 const SELECTOR = /^\.|[#[\]>\s]/;
-const SECRET =/[?&#](?:claim|dam-key|key|token)=/;
+const SECRET = /[?&#](?:claim|launch|dam-key|key|token)=/;
 const originOf = (url: string): string => {
   try {
     return new URL(url).origin;

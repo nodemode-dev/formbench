@@ -3,6 +3,7 @@
   const OWN_BRIDGE = document.currentScript?.dataset.bridge !== undefined;
   document.currentScript?.remove();
   if (window.parent === window || window.parent !== window.top) return;
+  for (const name of ['showOpenFilePicker', 'showSaveFilePicker', 'showDirectoryPicker']) delete window[name];
 
   const STORE = 'formbench.guide';
   const NONCE = /^[0-9a-f]{32}$/i;
@@ -20,6 +21,7 @@
   const FOLD_WAIT = 600;
   const SAME_WAIT = 10000;
   const QUESTION_MAX = 14;
+  const HOME = /(^|\s)([a-z]+--?)?((home|welcome)([-_]+(page|host|mount|view|screen|layer|root))?|start[-_]?(page|view|screen))(\s|$)|(^|\s)(ui-)?start(\s|$)/i;
   const MORE = /^(show )?(more|overflow)( (menus?|items?|tools?|commands?|controls?|options|actions|buttons|tabs|panels))?$/;
   const PRESSABLE = 'button, a[href], summary, label, input, select, [role="button"], [role="tab"], [role="link"], [role="option"], [role="treeitem"], [role="switch"], [role="radio"], [role="checkbox"], [role^="menuitem"], [data-cmd], [data-command], [data-act], [data-action]';
   const DIALOGS = 'dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
@@ -358,9 +360,18 @@
     }
     return null;
   }
+  const homely = (at) => HOME.test(`${at.getAttribute('class') ?? ''} ${at.id}`);
+  function homePage() {
+    for (let at = topAt(innerWidth / 2, innerHeight / 2); at && at !== document.body; at = at.parentElement ?? at.getRootNode().host) {
+      const b = box(at);
+      if (homely(at) && b.width * b.height >= innerWidth * innerHeight * 0.45) return at;
+    }
+    return null;
+  }
   const asks = (at) => {
-    if (at.matches(DIALOGS) || at.querySelector(DIALOGS)) return true;
-    const n = Array.from(at.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [role="radio"], [role="option"]')).filter(visible).length;
+    if (at.matches(DIALOGS) || Array.from(at.querySelectorAll(DIALOGS)).some((d) => visible(d) && inView(d))) return true;
+    if (homely(at)) return false;
+    const n =Array.from(at.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [role="radio"], [role="option"]')).filter(visible).length;
     return n > 0 && n <= QUESTION_MAX;
   };
   let touched = false;
@@ -377,9 +388,10 @@
       asking.add(at);
       return { why: 'asked', over: at };
     }
-    if (!over) return { why, over: null };
-    if (why !== 'covered') return { why, over: null };
-    return { why: asks(over) || box(over).width < innerWidth * 0.5 ? 'covered' : 'page', over };
+    const page = homePage();
+    if (page && !(over && box(over).width < innerWidth * 0.5)) return { why: 'start', over: page };
+    if (!over || why !== 'covered') return { why, over: null };
+    return{ why: asks(over) || box(over).width < innerWidth * 0.5 ? 'covered' : 'page', over };
   }
 
   function say(loc) {
@@ -393,6 +405,7 @@
   const REASONS = {
     missing: (loc) => `${cap(say(loc))} is not in the window now. It may not exist in this version.`,
     hidden: (loc) => `${cap(say(loc))} is in the app but not on screen now.`,
+    start: () => 'Open or start something on the app\'s start page first. The guide then goes on by itself.',
     asked: () => 'The app asks something first. Answer it, and the guide goes on by itself.',
     covered: (loc) => `Something in the app is open in front of ${say(loc)}. Answer it or close it, and the guide goes on by itself.`,
     page: (loc) => `${cap(say(loc))} is behind the page that is open now. Leave that page, and the guide goes on by itself.`,
@@ -985,7 +998,7 @@
     const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
     const form = dialog || !el ? null : formOf(el);
     const crowd = over ? controlsIn(over) : dialog ? controlsIn(dialog) : form ? controlsIn(form) : [];
-    if (crowd.length && !over) corners.unshift([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
+    if (crowd.length && (!over || wide)) corners[over ? 'push' : 'unshift']([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
     const cost = ([x, y]) => {
       const at = { left: x, top: y, right: x + cw, bottom: y + ch };
       return crowd.reduce((sum, c) => sum + overlap(at, c), (block ? overlap(at, block) : 0) + (b && el !== dialog ? overlap(at, b) * 4 : 0));

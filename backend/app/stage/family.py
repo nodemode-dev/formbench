@@ -21,9 +21,9 @@ from app.stage import apps as table_mod
 from app.stage import frame_proxy, portal
 
 ENGINES = Path(__file__).resolve().with_name("family_engines.json")
-CLAIM = re.compile(r"https?://(?:localhost|127\.0\.0\.1|\[::1\]):\d{2,5}/?(?:\?token=[A-Za-z0-9_-]{8,128})?#claim=[A-Za-z0-9_-]{16,128}")
-SECRET_URL = re.compile(r"[#?&](?:claim|dam-key|key|token)=")
-SECRET = re.compile(r"(#claim=|window-key: |token=)[A-Za-z0-9_.-]{8,}")
+CLAIM = re.compile(r"https?://(?:localhost|127\.0\.0\.1|\[::1\]):\d{2,5}/?(?:\?token=[A-Za-z0-9_-]{8,128})?#(?:claim|launch)=[A-Za-z0-9_-]{16,128}")
+SECRET_URL = re.compile(r"[#?&](?:claim|launch|dam-key|key|token)=")
+SECRET = re.compile(r"(#claim=|#launch=|window-key: |token=)[A-Za-z0-9_.-]{8,}")
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Za-z0-9]|[\x00-\x08\x0b-\x1f\x7f]")
 BOOT = re.compile(r"^\s*(?:[\w-]+\|)*(boot|dev)(?:\|[\w-]+)*\)", re.MULTILINE)
 ROOT_ENV = ("FB_FAMILY_ROOT", "FR_FAMILY_ROOT")

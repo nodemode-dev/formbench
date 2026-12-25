@@ -2,6 +2,16 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## A start page is no question, and FormCite gets its key · _unreleased (guide.js HOME, homely, homePage, asks, reason, place; family.py CLAIM, SECRET_URL, SECRET; family_engines.json formcite; ../../../frontend/src/modules/stage-bench/walk.ts HERE; ../../../frontend/src/modules/stage/view.ts SECRET; ../../tests/test_stage_relay.py; ../../../frontend/tests/window/test_guide.py) {#start-page}
+
+- FormSculpt, FormShot and FormFabric open on their start page over the editor. It holds dialogs that are not shown, so it counted as a question, and every check said "The app asks something first" with nothing on the screen to answer. Only a dialog that is shown counts now, and a page the family names as its home or start page (`cv-home`, `ui-home`, `home`) is never a question.
+- When the control of a step is not there and such a page fills the window, the guide says to open or start something on it and runs the step again when the page has gone. It does not matter whether the control is hidden, covered or not made yet. The card may also stand in the middle of the page or at its sides, wherever it covers the least of the page's buttons. The Stage does not load the app again for it: the app would come back to the same page.
+- FormCite's shell gives its engine a launch code and opens `/#launch=CODE`. Without a recipe every request of its window was refused with 403. The word `launch` was also unknown to the three places that take a key out of an address before it is shown or kept, so a test now reads the word of every recipe in each of them. All shells of the family were compared with the recipes: no other app hands its key over in a way the Stage does not know. FormRig and FormSubstrate make a token for their window but let a window without one in when none was given to them.
+
+## File pickers a frame may not use · _unreleased (guide.js; ../../../frontend/tests/window/test_guide.py) {#pickers}
+
+- Chrome has `showOpenFilePicker`, `showSaveFilePicker` and `showDirectoryPicker` in a frame of another origin and throws when they are called, whatever the frame is allowed. The family's apps ask only whether the function is there, so FormPath's Place did nothing at all. The guide runs before the app's scripts and takes the three away, and the apps use the file field and the download they have for browsers without them. Checks that keep a link to a file on disk need Open outside.
+
 ## A step waits for the person · _unreleased (guide.js covered, shownOf, acted, watch, crowd, bring, reveal; ../../../frontend/tests/window/test_guide.py) {#waits-for-the-person}
 
 - A step that waits for something to appear was over at once when the thing was already there, or when the app put it up while it was still loading. It now ends only after the person did something in the app, and only when the thing is new or there is more of it than when the person began. When it was there all along and stays the same, the step ends ten seconds after the person's first action.

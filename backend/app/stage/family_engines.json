@@ -34,6 +34,7 @@
     "formavatar": { "claim_env": "FORMAVATAR_WINDOW_CLAIM" },
     "formblocks": { "claim_env": "FORMBLOCKS_WINDOW_CLAIM" },
     "formdepth": { "claim_env": "FORMDEPTH_WINDOW_CLAIM" },
+    "formcite": { "port_env": "FORMCITE_ENGINE_PORT", "claim_env": "FORMCITE_LAUNCH_CODE", "window_path": "/#launch={claim}" },
     "formlit": { "own_bridge": true },
     "formcad": { "page_once": true },
     "formlingo": { "page_once": true },

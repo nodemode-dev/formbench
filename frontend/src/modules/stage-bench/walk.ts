@@ -12,7 +12,7 @@ const MOVE_ON = 750;
 const STEP_WAIT = 12000;
 const ELSEWHERE_WAIT = 700;
 const WIDEN_WAIT = 400;
-const HERE = new Set(['disabled', 'asked', 'outside']);
+const HERE = new Set(['disabled', 'asked', 'outside', 'start']);
 const LABELS: Record<Observed, string> = { works: 'Works', partial: 'Partial', broken: 'Broken', missing: 'Missing', skip: 'Skip' };
 const OUTCOMES = (Object.keys(LABELS) as Observed[]).filter((value) => value !== 'skip').map((value) => ({ value, label: LABELS[value] }));
 const DOES: Record<GuideStep['do'], string> = { open: 'Opens for you', act: 'Your turn', look: 'Look' };

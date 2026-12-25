@@ -123,6 +123,17 @@ def test_only_an_app_with_its_own_bridge_is_marked_to_keep_the_nonce():
     assert [a["id"] for a in family.apps() if family.recipe(a["id"])["own_bridge"]] == ["formlit"]
 
 
+def test_every_word_that_carries_a_key_is_kept_out_of_the_plain_address():
+    view = (config.REPO_DIR / "frontend" / "src" / "modules" / "stage" / "view.ts").read_text(encoding="utf-8")
+    shown = re.search(r"const SECRET = /(.+)/;", view).group(1)
+    for a in family.apps():
+        address = "http://127.0.0.1:8000" + re.sub(r"\{\w+\}", "0123456789abcdef0123", family.recipe(a["id"])["window_path"] or "/#claim={claim}")
+        assert family._bare(address) == "http://127.0.0.1:8000/", a["id"]
+        assert re.search(shown, address), a["id"]
+    env = {}
+    assert family._window_secret(family.app("formcite"), env)[0] == "/#launch=" + env["FORMCITE_LAUNCH_CODE"]
+
+
 def test_an_engine_gets_its_variables_under_its_own_names(tmp_path):
     a = family.app("formfabric")
     window = program(tmp_path / "formfabric")
