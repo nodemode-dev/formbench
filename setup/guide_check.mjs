@@ -119,6 +119,7 @@ async function run(row) {
     for (const s of job.before) await call('guide.step', { step: s, n: 1, of: 1, title: 'Before', wait: job.wait });
   }
   const steps = row.guide.steps;
+  if (page.viewportSize().width !== job.width) await page.setViewportSize({ width: job.width, height: job.height });
   const out = [];
   let acted = true;
   for (let i = 0; i < steps.length; i++) {
@@ -129,11 +130,18 @@ async function run(row) {
       await call('ui.highlight', { clear: true }, 3000);
     }
     const from = Date.now();
-    const got = await call('guide.step', { step, n: i + 1, of: steps.length, title: row.title, wait: acted ? job.wait : 1500 });
+    const ask = () => call('guide.step', { step, n: i + 1, of: steps.length, title: row.title, wait: acted ? job.wait : 1500 });
+    let got = await ask();
+    for (let wide = 0; wide < 3 && got.result?.kind === 'outside' && page.viewportSize().width < 2200; wide++) {
+      await page.setViewportSize({ width: Math.min(2200, page.viewportSize().width + got.result.need * 2), height: job.height });
+      await pause(400);
+      got = await ask();
+    }
     const ms = Date.now() - from;
     const r = got.result ?? { shown: false, reason: got.error?.message ?? 'no answer', kind: 'error' };
     const line = { n: i + 1, do: step.do, state: r.shown ? 'resolved' : r.kind !== 'error' && !acted ? 'waits' : 'lost', found: r.found ?? '', opened: r.opened ?? '', reason: r.shown ? '' : `${r.reason}${r.at ? ` [${r.at}]` : ''}`, ms };
     if (own?.error) line.own = own.error.message;
+    if (page.viewportSize().width > job.width) line.found += ` (the window was made ${page.viewportSize().width} wide for it)`;
     if (job.shots) {
       await pause(150);
       await page.screenshot({ path: `${job.shots}/${row.id}-${i + 1}.png`, animations: 'disabled' });

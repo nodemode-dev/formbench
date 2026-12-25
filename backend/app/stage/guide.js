@@ -16,6 +16,10 @@
   const OPEN_WAIT = 1200;
   const LOST_AFTER = 700;
   const LOOK_EVERY = 250;
+  const FOLD_AFTER = 700;
+  const FOLD_WAIT = 600;
+  const QUESTION_MAX = 14;
+  const MORE = /^(show )?(more|overflow)( (menus?|items?|tools?|commands?|controls?|options|actions|buttons|tabs|panels))?$/;
   const PRESSABLE = 'button, a[href], summary, label, input, select, [role="button"], [role="tab"], [role="link"], [role="option"], [role="treeitem"], [role="switch"], [role="radio"], [role="checkbox"], [role^="menuitem"], [data-cmd], [data-command], [data-act], [data-action]';
   const DIALOGS = 'dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
   const MENUS = '[role="menu"], [role="listbox"], [popover], [class*="menu"], [class*="dropdown"]';
@@ -310,6 +314,7 @@
       const last = loc.menu[loc.menu.length - 1];
       list = loc.menu.length > 1 ? menuItems(last, []).filter((n) => !inBar(n)) : [];
       if (!list.length && (loc.menu.length === 1 || !strict)) list = topItems(loc.menu[0]);
+      if (!list.length && !strict) list = moreButtons().filter(inBar);
     } else throw fault(-32602, 'A locator is one of target, cmd, css, role and name, text, or menu.');
     if (typeof loc.in === 'string') {
       let areas = [];
@@ -324,8 +329,54 @@
     const shown = seen(list);
     const clear = shown.find((n) => inView(n) && !covered(n));
     if (clear) return { el: clear };
-    if (shown.length) return { el: shown[0], why: 'covered' };
+    if (shown.length) return { el: shown[0], why: inView(shown[0]) ? 'covered' : 'outside' };
     return { el: null, why: list.length ? 'hidden' : 'missing' };
+  }
+
+  const beyond = (el) => {
+    const r = box(el);
+    return Math.ceil(Math.max(r.right - innerWidth, -r.left, 0)) + 16;
+  };
+
+  function front(el) {
+    const r = el && visible(el) && inView(el) ? seenBox(el, clips(el)) : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    const hit = topAt((Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2);
+    if (el && visible(el)) {
+      let over = hit && !within(hit, el) ? hit : null;
+      for (let at = over; at && at !== document.body && !within(at, el); at = at.parentElement ?? at.getRootNode().host) over = at;
+      return over;
+    }
+    for (let at = hit; at && at !== document.body; at = at.parentElement ?? at.getRootNode().host) {
+      if (at.matches(DIALOGS)) return at;
+      const b = box(at);
+      if (!/^(fixed|absolute)$/.test(getComputedStyle(at).position) || b.width * b.height < innerWidth * innerHeight * 0.5) continue;
+      const under = (x, y) => document.elementsFromPoint(innerWidth * x, innerHeight * y).some((n) => n !== host && n !== document.body && n !== document.documentElement && !within(at, n) && !within(n, at));
+      return asks(at) && [0.5, 0.02, 0.98].some((x) => [0.5, 0.02, 0.98].some((y) => under(x, y))) ? at : null;
+    }
+    return null;
+  }
+  const asks = (at) => {
+    if (at.matches(DIALOGS) || at.querySelector(DIALOGS)) return true;
+    const n = Array.from(at.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [role="radio"], [role="option"]')).filter(visible).length;
+    return n > 0 && n <= QUESTION_MAX;
+  };
+  let touched = false;
+  const asking = new WeakSet();
+  function unprompted() {
+    if (!touched) for (const d of dialogs()) asking.add(d);
+  }
+  function reason(el, why) {
+    if (why !== 'covered' && why !== 'missing' && why !== 'hidden') return { why, over: null };
+    const middle = front(null);
+    const over = why === 'covered' ? front(el) : middle;
+    for (const at of [middle, over]) {
+      if (!at || !asks(at) || (touched && !asking.has(at) && !Array.from(at.querySelectorAll(DIALOGS)).some((d) => asking.has(d)))) continue;
+      asking.add(at);
+      return { why: 'asked', over: at };
+    }
+    if (!over) return { why, over: null };
+    if (why !== 'covered') return { why, over: null };
+    return { why: asks(over) || box(over).width < innerWidth * 0.5 ? 'covered' : 'page', over };
   }
 
   function say(loc) {
@@ -339,7 +390,10 @@
   const REASONS = {
     missing: (loc) => `${cap(say(loc))} is not in the window now. It may not exist in this version.`,
     hidden: (loc) => `${cap(say(loc))} is in the app but not on screen now.`,
-    covered: (loc) => `${cap(say(loc))} is behind another part of the app. Close what is in front of it, then try again.`,
+    asked: () => 'The app asks something first. Answer it, and the guide goes on by itself.',
+    covered: (loc) => `Something in the app is open in front of ${say(loc)}. Answer it or close it, and the guide goes on by itself.`,
+    page: (loc) => `${cap(say(loc))} is behind the page that is open now. Leave that page, and the guide goes on by itself.`,
+    outside: (loc) => `${cap(say(loc))} is past the edge of the app's window and cannot be reached at this size.`,
     disabled: (loc) => `${cap(say(loc))} is switched off now. The app may need something open or selected first.`,
   };
 
@@ -363,6 +417,7 @@
   }
 
   function press(el) {
+    touched = true;
     hover(el);
     const r = box(el);
     const at = { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
@@ -415,15 +470,35 @@
   }
 
   async function walkMenu(path, last) {
-    const loc = { menu: path };
-    const top = await until(() => { const got = topItems(path[0]); return got.length ? got : null; }, FIND_WAIT);
-    if (!top) return { el: null, why: 'missing', loc: { menu: [path[0]] } };
-    let at = top.find((n) => !covered(n));
-    if (!at) return { el: top[0], why: 'covered', loc: { menu: [path[0]] } };
+    const from = performance.now();
+    let more = null;
+    const top = await until(() => {
+      const got = topItems(path[0]);
+      if (got.some(inBar)) return got;
+      more = performance.now() - from > 300 ? moreButtons().find(inBar) ?? null : null;
+      return more || got.length ? got : null;
+    }, FIND_WAIT);
+    if (!top) {
+      const under = moreButtons(true).find(inBar);
+      return { el: under ?? null, why: under ? 'covered' : 'missing', loc: { menu: [path[0]] } };
+    }
+    if (more) {
+      const got = await follow(more, ['', ...path], last && path.length > 1);
+      if (!got.why || got.why !== 'missing' || got.at > 1) return got;
+      await shut(more);
+      if (!top.length) return { el: null, why: 'missing', loc: { menu: [path[0]] } };
+    }
+    const at = top.find((n) => !covered(n));
+    if (!at) return { el: top[0], why: inView(top[0]) ? 'covered' : 'outside', loc: { menu: [path[0]] } };
     if (path.length === 1) {
       if (last && !isOpen(at)) press(at);
       return { el: at };
     }
+    return follow(at, path, last);
+  }
+
+  async function follow(at, path, last) {
+    const loc = { menu: path.filter(Boolean) };
     const trail = [at];
     const was = menuItems(path[1], trail).filter(inBar);
     const item = (name) => menuItems(name, trail).find((n) => !was.includes(n)) ?? null;
@@ -437,7 +512,7 @@
         press(at);
         next = await until(() => item(path[i]), MENU_WAIT);
       }
-      if (!next) return { el: at, why: 'missing', loc: { menu: path.slice(0, i + 1) } };
+      if (!next) return { el: at, why: 'missing', at: i, loc: { menu: path.slice(0, i + 1).filter(Boolean) } };
       next.scrollIntoView({ block: 'nearest' });
       at = next;
       trail.push(at);
@@ -453,9 +528,60 @@
   async function closeMenu() {
     const at = shownMenu;
     shownMenu = null;
-    if (!at || !visible(at)) return;
-    at.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true }));
-    await sleep(60);
+    for (let i = 0; at && i < 4 && visible(at); i++) {
+      escape(at);
+      await sleep(60);
+    }
+  }
+  function escape(at) {
+    const key = { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true };
+    at.dispatchEvent(new KeyboardEvent('keydown', key));
+    at.dispatchEvent(new KeyboardEvent('keyup', key));
+  }
+
+  const POPUP = '[role="menu"], [role="listbox"], [role="toolbar"], [popover], [class*="pop"], [class*="menu"], [class*="dropdown"]';
+  function moreButtons(under = false) {
+    return all('button, [role="button"], [role="menuitem"], summary').filter((n) => {
+      if (!visible(n) || off(n) || !words(n).some((w) => MORE.test(w)) || !inView(n) || covered(n) !== under) return false;
+      return inBar(n) || (n.getAttribute('aria-haspopup') ?? 'false') !== 'false' || n.hasAttribute('aria-expanded');
+    }).filter((n) => inBar(n) || n.closest('header, nav, footer, [role="toolbar"], [role="tablist"], [class*="bar"], [class*="ribbon"], [class*="tools"]')).slice(0, 3);
+  }
+  async function shut(opener) {
+    const pop = all(POPUP).filter((n) => visible(n) && !within(n, opener)).pop();
+    escape(pop ?? opener);
+    await sleep(80);
+    if (opener.getAttribute('aria-expanded') === 'true') { press(opener); await sleep(80); }
+  }
+
+  const opens = (n) => visible(n) && !off(n) && inView(n) && !covered(n) && n.getAttribute('aria-expanded') !== 'true' && n.getAttribute('aria-selected') !== 'true';
+  function foldOf(el) {
+    for (let at = el, up = 0; at && at !== document.body && up < 10; at = at.parentElement ?? at.getRootNode().host, up++) {
+      if (at.id && !visible(at)) {
+        const by = all(`[aria-controls~="${quote(at.id)}"]`).find(opens);
+        if (by) return by;
+      }
+      if (at === el || !visible(at)) continue;
+      const near = Array.from(at.querySelectorAll('button, [role="button"], summary')).filter((n) => (n.getAttribute('aria-haspopup') ?? 'false') !== 'false' && opens(n));
+      if (near.length) return near.length === 1 ? near[0] : null;
+    }
+    return null;
+  }
+  async function unfold(loc) {
+    for (let i = 0; i < 3; i++) {
+      const by = candidates(loc, true).filter((n) => !visible(n)).slice(0, 6).map(foldOf).find(Boolean);
+      if (!by) return false;
+      press(by);
+      if (await until(() => { const r = resolve(loc, true); return r.el && !r.why; }, FOLD_WAIT)) return true;
+    }
+    return false;
+  }
+  async function tryMore(loc) {
+    for (const by of moreButtons()) {
+      press(by);
+      if (await until(() => { const r = resolve(loc, true); return r.el && !r.why; }, FOLD_WAIT)) return true;
+      await shut(by);
+    }
+    return false;
   }
 
   function reveal(el, tries) {
@@ -466,18 +592,16 @@
   async function putAway(list) {
     for (const at of list.reverse()) {
       if (!visible(at)) continue;
-      const key = { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true };
-      at.dispatchEvent(new KeyboardEvent('keydown', key));
-      at.dispatchEvent(new KeyboardEvent('keyup', key));
+      escape(at);
       if (await until(() => !visible(at), 300)) continue;
       const shut = Array.from(at.querySelectorAll('button, [role="button"]')).find((n) => visible(n) && ['close', 'cancel'].some((name) => called(n, name)));
       if (shut) { press(shut); await until(() => !visible(at), 400); }
     }
   }
   function blocked(loc) {
-    if (Array.isArray(loc.menu)) return !topItems(loc.menu[0]).some((n) => !covered(n));
+    if (Array.isArray(loc.menu)) return !topItems(loc.menu[0]).some((n) => !covered(n)) && !moreButtons().some(inBar);
     const r = resolve(loc);
-    return !r.el || r.why === 'covered';
+    return !r.el || Boolean(r.why);
   }
 
   async function show(p) {
@@ -497,8 +621,9 @@
     if (other) await closeMenu();
     const menu = Array.isArray(loc.menu);
     const again = p.back === true;
+    unprompted();
     if (n === 1 && !again) {
-      const stale = dialogs().filter((d) => !present.includes(d));
+      const stale = dialogs().filter((d) => !present.includes(d) && !asking.has(d));
       if (stale.length && blocked(loc)) await putAway(stale);
       if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
       present = dialogs();
@@ -519,7 +644,13 @@
       if (s.do === 'open' && !why) opened = await settle(before);
     } else {
       let tries = 0;
-      const got = await until(() => { const r = resolve(loc); if (r.el && !r.why) return r; if (r.el) reveal(r.el, ++tries); return null; }, again ? 400 : FIND_WAIT) ?? resolve(loc);
+      const look = (ms) => until(() => { const r = resolve(loc); if (r.el && !r.why) return r; if (r.el) reveal(r.el, ++tries); return null; }, ms);
+      const soon = Math.min(FIND_WAIT, FOLD_AFTER);
+      let got = await look(again ? 400 : soon);
+      if (!got && !again && mine === turn && resolve(loc).why === 'hidden' && !front(null) && await unfold(loc)) got = resolve(loc);
+      if (!got && !again && mine === turn) got = await look(FIND_WAIT - soon);
+      if (!got && !again && mine === turn && !resolve(loc).el && !front(null) && await tryMore(loc)) got = resolve(loc);
+      got ??= resolve(loc);
       if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
       el = got.el;
       why = got.why ?? '';
@@ -537,11 +668,14 @@
     if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
     if (why === 'disabled' && s.do === 'look') why = '';
     if (again && s.do === 'open' && why) { why = ''; el = topDialog(); }
+    const cause = reason(el, why);
+    const need = cause.why === 'outside' ? beyond(el) : 0;
+    why = cause.why;
     const done = s.done ?? { used: true };
     step = {
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
-      free: s.do === 'open', asked: p, stuck: Boolean(why) && s.do === 'open' && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
+      free: s.do === 'open', asked: p, front: cause.over, stuck: Boolean(why) && (s.do === 'open' || menu) && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
       acted: false, over: false, before: done.appears ? Boolean(resolve(done.appears).el) : false, lookAt: 0, last: n >= (Number(p.of) || n), dialog: topDialog(),
     };
     raise();
@@ -549,7 +683,7 @@
     fill();
     place();
     start();
-    return why ? { shown: false, reason: step.why, kind: why, at: exact(whyLoc), found: name } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
+    return why ? { shown: false, reason: step.why, kind: why, at: exact(whyLoc), found: name, need } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
   }
 
   function clear() {
@@ -692,7 +826,7 @@
   }
   function hint() {
     const manual = step.do === 'act' && step.done.manual;
-    const text = step.why || (step.over ? 'Seen. Moving on.' : step.lost ? 'That control has gone from the screen. Bring it back, or press Next.' : manual ? 'Your turn. Press Next when you have done it.' : step.do === 'look' && step.last ? 'Look for this, then press Done and say what you saw.' : HINTS[step.do]);
+    const text = step.why || (step.over ? 'Seen. Moving on.' : step.lost ? step.lostWhy || 'That control has gone from the screen. Bring it back, or press Next.' : manual ? 'Your turn. Press Next when you have done it.' : step.do === 'look' && step.last ? 'Look for this, then press Done and say what you saw.' : HINTS[step.do]);
     put(ui.note, text);
     attr(ui.note, 'data-tone', step.why || step.lost ? 'warn' : step.over ? 'good' : null);
   }
@@ -709,6 +843,7 @@
 
   function check(now) {
     raise();
+    unprompted();
     step.clipsOf = null;
     step.dialog = topDialog();
     const want = step.done.appears;
@@ -720,17 +855,20 @@
     if (step.why && step.do !== 'open') {
       let now = { el: null };
       try { now = resolve(step.find, true); } catch { now = { el: null }; }
-      if (!now.el || now.why || (step.do === 'act' && off(now.el))) return;
-      step.why = '';
-      step.el = now.el;
-      put(ui.next, step.last ? 'Done' : 'Next');
-      hint();
-      tell('guide.found', { n: step.n });
-      return;
+      if (now.el && !now.why && !(step.do === 'act' && off(now.el))) {
+        step.why = '';
+        step.el = now.el;
+        step.front = null;
+        put(ui.next, step.last ? 'Done' : 'Next');
+        hint();
+        tell('guide.found', { n: step.n });
+        return;
+      }
     }
-    if (step.why && step.stuck && !blocked(step.find)) {
+    if (step.why && step.front && !(visible(step.front) && inView(step.front)) || step.why && step.stuck && !blocked(step.find)) {
       const { n, asked } = step;
       step.stuck = false;
+      step.front = null;
       show(asked).then((r) => { if (r.shown) tell('guide.found', { n }); else if (r.kind) tell('guide.lost', { n, reason: r.reason }); }, () => undefined);
       return;
     }
@@ -744,15 +882,19 @@
     if (got.el && !got.why) { step.el = got.el; found(); return; }
     if (!step.lostAt) step.lostAt = now;
     if (now - step.lostAt > LOST_AFTER && !step.lost) {
+      const cause = reason(got.el, got.why ?? 'missing');
+      const back = cause.why === 'missing' || cause.why === 'hidden' ? ' Bring it back, or press Next.' : '';
       step.lost = true;
       step.el = null;
+      step.front = cause.over;
+      step.lostWhy = back ? '' : REASONS[cause.why](step.find);
       hint();
-      tell('guide.lost', { n: step.n, reason: REASONS[got.why ?? 'missing'](step.find) });
+      tell('guide.lost', { n: step.n, reason: REASONS[cause.why](step.find) + back });
     }
   }
   function found() {
     step.lostAt = 0;
-    if (step.lost) { step.lost = false; hint(); tell('guide.found', { n: step.n }); }
+    if (step.lost) { step.lost = false; step.front = null; hint(); tell('guide.found', { n: step.n }); }
   }
 
   function finish(how) {
@@ -788,7 +930,9 @@
     if (parked) { move(ui.card, clampX(parked.x), clampY(parked.y), 0, 0); return; }
     const key = `${b ? [b.left, b.top, b.right, b.bottom].map(Math.round).join() : ''}|${vw}x${vh}|${ch}`;
     const dialog = step.dialog && step.dialog.isConnected ? step.dialog : null;
-    const block = dialog && !(el && within(dialog, el)) ? box(dialog) : null;
+    const over = step.front && step.front.isConnected ? step.front : null;
+    const wide = over && box(over).width * box(over).height > vw * vh * 0.8;
+    const block = over ? (wide ? null : box(over)) : dialog && !(el && within(dialog, el)) ? box(dialog) : null;
     const whole = `${key}|${block ? [block.left, block.top, block.right, block.bottom].map(Math.round).join() : ''}`;
     if (whole === ui.at) return;
     ui.at = whole;
@@ -801,8 +945,8 @@
       if (b.right + GAP + cw <= vw - EDGE) spots.push([b.right + GAP, midY]);
     }
     const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
-    const crowd = dialog && el && el !== dialog && !block ? controlsIn(dialog) : [];
-    if (crowd.length) corners.unshift([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
+    const crowd = over ? controlsIn(over) : dialog && el && el !== dialog && !block ? controlsIn(dialog) : [];
+    if (crowd.length && !over) corners.unshift([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
     const cost = ([x, y]) => {
       const at = { left: x, top: y, right: x + cw, bottom: y + ch };
       return crowd.reduce((sum, c) => sum + overlap(at, c), block ? overlap(at, block) : 0);
@@ -877,6 +1021,7 @@
 
   const HEARD = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchend', 'keydown', 'keyup', 'keypress', 'focusin', 'focusout', 'input', 'change', 'drop', 'wheel'];
   const hear = (e) => {
+    if (e.target !== host && e.isTrusted && (e.type === 'pointerdown' || e.type === 'keydown')) { unprompted(); touched = true; }
     if (!step || !host) return;
     if (e.target === host || drag) { ours(e, e.composedPath()); return; }
     if (e.type === 'pointermove' || e.type === 'wheel') return;

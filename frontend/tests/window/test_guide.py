@@ -1,0 +1,159 @@
+import http.server
+import os
+import socket
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+import pytest
+
+BACKEND = Path(__file__).resolve().parents[3] / "backend"
+
+PARENT = """<!doctype html><title>Parent</title><style>html,body{margin:0;height:100%}iframe{width:100%;height:100%;border:0}</style><iframe></iframe>
+<script>
+const frame = document.querySelector('iframe'), nonce = 'ab'.repeat(16), waits = new Map();
+let seq = 0, origin = '';
+window.events = [];
+addEventListener('message', (e) => { if (e.data?.formbench !== 1) return; if (e.data.id) { waits.get(e.data.id)?.(e.data); waits.delete(e.data.id); } else window.events.push(e.data); });
+window.call = (method, params = {}) => new Promise((done) => { const id = 'c' + (++seq); const stop = setTimeout(() => done(null), 9000); waits.set(id, (m) => { clearTimeout(stop); done(m); }); frame.contentWindow.postMessage({ formbench: 1, id, method, params, nonce }, origin); });
+window.openApp = async (address) => {
+  origin = new URL(address).origin;
+  frame.contentWindow.name = 'formbench=' + nonce;
+  const loaded = new Promise((done) => { frame.onload = done; });
+  frame.src = address + (address.includes('#') ? '&' : '#') + 'formbench=' + nonce;
+  await loaded;
+  return Boolean((await window.call('guide.hello'))?.result);
+};
+window.step = (step, n = 2) => window.call('guide.step', { step: { say: 'Do it.', ...step }, n, of: 3, title: 'Check', wait: 1500 }).then((m) => m?.result ?? m?.error);
+</script>"""
+
+APP = """<!doctype html><html><head><title>App</title><style>
+body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display:none!important}
+.menubar{display:flex}.pop{position:fixed;top:40px;left:300px;background:#fff;border:1px solid}.group{display:inline-block;margin:40px 20px}.sel-bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:1500px;display:flex;justify-content:space-between}
+.ask{position:fixed;inset:0;z-index:9;background:#ccc;display:grid;place-items:center}
+</style></head><body>
+<script>window.found = /^#claim=([a-z]+)$/.exec(location.hash)?.[1] ?? ''; window.hashAtStart = location.hash; window.ran = [];</script>
+<div class="menubar"><button aria-haspopup="menu">File</button><button aria-haspopup="menu" hidden>Database</button><button id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More menus">...</button></div>
+<div class="pop" role="menu" id="menus" hidden><button role="menuitem" id="db" aria-haspopup="menu">Database</button></div>
+<div class="pop" role="menu" id="sub" style="left:460px" hidden><button role="menuitem" id="open">Open Database</button></div>
+<div class="group" role="toolbar" aria-label="Lists"><button id="lists" aria-haspopup="true" aria-expanded="false">Lists</button><div id="body" hidden><button data-cmd="list.bullets">Bullets</button></div></div>
+<div class="toolbar"><button id="tools" aria-haspopup="menu" aria-expanded="false">More tools</button></div>
+<div class="sel-bar" hidden><button id="first">First</button><button id="clear">Clear</button></div>
+<div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const flip = (button, pop) => { pop.hidden = !pop.hidden; button.setAttribute('aria-expanded', String(!pop.hidden)); };
+$('more').addEventListener('pointerdown', () => flip($('more'), $('menus')));
+$('db').addEventListener('pointerenter', () => { $('sub').hidden = false; });
+$('open').addEventListener('click', () => window.ran.push('open'));
+$('lists').addEventListener('click', () => flip($('lists'), $('body')));
+$('tools').addEventListener('click', () => { const on = $('tools').getAttribute('aria-expanded') === 'true'; $('tools').setAttribute('aria-expanded', String(!on)); if (on) $('made').remove(); else document.body.insertAdjacentHTML('beforeend', '<div class="pop" role="menu" id="made"><button data-cmd="tool.rare">Rare</button></div>'); });
+$('easy').addEventListener('click', () => { document.querySelector('.ask').hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } });
+if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
+if (location.pathname === '/asks') document.querySelector('.ask').hidden = false;
+</script></body></html>"""
+
+
+class Pages(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/enter"):
+            self.send_response(303)
+            self.send_header("Location", "/#/home")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = (PARENT if self.server.parent else APP).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args):
+        return
+
+
+def serve(parent):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Pages)
+    server.parent = parent
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+@pytest.fixture(scope="module")
+def stage():
+    from playwright.sync_api import sync_playwright
+
+    parent, app = serve(True), serve(False)
+    os.environ["FB_PORT"] = str(parent.server_address[1])
+    os.environ["FB_DATA_DIR"] = tempfile.mkdtemp(prefix="formbench-guide-")
+    sys.path.insert(0, str(BACKEND))
+    from app.stage import frame_proxy
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        first = s.getsockname()[1]
+    relay = frame_proxy.ensure(app.server_address[1], range(first, first + 1))
+    assert relay
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1180, "height": 820})
+
+        def enter(path):
+            page.goto("http://127.0.0.1:%d/" % parent.server_address[1])
+            assert page.evaluate("(a) => openApp(a)", "http://127.0.0.1:%d%s" % (relay, path)), "the guide answered"
+            return page, next(f for f in page.frames if f != page.main_frame)
+
+        yield enter
+        browser.close()
+    frame_proxy.close_all()
+    parent.shutdown()
+    app.shutdown()
+    for name in ("FB_PORT", "FB_DATA_DIR"):
+        os.environ.pop(name)
+    sys.path.remove(str(BACKEND))
+
+
+def test_the_app_reads_its_address_as_its_shell_writes_it(stage):
+    _, app = stage("/#claim=abcdef")
+    assert app.evaluate("[window.found, window.hashAtStart, window.name]") == ["abcdef", "#claim=abcdef", ""]
+
+
+def test_a_redirect_to_a_fragment_keeps_the_guide(stage):
+    _, app = stage("/enter?key=k")
+    assert app.evaluate("window.hashAtStart") == "#/home"
+
+
+def test_a_folded_menu_is_opened_from_the_app_s_more_menu(stage):
+    page, app = stage("/")
+    got = page.evaluate("step({ do: 'open', find: { menu: ['Database', 'Open Database'] } })")
+    assert got["shown"] and app.evaluate("window.ran") == ["open"]
+
+
+def test_a_control_in_a_folded_group_or_a_more_button_is_reached(stage):
+    page, app = stage("/")
+    assert page.evaluate("step({ do: 'look', find: { cmd: 'list.bullets' } })")["shown"]
+    assert page.evaluate("step({ do: 'look', find: { cmd: 'tool.rare' } })")["shown"]
+    gone = page.evaluate("step({ do: 'look', find: { cmd: 'not.there' } })")
+    assert gone["kind"] == "missing" and app.locator("#made").count() == 0
+
+
+def test_a_question_at_the_start_is_named_and_the_guide_goes_on_when_it_is_answered(stage):
+    page, app = stage("/asks")
+    got = page.evaluate("step({ do: 'open', find: { menu: ['Database', 'Open Database'] } }, 1)")
+    assert got["kind"] == "asked" and "asks something first" in got["reason"]
+    assert app.evaluate("document.querySelector('.ask').hidden") is False
+    app.locator("#easy").click()
+    page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
+    assert app.evaluate("window.ran") == ["open"]
+
+
+def test_a_control_past_the_edge_says_how_much_wider_the_window_has_to_be(stage):
+    page, _ = stage("/wide")
+    got = page.evaluate("step({ do: 'look', find: { css: '#clear' } })")
+    assert got["kind"] == "outside" and got["need"] > 100
+    page.set_viewport_size({"width": 1180 + 2 * got["need"], "height": 820})
+    assert page.evaluate("step({ do: 'look', find: { css: '#clear' } })")["shown"]
+    page.set_viewport_size({"width": 1180, "height": 820})

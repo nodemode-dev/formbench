@@ -72,6 +72,7 @@ export interface GuideShown {
   shown: boolean;
   reason?: string;
   kind?: string;
+  need?: number;
 }
 
 export interface GuideEvent {

@@ -244,6 +244,8 @@ registerView({
         return Boolean(a && !embeddable(a) && (a.ready || (!a.opens_here && a.why)));
       },
       scale: () => fitted.scale(),
+      widen: (by) => fitted.widen(by),
+      narrow: () => fitted.narrow(),
       reload: () => {
         const held = frames.get(selected);
         if (held) reload(held);
@@ -817,6 +819,7 @@ registerView({
       const rowId = row.id;
       try {
         await held.bridge.call('ui.highlight', { [pickOne.kind]: pickOne.id, label: row.feature });
+        if (walk.on) void held.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
         missing.delete(`${product}|${pickOne.kind}:${pickOne.id}`);
         if (activeRow === rowId) setText(dMsg, `Pointed at ${pickOne.id} in ${held.hello?.product ?? 'the app'}.`);
       } catch (err) {

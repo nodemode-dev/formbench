@@ -11,6 +11,8 @@ import type { CommandRan, GuideEvent, GuideShown, GuideStep, StageRow } from './
 const MOVE_ON = 750;
 const STEP_WAIT = 12000;
 const ELSEWHERE_WAIT = 700;
+const WIDEN_WAIT = 400;
+const HERE = new Set(['disabled', 'asked', 'outside']);
 const LABELS: Record<Observed, string> = { works: 'Works', partial: 'Partial', broken: 'Broken', missing: 'Missing', skip: 'Skip' };
 const OUTCOMES = (Object.keys(LABELS) as Observed[]).map((value) => ({ value, label: LABELS[value] }));
 const DOES: Record<GuideStep['do'], string> = { open: 'Opens for you', act: 'Your turn', look: 'Look' };
@@ -32,6 +34,8 @@ export interface WalkHost {
   bridge(): { bridge: StageBridge; own: boolean } | null;
   outside(): boolean;
   scale(): number;
+  widen(by: number): boolean;
+  narrow(): void;
   reload(): void;
   chosen(row: string): void;
   record(result: WalkResult): Promise<void>;
@@ -234,7 +238,10 @@ export function makeWalk(host: WalkHost): Walk {
       if (got.shown) {
         pointed = true;
         tell(step.do === 'act' ? yourTurn(step) : step.do === 'open' ? 'Opened. Press Next to go on.' : 'Ringed in the app. Press Next when you have looked.');
-      } else if (elsewhere && got.kind !== 'disabled') {
+      } else if (got.kind === 'outside' && host.widen((got.need ?? 0) * 2)) {
+        tell(`Making ${host.name()}'s window wider to reach it.`);
+        timer = window.setTimeout(() => { if (mine === turn) void play(isBack); }, WIDEN_WAIT);
+      } else if (elsewhere && !HERE.has(got.kind ?? '')) {
         fresh = true;
         tell(`This check begins on ${host.name()}'s first screen. Opening it again.`);
         host.reload();
@@ -267,6 +274,7 @@ export function makeWalk(host: WalkHost): Walk {
     if (!found) return;
     show(end, false);
     show(run, true);
+    host.narrow();
     row = found;
     steps = stepsOf(found);
     at = 0;
@@ -383,6 +391,7 @@ export function makeWalk(host: WalkHost): Walk {
     turn++;
     window.clearTimeout(timer);
     clearGuide();
+    host.narrow();
     show(el, false);
   }
 
@@ -398,6 +407,7 @@ export function makeWalk(host: WalkHost): Walk {
       finished = false;
       ended = 0;
       show(el, true);
+      if (host.bridge()?.own) void bridge()?.call('ui.highlight', { clear: true }).catch(() => undefined);
       const rec = host.recorded();
       open(id ?? (rows.find((r) => !rec.has(r.id)) ?? rows[0]).id);
     },
@@ -415,7 +425,7 @@ export function makeWalk(host: WalkHost): Walk {
       else if (e.name === 'guide.done') seen();
       else if (e.name === 'guide.acted') acted = true;
       else if (e.name === 'guide.found') { pointed = true; tell(steps[at]?.do === 'act' ? yourTurn(steps[at]) : steps[at]?.do === 'open' ? 'Opened. Press Next to go on.' : 'Ringed in the app. Press Next when you have looked.'); }
-      else if (e.name === 'guide.lost') tell(`${e.reason} Bring it back, or go on by hand.`, 'warn');
+      else if (e.name === 'guide.lost') tell(e.reason, 'warn');
       else if (e.name === 'guide.close') tell('The card in the app is closed. Press Point again to bring it back.');
     },
     ran(ran, trusted) {
