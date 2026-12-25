@@ -181,7 +181,7 @@ export function mount(root: HTMLElement): () => void {
   appBody.append(appLegend, h('div', { class: 'src-app-stage' }, appChart, appNone));
 
   const charts = {
-    kind: donut(kindChart, { data: [], centreLabel: 'Sum of sources', centreValue: '', height: 280, legend: false }),
+    kind: donut(kindChart, { data: [], centreLabel: 'Sum of sources', centreValue: '\u00a0', height: 280, legend: false }),
     pub: bars(pubChart, { data: [], height: 300, orientation: 'h', valueLabels: true, unit: 'sources' }),
     age: histogram(ageChart, AGE_CHART([])),
     app: stackedBars(appChart, { categories: [], series: [], height: APP_H, orientation: 'h', legend: false }),

@@ -172,7 +172,7 @@ export function mount(root: HTMLElement): () => void {
   const donutHost = h('div');
   donutBody.append(donutLegend, donutHost);
   legendChips(donutLegend, { items: KINDS.map((k) => ({ key: k, label: kindLabel(k), color: kindColor(k) })) });
-  const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '', height: 260, legend: false });
+  const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '\u00a0', height: 260, legend: false });
 
   const barsBody = card(charts, { title: 'Products graded beside more than one Form app', span: 2 });
   const barsHost = h('div');

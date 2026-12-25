@@ -181,7 +181,7 @@ th[aria-sort="ascending"] .rv-sort-ic {
 }
 
 .rv-c-rank {
-  inline-size: 3rem;
+  inline-size: 3.75rem;
   color: var(--ink-faint);
   text-align: end;
 }
