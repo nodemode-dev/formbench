@@ -16,7 +16,8 @@ Why the Stage page is the way it is. Newest first. Source files stay comment-fre
 - An app was greeted by a card that said a control was missing, before anyone had asked: the page pointed by itself at the first command of the first check, and few apps carry their command ids in their pages. A check with a guide is no longer pointed at by itself. Without one, a control that is not found takes the card away again and says nothing in the app.
 - The chips with raw command ids and selectors are shown only for a check without a guide. A target that is a selector is looked up as one; it was asked for as a target id and never found.
 - The guide's line named a "test bridge", which only FormBench's own code knows. It says Guide.
-- The status card stood in the middle and moved up when its text grew. It now begins at a fixed height. The app's address and its Relay badge come in one frame, and the chosen app's tab is scrolled into view.
+- The status card stood in the middle and moved up when its text grew. It now begins at a fixed height. The app's address and its Relay badge come in one frame, and the chosen app's tab is scrolled into view, also when its app starts or stops and the tab moves between Live and All apps (`tabInView`).
+- While the address stands in its own chip, the line beside it does not repeat it (`whereShort`); at 1280 px the repetition cut the line off. The whole line stays in its tooltip.
 
 ## One pointer at a time, and room for a control past the edge · _unreleased (view.ts highlight; ../stage-bench/walk.ts start, play, HERE; ../stage-bench/fit.ts widen, narrow) {#one-pointer}
 

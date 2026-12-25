@@ -141,6 +141,11 @@ function where(a: StageApp): string {
   return parts.join(' · ');
 }
 
+function whereShort(a: StageApp): string {
+  const copy = a.installed ? `${a.installed.version || 'version unknown'}${a.installed.channel ? ` (${a.installed.channel})` : ''}` : a.checkout ? `checkout ${a.checkout}` : 'not installed';
+  return `${copy} · ${a.started_by_formbench ? 'started by FormBench' : 'started outside FormBench'}`;
+}
+
 function noteApp(a: StageApp): StageApp {
   if (!a.running) {
     claims.delete(a.product);
@@ -644,8 +649,19 @@ registerView({
       setAttr(el, 'title', `${a.name}: ${state}${frames.get(a.product)?.loaded ? ', window kept on the stage' : ''}`);
     };
 
+    const chosenTab = (): HTMLElement | null => tabs.querySelector<HTMLElement>('.fb-stage-tab[aria-selected="true"]');
+    const tabInView = (): void => {
+      const tab = chosenTab();
+      if (!tab) return;
+      const box = tabs.getBoundingClientRect();
+      const at = tab.getBoundingClientRect();
+      if (at.left < box.left) tabs.scrollLeft += at.left - box.left - 8;
+      else if (at.right > box.right) tabs.scrollLeft += at.right - box.right + 8;
+    };
+
     const paintTabs = (): void => {
-      const list = Array.from(apps.values())
+      const stood = chosenTab()?.parentElement;
+      const list =Array.from(apps.values())
         .filter((a) => onComputer(a) || frames.has(a.product) || a.product === selected)
         .sort((x, y) => x.name.localeCompare(y.name));
       const live = list.filter((a) => a.running);
@@ -678,6 +694,7 @@ registerView({
       setText(liveCount, live.length);
       setText(restCount, rest.length);
       setAttr(tabs, 'data-empty', list.length ? null : '');
+      if (stood && chosenTab()?.parentElement !== stood) tabInView();
     };
 
     const paint = (): void => {
@@ -695,7 +712,7 @@ registerView({
       const relayAt = a?.address && originOf(a.address) !== originOf(a.outside) ? originOf(a.address).replace(/^https?:\/\//, '') : '';
       show(relay, relayAt !== '');
       setAttr(relay, 'title', relayAt ? `FormBench shows this window through its own relay on ${relayAt}, which adds the guide. The app itself is unchanged.` : null);
-      setText(whereText, a ? where(a) : listed ? 'Choose an app to test.' : 'Looking for Form apps on this computer.');
+      setText(whereText, a ? (shownAt ? whereShort(a) : where(a)) : listed ? 'Choose an app to test.' : 'Looking for Form apps on this computer.');
       setAttr(whereText, 'title', a ? [where(a), ...a.frame.notes].join('\n') : null);
       for (const [id] of frames) {
         const x = apps.get(id);
@@ -867,13 +884,7 @@ registerView({
       setText(dMsg, '');
       setText(ranText, '');
       paint();
-      const tab = tabs.querySelector<HTMLElement>('.fb-stage-tab[aria-selected="true"]');
-      if (tab) {
-        const box = tabs.getBoundingClientRect();
-        const at = tab.getBoundingClientRect();
-        if (at.left < box.left) tabs.scrollLeft += at.left - box.left - 8;
-        else if (at.right > box.right) tabs.scrollLeft += at.right - box.right + 8;
-      }
+      tabInView();
       if (id) {
         void loadRows(id);
         void loadSession(id);
