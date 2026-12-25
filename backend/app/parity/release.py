@@ -468,10 +468,23 @@ def write_atomic(path: Path, data: bytes) -> None:
         temp.unlink(missing_ok=True)
 
 
-def refresh(db: Session) -> dict[str, Any]:
+def newest() -> tuple[str, Any]:
     url = config.PARITY_LATEST_URL
     try:
-        latest = json.loads(fetch(url, 64 * 1024).decode("utf-8"))
+        return url, json.loads(fetch(url, 64 * 1024).decode("utf-8"))
+    except (OSError, ValueError, ReleaseError):
+        if not config.PARITY_FALLBACK_URL or config.PARITY_FALLBACK_URL == url:
+            raise
+        try:
+            return config.PARITY_FALLBACK_URL, json.loads(fetch(config.PARITY_FALLBACK_URL, 64 * 1024).decode("utf-8"))
+        except (OSError, ValueError, ReleaseError):
+            pass
+        raise
+
+
+def refresh(db: Session) -> dict[str, Any]:
+    try:
+        url, latest = newest()
         if not isinstance(latest, dict):
             raise ReleaseError("latest.json is not an object")
         version, name, sha = str(latest.get("version") or ""), str(latest.get("file") or ""), str(latest.get("sha256") or "")
