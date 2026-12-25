@@ -254,6 +254,13 @@
   max-inline-size: 7ch;
 }
 
+.fb-legend li[data-key="target"] i { inline-size: 3px; border-radius: 0; }
+
+.fb-chart-target {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
 .fb-chart-link {
   stroke: var(--fb-chart-axis);
   stroke-width: 2;

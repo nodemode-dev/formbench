@@ -24,6 +24,8 @@ export interface DumbbellRow {
   b: number | null;
   aLabel: string;
   bLabel: string;
+  c?: number | null;
+  cLabel?: string;
 }
 
 export interface DumbbellOpts extends BaseOpts {
@@ -31,6 +33,7 @@ export interface DumbbellOpts extends BaseOpts {
   domain?: [number, number];
   aName?: string;
   bName?: string;
+  cName?: string;
   aColor?: string;
   bColor?: string;
   legend?: boolean;
@@ -40,10 +43,11 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
   let o = opts;
   let top = 0;
   let band = 0;
-  let pos: { a: number | null; b: number | null; y: number }[] = [];
+  let pos: { a: number | null; b: number | null; c: number | null; y: number }[] = [];
   const f = frame(host, 'dumbbell', o.height, () => paint());
   const ax = axes(f.svg);
   const links = svg('g', 'fb-chart-marks', f.svg);
+  const cTicks = svg('g', 'fb-chart-marks', f.svg);
   const aDots = svg('g', 'fb-chart-marks', f.svg);
   const bDots = svg('g', 'fb-chart-marks', f.svg);
   const ca = () => o.aColor ?? seriesColor(undefined, 0);
@@ -53,6 +57,7 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
     return o.legend === false ? null : [
       { key: 'a', label: o.aName ?? 'A', color: ca() },
       { key: 'b', label: o.bName ?? 'B', color: cb() },
+      ...(o.cName ? [{ key: 'target', label: o.cName, color: 'var(--ink)' }] : []),
     ];
   }
 
@@ -79,6 +84,7 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
     const ls = pool(links, 'line', rows.length, 'fb-chart-link');
     const as = pool(aDots, 'circle', rows.length, 'fb-chart-dot');
     const bs = pool(bDots, 'circle', rows.length, 'fb-chart-dot');
+    const cs = pool(cTicks, 'line', rows.length, 'fb-chart-target');
     if (aDots.style.fill !== ca()) aDots.style.fill = ca();
     if (bDots.style.fill !== cb()) bDots.style.fill = cb();
     const r = Math.max(2.5, Math.min(6, band * 0.3));
@@ -87,7 +93,13 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
       const y = centres[i];
       const xa = row.a === null ? null : x(row.a);
       const xb = row.b === null ? null : x(row.b);
-      pos.push({ a: xa, b: xb, y });
+      const xc = row.c === null || row.c === undefined ? null : x(row.c);
+      pos.push({ a: xa, b: xb, c: xc, y });
+      set(cs[i], 'x1', xc ?? left);
+      set(cs[i], 'x2', xc ?? left);
+      set(cs[i], 'y1', y - band * 0.36);
+      set(cs[i], 'y2', y + band * 0.36);
+      cs[i].style.visibility = xc === null ? 'hidden' : '';
       set(ls[i], 'y1', y);
       set(ls[i], 'y2', y);
       set(ls[i], 'x1', xa ?? xb ?? left);
@@ -100,7 +112,7 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
       }
     });
     const show = (v: number | null) => (v === null ? 'untested' : fm(v));
-    fillTable(f, ['Row', o.aName ?? 'A', o.bName ?? 'B'], rows.map((row) => [row.label, `${row.aLabel} ${show(row.a)}`, `${row.bLabel} ${show(row.b)}`]));
+    fillTable(f, ['Row', o.aName ?? 'A', o.bName ?? 'B', ...(o.cName ? [o.cName] : [])], rows.map((row) => [row.label, `${row.aLabel} ${show(row.a)}`, `${row.bLabel} ${show(row.b)}`, ...(o.cName ? [row.cLabel ?? 'None'] : [])]));
     f.setLabel(o.label ?? `Dumbbell chart comparing ${o.aName ?? 'A'} and ${o.bName ?? 'B'} across ${rows.length} rows`);
     hover?.refresh();
   }
@@ -124,6 +136,7 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
           { color: ca(), label: row.aLabel, value: show(row.a) },
           { color: cb(), label: row.bLabel, value: show(row.b) },
         ];
+        if (row.c !== null && row.c !== undefined) tipRows.push({ color: 'var(--ink)', label: row.cLabel ?? o.cName ?? '', value: show(row.c) });
         if (row.a !== null && row.b !== null) {
           const diff = row.a - row.b;
           tipRows.push({ color: '', label: 'Difference', value: `${diff > 0 ? '+' : ''}${fm(diff)}` });

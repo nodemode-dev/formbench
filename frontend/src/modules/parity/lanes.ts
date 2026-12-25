@@ -1,4 +1,6 @@
 import type { ComparisonDTO, ParityGrade, ParityRowDTO, VersionStandingDTO } from '../../engine/types';
+import type { AppStat } from '../../engine/analytics-types';
+import type { DumbbellRow } from '../../ui/charts';
 import { shortDate } from '../../ui/format';
 import { beyondOf, freshnessOf, freshText, gradeOf, laneName, laneRole, pctOf, pctText, type LaneRole } from './store';
 
@@ -146,6 +148,23 @@ export function ordinal(n: number): string {
 export function pointsText(d: number): string {
   const v = Math.abs(d).toFixed(1);
   return d === 0 || v === '0.0' ? 'level' : `${v} points ${d > 0 ? 'ahead' : 'behind'}`;
+}
+
+export const PAIR_NAMES = { aName: 'Form app', bName: 'Closest open rival', cName: 'Used instead of' };
+
+export const PAIR_LABEL = 'Parity of each Form app, its closest open rival and the product it is used instead of';
+
+export function pairRow(x: AppStat): DumbbellRow {
+  const by = x.instead_of;
+  return {
+    label: by ? `${x.name}, ${by.name}` : x.name,
+    a: x.parity,
+    b: x.best_rival?.parity ?? null,
+    c: by?.parity ?? null,
+    aLabel: x.name,
+    bLabel: x.best_rival?.name ?? 'No open rival',
+    cLabel: by ? `${by.name}${by.derived ? ', by definition' : ', graded'}` : 'Open rivals only',
+  };
 }
 
 export { pctText };
