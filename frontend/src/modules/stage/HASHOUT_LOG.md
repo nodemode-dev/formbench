@@ -7,6 +7,16 @@ Why the Stage page is the way it is. Newest first. Source files stay comment-fre
 - A frame may not even ask for the camera, the microphone or the screen unless its page passes the right on, so FormREC's checks could not be done on the Stage. `allowOf` passes the three on to one origin, the app's own address on this computer, and to nothing else: a page the frame moves to elsewhere has none of them, and an address that is not loopback `http` gets the old list.
 - Nothing is granted here. The browser asks the person, and names FormBench's address, because it asks for the page on top. What the desktop shell does is in `src-tauri/HASHOUT_LOG.md` (`#stage-capture`).
 
+## The dock asks when it is time, and nothing in it moves · _unreleased (view.ts highlight, paintDetail, paintBridge, choose, SELECTOR; ../stage-bench/walk.ts about, paintFoot, early, toSteps; ../stage-bench/walk.css, stage.css) {#dock-asks}
+
+- At 1280 by 820 the dock moved (0.0067) when an answer was recorded, because everything stood in one scrolling column and the next check had more steps. "What did you see?" also took 260 px from the first step on, so two of five steps were in view. The dock now has a head of fixed height (two title lines), the steps in the middle, and one foot with two faces: the guide's status and buttons while the steps run, and the question when they are done. **Say what you saw now** brings the question early, **Back to the steps** takes it away again, and a pasted picture brings it by itself. Both faces are hidden and shown, never moved. Measured over three checks with FormChem at 1280 by 820 and FormDepth at 1440 by 900: layout shift 0.
+- Skip stood twice, as an outcome and as a button. The button stays.
+- The box of checks was cut after two words beside two wide buttons; All checks is now an icon with its name.
+- An app was greeted by a card that said a control was missing, before anyone had asked: the page pointed by itself at the first command of the first check, and few apps carry their command ids in their pages. A check with a guide is no longer pointed at by itself. Without one, a control that is not found takes the card away again and says nothing in the app.
+- The chips with raw command ids and selectors are shown only for a check without a guide. A target that is a selector is looked up as one; it was asked for as a target id and never found.
+- The guide's line named a "test bridge", which only FormBench's own code knows. It says Guide.
+- The status card stood in the middle and moved up when its text grew. It now begins at a fixed height. The app's address and its Relay badge come in one frame, and the chosen app's tab is scrolled into view.
+
 ## One pointer at a time, and room for a control past the edge · _unreleased (view.ts highlight; ../stage-bench/walk.ts start, play, HERE; ../stage-bench/fit.ts widen, narrow) {#one-pointer}
 
 - In an app with a bridge of its own (FormLit) the checks list had pointed at the first check with the app's own highlight, and nothing took it away when the guided benchmark began, so two things were ringed in every step. The walk clears it when it starts, and an answer that comes back after the start clears itself.

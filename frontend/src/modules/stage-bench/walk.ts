@@ -14,7 +14,7 @@ const ELSEWHERE_WAIT = 700;
 const WIDEN_WAIT = 400;
 const HERE = new Set(['disabled', 'asked', 'outside']);
 const LABELS: Record<Observed, string> = { works: 'Works', partial: 'Partial', broken: 'Broken', missing: 'Missing', skip: 'Skip' };
-const OUTCOMES = (Object.keys(LABELS) as Observed[]).map((value) => ({ value, label: LABELS[value] }));
+const OUTCOMES = (Object.keys(LABELS) as Observed[]).filter((value) => value !== 'skip').map((value) => ({ value, label: LABELS[value] }));
 const DOES: Record<GuideStep['do'], string> = { open: 'Opens for you', act: 'Your turn', look: 'Look' };
 
 export interface WalkResult {
@@ -86,6 +86,7 @@ export function makeWalk(host: WalkHost): Walk {
   let acted = false;
   let commandSeen = false;
   let fresh = false;
+  let ahead = false;
   let outcome: Observed | '' = '';
   let saving = false;
   let ended = 0;
@@ -93,7 +94,7 @@ export function makeWalk(host: WalkHost): Walk {
 
   const place = h('span', { class: 'fb-walk-place', text: '' });
   const jump = h('select', { class: 'input select fb-walk-jump', 'aria-label': 'Go to a check' });
-  const leave = h('button', { class: 'btn btn-small', type: 'button' }, icon('list', 's'), 'All checks');
+  const leave = h('button', { class: 'icon-btn fb-walk-leave', type: 'button', 'aria-label': 'All checks', title: 'Back to the list of all checks' }, icon('list', 's'));
   const title = h('h3', { class: 'fb-walk-title', text: '' });
   const meta = h('p', { class: 'fb-stage-meta', text: '' });
   const list = h('ol', { class: 'fb-walk-steps' });
@@ -102,8 +103,10 @@ export function makeWalk(host: WalkHost): Walk {
   const back = h('button', { class: 'btn btn-small', type: 'button' }, icon('chevron-left', 's'), 'Back');
   const again = h('button', { class: 'btn btn-small', type: 'button' }, icon('refresh', 's'), 'Point again');
   const next = h('button', { class: 'btn btn-small', type: 'button' }, 'Next', icon('chevron-right', 's'));
-  const work = h('div', { class: 'fb-walk-work' }, h('div', { class: 'fb-walk-line' }, place, meta), title, list);
-  const steer = h('div', { class: 'fb-walk-steer' }, h('div', { class: 'fb-walk-say' }, status, afresh), h('div', { class: 'fb-walk-nav' }, back, again, next));
+  const about = h('div', { class: 'fb-walk-about' }, h('div', { class: 'fb-walk-line' }, place, meta), title);
+  const work = h('div', { class: 'fb-walk-work' }, list);
+  const early = h('button', { class: 'btn btn-small fb-walk-early', type: 'button' }, icon('check', 's'), 'Say what you saw now');
+  const steer = h('div', { class: 'fb-walk-steer' }, h('div', { class: 'fb-walk-say' }, status, afresh), h('div', { class: 'fb-walk-nav' }, back, again, next), early);
 
   const seg = segmented<Observed | ''>(OUTCOMES, '', (v) => { outcome = v; paintSave(); }, 'What you saw');
   const note = textArea({ rows: 2, maxLength: 1000, placeholder: 'What you did and what happened' });
@@ -111,8 +114,10 @@ export function makeWalk(host: WalkHost): Walk {
   const shot = makeShotPicker((message) => toast(message, 'fault'));
   const skip = h('button', { class: 'btn', type: 'button' }, 'Skip check');
   const save = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('check', 's'), h('span', { text: 'Record and go on' }));
-  const answer = h('section', { class: 'fb-walk-answer', 'aria-label': 'What you saw' },
-    h('span', { class: 'eyebrow', text: 'What did you see?' }), seg.el, note, shot.el, h('div', { class: 'fb-walk-save' }, skip, save));
+  const toSteps = h('button', { class: 'btn btn-small', type: 'button' }, icon('chevron-left', 's'), 'Back to the steps');
+  const lead = h('p', { class: 'fb-walk-lead', text: '' });
+  const answer = h('section', { class: 'fb-walk-answer', 'aria-label': 'What you saw', hidden: true },
+    h('div', { class: 'fb-walk-ask' }, h('span', { class: 'eyebrow', text: 'What did you see?' }), toSteps), lead, seg.el, note, shot.el, h('div', { class: 'fb-walk-save' }, skip, save));
 
   const endTitle = h('h3', { class: 'fb-walk-title', text: '' });
   const endText = h('p', { class: 'fb-walk-end-text', text: '' });
@@ -120,7 +125,7 @@ export function makeWalk(host: WalkHost): Walk {
   const endBack = h('button', { class: 'btn', type: 'button' }, 'Back to the checks');
   const endSlot = h('div', { class: 'fb-walk-submit' });
   const end = h('section', { class: 'fb-walk-end', hidden: true }, endTitle, endText, h('div', { class: 'fb-walk-save' }, endBack, endFinish), endSlot);
-  const run = h('div', { class: 'fb-walk-run' }, work, steer, answer);
+  const run = h('div', { class: 'fb-walk-run' }, about, work, steer, answer);
   const wrap = h('button', { class: 'btn btn-small', type: 'button' }, icon('check', 's'), 'Finish');
   const el = h('section', { class: 'fb-walk', 'aria-label': 'Guided benchmark', hidden: true },
     h('header', { class: 'fb-walk-head' }, jump, h('div', { class: 'fb-walk-acts' }, leave, wrap)), run, end);
@@ -154,19 +159,22 @@ export function makeWalk(host: WalkHost): Walk {
     });
     const now = steps.length ? list.children[Math.min(at, steps.length - 1)] as HTMLElement | undefined : undefined;
     if (now) {
-      const view = getComputedStyle(work).overflowY === 'visible' ? run : work;
-      const seenAt = view.getBoundingClientRect();
+      const seenAt = work.getBoundingClientRect();
       const box = now.getBoundingClientRect();
-      if (at === 0) view.scrollTop = 0;
-      else if (box.bottom > seenAt.bottom || box.top < seenAt.top) view.scrollTop += box.top - seenAt.top - 8;
+      if (at === 0) work.scrollTop = 0;
+      else if (box.top < seenAt.top + 8) work.scrollTop += box.top - seenAt.top - 8;
+      else if (box.bottom > seenAt.bottom - 8) work.scrollTop += box.bottom - seenAt.bottom + 8;
     }
-    show(back, steps.length > 0);
-    show(again, steps.length > 0);
-    show(next, steps.length > 0);
     back.disabled = at <= 0;
-    next.disabled = at >= steps.length;
-    again.disabled = at >= steps.length || !bridge();
-    setAttr(answer, 'data-now', at >= steps.length || !steps.length ? '' : null);
+    again.disabled = !bridge();
+  }
+
+  function paintFoot(): void {
+    const answering = ahead || at >= steps.length;
+    show(steer, !answering);
+    show(answer, answering);
+    show(toSteps, steps.length > 0);
+    show(lead, !steps.length);
   }
 
   function paintSave(): void {
@@ -210,12 +218,13 @@ export function makeWalk(host: WalkHost): Walk {
     window.clearTimeout(timer);
     const mine = ++turn;
     acted = false;
+    paintFoot();
     paintSteps();
     if (!row) return;
     if (at >= steps.length) {
-      if (steps.length) run.scrollTop = run.scrollHeight;
       clearGuide();
-      tell(steps.length ? 'Say what you saw below.' : host.outside() ? `Do this in ${host.name()}'s own window, then say what you saw.` : 'No pointer is written for this check. Follow the steps, then say what you saw.');
+      tell('');
+      if (!steps.length) setText(lead, host.outside() ? `Do this in ${host.name()}'s own window, then say what you saw.` : 'No guide is written for this check. Follow the steps above, then say what you saw.');
       return;
     }
     const step = steps[at];
@@ -281,17 +290,20 @@ export function makeWalk(host: WalkHost): Walk {
     pointed = false;
     commandSeen = false;
     fresh = false;
-    outcome =host.recorded().get(id) ?? '';
+    ahead = false;
+    const before = host.recorded().get(id);
+    outcome = before && before !== 'skip' ? before : '';
     seg.set(outcome);
     note.value = '';
     shot.clear();
     setText(title, found.feature);
-    setText(meta, [host.category(found), found.id].filter(Boolean).join(' · '));
+    setAttr(title, 'title', found.feature);
+    setText(meta, host.category(found));
+    setAttr(meta, 'title', [host.category(found), found.id].filter(Boolean).join(' · '));
     paintSave();
     paintJump();
     host.chosen(id);
     work.scrollTop = 0;
-    run.scrollTop = 0;
     void play();
   }
 
@@ -352,6 +364,17 @@ export function makeWalk(host: WalkHost): Walk {
   next.addEventListener('click', () => go(1));
   back.addEventListener('click', () => go(-1));
   again.addEventListener('click', () => { void play(); });
+  early.addEventListener('click', () => {
+    ahead = true;
+    paintFoot();
+    paintSteps();
+    seg.el.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  });
+  toSteps.addEventListener('click', () => {
+    ahead = false;
+    if (at >= steps.length) at = steps.length - 1;
+    void play(true);
+  });
   afresh.addEventListener('click', () => {
     at = 0;
     paintSteps();
@@ -438,7 +461,10 @@ export function makeWalk(host: WalkHost): Walk {
       seen();
     },
     paste(data) {
-      return live() && shot.take(data);
+      if (!live() || !shot.take(data)) return false;
+      ahead = true;
+      paintFoot();
+      return true;
     },
   };
 }

@@ -48,7 +48,7 @@ html .fb-stage-page { padding: var(--sp-3) var(--sp-4); }
 .fb-stage-frame[data-on] { visibility: visible; }
 .fb-stage-frames[data-fit] .fb-stage-frame { inline-size: var(--fb-app-w); block-size: var(--fb-app-h); transform: scale(var(--fb-app-scale)); transform-origin: 0 0; }
 
-.fb-stage-card { position: absolute; inset: 0; z-index: var(--z-raised); display: grid; place-items: center; padding: var(--sp-5); overflow-y: auto; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--hue, var(--accent)) 9%, transparent), transparent 62%), var(--inset); }
+.fb-stage-card { position: absolute; inset: 0; z-index: var(--z-raised); display: grid; place-items: start center; padding: clamp(var(--sp-5), 16vh, 11rem) var(--sp-5) var(--sp-5); overflow-y: auto; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--hue, var(--accent)) 9%, transparent), transparent 62%), var(--inset); }
 .fb-stage-card[hidden] { display: none; }
 .fb-stage-note, html .fb-stage-card .fb-stage-note { display: grid; gap: var(--sp-2); align-content: start; inline-size: min(100%, 34rem); min-block-size: 15rem; padding: var(--sp-5); border-block-start: 3px solid var(--hue, var(--accent)); box-shadow: var(--shadow-lift); }
 .fb-stage-card .eyebrow { color: var(--hue, var(--accent)); }
@@ -89,8 +89,8 @@ html .fb-stage-page { padding: var(--sp-3) var(--sp-4); }
 .fb-meter-seg[data-observed="broken"], .fb-meter-legend [data-observed="broken"] i { background: var(--fb-none); }
 .fb-meter-seg[data-observed="missing"], .fb-meter-legend [data-observed="missing"] i { background: color-mix(in srgb, var(--fb-none) 55%, var(--fb-track)); }
 .fb-meter-seg[data-observed="skip"], .fb-meter-legend [data-observed="skip"] i { background: var(--ink-faint); }
-.fb-meter-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; }
-.fb-meter-legend li { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-soft); font-size: var(--fs-xs); }
+.fb-meter-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.fb-meter-legend li { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-soft); font-size: var(--fs-xs); }
 .fb-meter-legend li i { inline-size: 8px; block-size: 8px; border-radius: 2px; }
 .fb-meter-legend li b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .fb-meter-legend li[data-zero] { opacity: 0.55; }

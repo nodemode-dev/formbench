@@ -92,7 +92,8 @@ function store(id: string): void {
 }
 
 const baseOf = (url: string): string => url.split('#')[0] ?? '';
-const SECRET = /[?&#](?:claim|dam-key|key|token)=/;
+const SELECTOR = /^\.|[#[\]>\s]/;
+const SECRET =/[?&#](?:claim|dam-key|key|token)=/;
 const originOf = (url: string): string => {
   try {
     return new URL(url).origin;
@@ -205,7 +206,7 @@ registerView({
 
     const sideTitle = h('h2', { class: 'fb-stage-side-title', text: 'Guided checks' });
     const meter = makeMeter();
-    const bridgeText = h('p', { class: 'fb-stage-bridge', text: 'Test bridge: off (no window)' });
+    const bridgeText = h('p', { class: 'fb-stage-bridge', text: 'Guide: off, no window is open' });
     const ranText = h('p', { class: 'fb-stage-ran', text: '' });
     const rowsList = h('ol', { class: 'fb-stage-rows' });
     const rowsEmpty = h('p', { class: 'empty fb-stage-empty', text: 'Pick an app to see its guided checks.' });
@@ -341,7 +342,7 @@ registerView({
         paint();
         if (held.product !== selected) return;
         if (walk.on) walk.connected();
-        else if (held.status !== 'on') void highlight();
+        else if (held.status !== 'on') void highlight(undefined, true);
       });
       let hello: BridgeHello | null = null;
       try {
@@ -376,7 +377,7 @@ registerView({
         }
       }
       paint();
-      if (held.product === selected) void highlight();
+      if (held.product === selected) void highlight(undefined, true);
     };
 
     const hold = (a: StageApp): Held => {
@@ -455,7 +456,7 @@ registerView({
         setCard('Stopping', `Stopping ${a.name}`, 'FormBench asked it to quit and ends it after a few seconds if it has not.', [], '');
         return;
       }
-      if (!a.running && !a.can_start) {
+      if (!a.running && !a.can_start && !a.installed && !a.checkout) {
         setCard('Not installed', `${a.name} is not installed`, 'FormBench never installs software itself. Install with FormPortal opens its page in FormPortal, where you install it; then come back here and press Start and open.', [], 'install', a.link);
         return;
       }
@@ -566,8 +567,7 @@ registerView({
       show(detail, Boolean(row && home));
       if (!row || !home) return;
       if (detail.parentElement !== home) home.appendChild(detail);
-      const info = rowsOf.get(selected);
-      setText(dMeta, [info?.categories.get(row.category ?? '') ?? row.category, row.section, row.id].filter(Boolean).join(' · '));
+      setText(dMeta, row.id);
       setText(dSteps, row.probe?.steps || 'No steps written for this check.');
       setText(dExpect, row.probe?.expect || 'No expected result written for this check.');
       const held = frames.get(selected);
@@ -579,7 +579,8 @@ registerView({
         setAttr(el, 'data-missing', off ? '' : null);
         setAttr(el, 'title', off ? `Not in this version: ${t.id}` : `Point at ${t.id}`);
       };
-      keyed(dTargets, targetsOf(row), {
+      const chips = row.probe?.guide?.steps?.length ? [] : targetsOf(row).filter((t) => !SELECTOR.test(t.id));
+      keyed(dTargets, chips, {
         key: (t) => `${t.kind}:${t.id}`,
         create: (t) => {
           const el = h('button', { class: 'chip fb-stage-target', type: 'button', 'data-kind': t.kind, 'data-id': t.id }, icon(t.kind === 'target' ? 'target' : 'terminal', 's'), h('span'));
@@ -588,7 +589,7 @@ registerView({
         },
         update: fillTarget,
       });
-      show(dTargets, targetsOf(row).length > 0);
+      show(dTargets, chips.length > 0);
       const was = seen.get(row.id);
       setText(dSeen, was ? `Seen in the app: ${was.command} ran${was.ok ? '' : ' and failed'} (via ${was.via}).` : '');
       if (outcomeRow !== `${selected}|${row.id}`) {
@@ -601,12 +602,11 @@ registerView({
 
     const paintBridge = (held: Held | undefined): void => {
       const a = current();
-      let text = 'Test bridge: off (no window)';
-      if (held && !held.loaded) text = 'Test bridge: waiting for the window';
-      else if (held?.guide && !held.hello) text = `Guide: on · it points at the controls in ${a?.name ?? 'the app'}`;
-      else if (held?.status === 'connecting') text = 'Test bridge: connecting';
-      else if (held?.status === 'on' && held.hello) text = `Test bridge: on · ${held.hello.product} ${held.hello.version} · ${held.targets.length} controls`;
-      else if (held?.status === 'off') text = `Test bridge: ${a?.name ?? 'this app'} has not answered yet; FormBench keeps asking. Recording still works.`;
+      let text = 'Guide: off, no window is open';
+      if (held && !held.loaded) text = 'Guide: waiting for the window';
+      else if (held?.guide || (held?.status === 'on' && held.hello)) text = `Guide: on, it points at the controls in ${a?.name ?? 'the app'}`;
+      else if (held?.status === 'connecting') text = 'Guide: connecting';
+      else if (held?.status === 'off') text = `Guide: ${a?.name ?? 'this app'} has not answered yet; FormBench keeps asking. Recording still works.`;
       setText(bridgeText, text);
       setAttr(bridgeText, 'data-state', held?.status === 'on' || held?.guide ? 'on' : held?.status === 'off' ? 'off' : null);
     };
@@ -688,7 +688,7 @@ registerView({
       setAttr(card, 'data-product', a?.product ?? null);
       setAttr(dot, 'data-on', a?.running ? (a.ready ? '1' : 'wait') : '0');
       setText(whoName, a?.name ?? 'Test stage');
-      const shownAt = a?.running && a.address ? plainOf(a).replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+      const shownAt = a?.running && a.ready && a.address ? plainOf(a).replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
       setText(addr, shownAt);
       setAttr(addr, 'title', shownAt ? `The window's own address: ${plainOf(a as StageApp)}` : null);
       show(addr, shownAt !== '');
@@ -768,7 +768,7 @@ registerView({
       if (!rowsNow().some((r) => r.id === activeRow)) activeRow = firstOpen();
       paint();
       if (asked) reveal(activeRow);
-      void highlight();
+      void highlight(undefined, true);
     };
 
     const reveal = (id: string): void => {
@@ -785,10 +785,14 @@ registerView({
       return (rowsNow().find((r) => !rec.has(r.id)) ?? rowsNow()[0])?.id ?? '';
     };
 
-    const highlight = async (which?: { kind: 'target' | 'command'; id: string }): Promise<void> => {
+    const highlight = async (which?: { kind: 'target' | 'command'; id: string }, auto = false): Promise<void> => {
       const held = frames.get(selected);
       const row = rowsNow().find((r) => r.id === activeRow);
       if (!held?.bridge || walk.on) return;
+      if (auto && row?.probe?.guide?.steps?.length) {
+        void held.bridge.call(held.status === 'on' ? 'ui.highlight' : 'guide.clear', { clear: true }).catch(() => undefined);
+        return;
+      }
       if (held.status !== 'on') {
         const one = row && held.guide ? which ?? targetsOf(row)[0] : undefined;
         if (!held.guide) return;
@@ -796,10 +800,11 @@ registerView({
           void held.bridge.call('guide.clear').catch(() => undefined);
           return;
         }
-        const find = one.kind === 'target' ? { target: one.id } : { cmd: one.id };
+        const find = one.kind === 'command' ? { cmd: one.id } : SELECTOR.test(one.id) ? { css: one.id } : { target: one.id };
         try {
           const got = await held.bridge.call<GuideShown>('guide.step', { step: { do: 'look', find, say: row.feature }, n: 1, of: 1, title: row.feature, enlarge: 1 / fitted.scale() }, 12000);
-          if (activeRow === row.id) setText(dMsg, got.shown ? `Pointed at ${one.id} in ${apps.get(held.product)?.name ?? 'the app'}.` : got.reason ?? '');
+          if (!got.shown && !which) void held.bridge.call('guide.clear').catch(() => undefined);
+          if (activeRow === row.id) setText(dMsg, got.shown ? `Pointed at it in ${apps.get(held.product)?.name ?? 'the app'}.` : which ? got.reason ?? '' : '');
         } catch {
           return;
         }
@@ -862,6 +867,13 @@ registerView({
       setText(dMsg, '');
       setText(ranText, '');
       paint();
+      const tab = tabs.querySelector<HTMLElement>('.fb-stage-tab[aria-selected="true"]');
+      if (tab) {
+        const box = tabs.getBoundingClientRect();
+        const at = tab.getBoundingClientRect();
+        if (at.left < box.left) tabs.scrollLeft += at.left - box.left - 8;
+        else if (at.right > box.right) tabs.scrollLeft += at.right - box.right + 8;
+      }
       if (id) {
         void loadRows(id);
         void loadSession(id);
@@ -960,7 +972,7 @@ registerView({
       const kind = btn?.dataset.kind;
       const id = btn?.dataset.id;
       if (!btn || !id || (kind !== 'target' && kind !== 'command')) return;
-      if (frames.get(selected)?.status !== 'on') {
+      if (frames.get(selected)?.status !== 'on' && !frames.get(selected)?.guide) {
         setText(dMsg, 'The app window is not connected to FormBench, so it cannot point at anything.');
         return;
       }
@@ -999,7 +1011,7 @@ registerView({
               activeRow = next.id;
               note.value = notes.get(next.id) ?? '';
               setText(dMsg, '');
-              void highlight();
+              void highlight(undefined, true);
             }
           }
           paint();
