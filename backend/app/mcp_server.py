@@ -254,7 +254,25 @@ def _pct(score: Any) -> str:
 
 def _grade(cell: Any) -> str:
     grade = cell.get("grade") if isinstance(cell, dict) else cell
-    return str(grade).replace("_", " ").capitalize() if grade else "-"
+    mark = "*" if isinstance(cell, dict) and cell.get("starred") else ""
+    return str(grade).replace("_", " ").capitalize() + mark if grade else "-"
+
+
+def _place(s: Any) -> str:
+    if not isinstance(s, dict):
+        return "-"
+    if s.get("rank"):
+        return f"{s['rank']} of {s.get('of')}"
+    if s.get("unranked") == "coverage":
+        score = s.get("parity") if isinstance(s.get("parity"), dict) else s
+        return f"not ranked, graded on {score.get('n', 0)} of {score.get('total', 0)} rows"
+    return "-"
+
+
+def _starred(score: Any) -> str:
+    if not isinstance(score, dict) or not score.get("starred"):
+        return "0"
+    return f"{score['starred']} of {score.get('n')}, {score.get('pct_read'):g}% if confirmed"
 
 
 def _section(out: list[str], title: str, text: Any) -> None:
@@ -293,17 +311,20 @@ def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
     if c.get("baseline_note"):
         out += ["", f"Baseline: {_line(c['baseline_note'])}"]
     out += ["", "## Scores", "", "Per lane: Full 1, Partial 0.5, None 0; untested cells are left out and counted beside the score. "
-            "Reference and Beyond are shown beside parity and never added into it.", "",
-            "| Lane | Tested | Parity | Rank | Reference | Beyond rows | Untested | Fresh |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+            "A grade with an asterisk has fewer than three separate sources and counts half until there are three. A lane is ranked when at least "
+            "90 percent of the rows are graded. Beyond is a grade of its own, for what the replaced product does not have; it and Reference are never "
+            "added into parity.", "",
+            "| Lane | Tested | Parity | Rank | With an asterisk | Beyond | Beyond rank | Beyond with an asterisk | Reference | Untested | Fresh |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for lane in lanes:
         s = scores.get(lane) or {}
         parity = s.get("parity") or {}
         when = tested.get(lane) or {}
-        rank = f"{s['rank']} of {s.get('of')}" if s.get("rank") else "-"
+        extra = s.get("beyond") or {}
         days = (fresh.get(lane) or {}).get("days")
         stale = (fresh.get(lane) or {}).get("stale")
         out.append(f"| {_cell(names.get(lane) or lane)} | {_cell(' '.join(x for x in (when.get('version'), when.get('date')) if x))} | "
-                   f"{_pct(parity)} | {rank} | {_pct(s.get('reference'))} | {(s.get('beyond') or {}).get('rows', 0)} | "
+                   f"{_pct(parity)} | {_place(s)} | {_starred(parity)} | {_pct(extra)} | {_place(extra)} | {_starred(extra)} | {_pct(s.get('reference'))} | "
                    f"{parity.get('untested', 0)} | {'stale' if stale else '-' if days is None else f'{days} days'} |")
     community = (status or {}).get("community")
     if isinstance(community, dict):
@@ -485,7 +506,9 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
             rival = (b.get("baseline") or {}).get("name") or "its rivals"
             parity = b.get("parity")
             score = "-" if parity is None else f"{float(parity):g}%"
-            rank = f", rank {b['rank']} of {b.get('of')}" if b.get("rank") else ""
+            extra = b.get("beyond_score") or {}
+            rank = f", rank {b['rank']} of {b.get('of')}" if b.get("rank") else ", not ranked" if b.get("unranked") else ""
+            rank += f"; Beyond {float(extra['pct']):g}%, rank {extra['rank']} of {extra.get('of')}" if extra.get("rank") else ""
             out.append(types.Resource(uri=f"{SCHEME}comparison/{pid}", name=pid, title=f"{name} against {rival}", mime_type="text/markdown",
                                       description=f"Capability table, lane grades and scores of {name} against {rival}; "
                                                   f"official parity score {score}{rank}"))

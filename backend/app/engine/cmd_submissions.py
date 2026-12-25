@@ -269,7 +269,7 @@ def graded(ctx: Ctx, product: str, results: list[dict[str, Any]]) -> list[dict[s
         official = scores.grade_of(row, key) if row is not None else ""
         implied = scores.GRADE_FOR.get(item["observed"], "")
         out.append({**item, "feature": row.feature if row is not None else "", "official": official, "implied": implied, "lane": key,
-                    "gap": (row.gap or None) if row is not None else None,
+                    "gap": (row.gap or None) if row is not None else None, "starred": row is not None and scores.starred(row, key),
                     "differs": bool(implied and official in ("full", "partial", "none") and implied != official)})
     return out
 

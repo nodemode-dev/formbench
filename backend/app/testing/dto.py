@@ -56,5 +56,5 @@ def session_detail(db: Session, item: TestSession) -> dict[str, Any]:
             continue
         result = results.get(row_id)
         out_rows.append({"id": row.id, "cat": row.cat, "feature": row.feature, "baseline_note": row.baseline_note or "",
-                         "official": scores.grade_of(row, key), "result": result_dto(result, accounts) if result is not None else None})
+                         "official": scores.grade_of(row, key), "starred": scores.starred(row, key), "result": result_dto(result, accounts) if result is not None else None})
     return {"session": session_dto(item, accounts), "rows": out_rows, "categories": scores.categories(comparison)}

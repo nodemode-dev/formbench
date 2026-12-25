@@ -303,7 +303,7 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
     key = scores.form_key(scores.comparison_of(ctx.db, item.product_id))
     agreed: list[str] = []
     verified: list[str] = []
-    mismatches: list[dict[str, str]] = []
+    mismatches: list[dict[str, Any]] = []
     for result in results:
         found = verify.refresh(ctx, result.row_id, item.release)
         if found is not None and result.id in (found.supporting or []):
@@ -316,7 +316,8 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
             continue
         official = scores.grade_of(row, key)
         if official in GRADES and scores.GRADE_FOR[result.observed] != official:
-            mismatches.append({"row": row.id, "feature": row.feature, "observed": result.observed, "official": official})
+            mismatches.append({"row": row.id, "feature": row.feature, "observed": result.observed, "official": official,
+                               "starred": scores.starred(row, key)})
     item.rows_done = _rows_done(ctx, item.id)
     activity.record(relay(ctx), "session.finished", target=f"session:{item.id}", product=item.product_id,
                     data={"rows": item.rows_done, "agreed": len(agreed), "release": item.release, "mode": item.mode})
@@ -395,7 +396,7 @@ def verification_set(ctx: Ctx, row: str, observed: str, release: str | None = No
 
 @command("rankings.get", "Rank the Form apps", {"by": {"type": "string", "enum": list(scores.SORTS), "description": "Sort order, official by default"}},
          mutates=False, tool="get_rankings",
-         when="Use to compare every Form app by official parity, parity on the capabilities testers agree about, satisfaction, momentum or open bugs.")
+         when="Use to compare every Form app by official parity, by Beyond (what the replaced product does not have), parity on the capabilities testers agree about, satisfaction, momentum or open bugs.")
 def rankings_get(ctx: Ctx, by: str | None = None) -> dict:
     order = by or "official"
     return {"by": order, "items": scores.rankings(ctx.db, order)}

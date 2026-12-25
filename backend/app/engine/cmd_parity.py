@@ -64,13 +64,13 @@ def product_dto(snap: Snapshot, p: Product) -> dict:
     official = best = None
     if comp is not None:
         official = scores.get(form_lane(comp))
-        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") == "rival" and lane["key"] in scores and scores[lane["key"]]["n"]]
-        if rivals:
+        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") == "rival" and release.fit(scores.get(lane["key"]))]
+        if rivals and release.fit(official):
             lane, s = max(rivals, key=lambda x: x[1]["pct"])
             best = {"name": lane["name"], "pct": s["pct"], "pts": s["pts"], "n": s["n"]}
-    release = {"version": p.release_version, "date": p.release_date, "url": p.release_url} if p.release_version else None
+    shipped = {"version": p.release_version, "date": p.release_date, "url": p.release_url} if p.release_version else None
     return {"id": p.id, "name": p.name, "kind": p.kind, "summary": p.summary, "alt_of": p.alt_of, "group": p.ranker_group,
-            "status": p.status, "repository": p.repository, "hue": p.hue, "sort": p.sort, "release": release, "commits": p.commits,
+            "status": p.status, "repository": p.repository, "hue": p.hue, "sort": p.sort, "release": shipped, "commits": p.commits,
             "has_comparison": comp is not None, "official": official, "baseline": comp.baseline_name if comp else None,
             "best_rival": best, "needs_reverify": bool(comp and comp.needs_reverify)}
 
@@ -210,7 +210,7 @@ def build_comparison(db: Session, product: str) -> dict:
 
 
 @command("overview.get", "Summarise parity across every product", mutates=False, tool="get_overview",
-         when="Use first for the big picture: every Form app's parity score, rank among its rivals, Beyond rows and freshness, best first.")
+         when="Use first for the big picture: every Form app's parity and Beyond scores with their ranks among its rivals, how many grades have an asterisk, and freshness; best first, apps without a rank last.")
 def overview_get(ctx: Ctx) -> dict:
     snap = Snapshot(ctx.db)
     by_id = {p["id"]: p for p in release.products(ctx.db)}
@@ -222,12 +222,13 @@ def overview_get(ctx: Ctx) -> dict:
     n = sum(d["official"]["n"] for d in built)
     ahead = [d["id"] for d in built if d["best_rival"] and d["official"]["pct"] >= d["best_rival"]["pct"]]
     behind = [{"product": d["id"], "rival": d["best_rival"]["name"]} for d in built if d["best_rival"] and d["official"]["pct"] < d["best_rival"]["pct"]]
-    low = min(built, key=lambda d: d["official"]["pct"], default=None)
+    ranked = [d for d in built if release.fit(d["official"])]
+    low = min(ranked, key=lambda d: d["official"]["pct"], default=None)
     counted = [p for p in snap.products if p.commits is not None]
     return {
         "release": release.status(ctx.db), "board": board,
         "built": len(built), "total": len(dtos),
-        "mean_pct": round(sum(d["official"]["pct"] for d in built) / len(built), 1) if built else 0.0,
+        "mean_pct": round(sum(d["official"]["pct"] for d in ranked) / len(ranked), 1) if ranked else 0.0,
         "pts": pts, "rows": n, "overall_pct": round(pts / n * 100, 1) if n else 0.0,
         "ahead": ahead, "behind": behind,
         "lowest": {"product": low["id"], "pct": low["official"]["pct"], "baseline": low["baseline"] or ""} if low else None,
@@ -299,6 +300,13 @@ def search_query(ctx: Ctx, q: str, limit: int = 20) -> dict:
     return {"products": products, "rows": found}
 
 
+def marked(comp: Comparison, lane: str, cell: dict[str, Any]) -> dict[str, Any]:
+    head = comp.release or {}
+    if not any("starred" in ((s or {}).get("parity") or {}) for s in ((comp.score_check or {}).get("scores") or {}).values()):
+        return cell
+    return release.marks(cell, lane == head.get("baseline"))
+
+
 def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
     before = {}
     after = {}
@@ -306,6 +314,7 @@ def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
         if k == "grade_cell":
             lane, cell = v
             old = r.grades.get(lane)
+            cell = marked(ctx.db.get(Comparison, r.comparison_id), lane, cell)
             if old != cell:
                 before[f"grades.{lane}"] = old
                 after[f"grades.{lane}"] = cell
@@ -370,7 +379,7 @@ def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reas
     position = (ctx.db.scalar(select(func.max(Row.position)).where(Row.comparison_id == comp.id)) or 0) + 1
     r = Row(id=importer.next_local_row_id(ctx.db, product), comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
             baseline_note=baseline_note, sources=[], confidence="", scored=True, beyond=False, dist=False, added_in=comp.tested_version,
-            grades={form_lane(comp): {"grade": grade, "evidence": evidence}}, extra={}, updated_by=ctx.account_id)
+            grades={form_lane(comp): marked(comp, form_lane(comp), {"grade": grade, "evidence": evidence})}, extra={}, updated_by=ctx.account_id)
     ctx.db.add(r)
     ctx.db.add(RowRevision(row_id=r.id, account_id=ctx.account_id, reason=reason, before={}, after={"feature": feature, "grade": grade}))
     ctx.db.flush()
@@ -481,7 +490,7 @@ def parity_verify_import(ctx: Ctx) -> dict:
         if comp.release:
             got = release.comparison_doc(ctx.db, comp, snap.rows.get(p.id, []))["scores"]
             for key, exp in (comp.score_check.get("scores") or {}).items():
-                bad = [f for f in ("parity", "reference", "beyond", "rank", "of") if (got.get(key) or {}).get(f) != exp.get(f)]
+                bad = release.mismatches(exp, got.get(key))
                 mismatches += 1 if bad else 0
                 lanes.append({"lane": key, "name": key, "expected": exp, "actual": got.get(key), "mismatch": bad})
         for exp in comp.score_check.get("rows", []):

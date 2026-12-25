@@ -61,12 +61,10 @@ def wave_of(p: dict[str, Any]) -> str:
 
 
 def best_rival(c: dict[str, Any], s: dict[str, dict], names: dict[str, str]) -> dict[str, Any] | None:
-    best = None
-    for lane in c.get("rivals") or []:
-        pct = ((s.get(lane) or {}).get("parity") or {}).get("pct")
-        if pct is not None and (best is None or pct > best["parity"]):
-            best = {"product": lane, "name": names.get(lane, lane), "parity": pct}
-    return best
+    lane = release.best_ranked(form_lane(c), c.get("rivals") or [], s)
+    if lane is None:
+        return None
+    return {"product": lane, "name": names.get(lane, lane), "parity": s[lane]["parity"]["pct"], "read": s[lane]["parity"]["pct_read"]}
 
 
 def replaced(c: dict[str, Any], s: dict[str, dict], names: dict[str, str]) -> dict[str, Any] | None:
@@ -91,6 +89,9 @@ def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues
         "product": pid, "name": record.get("name") or pid, "category": wave_of(record), "hue": hues.get(pid) or "",
         "status": str(c.get("status") or ""), "parity": parity.get("pct"), "rank": mine.get("rank"), "lanes": len(c.get("lanes") or []),
         "rows": len(rows), "reference": (mine.get("reference") or {}).get("pct"), "beyond": (mine.get("beyond") or {}).get("rows", 0),
+        "of": mine.get("of"), "unranked": mine.get("unranked"), "read": parity.get("pct_read"), "starred": int(parity.get("starred", 0)),
+        "stars": release.stars(rows, form_lane(c)), "n": int(parity.get("n", 0)), "total": int(parity.get("total", 0)),
+        "coverage": parity.get("coverage"), "beyond_score": release.beyond_brief(mine.get("beyond") or {}),
         "grades": {g: int(parity.get(g, 0)) for g in GRADES}, "untested": int(parity.get("untested", 0)),
         "sources": len(c.get("sources") or []), "gaps": sum(1 for r in rows if r.get("gap")), "probes": sum(1 for r in rows if r.get("probe")),
         "tested_oldest": min(tested) if tested else None, "best_rival": best_rival(c, s, names),
@@ -101,7 +102,7 @@ def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues
 
 
 def board_order(apps: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return sorted(apps, key=lambda a: (a["parity"] is None, -(a["parity"] or 0.0), a["name"].lower()))
+    return sorted(apps, key=release.standing_order)
 
 
 def totals(comps: list[dict[str, Any]], products: list[dict[str, Any]], apps: list[dict[str, Any]]) -> dict[str, int]:
@@ -122,8 +123,8 @@ def categories(apps: list[dict[str, Any]]) -> list[dict[str, Any]]:
         groups[a["category"]].append(a)
     out = []
     for name, members in groups.items():
-        pcts = [a["parity"] for a in members if a["parity"] is not None]
-        out.append({"category": name, "apps": len(members), "median_parity": round(median(pcts), 1) if pcts else None,
+        pcts = [a["parity"] for a in members if a["parity"] is not None and not a["unranked"]]
+        out.append({"category": name, "apps": len(members), "ranked": len(pcts), "median_parity": round(median(pcts), 1) if pcts else None,
                     "grades": {g: sum(a["grades"][g] for a in members) for g in GRADES}})
     return sorted(out, key=lambda c: (-c["apps"], c["category"].lower()))
 
@@ -218,7 +219,7 @@ def rivals(comps: list[dict[str, Any]], scores: dict[str, dict], by_id: dict[str
                                        "licence": str(record.get("licence") or ""),
                                        "latest_version": str((record.get("latest") or {}).get("version") or ""), "appears_in": [],
                                        "role_counts": {"rival": 0, "reference": 0, "baseline": 0}, "by_definition": 0, "pcts": [],
-                                       "grades": tally()})
+                                       "reads": [], "thin": 0, "starred": 0, "grades": tally()})
 
     for c in comps:
         pid = c["product"]
@@ -238,14 +239,19 @@ def rivals(comps: list[dict[str, Any]], scores: dict[str, dict], by_id: dict[str
                 st["appears_in"].append(pid)
             st["role_counts"][role] += 1
             parity = (s.get(lane) or {}).get("parity") or release.lane_score(c.get("rows") or [], lane)
-            if parity.get("pct") is not None:
+            if release.fit(parity):
                 st["pcts"].append(parity["pct"])
+                st["reads"].append(parity["pct_read"])
+            else:
+                st["thin"] += 1
+            st["starred"] += int(parity.get("starred", 0))
             for g in GRADES:
                 st["grades"][g] += int(parity.get(g, 0))
     out = []
     for st in stats.values():
-        pcts = st.pop("pcts")
+        pcts, reads = st.pop("pcts"), st.pop("reads")
         st["avg_parity"] = round(sum(pcts) / len(pcts), 1) if pcts else None
+        st["avg_read"] = round(sum(reads) / len(reads), 1) if reads else None
         out.append(st)
     return sorted(out, key=lambda r: (-len(r["appears_in"]), r["avg_parity"] is None, -(r["avg_parity"] or 0.0), r["name"].lower()))
 

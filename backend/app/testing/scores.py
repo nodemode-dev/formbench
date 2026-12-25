@@ -12,7 +12,7 @@ from app.parity import importer, release
 from app.models.social import Vote
 from app.models.testing import OBSERVED_POINTS, Result, RowVerification
 
-SORTS = ("official", "community", "satisfaction", "momentum", "bugs")
+SORTS = ("official", "beyond", "community", "satisfaction", "momentum", "bugs")
 GRADE_FOR = {"works": "full", "partial": "partial", "broken": "none", "missing": "none"}
 OPEN_BUGS = ("open", "triaged", "verified", "in_progress")
 PRIOR_MEAN = 3.5
@@ -39,6 +39,11 @@ def grade_of(row: Row, key: str) -> str:
     return cell_grade((row.grades or {}).get(key))
 
 
+def starred(row: Row, key: str) -> bool:
+    cell = (row.grades or {}).get(key)
+    return isinstance(cell, dict) and bool(cell.get("starred"))
+
+
 def comparison_of(db: Session, product_id: str) -> Comparison | None:
     return db.scalars(select(Comparison).where(Comparison.product_id == product_id)).one_or_none()
 
@@ -61,17 +66,19 @@ def counted(row: Row) -> bool:
 def lane_score(rows: list[Row], key: str, released: bool = True) -> dict[str, Any]:
     if released:
         docs = [{"section": row.section or "parity", "retired_in": row.retired_in, "scored": row.scored, "grades": row.grades or {}} for row in rows]
-        return release.lane_score(docs, key)
+        return {**release.lane_score(docs, key), "stars": release.stars(docs, key)}
     return importer.lane_score([{"scored": row.scored, "grades": row.grades or {}} for row in rows], key)
 
 
 def best_rival(comparison: Comparison, rows: list[Row]) -> dict[str, Any] | None:
     best: dict[str, Any] | None = None
+    if not release.fit(lane_score(rows, form_key(comparison), bool(comparison.release))):
+        return None
     for lane in comparison.lanes or []:
         if not isinstance(lane, dict) or lane.get("kind") != "rival" or not lane.get("key"):
             continue
         score = lane_score(rows, str(lane["key"]), bool(comparison.release))
-        if not score["n"]:
+        if not release.fit(score):
             continue
         found = {"name": str(lane.get("name") or lane["key"]), "pct": score["pct"], "pts": score["pts"], "n": score["n"]}
         if best is None or (found["pct"], found["pts"]) > (best["pct"], best["pts"]):
@@ -180,11 +187,15 @@ def _num(value: Any) -> float:
 
 def sort_key(item: dict[str, Any], by: str) -> tuple:
     official = item["official"] or {}
-    off = _num(official.get("pct"))
+    off = (release.fit(official), _num(official.get("pct")) if release.fit(official) else _num(official.get("coverage")))
     com = item["community"]
     sat = item["satisfaction"]
     bugs = item["bugs"]
     mom = item["momentum"]
+    if by == "beyond":
+        extra = item["beyond"] or {}
+        on = extra.get("rank") is not None
+        return (on, _num(extra.get("pct")) if on else _num(extra.get("coverage")), _num(extra.get("n")) if on else 0.0)
     if by == "community":
         return (_num(com["pct"]), com["coverage_pct"], com["agreed_rows"], off)
     if by == "satisfaction":
@@ -194,6 +205,30 @@ def sort_key(item: dict[str, Any], by: str) -> tuple:
     if by == "bugs":
         return (bugs["open"], bugs["verified"], off)
     return (off, _num(official.get("pts")), _num(com["pct"]))
+
+
+def measured(item: dict[str, Any], by: str) -> bool:
+    if by == "official":
+        return release.fit(item["official"])
+    if by == "beyond":
+        return (item["beyond"] or {}).get("rank") is not None
+    if by == "community":
+        return item["community"]["pct"] is not None
+    if by == "satisfaction":
+        return item["satisfaction"]["avg"] is not None
+    if by == "momentum":
+        return bool(item["momentum"]["improved"] or item["momentum"]["regressed"])
+    return bool(item["bugs"]["open"])
+
+
+def beyond_of(comparison: Comparison, rows: list[Row]) -> dict[str, Any] | None:
+    if not comparison.release:
+        return None
+    head = release.head_of(comparison)
+    docs = [{"section": row.section or "parity", "retired_in": row.retired_in, "scored": row.scored, "grades": row.grades or {}} for row in rows]
+    form = release.form_of(head)
+    every = release.scores(form, head.get("lanes") or [], head.get("rivals") or [], docs)
+    return {**release.beyond_brief((every.get(form) or {}).get("beyond") or {}), "stars": release.stars(docs, form, "beyond")}
 
 
 def rankings(db: Session, by: str) -> list[dict[str, Any]]:
@@ -216,15 +251,19 @@ def rankings(db: Session, by: str) -> list[dict[str, Any]]:
         product_rows = rows.get(product.id, [])
         dto = product_dto(product, comparisons[product.id], product_rows)
         count, total = ratings.get(product.id, (0, 0.0))
-        items.append({"rank": 0, "product": dto, "official": dto["official"], "community": community(product_rows, verified.get(product.id, {})),
+        items.append({"rank": 0, "product": dto, "official": dto["official"], "beyond": beyond_of(comparisons[product.id], product_rows), "community": community(product_rows, verified.get(product.id, {})),
                       "satisfaction": satisfaction(count, total), "bugs": bugs[product.id], "momentum": momentum[product.id]})
     items.sort(key=lambda i: (i["product"]["name"].casefold(), i["product"]["id"]))
     items.sort(key=lambda i: sort_key(i, by), reverse=True)
     previous: tuple | None = None
+    place = 0
     for index, item in enumerate(items):
         key = sort_key(item, by)
-        item["rank"] = items[index - 1]["rank"] if key == previous else index + 1
-        previous = key
+        item["rank"] = place if key == previous else index + 1
+        previous, place = key, item["rank"]
+    for item in items:
+        if not measured(item, by):
+            item["rank"] = None
     return items
 
 

@@ -5,6 +5,17 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.13.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## Three sources, half points, 90 percent for a rank · _unreleased (app/parity/release.py lane_score, beyond_score, fit, place, scores, best_ranked, marks, mismatches, baseline_lane, standing_order; app/parity/merge.py MARKS, pick, with_marks; app/engine/cmd_parity.py marked; app/testing/scores.py; app/parity/analytics.py; app/mcp_server.py; tests/test_scores.py, test_parity_merge.py) {#three-sources}
+
+- `lane_score`, `beyond_score` and `scores` work out what formai-parity's `tools/parity.py` works out: a starred grade is worth half its points, `pct_read` is the score with every point, and a lane is ranked from 90 percent of the rows. The constants have the same meaning there and here; change both or neither.
+- `fit` reads a score without `coverage` as fully covered: the tracker's own scores and an older test fixture have none.
+- `best_ranked` answers nothing when the Form app itself is unranked, so no sentence built on it can put an unranked app ahead of or behind anybody. The mean, the lowest and the medians count ranked apps only.
+- `mismatches` compares only what the shipped file says about a lane, and the rank only where the file has `unranked`. A release from before the rule ranked a lane with 58 percent of its rows; the engine does not, and that is a rule and not a damaged file.
+- A grade edited in FormBench gets its marks again from the sources the edit names, so an edit without sources has an asterisk. A comparison whose release has no marks gets none, or one edited cell alone would count half.
+- A release that only adds or changes the marks asks no question under Data updates (`bare`). A row the person edited takes the new marks when the sources are the same, and otherwise counts as having none.
+- `baseline_lane` by rule is written out and not counted over made-up rows, and a graded replaced product is the measure: it has no asterisk.
+- `rankings.get` gives `rank: null` where an order cannot measure an app. Before, an app nobody rated shared a number with the others nobody rated.
+
 ## The engine stops when it is asked, also after a window was open · _unreleased (app/routers/events.py stream, _until_closed, _forward) {#events-stop}
 
 - `/api/events` sent to a signed-in window and never listened to it. A closed window, or uvicorn closing the socket on SIGTERM, reaches the handler only as a message to receive, so the handler waited on its queue for ever, uvicorn waited for the handler, and the engine had to be killed. The stream now listens and sends side by side, and the first to see the close ends both.

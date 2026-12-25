@@ -23,7 +23,7 @@ SECTIONS = ("parity", "reference", "beyond")
 FIELD_PATHS = ("status", "rivals_only", "baseline", "baseline_label", "baseline_note", "also_replaces", "rivals", "references", "lanes",
                "headline", "categories")
 SOURCE_KINDS = ("vendor-docs", "release-notes", "source-code", "readme", "changelog", "repository", "official-site", "review", "press",
-                "listing", "unknown")
+                "listing", "book", "guide", "standard", "own-test", "unknown")
 SOURCE_ID = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
 BANNED = re.compile("[\u2013\u2014]|[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]")
 CHECKOUT_MARKS = (".git", "comparisons", "tools/apply_proposal.py", "schema/comparison.schema.json")

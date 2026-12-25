@@ -9,6 +9,7 @@ from app.models.parity import Row, RowConflict, RowRevision, ShippedRow
 
 PLAIN = ("feature", "baseline_note", "sources", "confidence", "scored")
 EMPTY = {"feature": "", "baseline_note": "", "sources": [], "confidence": "", "scored": True}
+MARKS = ("support", "source_count", "starred")
 DROPPED = "row"
 OPEN = "open"
 KEPT = "mine"
@@ -76,12 +77,24 @@ def three_way(base: dict[str, Any], mine: dict[str, Any], theirs: dict[str, Any]
     return merged, clashes
 
 
+def bare(value: Any) -> Any:
+    return {k: v for k, v in value.items() if k not in MARKS} if isinstance(value, dict) else value
+
+
 def pick(base: Any, mine: Any, theirs: Any) -> tuple[Any, bool]:
-    if mine == theirs or mine == base:
+    if mine == theirs or mine == base or bare(mine) in (bare(theirs), bare(base)):
         return theirs, False
-    if theirs == base:
-        return mine, False
+    if bare(theirs) == bare(base):
+        return with_marks(mine, theirs), False
     return mine, True
+
+
+def with_marks(mine: Any, theirs: Any) -> Any:
+    if not isinstance(mine, dict) or not isinstance(theirs, dict) or "starred" not in theirs or "starred" in mine or mine.get("grade") == "untested":
+        return mine
+    if mine.get("sources") == theirs.get("sources"):
+        return {**mine, "source_count": theirs.get("source_count"), "starred": theirs["starred"]}
+    return {**mine, "source_count": 0, "starred": True}
 
 
 def reconcile(db: Session, known: Known, row: Row, values: dict[str, Any], revision: str) -> dict[str, Any]:
