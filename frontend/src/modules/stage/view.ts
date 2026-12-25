@@ -1,6 +1,7 @@
 import { registerView } from '../../app/registry';
-import { cmd } from '../../engine/client';
+import { cmd, events } from '../../engine/client';
 import type { Observed, Page, SessionDetailDTO, SessionDTO } from '../../engine/types';
+import { uploadFile } from '../reports/parts';
 import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { detectOS, segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
@@ -9,7 +10,8 @@ import { toast } from '../../ui/overlay';
 import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '../stage-bench/bridge';
 import { makeDock } from '../stage-bench/dock';
 import { makeMeter, type Tally } from '../stage-bench/meter';
-import type { BridgeHello, BridgeTarget, CommandRan, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from '../stage-bench/types';
+import type { BridgeHello, BridgeTarget, CommandRan, GuideShown, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from '../stage-bench/types';
+import { makeWalk } from '../stage-bench/walk';
 import { followTheme } from './theme';
 import './live.css';
 
@@ -38,6 +40,7 @@ interface Held {
   blanking: boolean;
   bridge: StageBridge | null;
   status: BridgeStatus;
+  guide: boolean;
   hello: BridgeHello | null;
   targets: BridgeTarget[];
 }
@@ -158,12 +161,13 @@ registerView({
       h('span', { class: 'fb-stage-group', 'data-g': 'rest' }, h('span', { text: 'All apps' }), restCount),
       restSet);
     const version = h('input', { class: 'input fb-stage-version', type: 'text', maxlength: '40', placeholder: 'Version', autocomplete: 'off', 'aria-label': 'Version you are testing' });
+    const versionFrom = h('p', { class: 'fb-stage-version-from', text: '' });
     const dot = h('i', { class: 'fb-stage-dot', 'aria-hidden': 'true' });
     const whoName = h('b', { class: 'fb-stage-name', text: 'Test stage' });
     const addr = h('code', { class: 'fb-stage-addr', hidden: true });
     const relay = h('span', { class: 'fb-stage-relay', hidden: true }, icon('link', 's'), 'Relay');
     const whereText = h('span', { class: 'fb-stage-where', text: 'Looking for Form apps on this computer.' });
-    const who = h('div', { class: 'fb-stage-who' }, dot, whoName, addr, relay, whereText);
+    const who = h('div', { class: 'fb-stage-who' }, dot, whoName, whereText, addr, relay);
     const btnRun = h('button', { class: 'btn btn-small', type: 'button', disabled: true, title: 'Start it and show its window here' }, icon('play', 's'), 'Start');
     const btnReload = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('refresh', 's'), 'Reload');
     const btnOutside = h('button', { class: 'btn btn-small', type: 'button', disabled: true }, icon('external', 's'), 'Open outside');
@@ -206,16 +210,59 @@ registerView({
       dTargets, dMsg, dSeen,
       h('div', { class: 'fb-stage-record' }, h('span', { class: 'eyebrow', text: 'What you saw' }), seg.el, note, h('div', { class: 'actions' }, btnRecord)));
 
+    const walkLabel = h('span', { text: 'Start guided benchmark' });
+    const btnWalk = h('button', { class: 'btn btn-primary fb-stage-walk-btn', type: 'button', disabled: true }, icon('target', 's'), walkLabel);
+    const walk = makeWalk({
+      name: () => current()?.name ?? 'the app',
+      rows: () => rowsNow(),
+      recorded: () => recordedNow(),
+      category: (row) => rowsOf.get(selected)?.categories.get(row.category ?? '') ?? row.category ?? '',
+      bridge: () => {
+        const held = frames.get(selected);
+        return held?.bridge && held.guide ? { bridge: held.bridge, own: held.hello !== null } : null;
+      },
+      outside: () => {
+        const a = current();
+        return Boolean(a && !embeddable(a) && (a.ready || (!a.opens_here && a.why)));
+      },
+      reload: () => {
+        const held = frames.get(selected);
+        if (held) reload(held);
+      },
+      chosen: (id) => { activeRow = id; },
+      record: async (r) => {
+        const v = versionNow();
+        if (!v) throw new Error('Enter the version you are testing first.');
+        const product = selected;
+        const session = await ensureSession(product, v);
+        const files = r.shot ? [(await uploadFile(r.shot)).id] : [];
+        await cmd('sessions.record', { session, row: r.row.id, observed: r.observed, note: r.note || undefined, attachments: files, guided: r.guided, command_seen: r.commandSeen });
+        recorded.get(sessionKey(product, v))?.set(r.row.id, r.observed);
+      },
+      finish: async () => {
+        const key = sessionKey(selected, version.value);
+        const id = await ensureSession(selected, versionNow());
+        await cmd('sessions.finish', { session: id });
+        sessions.delete(key);
+        return id;
+      },
+      fresh: () => { recorded.delete(sessionKey(selected, version.value)); },
+      changed: () => paint(),
+    });
+
     const body = h('div', { class: 'fb-stage-body' });
     const side = h('aside', { class: 'fb-stage-side', 'aria-label': 'Guided checks' });
     const dock = makeDock({ node: side, host: body, widthVar: '--fb-stage-dock-w', storeKey: 'formbench.stage.dock', label: 'Guided checks', min: 300, max: 640 });
     side.append(
       h('header', { class: 'fb-stage-side-head' },
         h('div', { class: 'fb-stage-side-line' }, sideTitle, dock.closeButton),
-        h('label', { class: 'fb-stage-version-field' }, h('span', { text: 'Version under test' }), version),
+        h('div', { class: 'fb-stage-version-set' },
+          h('label', { class: 'fb-stage-version-field' }, h('span', { text: 'Version under test' }), version),
+          versionFrom),
         meter.el,
-        h('div', { class: 'fb-stage-wire' }, bridgeText, ranText)),
-      rowsList, rowsEmpty);
+        h('div', { class: 'fb-stage-wire' }, bridgeText, ranText),
+        btnWalk),
+      rowsList, walk.el, rowsEmpty);
     body.append(h('div', { class: 'fb-stage-view' }, framesHost, card), side);
 
     root.appendChild(h('div', { class: 'page fb-stage-page' },
@@ -259,10 +306,22 @@ registerView({
       held.loaded = true;
       held.status = 'connecting';
       held.hello = null;
+      held.guide = false;
       held.targets = [];
-      const bridge = new StageBridge(held.frame, held.base, held.nonce, (ran) => onRan(held.product, ran));
+      const bridge = new StageBridge(held.frame, held.base, held.nonce, (ran) => onRan(held.product, ran, true), (e) => {
+        if (held.product === selected && walk.on) walk.guide(e);
+        else if (e.name === 'guide.next' || e.name === 'guide.back') void held.bridge?.call('guide.clear').catch(() => undefined);
+      });
       held.bridge = bridge;
       paint();
+      void Promise.all([bridge.guide(), Promise.race([bridge.call('bench.hello', { nonce: held.nonce }).catch(() => undefined), new Promise((done) => { window.setTimeout(done, 1500); })])]).then(([found]) => {
+        if (held.bridge !== bridge || !found) return;
+        held.guide = true;
+        paint();
+        if (held.product !== selected) return;
+        if (walk.on) walk.connected();
+        else if (held.status !== 'on') void highlight();
+      });
       let hello: BridgeHello | null = null;
       try {
         hello = await bridge.hello(() => {
@@ -315,7 +374,7 @@ registerView({
       claims.delete(a.product);
       claimWait.delete(a.product);
       if (claim) usedClaims.add(claim);
-      const made: Held = { product: a.product, frame, base, nonce, loaded: false, blanking: false, bridge: null, status: 'connecting', hello: null, targets: [] };
+      const made: Held = { product: a.product, frame, base, nonce, loaded: false, blanking: false, bridge: null, status: 'connecting', guide: false, hello: null, targets: [] };
       frame.addEventListener('load', () => {
         if (made.blanking) {
           made.blanking = false;
@@ -372,6 +431,10 @@ registerView({
         setCard('Not installed', `${a.name} is not installed`, 'FormBench never installs software itself. Install with FormPortal opens its page in FormPortal, where you install it; then come back here and press Start and open.', [], 'install', a.link);
         return;
       }
+      if (!a.ports.engine && !a.ports.window && !a.ports.shared_with_formbench.length) {
+        setCard('No window', `${a.name} has no window to show`, `${a.why || 'It serves no window FormBench could show.'} The guided benchmark shows each check's steps on the right; do them there and record what you see here.`, [], '');
+        return;
+      }
       if (!a.running) {
         const ended = a.run && a.run.exit !== null && !a.run.stopping;
         const why: string[] = [];
@@ -382,6 +445,10 @@ registerView({
             : a.opens_here ? `Start and open runs ${a.installed && !a.checkout ? `the engine of the installed ${a.installed.version || 'copy'} on its own` : `its checkout in ${a.checkout}`} and shows its window here.`
             : `Start and open runs the installed ${a.installed?.version || 'copy'} as its own app, outside FormBench; you can still walk the checks and record here.`,
           ended ? lines : why, 'start');
+        return;
+      }
+      if (!a.ready && !a.opens_here && a.why) {
+        setCard('Open outside', `${a.name} is open as its own app`, `${a.why} The guided benchmark shows each check's steps on the right; do them in ${a.name}'s own window and record what you see here.`, [], '');
         return;
       }
       if (!a.ready) {
@@ -439,14 +506,14 @@ registerView({
       const info = rowsOf.get(selected);
       const list = info?.rows ?? [];
       keyed(rowsList, list, { key: (r) => r.id, create: (r) => { const el = makeRow(); fillRow(el, r); return el; }, update: fillRow });
-      show(rowsList, list.length > 0);
+      show(rowsList, !walk.on && list.length > 0);
       const a = current();
       const empty = !a ? 'Pick an app to see its guided checks.'
         : !info ? `Loading ${a.name}'s checks.`
         : info.error ? info.error
         : list.length === 0 ? `${a.name}'s comparison has no guided checks yet. Rows gain one when their probe lists steps and the commands or controls to point at.` : '';
       setText(rowsEmpty, empty);
-      show(rowsEmpty, empty !== '');
+      show(rowsEmpty, !walk.on && empty !== '');
       const rec = recordedNow();
       const tally: Tally = { works: 0, partial: 0, broken: 0, missing: 0, skip: 0 };
       for (const r of list) {
@@ -508,11 +575,28 @@ registerView({
       const a = current();
       let text = 'Test bridge: off (no window)';
       if (held && !held.loaded) text = 'Test bridge: waiting for the window';
+      else if (held?.guide && !held.hello) text = `Guide: on · it points at the controls in ${a?.name ?? 'the app'}`;
       else if (held?.status === 'connecting') text = 'Test bridge: connecting';
       else if (held?.status === 'on' && held.hello) text = `Test bridge: on · ${held.hello.product} ${held.hello.version} · ${held.targets.length} controls`;
       else if (held?.status === 'off') text = `Test bridge: ${a?.name ?? 'this app'} has not answered yet; FormBench keeps asking. Recording still works.`;
       setText(bridgeText, text);
-      setAttr(bridgeText, 'data-state', held?.status === 'on' ? 'on' : held?.status === 'off' ? 'off' : null);
+      setAttr(bridgeText, 'data-state', held?.status === 'on' || held?.guide ? 'on' : held?.status === 'off' ? 'off' : null);
+    };
+
+    const paintVersion = (a: StageApp | undefined): void => {
+      const v = version.value.trim();
+      const guess = Boolean(a && v && !versions.get(a.product)?.touched && a.version !== v && frames.get(a.product)?.hello?.version !== v && a.installed?.version !== v);
+      setText(versionFrom, !a ? '' : !v ? 'Enter the version you are testing.' : versions.get(a.product)?.touched ? 'Typed by you.' : guess ? 'The last graded version, not read from the app. Check it.' : a.installed?.version === v && a.version !== v ? 'From the installed copy.' : 'Read from the running app.');
+      setAttr(versionFrom, 'data-guess', guess ? '' : null);
+    };
+
+    const paintWalk = (a: StageApp | undefined): void => {
+      const list = rowsNow();
+      const done = list.filter((r) => recordedNow().has(r.id)).length;
+      if (walk.on && (!a || !list.length)) walk.stop();
+      setText(walkLabel, walk.on ? 'Guided benchmark is running' : done && done < list.length ? 'Continue guided benchmark' : 'Start guided benchmark');
+      btnWalk.disabled = walk.on || !a || !list.length;
+      setAttr(side, 'data-walk', walk.on ? '' : null);
     };
 
     const fillTab = (el: HTMLElement, a: StageApp): void => {
@@ -581,7 +665,7 @@ registerView({
       show(addr, shownAt !== '');
       const relayAt = a?.address && originOf(a.address) !== originOf(a.outside) ? originOf(a.address).replace(/^https?:\/\//, '') : '';
       show(relay, relayAt !== '');
-      setAttr(relay, 'title', relayAt ? `This app's engine refuses to be framed, so FormBench shows it through a loopback relay on ${relayAt}.` : null);
+      setAttr(relay, 'title', relayAt ? `FormBench shows this window through its own relay on ${relayAt}, which adds the guide. The app itself is unchanged.` : null);
       setText(whereText, a ? where(a) : listed ? 'Choose an app to test.' : 'Looking for Form apps on this computer.');
       setAttr(whereText, 'title', a ? [where(a), ...a.frame.notes].join('\n') : null);
       for (const [id] of frames) {
@@ -599,6 +683,8 @@ registerView({
       paintBridge(held);
       paintRows();
       paintDetail();
+      paintWalk(a);
+      paintVersion(a);
     };
 
     const loadSession = async (product: string): Promise<void> => {
@@ -633,7 +719,7 @@ registerView({
       if (rowsOf.has(product)) return;
       try {
         const c = await cmd<StageComparison>('comparisons.get', { product });
-        const rows = (c.rows ?? []).filter((r) => r.probe && ((r.probe.steps ?? '') !== '' || (r.probe.commands ?? []).length > 0 || (r.probe.targets ?? []).length > 0));
+        const rows = (c.rows ?? []).filter((r) => r.probe && ((r.probe.steps ?? '') !== '' || (r.probe.guide?.steps ?? []).length > 0 ||(r.probe.commands ?? []).length > 0 || (r.probe.targets ?? []).length > 0));
         const categories = new Map((c.categories ?? []).map((cat) => [String(cat.id), cat.name]));
         rowsOf.set(product, { rows, categories, tested: c.tested?.[product]?.version ?? c.tested_version ?? '', error: '' });
       } catch (err) {
@@ -673,7 +759,23 @@ registerView({
     const highlight = async (which?: { kind: 'target' | 'command'; id: string }): Promise<void> => {
       const held = frames.get(selected);
       const row = rowsNow().find((r) => r.id === activeRow);
-      if (!held?.bridge || held.status !== 'on') return;
+      if (!held?.bridge || walk.on) return;
+      if (held.status !== 'on') {
+        const one = row && held.guide ? which ?? targetsOf(row)[0] : undefined;
+        if (!held.guide) return;
+        if (!row || !one) {
+          void held.bridge.call('guide.clear').catch(() => undefined);
+          return;
+        }
+        const find = one.kind === 'target' ? { target: one.id } : { cmd: one.id };
+        try {
+          const got = await held.bridge.call<GuideShown>('guide.step', { step: { do: 'look', find, say: row.feature }, n: 1, of: 1, title: row.feature }, 12000);
+          if (activeRow === row.id) setText(dMsg, got.shown ? `Pointed at ${one.id} in ${apps.get(held.product)?.name ?? 'the app'}.` : got.reason ?? '');
+        } catch {
+          return;
+        }
+        return;
+      }
       if (!row) {
         void held.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
         return;
@@ -702,7 +804,9 @@ registerView({
       if (product === selected) paintDetail();
     };
 
-    const onRan = (product: string, ran: CommandRan): void => {
+    const onRan = (product: string, ran: CommandRan, trusted: boolean): void => {
+      if (product === selected && walk.on) walk.ran(ran, trusted);
+      if (!trusted) return;
       const list = rowsOf.get(product)?.rows ?? [];
       for (const row of list) if ((row.probe?.commands ?? []).includes(ran.command)) seen.set(row.id, ran);
       if (product !== selected) return;
@@ -713,6 +817,7 @@ registerView({
 
     const choose = (id: string): void => {
       if (id === selected) return;
+      walk.stop();
       const before = frames.get(selected);
       if (before?.bridge && before.status === 'on') void before.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
       selected = id;
@@ -736,13 +841,21 @@ registerView({
     const refresh = async (): Promise<void> => {
       let list: StageApp[];
       try {
-        list = (await cmd<StageApp[]>('stage.apps')).filter((a) => a.studio !== false);
+        list = await cmd<StageApp[]>('stage.apps');
       } catch {
         return;
       }
       const fresh = !listed;
       listed = true;
-      for (const a of list) noteApp(a);
+      for (const a of list) {
+        noteApp(a);
+        const v = versions.get(a.product);
+        if (!a.version || v?.touched || v?.value === a.version || frames.get(a.product)?.hello) continue;
+        versions.set(a.product, { value: a.version, touched: false });
+        if (a.product !== selected) continue;
+        version.value = a.version;
+        void loadSession(selected);
+      }
       if (fresh) {
         const sorted = list.slice().sort((x, y) => x.name.localeCompare(y.name));
         for (const a of sorted) (onComputer(a) ? groupHere : groupElse).appendChild(h('option', { value: a.product, text: a.name }));
@@ -846,7 +959,7 @@ registerView({
       void busy(btnRecord, async () => {
         try {
           const session = await ensureSession(product, v);
-          await cmd('sessions.record', { session, row: row.id, observed: chosen, note: text || undefined });
+          await cmd('sessions.record', { session, row: row.id, observed: chosen, note: text || undefined, command_seen: Boolean(was?.ok) });
           recorded.get(sessionKey(product, v))?.set(row.id, chosen);
           notes.delete(row.id);
           toast(`Recorded ${row.feature}: ${OUTCOMES.find((o) => o.value === chosen)?.label}.`, 'ok');
@@ -887,7 +1000,7 @@ registerView({
         try {
           const got = await cmd<StageOpen>('stage.open', { product: a.product });
           noteApp(got);
-          if (got.next) toast(got.next, 'info');
+          if (got.next && (got.opens_here || !got.why)) toast(got.next, 'info');
           paint();
         } catch (err) {
           toast((err as Error).message, 'fault');
@@ -925,6 +1038,26 @@ registerView({
           toast((err as Error).message, 'fault');
         }
       });
+    });
+
+    btnWalk.addEventListener('click', () => {
+      const a = current();
+      if (!a || !versionNow()) {
+        toast('Enter the version you are testing first.', 'fault');
+        version.focus();
+        return;
+      }
+      walk.start(rowsList.querySelector('[data-open]') && !recordedNow().has(activeRow) ? activeRow : undefined);
+      paint();
+      if (!a.running && a.can_start && (a.ports.engine || a.ports.window)) start(btnWalk);
+    });
+    events.on('stage.ran', (e) => {
+      const product = String(e.product ?? '');
+      if (frames.get(product)?.hello) return;
+      onRan(product, { command: String(e.command ?? ''), ok: e.ok !== false, via: String(e.via ?? 'relay'), at: String(e.at ?? '') }, false);
+    });
+    document.addEventListener('paste', (e) => {
+      if (walk.el.offsetParent !== null && walk.paste(e.clipboardData)) e.preventDefault();
     });
 
     let timer = 0;

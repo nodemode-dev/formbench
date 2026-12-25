@@ -95,6 +95,7 @@ Published on `WS /api/events` after commit. Payloads carry ids and counts, never
 | `ticket` | `report, state, url` |
 | `product` | `id, action` |
 | `settings.changed` | `key` |
+| `stage.ran` | `product, command, ok, via, at`: a framed Form app's window sent this command to its engine (never the arguments) |
 
 ### Data model
 

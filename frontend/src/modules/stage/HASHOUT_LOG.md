@@ -2,6 +2,21 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## The guided benchmark · _unreleased (view.ts; ../stage-bench/walk.ts, shot.ts, walk.css, bridge.ts, types.ts, stage.css; ../system/about.ts; the script in the app: ../../../../backend/app/stage/guide.js) {#guided-benchmark}
+
+- `walk.ts` is one component with its own nodes, made once and patched; `view.ts` gives it the app, the rows, the bridge and the recording through `WalkHost`. While it runs, the list of cards is hidden, not rebuilt, and `paintRows` keeps it hidden whatever else paints. The dock's head gives up its legend, its counts, the bridge line and the start button (`data-walk`), or at 900 px of window height no step would fit.
+- The walk goes through every row with a probe in the comparison's order, with or without a guide. Leaving rows out would make "every check is recorded" untrue.
+- Every step is one `guide.step` call. A turn counter drops answers to a step the person has already left. `guide.done` waits 750 ms before moving on, so the person sees "Seen" on the card.
+- `connected` runs when the app's window answers after a load. The check then starts at its first step again, since the window starts at its first screen; an answer being given is left alone.
+- The checker plays each guide in a fresh window, but a person comes from the check before. Two things follow. A window left open by the last check is put away by the script when it is in the way of the next check's first step (Escape, else its own Close or Cancel; never otherwise). And a step that is not found offers Reload the app beside the reason, in a place kept free for it.
+- `command_seen` is true when a command the row names ran after the person did something in the app during the check: from the app's own bridge, from a pressed control that names it, or from the relay (`stage.ran`). Relay events of an app with its own bridge are ignored, since that bridge says more.
+- The version under test comes from the running app when it says one. Before, only an app with a bridge did, and FormTxt 0.42.1 was recorded as the last graded 0.41.1. When it is still only the last graded version, the line under the field says so in the warning colour.
+- `studio: false` no longer hides FormPortal and FormTray here: the owner wants their checks as cards. The flag stays in the recipe, which follows FormDirector's.
+- The address and the Relay badge moved after the where text, which takes the free space, and the name has a least width: when an app started they pushed the text to the right. Measured under 4x CPU throttling, nothing moves now from loading the page to the end screen except on the person's own click.
+- The picture is made smaller in the window (1600 px, WebP, at most 1.5 MB, the submission's limit) before it is uploaded with the result. Paste is heard on the document while the walk is on screen, and only when the clipboard holds a picture.
+- Finish closes the session first, then shows `submitBenchmark` in the end screen when a module provides it. Nothing is sent by finishing.
+- About names FormDirector's licence for the stage and shows its text, cut from the notices the engine already serves, so there is one copy.
+
 ## FormDirector 0.16.0: the Live group, the theme sent to frames, FormPortal and FormTray left out · _unreleased (view.ts, theme.ts, live.css; ../stage-bench/theme-follow.ts, types.ts; ../prefs/panes.ts) {#director-0160}
 
 - The tab strip is two keyed lists, Live (apps that are running) and All apps (the rest), each under a label with its count, as FormDirector's Studio has them. Four nodes are made once and kept: the two labels and the two `display: contents` holders. A tab that starts or stops is moved to the other holder with `appendChild` (focus given back if it had it) and then updated in place, so its icon and leds are never rebuilt; no other tab is touched. Counts go through `setText`.

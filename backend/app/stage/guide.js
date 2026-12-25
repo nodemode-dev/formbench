@@ -141,7 +141,7 @@
   let shadowsAt = -1e9;
   function roots() {
     const now = performance.now();
-    if (now - shadowsAt > 1000) {
+    if (now - shadowsAt > (shadowRoots.length ? 1000 : 4000)) {
       shadowsAt = now;
       shadowRoots = [];
       const visit = (root) => {
@@ -226,15 +226,23 @@
     const out = [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('alt'), el.getAttribute('placeholder')];
     const by = el.getAttribute('aria-labelledby');
     if (by) out.push(by.split(/\s+/).map((id) => el.getRootNode().getElementById?.(id)?.textContent ?? '').join(' '));
-    if (el.labels) for (const label of el.labels) out.push(label.textContent);
-    if (el instanceof HTMLInputElement && /^(button|submit|reset)$/.test(el.type)) out.push(el.value);
+    if (el.matches('input, select, textarea')) {
+      out.push(el.closest('label')?.textContent);
+      if (el.id) out.push(el.getRootNode().querySelector(`label[for="${quote(el.id)}"]`)?.textContent);
+      if (/^(button|submit|reset)$/.test(el.type)) out.push(el.value);
+    }
     out.push(el.textContent, Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' '));
     for (const child of el.children) { out.push(child.textContent); for (const leaf of child.children) out.push(leaf.textContent); }
     return out.map(norm).filter(Boolean);
   }
   const called = (el, name) => words(el).includes(norm(name));
 
-  const seen = (list) => [...list.filter((n) => visible(n) && inView(n)), ...list.filter((n) => visible(n) && !inView(n))];
+  function seen(list) {
+    const near = [];
+    const far = [];
+    for (const n of list) if (visible(n)) (inView(n) ? near : far).push(n);
+    return [...near, ...far];
+  }
 
   function byRole(role, name) {
     const native = ROLES[role] ?? '';
@@ -452,6 +460,24 @@
     if (tries <= 8 && (!inView(el) || covered(el))) el.scrollIntoView({ block: tries > 3 ? 'center' : 'nearest', inline: 'nearest', behavior: 'instant' });
   }
 
+  let present = [];
+  async function putAway(list) {
+    for (const at of list.reverse()) {
+      if (!visible(at)) continue;
+      const key = { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true };
+      at.dispatchEvent(new KeyboardEvent('keydown', key));
+      at.dispatchEvent(new KeyboardEvent('keyup', key));
+      if (await until(() => !visible(at), 300)) continue;
+      const shut = Array.from(at.querySelectorAll('button, [role="button"]')).find((n) => visible(n) && ['close', 'cancel'].some((name) => called(n, name)));
+      if (shut) { press(shut); await until(() => !visible(at), 400); }
+    }
+  }
+  function blocked(loc) {
+    if (Array.isArray(loc.menu)) return !topItems(loc.menu[0]).some((n) => !covered(n));
+    const r = resolve(loc);
+    return !r.el || r.why === 'covered';
+  }
+
   async function show(p) {
     const s = p.step;
     if (!s || typeof s !== 'object' || !s.find || typeof s.find !== 'object' || !['open', 'act', 'look'].includes(s.do)) throw fault(-32602, 'guide.step takes step {do, find, say}, n, of and title.');
@@ -462,9 +488,18 @@
     stop();
     build();
     const loc = s.find;
-    if (!same(loc, step?.find)) await closeMenu();
+    const other = !same(loc, step?.find);
+    if (step) looking(p, s, n);
+    step = null;
+    if (other) await closeMenu();
     const menu = Array.isArray(loc.menu);
     const again = p.back === true;
+    if (n === 1 && !again) {
+      const stale = dialogs().filter((d) => !present.includes(d));
+      if (stale.length && blocked(loc)) await putAway(stale);
+      if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
+      present = dialogs();
+    }
     let el = null;
     let why = '';
     let whyLoc = loc;
@@ -503,10 +538,13 @@
     step = {
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
-      free: s.do === 'open', lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
+      free: s.do === 'open', asked: p, stuck: Boolean(why) && s.do === 'open' && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
       acted: false, over: false, before: done.appears ? Boolean(resolve(done.appears).el) : false, lookAt: 0, last: n >= (Number(p.of) || n),
     };
+    raise();
+    host.style.setProperty('display', 'block', 'important');
     fill();
+    place();
     start();
     return why ? { shown: false, reason: step.why, kind: why, found: name } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
   }
@@ -515,7 +553,7 @@
     turn++;
     stop();
     step = null;
-    if (host) host.style.setProperty('display', 'none');
+    if (host) host.style.setProperty('display', 'none', 'important');
   }
 
   const CSS_TEXT = `
@@ -527,7 +565,7 @@
     .ring[hidden] { display: none; }
     .ring.fresh { animation: fresh 900ms ease-out 1; }
     @keyframes fresh { 0% { outline: 2px solid var(--acc); outline-offset: 22px; } 100% { outline: 2px solid transparent; outline-offset: 2px; } }
-    .card { position: fixed; left: 0; top: 0; box-sizing: border-box; width: min(320px, calc(100vw - 16px)); padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38); pointer-events: auto; cursor: default; user-select: text; }
+    .card { position: fixed; left: 0; top: 0; box-sizing: border-box; width: min(320px, calc(100vw - 16px)); padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38); pointer-events: auto; cursor: default; user-select: none; }
     .top { display: flex; align-items: center; gap: 8px; min-height: 24px; }
     .count { flex: 1; color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
     .title { margin: 2px 0 0; font-size: 13px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -606,8 +644,15 @@
       ui = { root, wrap, ring, card, count, title, text, note, close, back, next, move, at: '', cardAt: '', ringBox: '' };
       if ('popover' in host) host.popover = 'manual';
     }
-    raise();
-    host.style.setProperty('display', 'block', 'important');
+  }
+
+  function looking(p, s, n) {
+    ui.ring.hidden = true;
+    put(ui.count, `Step ${n} of ${Number(p.of) || n}`);
+    put(ui.title, String(p.title ?? ''));
+    put(ui.text, String(s.say ?? ''));
+    put(ui.note, 'One moment.');
+    attr(ui.note, 'data-tone', null);
   }
 
   function raise() {
@@ -669,6 +714,23 @@
       if (got.el && !(got.why === 'covered' && !step.acted)) finish('appeared');
     }
     if (step.over) return;
+    if (step.why && step.do !== 'open') {
+      let now = { el: null };
+      try { now = resolve(step.find, true); } catch { now = { el: null }; }
+      if (!now.el || now.why || (step.do === 'act' && off(now.el))) return;
+      step.why = '';
+      step.el = now.el;
+      put(ui.next, step.last ? 'Done' : 'Next');
+      hint();
+      tell('guide.found', { n: step.n });
+      return;
+    }
+    if (step.why && step.stuck && !blocked(step.find)) {
+      const { n, asked } = step;
+      step.stuck = false;
+      show(asked).then((r) => { if (r.shown) tell('guide.found', { n }); else if (r.kind) tell('guide.lost', { n, reason: r.reason }); }, () => undefined);
+      return;
+    }
     if (step.free || step.why) {
       if (step.el && !(visible(step.el) && inView(step.el))) step.el = null;
       return;
@@ -687,7 +749,7 @@
   }
   function found() {
     step.lostAt = 0;
-    if (step.lost) { step.lost = false; hint(); }
+    if (step.lost) { step.lost = false; hint(); tell('guide.found', { n: step.n }); }
   }
 
   function finish(how) {
@@ -754,7 +816,7 @@
     e.stopImmediatePropagation();
     const button = path.find((n) => n instanceof HTMLElement && n.dataset?.do);
     const name = button?.dataset.do ?? '';
-    if (e.type === 'mousedown') { if (name || !path.some((n) => n === ui.text || n === ui.title || n === ui.note)) e.preventDefault(); return; }
+    if (e.type === 'mousedown') { e.preventDefault(); return; }
     if (e.type === 'pointerdown' && name === 'move' && e.isTrusted) {
       const r = box(ui.card);
       drag = { x: e.clientX - r.left, y: e.clientY - r.top };

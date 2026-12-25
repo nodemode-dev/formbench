@@ -33,6 +33,7 @@ STOP_WAIT = 5.0
 IDENT_TTL = 10.0
 IDENT_WAIT = 1.0
 IDENT_BYTES = 65536
+SAID_VERSION = re.compile(r"[vV]?\d+\.\d+\.\d+[0-9A-Za-z.+-]{0,24}")
 
 
 class FamilyError(ValueError):
@@ -82,6 +83,7 @@ _lock = threading.RLock()
 _runs: dict[str, Run] = {}
 _frames: dict[str, dict] = {}
 _ident: dict[tuple[int, str, str], tuple[float, bool]] = {}
+_said: dict[tuple[str, int], str] = {}
 
 
 def _own_ports() -> set[int]:
@@ -332,9 +334,10 @@ def _is_app(port: int, a: dict, host: str) -> bool:
         run = _runs.get(a["id"])
     if hit and now - hit[0] < IDENT_TTL:
         return hit[1]
-    if run is not None and run.alive() and run.mode == "headless" and host == "127.0.0.1" and port == run.app["enginePort"]:
+    mine = run is not None and run.alive() and run.mode == "headless" and host == "127.0.0.1" and port == run.app["enginePort"]
+    if mine and (a["id"], port) in _said:
         return True
-    once = recipe(a["id"])["page_once"]
+    once = mine or recipe(a["id"])["page_once"]
     opener = urlreq.build_opener(urlreq.ProxyHandler({}))
     names, found = _names(a), False
     for path in ("/api/health",) if once else ("/api/health", "/"):
@@ -346,13 +349,46 @@ def _is_app(port: int, a: dict, host: str) -> bool:
             body = err.read(IDENT_BYTES) if err.fp else b""
         except (URLError, OSError, ValueError):
             continue
-        text = body.decode("utf-8", errors="replace").lower()
-        if any(n in text for n in names) or (once and re.match(r'\{\s*"ok"\s*:\s*true\b', text)):
-            found = True
+        raw = body.decode("utf-8", errors="replace")
+        text = raw.lower()
+        found = any(n in text for n in names) or bool(once and re.match(r'\{\s*"ok"\s*:\s*true\b', text))
+        if path == "/api/health" and (found or mine):
+            with _lock:
+                _said[(a["id"], port)] = _version_in(raw)
+        if found:
             break
+    if mine:
+        return True
     with _lock:
         _ident[key] = (now, found)
     return found
+
+
+def _version_in(text: str) -> str:
+    try:
+        said = json.loads(text)
+    except ValueError:
+        return ""
+    value = said.get("version") if isinstance(said, dict) else None
+    return value.lstrip("vV") if isinstance(value, str) and SAID_VERSION.fullmatch(value) else ""
+
+
+def _checkout_version(repo: Path | None) -> str:
+    if repo is None:
+        return ""
+    for name in ("src-tauri/tauri.conf.json", "frontend/package.json", "package.json"):
+        try:
+            found = _version_in((repo / name).read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if found:
+            return found
+    return ""
+
+
+def _version(live: dict) -> str:
+    with _lock:
+        return next((v for p in (live["enginePort"], live["windowPort"]) for v in [_said.get((live["id"], p), "")] if v), "")
 
 
 def _live(a: dict) -> dict:
@@ -506,6 +542,7 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
             for key in [k for k in _frames if _port_of(k) in (live["enginePort"], live["windowPort"])]:
                 _frames.pop(key, None)
         for port in (live["enginePort"], live["windowPort"]):
+            _said.pop((a["id"], port), None)
             if port:
                 frame_proxy.close(port)
     running = engine or window or bool(run and run.alive())
@@ -522,6 +559,7 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
         "why": why,
         "strangers": strangers(a),
         "running": running,
+        "version": (_version(live) or _checkout_version(repo if run is not None and run.alive() and run.mode == "window" else None)) if engine or window else "",
         "engine": engine,
         "window": window,
         "started_by_formbench": bool(run and run.alive()),

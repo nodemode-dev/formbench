@@ -22,8 +22,18 @@ The owner opens an app inside FormBench and a guide opens the things to test in 
 - Presses, keys and focus changes on the card stop at the window, first in line, so the app never sees them: a click on Next does not close the app's menu, and the card takes no focus from the app's text. Tab still reaches it, last in the page.
 - `open` steps send the whole run of pointer and mouse events a person's click would, because some of the family's menus open on the press and some on the click. A menu that is open already switches when the pointer moves over another name, so the script hovers first and clicks only if nothing came; clicking at once closed it again.
 - Four wrong answers found in the trial, each now refused: a menu's own button taken for an item of the same name in another menu; the menu's button ringed when its item does not exist; a control scrolled out of a panel counted as on screen; a ring drawn over whatever covered the control.
+- On screen means inside every scrolling or clipping box around the control, not only inside the window (`clips`, `seenBox`), and the ring is cut to the same box.
+- A step that was not found is looked for again four times a second and pointed at when it turns up (`guide.found`). An `open` step does its opening then, once, and only if something had been in its way or not there yet; a dev window that was still loading was the case that showed the need.
+- The first step of a check puts away windows that came up during the check before, only if they are in its way: Escape, else their own Close or Cancel button. It never does so inside a check.
+- While the next control is looked for, the card already shows the next step's words with "One moment."; before, it kept the last step's for up to 2.5 seconds. The first card appears only when its place is known.
+- The mouse never moves the focus to the card, not even to select its text: that took the cursor out of the document the person was typing in.
+- FormVis's window holds 39,000 elements. `el.labels` walks the whole page for each button, which made one step take 30 seconds; labels are looked up only for fields now, and open shadow roots are searched for every 4 seconds unless there are any (FormREC).
 - What the person did counts only from trusted events. A text field counts as used when it was changed and left, not at its first letter.
 - `guide.acted` and `guide.seen` are two small additions to the contract's messages: the first says the person touched the app during this step (see the relay's commands above), the second lets the Stage show "Seen" on the card when it saw the command.
+
+**The version.** `stage.apps` gives `version`: what the running app says in `/api/health`, else, for a checkout FormBench started, the checkout's own (`tauri.conf.json`, `package.json`). An engine FormBench holds is asked once.
+
+**FormSlot** has a recipe with `none`: it is a command line tool with no window. `studio: false` no longer keeps FormPortal and FormTray out of FormBench's Stage; the owner wants their checks as cards.
 
 **The checker** (`setup/guide_check.py`) plays guides with the same relay and the same script, so what it resolves is what the Stage will find. It starts a checkout's engine with an empty data folder and the claim the engine prints; without the claim an app opens and refuses every action.
 

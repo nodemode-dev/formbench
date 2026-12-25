@@ -17,6 +17,7 @@ export interface StageApp {
   why: string;
   strangers: number[];
   running: boolean;
+  version?: string;
   engine: boolean;
   window: boolean;
   started_by_formbench: boolean;
@@ -43,11 +44,49 @@ export interface StageInstall {
   next: string;
 }
 
+export interface Locator {
+  target?: string;
+  cmd?: string;
+  css?: string;
+  role?: string;
+  name?: string;
+  text?: string;
+  menu?: string[];
+  in?: string;
+}
+
+export interface GuideStep {
+  do: 'open' | 'act' | 'look';
+  find: Locator;
+  say: string;
+  done?: { command?: string; used?: boolean; appears?: Locator; manual?: boolean };
+}
+
+export interface Guide {
+  checked: 'run' | 'source';
+  version: string;
+  steps: GuideStep[];
+}
+
+export interface GuideShown {
+  shown: boolean;
+  reason?: string;
+  kind?: string;
+}
+
+export interface GuideEvent {
+  name: string;
+  n: number;
+  how: string;
+  reason: string;
+}
+
 export interface Probe {
   commands: string[];
   targets: string[];
   steps: string;
   expect: string;
+  guide?: Guide | null;
 }
 
 export interface StageRow {

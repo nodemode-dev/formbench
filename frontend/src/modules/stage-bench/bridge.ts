@@ -1,4 +1,4 @@
-import type { BridgeHello, CommandRan } from './types';
+import type { BridgeHello, CommandRan, GuideEvent } from './types';
 
 export const NOT_IN_VERSION = -32003;
 const CALL_WAIT = 4000;
@@ -35,7 +35,7 @@ export class StageBridge {
   private closed = false;
   private readonly listener: (e: MessageEvent) => void;
 
-  constructor(private readonly frame: HTMLIFrameElement, address: string, readonly nonce: string, private readonly onRan: (ran: CommandRan) => void) {
+  constructor(private readonly frame: HTMLIFrameElement, address: string, readonly nonce: string, private readonly onRan: (ran: CommandRan) => void, private readonly onGuide?: (e: GuideEvent) => void) {
     this.origin = new URL(address).origin;
     this.listener = (e) => this.receive(e);
     window.addEventListener('message', this.listener);
@@ -52,6 +52,11 @@ export class StageBridge {
       window.clearTimeout(wait.timer);
       if (data.error) wait.reject(new BridgeError(Number(data.error.code ?? 0), String(data.error.message ?? 'The app refused the request.')));
       else wait.resolve(data.result);
+      return;
+    }
+    if (typeof data.event === 'string' && data.event.startsWith('guide.')) {
+      const got = (data.data && typeof data.data === 'object' ? data.data : {}) as Record<string, unknown>;
+      this.onGuide?.({ name: data.event, n: Number(got.n ?? 0), how: String(got.how ?? ''), reason: String(got.reason ?? '') });
       return;
     }
     if (data.event === 'command.ran' && data.data && typeof data.data === 'object') {
@@ -72,6 +77,18 @@ export class StageBridge {
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
       target.postMessage({ formbench: 1, id, method, params, nonce: this.nonce }, this.origin);
     });
+  }
+
+  async guide(tries = 40): Promise<boolean> {
+    for (let i = 0; i < tries && !this.closed && this.frame.contentWindow; i++) {
+      try {
+        await this.call<unknown>('guide.hello', {}, HELLO_EVERY);
+        return true;
+      } catch (err) {
+        if ((err as BridgeError).code) return false;
+      }
+    }
+    return false;
   }
 
   async hello(onSlow?: () => void): Promise<BridgeHello | null> {
