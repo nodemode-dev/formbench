@@ -8,14 +8,17 @@ Test sessions, notes, pictures, reports and votes stay on this computer. FormBen
 
 ## Submitting
 
-The Submit card is on the page of a finished session, and wherever else a module renders `submitBenchmark(sessionId)`. It lists each result with its note and its picture, and each of the three can be left out. It asks for the name the page shows and, if the person wants, a GitHub login.
+The Submit card is on the page of a finished session, and wherever else a module renders `submitBenchmark(sessionId)`. It lists each result with its note and its picture, and each of the three can be left out. It asks for the name the page shows once the benchmark is verified and, if the person wants, a GitHub login.
 
 | When | What the page shows |
 | --- | --- |
-| Straight away | the app, its version, the system, the dates, the name and each outcome, marked as awaiting review |
-| Until a reviewer has looked | no notes, no pictures, no GitHub login |
-| Once verified | the Verified badge, the notes, the pictures and the GitHub login as typed, never as checked |
+| Straight away | the app, its version, the system, the dates and each outcome, from "A tester", marked as awaiting review |
+| Until it is verified | no name, no notes, no pictures, no GitHub login |
+| Once verified | the Verified badge, the name, the notes, the pictures and the GitHub login as typed, marked as not checked |
+| When the badge is taken back | the same as before the review: the name, the notes and the pictures are hidden again |
 | When rejected | nothing: it leaves the page |
+
+The page shows a system version or a processor only when it is at most 20 letters, digits and dots, before and after a review. `Ubuntu 24.04` has a space, so the page says only Linux; the card says so beside the system. An app version that is not a version number is refused.
 
 What does not go: skipped rows go as skipped; rows the loaded parity release does not have stay here, and so do videos, logs, and a row's second and later pictures. A note is cut at 1,000 characters, and the card says so.
 

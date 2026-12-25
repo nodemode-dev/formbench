@@ -28,7 +28,7 @@ NO_QUEUE = "{site} has no review queue yet."
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 SESSION = {"type": "integer", "required": True, "description": "A finished test session's id"}
-NAME = {"type": "string", "required": True, "maxLength": 200, "description": "The name shown on the page, up to 40 characters"}
+NAME = {"type": "string", "required": True, "maxLength": 200, "description": "The name the page shows once the benchmark is verified, up to 40 characters; until then it says A tester"}
 GITHUB = {"type": "string", "maxLength": 80, "description": "The person's GitHub login, if they want it shown once the benchmark is verified"}
 LEAVE_OUT = {"type": "object", "description": "{rows, notes, pictures}: row ids whose result, note or picture stays on this computer"}
 COPIES = {"type": "object", "description": "{row id: attachment id}: a smaller copy of that row's picture, made by the FormBench window"}

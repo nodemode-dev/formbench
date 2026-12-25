@@ -284,7 +284,7 @@ function reviewPanel(): HTMLElement {
       const line = h('p', { class: 'sb-status', role: 'status' });
       const back = h('button', { class: 'btn btn-small', type: 'button', text: 'Take the verification back' }) as HTMLButtonElement;
       back.addEventListener('click', async () => {
-        if (!(await confirmDialog('Take the verification back?', 'The badge goes, the notes and pictures are hidden again, and it waits for review.', 'Take it back', true))) return;
+        if (!(await confirmDialog('Take the verification back?', 'The badge goes, the name, notes and pictures are hidden again, and it waits for review.', 'Take it back', true))) return;
         if (!(await decide(item, 'pending', '', back, line))) return;
         tell(line, 'Taken back. Load the queue again to see it among the waiting ones.', 'ok');
         back.disabled = true;
@@ -359,7 +359,7 @@ function reviewPanel(): HTMLElement {
   void cmd<Record<string, unknown>>('settings.get').then((s) => configured(String(s.review_login ?? ''), String(s.review_key ?? ''))).catch((err) => tell(status, said(err), 'fault'));
 
   return h('div', { class: 'section sb-review reserve', style: '--reserve: 24rem' },
-    h('p', { class: 'sb-lede', text: 'Benchmarks people sent to formai.tools. A verified one gets the badge and shows its notes and pictures; it never changes a grade.' }),
+    h('p', { class: 'sb-lede', text: 'Benchmarks people sent to formai.tools. Until you verify one, the page shows it from "A tester". Verified, it gets the badge and shows the tester\'s name, notes and pictures, so read them first. It never changes a grade.' }),
     setup, bar, status, lists);
 }
 

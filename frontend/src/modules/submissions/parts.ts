@@ -13,6 +13,12 @@ export function size(bytes: number): string {
   return bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
 }
 
+const PLAIN = /^[0-9A-Za-z.]{1,20}$/;
+
+export function shownSystem(s: BenchSystem): BenchSystem {
+  return { ...s, os_version: PLAIN.test(s.os_version) ? s.os_version : '', arch: PLAIN.test(s.arch) ? s.arch : '' };
+}
+
 export function systemText(s: BenchSystem): string {
   const os = s.os_version.startsWith(s.os) ? s.os_version : `${s.os} ${s.os_version}`.trim();
   return [os, s.arch].filter(Boolean).join(', ');

@@ -5,7 +5,7 @@ import { busy, h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { checkbox, field, textInput } from '../../ui/fields';
 import { dateTime, num, plural } from '../../ui/format';
 import { icon } from '../../ui/icons';
-import { said, seenTags, setThumb, size, smallerCopy, systemText, thumb, webLink } from './parts';
+import { said, seenTags, setThumb, shownSystem, size, smallerCopy, systemText, thumb, webLink } from './parts';
 import type { ExportDTO, PreviewDTO, PreviewRow, SentDTO } from './types';
 
 const NAME_KEY = 'formbench-submit-name';
@@ -71,15 +71,15 @@ function submitBenchmark(sessionId: number): HTMLElement {
   const title = h('h2', { class: 'section-title', text: 'Submit this benchmark' });
   const lede = h('p', { class: 'sb-lede', text: 'Send what you saw to formai.tools. Nothing leaves this computer until you press Submit.' });
   const steps = h('ol', { class: 'sb-steps' },
-    h('li', null, h('strong', { text: 'Straight away: ' }), 'it is on the page, marked as awaiting review, with the app, your system, your name and each outcome.'),
-    h('li', null, h('strong', { text: 'Until a reviewer has looked: ' }), 'your notes, pictures and GitHub name stay hidden.'),
-    h('li', null, h('strong', { text: 'After the review: ' }), 'nodemode-ai or gbarnai verifies it and it gets the Verified badge, notes and pictures included, or turns it down and it leaves the page.'));
+    h('li', null, h('strong', { text: 'Straight away: ' }), 'the page shows the app, your system and each outcome, from "A tester", marked as awaiting review.'),
+    h('li', null, h('strong', { text: 'Until it is verified: ' }), 'your name, notes, pictures and GitHub name stay hidden.'),
+    h('li', null, h('strong', { text: 'After the review: ' }), 'nodemode-ai or gbarnai verifies it, and it gets the Verified badge with your name, notes and pictures, or turns it down, and it leaves the page.'));
   const facts = { app: fact('App'), system: fact('System'), tested: fact('Tested'), data: fact('Parity data'), size: fact('File size') };
   const count = h('span', { class: 'sb-count', role: 'status', text: '\u00a0' });
   const noNotes = h('button', { class: 'link-btn', type: 'button', text: 'Leave out all notes' });
   const noPictures = h('button', { class: 'link-btn', type: 'button', text: 'Leave out all pictures' });
   const list = h('div', { class: 'sb-rows', role: 'list', 'aria-label': 'What will be sent', tabindex: '0' });
-  const name = textInput({ value: remembered(NAME_KEY), maxLength: 40, required: true, placeholder: 'The name the page shows' });
+  const name = textInput({ value: remembered(NAME_KEY), maxLength: 40, required: true, placeholder: 'The name to show with the badge' });
   const github = textInput({ value: remembered(GITHUB_KEY), maxLength: 39, placeholder: 'Optional' });
   const send = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('upload', 's'), h('span', { text: 'Submit to formai.tools' })) as HTMLButtonElement;
   const save = h('button', { class: 'btn', type: 'button', disabled: true }, icon('file', 's'), h('span', { text: 'Save the file' })) as HTMLButtonElement;
@@ -90,8 +90,8 @@ function submitBenchmark(sessionId: number): HTMLElement {
     h('dl', { class: 'sb-facts' }, facts.app.el, facts.system.el, facts.tested.el, facts.data.el, facts.size.el),
     h('div', { class: 'sb-list-head' }, count, h('span', { class: 'sb-all' }, noNotes, noPictures)),
     list,
-    h('div', { class: 'sb-who' }, field('Your name', name, 'Shown on the page straight away.'),
-      field('GitHub login', github, 'Shown only once it is verified, as what you typed.')),
+    h('div', { class: 'sb-who' }, field('Your name', name, 'Shown only once it is verified.'),
+      field('GitHub login', github, 'Shown beside your name, marked as not checked.')),
     h('div', { class: 'actions' }, send, save),
     status, statusLink);
 
@@ -120,8 +120,8 @@ function submitBenchmark(sessionId: number): HTMLElement {
     setAttr(sentPill, 'data-status', s.status === 'verified' ? 'verified' : null);
     setText(sentPill, s.status === 'verified' ? 'Verified' : s.status === 'pending' ? 'Awaiting review' : 'Not on the page');
     const when = dateTime(s.sent_at);
-    setText(sentText, s.status === 'verified' ? `You sent it on ${when}. A reviewer verified it, so it has the Verified badge and its notes and pictures are shown.`
-      : s.status === 'pending' ? `${fresh ? 'Sent.' : `You sent it on ${when}.`} It is on the page as awaiting review. Your notes, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has looked.`
+    setText(sentText, s.status === 'verified' ? `You sent it on ${when}. A reviewer verified it, so it has the Verified badge, and your name, notes and pictures are shown.`
+      : s.status === 'pending' ? `${fresh ? 'Sent.' : `You sent it on ${when}.`} It is on the page as awaiting review, from "A tester". Your name, notes, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has verified it.`
         : `You sent it on ${when}, and it is no longer on the page: a reviewer turned it down, or it was removed. Your results are still on this computer.`);
     setAttr(sentLink, 'href', s.url);
     show(sentLink, s.status === 'pending' || s.status === 'verified');
@@ -192,7 +192,8 @@ function submitBenchmark(sessionId: number): HTMLElement {
       return;
     }
     setText(facts.app.value, `${p.name} ${p.version}`);
-    setText(facts.system.value, systemText(p.system));
+    const onPage = systemText(shownSystem(p.system));
+    setText(facts.system.value, onPage === systemText(p.system) ? onPage : `${systemText(p.system)}. The page shows ${onPage}.`);
     setText(facts.tested.value, `${dateTime(p.finished_at)}${p.mode === 'agent' ? `, by ${[p.agent.client, p.agent.model].filter(Boolean).join(' ') || 'an agent'}` : ''}`);
     setText(facts.data.value, p.parity_release);
     setText(facts.size.value, p.bytes ? size(p.bytes) : 'Not ready');
@@ -257,7 +258,7 @@ function submitBenchmark(sessionId: number): HTMLElement {
   const who = (): { name: string; github?: string } | null => {
     const typed = name.value.trim();
     if (!typed) {
-      tell(status, 'Type the name the page should show first.', 'fault');
+      tell(status, 'Type your name first. The page shows it once the benchmark is verified.', 'fault');
       name.focus();
       return null;
     }
