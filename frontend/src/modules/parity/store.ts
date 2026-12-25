@@ -7,9 +7,9 @@ export const GRADE_ORDER: ParityGrade[] = ['full', 'partial', 'none', 'untested'
 export const GRADE_LABEL: Record<ParityGrade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
 export const STATUS_LABEL: Record<string, string> = { migrated: 'Migrated', research: 'Research', reviewed: 'Reviewed' };
 export const SECTIONS = [
-  { id: 'parity', title: 'Parity', lede: 'Capabilities of the baseline, graded for every lane. These rows make the parity score.' },
-  { id: 'reference', title: 'Reference', lede: 'Capabilities another paid product it replaces has and the baseline lacks. Shown, never counted against rivals.' },
-  { id: 'beyond', title: 'Beyond', lede: 'What the Form app or a rival has that no paid product in the comparison offers.' },
+  { id: 'parity', title: 'Parity', lede: 'These rows make the parity score.' },
+  { id: 'reference', title: 'Reference', lede: 'What another paid product it replaces has and this one lacks. Shown, never counted in the score.' },
+  { id: 'beyond', title: 'Beyond', lede: 'What the Form app or an open rival has that no paid product here offers. Never counted in the score.' },
 ] as const;
 
 export function debounce(fn: () => void, ms: number): () => void {

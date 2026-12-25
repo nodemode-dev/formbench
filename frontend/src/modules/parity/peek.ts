@@ -4,7 +4,9 @@ import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { draftFor, editCell, editGap, editProbe, pendingCell } from './maintain';
-import { freshnessOf, freshText, GRADE_LABEL, gradeOf, keyedFull, laneName, laneRole, ROLE_LABEL, rowCategory, SECTIONS } from './store';
+import { BY_DEFINITION, derivedLane, gradeAt, laneKeys, nameOf, ROLE_WORD, shortVersion, SUPPORT_LABEL } from './lanes';
+import { freshnessOf, freshText, GRADE_LABEL, gradeOf, keyedFull, laneName, laneRole, rowCategory, SECTIONS } from './store';
+import { rowTesters, type TesterMark } from './testers';
 
 export function gradeChip(grade = 'untested'): HTMLElement {
   return h('span', { class: 'fb-grade', 'data-grade': grade, text: GRADE_LABEL[grade as keyof typeof GRADE_LABEL] ?? grade });
@@ -34,8 +36,8 @@ function block(title: string, iconName: string, ...body: HTMLElement[]): HTMLEle
 
 export interface Peek {
   el: HTMLElement;
-  open: (c: ComparisonDTO, row: ParityRowDTO) => void;
-  update: (c: ComparisonDTO) => void;
+  open: (c: ComparisonDTO, row: ParityRowDTO, mark?: TesterMark) => void;
+  update: (c: ComparisonDTO, mark?: TesterMark) => void;
   close: () => void;
   rowId: () => string;
 }
@@ -59,6 +61,8 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
   const added = h('span', { class: 'fb-pk-v' });
   const props = h('div', { class: 'fb-pk-props' }, prop('Section', secChip), prop('Category', catChip), prop('Scored', scored), prop('Added in', added), prop('Row id', idText));
 
+  const seen = rowTesters();
+  const seenWrap = block('What testers saw', 'verified', seen.el);
   const lanesEl = h('div', { class: 'fb-pk-lanes' });
   const drafts = h('ul', { class: 'fb-pk-drafts' });
   const draftWrap = h('div', { class: 'fb-pk-draftwrap fb-mt-only' }, h('p', { class: 'fb-pk-sub', text: 'Pending on this row' }), drafts);
@@ -85,7 +89,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
 
   const body = h('div', { class: 'fb-pk-body' },
     title, note, props,
-    block('Lanes', 'compare', lanesEl), draftWrap, gap, probe, rowSrcWrap, history, panels);
+    block('Every app on this feature', 'compare', lanesEl), draftWrap, seenWrap, gap, probe, rowSrcWrap, history, panels);
   const el = h('aside', { class: 'fb-pk', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'fb-pk-title', 'aria-hidden': 'true', inert: true },
     h('div', { class: 'fb-pk-bar' }, crumb, editing, h('span', { class: 'fb-pk-tools' }, prev, next, closeBtn)),
     body);
@@ -112,7 +116,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
     setText(scored, r.scored ? 'Yes' : 'No, shown only');
     setText(added, r.added_in ? `v${r.added_in}` : 'Unknown');
     setText(idText, r.id);
-    keyedFull(lanesEl, cc.lanes, {
+    keyedFull(lanesEl, laneKeys(cc), {
       key: (l) => l,
       create: (lane) => {
         const edit = h('button', { class: 'btn btn-small btn-ghost fb-mt-only', type: 'button' }, icon('edit', 's'), h('span', { text: 'Edit' }));
@@ -124,17 +128,33 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
           h('ul', { class: 'fb-srcs' }));
       },
       update: (node, lane) => {
+        if (lane === derivedLane(cc)) {
+          setAttr(node, 'data-role', 'baseline');
+          setAttr(node, 'data-derived', '');
+          setText(node.querySelector('.fb-ld-name'), nameOf(cc, lane));
+          setText(node.querySelector('.fb-ld-role'), ROLE_WORD.baseline);
+          setGrade(node.querySelector('.fb-grade'), gradeAt(cc, r, lane));
+          setText(node.querySelector('.fb-ld-tested'), 'Not tested');
+          setText(node.querySelector('.fb-ld-ev'), r.section === 'parity' ? `Full ${BY_DEFINITION}.${r.baseline_note ? ` ${r.baseline_note}` : ''}` : `None by definition: this section lists what it does not have.`);
+          keyed(node.querySelector('.fb-srcs') as HTMLElement, [] as string[], { key: (id) => id, create: (id) => sourceLink(undefined, id) });
+          show(node.querySelector<HTMLElement>('.fb-ld-verified'), false);
+          return;
+        }
+        setAttr(node, 'data-derived', null);
         const cell = r.grades[lane];
         const draft = pendingCell(cc.product, r.id, lane);
         const role = laneRole(cc, lane);
         setAttr(node, 'data-role', role);
         setText(node.querySelector('.fb-ld-name'), laneName(cc, lane));
-        setText(node.querySelector('.fb-ld-role'), ROLE_LABEL[role]);
+        setText(node.querySelector('.fb-ld-role'), ROLE_WORD[role]);
         const t = cc.tested?.[lane];
         const f = freshnessOf(cc, lane);
         const tested = node.querySelector('.fb-ld-tested');
-        setText(tested, `${t?.version ? `v${t.version}` : 'no version'} · ${freshText(f.days, f.stale)}`);
-        setAttr(tested, 'data-stale', f.stale ? '' : null);
+        const st = cc.standing?.[lane];
+        const at = shortVersion(t?.version ?? '') || t?.version || 'no version number';
+        const how = !draft && cell?.support ? ` · ${SUPPORT_LABEL[cell.support] ?? cell.support}` : '';
+        setText(tested, st?.behind ? `Graded at ${at}, now ${shortVersion(st.current ?? '')}${how}` : `Graded at ${at} · ${freshText(f.days, f.stale)}${how}`);
+        setAttr(tested, 'data-stale', f.stale || st?.behind ? '' : null);
         setGrade(node.querySelector('.fb-grade'), draft ? String(draft.to) : gradeOf(cell), Boolean(draft));
         const level = cell?.verified === true ? 'owner-tested' : typeof cell?.verified === 'string' ? cell.verified : '';
         const badge = node.querySelector<HTMLElement>('.fb-ld-verified');
@@ -190,8 +210,10 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
 
   return {
     el,
-    open(nc, nr) {
+    open(nc, nr, mark) {
       const was = row?.id;
+      seen.set(mark);
+      show(seenWrap, Boolean(mark));
       c = nc;
       row = nr;
       paint();
@@ -200,8 +222,10 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
       setAttr(el, 'aria-hidden', 'false');
       el.inert = false;
     },
-    update(nc) {
+    update(nc, mark) {
       if (!row) return;
+      seen.set(mark);
+      show(seenWrap, Boolean(mark));
       c = nc;
       const found = nc.rows.find((x) => x.id === row?.id);
       if (!found) return;

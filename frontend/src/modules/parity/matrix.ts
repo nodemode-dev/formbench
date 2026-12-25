@@ -2,7 +2,7 @@ import type { ComparisonDTO, ParityGrade, ParityRowDTO } from '../../engine/type
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { num } from '../../ui/format';
 import { icon } from '../../ui/icons';
-import { BY_DEFINITION, derivedLane, gradeAt, shortVersion, SUPPORT_LABEL, type Lane } from './lanes';
+import { BY_DEFINITION, derivedLane, gradeAt, replacedName, shortVersion, SUPPORT_LABEL, type Lane } from './lanes';
 import { pendingCell } from './maintain';
 import { gradeChip, setGrade } from './peek';
 import { GRADE_LABEL, keyedFull, pctText, rowCategory, SECTIONS } from './store';
@@ -13,8 +13,17 @@ export interface MatrixSort {
   dir: 'asc' | 'desc';
 }
 
+export type MatrixGroup = '' | 'category' | 'grade';
+
+const GRADE_GROUPS: { id: ParityGrade; name: string }[] = [
+  { id: 'none', name: 'Missing' },
+  { id: 'partial', name: 'Only in part' },
+  { id: 'untested', name: 'Not graded yet' },
+  { id: 'full', name: 'In full' },
+];
+
 export interface MatrixState {
-  grouped: boolean;
+  group: MatrixGroup;
   sort: MatrixSort;
   hit: (r: ParityRowDTO) => boolean;
   section: string;
@@ -65,7 +74,10 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
   const none = h('p', { class: 'vm-none', hidden: true, text: 'No feature matches. Clear the filter or the search to see every row.' });
   const el = h('div', { class: 'vm-wrap', tabindex: '-1' }, table);
   const root = h('div', { class: 'vm-root' }, el, none);
-  new ResizeObserver(() => toggle(el, 'is-fit', el.offsetWidth >= (parseFloat(getComputedStyle(table).minInlineSize) || 0))).observe(el);
+  const fit = () => {
+    if (el.offsetWidth) toggle(el, 'is-fit', el.offsetWidth >= (parseFloat(getComputedStyle(table).minInlineSize) || 0));
+  };
+  new ResizeObserver(fit).observe(el);
 
   body.addEventListener('click', (e) => {
     const tr = (e.target as Element).closest<HTMLElement>('tr[data-row]');
@@ -191,19 +203,24 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
         for (const r of list) on.set(r.id, false);
         for (const r of hits) on.set(r.id, true);
         shown += hits.length;
-        items.push({ key: `s:${sec.id}`, head: { name: sec.title, note: sec.lede, count: hits.length === list.length ? num(list.length) : `${num(hits.length)} of ${num(list.length)}`, level: 'section', on: hits.length > 0 } });
+        const old = replacedName(cc);
+        const name = sec.id === 'parity' ? (cc.rivals_only || !old ? 'Shared features' : `Features of ${old}`) : sec.id === 'beyond' ? 'Extras' : 'For reference';
+        items.push({ key: `s:${sec.id}`, head: { name, note: sec.lede, count: hits.length === list.length ? num(list.length) : `${num(hits.length)} of ${num(list.length)}`, level: 'section', on: hits.length > 0 } });
         const push = (r: ParityRowDTO) => {
           items.push({ key: `r:${r.id}`, row: r });
           if (on.get(r.id)) order.push(r.id);
         };
-        if (!s.grouped) list.forEach(push);
+        if (!s.group) list.forEach(push);
         else {
           const known = new Set(cc.categories.map((x) => x.id));
-          for (const g of [...cc.categories, { id: '_', name: 'Other' }]) {
-            const mine = list.filter((r) => (g.id === '_' ? !known.has(r.category) : r.category === g.id));
+          const byGrade = s.group === 'grade';
+          const groups: { id: string; name: string }[] = byGrade ? GRADE_GROUPS : [...cc.categories, { id: '_', name: 'Other' }];
+          for (const g of groups) {
+            const mine = list.filter((r) => (byGrade ? gradeAt(cc, r, cc.product) === g.id : g.id === '_' ? !known.has(r.category) : r.category === g.id));
             if (!mine.length) continue;
             const seen = mine.filter((r) => on.get(r.id)).length;
-            items.push({ key: `c:${sec.id}:${g.id}`, head: { name: g.name, note: '', count: seen === mine.length ? num(mine.length) : `${num(seen)} of ${num(mine.length)}`, level: 'category', on: seen > 0 } });
+            const out = sec.id === 'parity' ? mine.filter((r) => !r.scored).length : 0;
+            items.push({ key: `c:${sec.id}:${g.id}`, head: { name: g.name, note: '', count: `${seen === mine.length ? num(mine.length) : `${num(seen)} of ${num(mine.length)}`}${out ? `, ${num(out)} not scored` : ''}`, level: 'category', on: seen > 0 } });
             mine.forEach(push);
           }
         }
@@ -224,8 +241,9 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
       const arrow = (th: Element | null, key: string) => setAttr(th, 'aria-sort', s.sort.key === key ? (s.sort.dir === 'asc' ? 'ascending' : 'descending') : null);
       arrow(first, 'feature');
       for (const th of Array.from(headRow.children) as HTMLElement[]) if (th.dataset.key) arrow(th, th.dataset.key);
-      setAttr(table, 'data-grouped', s.grouped ? '' : null);
+      setAttr(table, 'data-group', s.group || null);
       show(none, shown === 0);
+      fit();
       return { shown, order };
     },
     rowEl: (id) => rowEls.get(id),

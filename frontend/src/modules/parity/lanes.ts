@@ -52,7 +52,11 @@ export function tallyAt(c: ComparisonDTO, rows: ParityRowDTO[], lane: string): T
 
 export function pctFrom(t: Tally): number | null {
   const n = t.full + t.partial + t.none;
-  return n ? Math.round(((t.full + t.partial / 2) / n) * 1000) / 10 : null;
+  if (!n) return null;
+  const tenths = ((t.full + t.partial / 2) / n) * 1000;
+  const low = Math.floor(tenths);
+  const tie = Math.abs(tenths - low - 0.5) < 1e-9;
+  return (tie ? low + (low % 2) : Math.round(tenths)) / 10;
 }
 
 export function replacedName(c: ComparisonDTO): string {
