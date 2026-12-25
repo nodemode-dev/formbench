@@ -76,7 +76,7 @@ function showNotFound(path: string): void {
     notFound = h('section', { class: 'view', 'data-view': 'not-found' },
       h('div', { class: 'page' }, h('h2', { class: 'page-title', text: 'Nothing lives here' }),
         h('p', { class: 'lede', text: 'That address does not match a page in FormBench.' }),
-        h('a', { class: 'btn', href: '/', text: 'Go to the overview' })));
+        h('div', { class: 'actions' }, h('a', { class: 'btn', href: '/', text: 'Go to Home' }))));
     stage.appendChild(notFound);
   }
   notFound.hidden = false;

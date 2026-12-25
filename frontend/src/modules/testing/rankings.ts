@@ -4,7 +4,7 @@ import { setQuery } from '../../app/router';
 import { cmd } from '../../engine/client';
 import type { BoardItemDTO, LeaderPersonDTO, LeaderRowDTO, RankingDTO } from '../../engine/types';
 import { accountLink } from '../../ui/badges';
-import { h, keyed, setAttr, setText, show } from '../../ui/dom';
+import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { chip, dataTable, setChip, viewTabs, type TableColumn } from '../../ui/table';
 import { againstOf, appIcon, patchIcon } from '../parity/board';
@@ -163,6 +163,7 @@ registerView({
       onSort: (key) => choose(key as Sort),
       rowAttrs: (tr, r) => setAttr(tr, 'data-rank', String(r.rank)),
     });
+    const wait = h('div', { class: 'fb-wait rk-wait', role: 'status', hidden: true }, h('span', { class: 'fb-wait-bar', 'aria-hidden': 'true' }), h('span', { text: 'Loading the rankings' }));
     const empty = h('p', { class: 'empty', hidden: true, text: 'No rankings yet. Once apps have comparisons they will line up here.' });
 
     const gaps = side('Most wanted', 'Missing features people say matter to them', 'flag');
@@ -184,7 +185,7 @@ registerView({
             h('a', { class: 'fb-tb-btn', href: '/board' }, icon('list', 's'), h('span', { text: 'Board' })),
             h('a', { class: 'fb-tb-btn fb-tb-primary', href: '/dashboard' }, icon('chart', 's'), h('span', { text: 'Dashboard' })))),
           note,
-          table.el,
+          h('div', { class: 'fb-db-stage' }, table.el, wait),
           empty),
         h('p', { class: 'ts-fair', text: 'What testers saw sits beside the official grade and never changes it. The product an app is used instead of is not ranked: it has 100% by definition, because the rows are its own features.' }),
         h('div', { class: 'ts-sides rk-sides' }, sides.map((s) => s.el)),
@@ -206,6 +207,7 @@ registerView({
       const mine = ++seq;
       const have = cache.get(by);
       if (have) apply(have);
+      const done = have ? () => undefined : delayedIndicator(() => show(wait, true), () => show(wait, false));
       try {
         const [out, over] = await Promise.all([cmd<{ by: Sort; items: RankingDTO[] }>('rankings.get', { by }), loadOverview().catch(() => null)]);
         if (over) board = new Map(over.board.map((b) => [b.product, b]));
@@ -213,6 +215,8 @@ registerView({
         if (mine === seq) apply(out.items);
       } catch {
         if (mine === seq && !have) apply([]);
+      } finally {
+        done();
       }
     };
 

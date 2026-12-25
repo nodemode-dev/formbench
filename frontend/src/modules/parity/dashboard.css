@@ -11,6 +11,10 @@
 .fb-bd-ver { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
 .fb-bd-ver small { color: var(--ink-faint); font-size: var(--fs-xs); }
 .fb-bd-ver small[data-warn] { color: var(--fb-part); }
+@media (max-width: 1360px) {
+  .fb-db { --fb-tbl-min: 59rem; --col-name: 10.75rem; --col-parity: 10.5rem; --col-missing: 9.75rem; --col-rank: 5.5rem; --col-graded: 7rem; --col-freshness: 5.5rem; }
+  .fb-bd-ver { flex-direction: column; gap: 0; line-height: 1.2; }
+}
 .fb-dash { gap: var(--sp-4); }
 .fb-dash-meta { margin: 0; min-block-size: 1.45em; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.45; font-variant-numeric: tabular-nums; }
 .fb-dash-fail { margin: 0; color: var(--fault); font-size: var(--fs-s); }

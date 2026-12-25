@@ -147,7 +147,7 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   const tall = reserve * ROW_H;
   const pctFmt = (v: number) => `${Number(v.toFixed(1))}%`;
   const c = {
-    rival: dumbbell(card(grid, { title: 'Each Form app, its closest open rival and the product it is used instead of', subtitle: 'Parity in percent, the widest lead over an open rival on top. The product used until now is at 100% by definition: the rows are its own features.', span: 4 }), { rows: [], height: tall + LEGEND + AXIS, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL }),
+    rival: dumbbell(card(grid, { title: 'Each Form app, its closest open rival and the product it is used instead of', subtitle: 'Parity in percent, the widest lead over an open rival on top. The product used until now is at 100% by definition, because the rows are its own features, or at its own grade. An app with open rivals only has no mark for it.', span: 4 }), { rows: [], height: tall + LEGEND + AXIS, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL }),
     stacked: stackedBars(card(grid, { title: 'How many features each app has in full, in part and missing', subtitle: 'The whole bar is the product it is used instead of, which has every feature by definition. Bars differ in length because each product has its own list.', span: 4 }), { categories: [], series: [], height: tall + LEGEND + AXIS, orientation: 'h', label: 'Form app' }),
     category: bars(card(grid, { title: 'The middle app of each kind', subtitle: 'Median parity of the Form apps in that kind', span: 2 }), { data: [], height: 220, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Kind of app' }),
     age: bars(card(grid, { title: 'How many days ago the products were graded', subtitle: 'Form apps and rivals. A grade is stale after 30 days.', span: 2 }), { data: [], height: 220, orientation: 'v', valueLabels: true, label: 'Age', unit: 'products', format: (v) => String(Math.round(v)) }),
@@ -175,15 +175,15 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     const all = (n: number) => n.toLocaleString('en-US');
     setText(meta, `Data ${a.release.version}: ${apps.length === a.apps.length ? a.apps.length : `${apps.length} of ${a.apps.length}`} Form apps, ${a.rivals.length} other products, ${all(apps.reduce((n, x) => n + x.rows, 0))} features compared, ${all(apps.reduce((n, x) => n + x.probes, 0))} of them with a check to run.`);
 
-    const parities = apps.map((x) => x.parity).filter((v): v is number => v !== null);
+    const parities = apps.filter((x) => x.instead_of).map((x) => x.parity).filter((v): v is number => v !== null);
     const med = median(parities);
     const appGrades = apps.reduce((g, x) => ({ full: g.full + x.grades.full, partial: g.partial + x.grades.partial, none: g.none + x.grades.none, untested: g.untested + x.grades.untested }), zero());
     const ranked = apps.filter((x) => x.rank !== null);
     const old = apps.filter((x) => x.graded?.behind).length;
-    k.median.update({ value: med === null ? 'n/a' : `${med.toFixed(1)}%`, caption: 'Half of these apps cover more, half cover less' });
+    k.median.update({ value: med === null ? 'n/a' : `${med.toFixed(1)}%`, caption: `Of the product it is used instead of, the middle of ${parities.length} apps` });
     k.first.update({ value: ranked.filter((x) => x.rank === 1).length, caption: `Of ${ranked.length} apps ranked with their open rivals` });
     k.missing.update({ value: appGrades.none, caption: `Another ${all(appGrades.partial)} are there only in part` });
-    k.old.update({ value: old, caption: `Of ${apps.length} apps, a newer release is ${old ? 'out' : 'known'}` });
+    k.old.update({ value: old, caption: old ? `Of ${apps.length} apps, a newer release is out` : `No newer release is known for any of ${apps.length} apps` });
     w.changes.update({ label: `Grades changed, ${when}`, value: sum(changes), caption: `${all(changes.reduce((n, d) => n + d.up, 0))} raised, ${all(changes.reduce((n, d) => n + d.down, 0))} lowered, all apps and rivals` });
     w.fresh.update({ label: `First grades, ${when}`, value: sum(fresh), caption: 'Given where there was no grade before' });
     w.sources.update({ label: `Sources read, ${when}`, value: sum(read), caption: 'By the day each was read' });

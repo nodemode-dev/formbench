@@ -10,6 +10,11 @@
 .pk-go { display: inline-flex; gap: var(--sp-1); }
 .pk-quiet { margin: 0; color: var(--ink-soft); }
 
+@media (max-width: 1360px) {
+  .pk-page { --fb-tbl-min: 59rem; --col-app: 11rem; --col-parity: 5.5rem; --col-checks: 5.5rem; --col-last: 7.75rem; --col-go: 15.5rem; }
+  .pk-page .fb-tbl [data-col="release"] { display: none; }
+}
+
 @media (max-width: 860px) {
   .pk-steps { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 }

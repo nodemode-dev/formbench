@@ -203,7 +203,7 @@ export function dataTable<T>(o: DataTableOptions<T>): DataTable<T> {
   const listeners: (() => void)[] = [];
   const rowEls = new Map<string, HTMLElement>();
 
-  const cols = h('colgroup', null, ...o.columns.map((c) => h('col', { 'data-col': c.key, style: c.width ? `inline-size: ${c.width}` : null })));
+  const cols = h('colgroup', null, ...o.columns.map((c) => h('col', { 'data-col': c.key, style: c.width ? `inline-size: var(--col-${c.key}, ${c.width})` : null })));
   const heads = o.columns.map((c) => {
     const inner = [c.icon ? icon(c.icon, 's', 'fb-th-icon') : null, h('span', { class: 'fb-th-label', text: c.label }), c.sort ? h('i', { class: 'fb-th-arrow', 'aria-hidden': 'true' }) : null];
     const btn = c.sort ? h('button', { type: 'button', class: 'fb-th-btn' }, ...inner) : h('span', { class: 'fb-th-btn fb-th-static' }, ...inner);

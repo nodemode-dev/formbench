@@ -662,6 +662,12 @@ html:not([data-signed-in]) [data-min-role="tester"] {
   }
 }
 
+@media (max-width: 1360px) {
+  .fb-topbar {
+    --fb-shell-search-w: 400px;
+  }
+}
+
 /* drawer: narrow windows and phones */
 @media (max-width: 900px) {
   .shell {
