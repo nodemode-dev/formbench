@@ -552,7 +552,13 @@
     }
     if (off(at)) return { el: at, why: 'disabled', loc };
     if (last) press(at);
-    else shownMenu = at;
+    else {
+      shownMenu = at;
+      if (covered(at)) {
+        await closeMenu();
+        return { el: at, why: 'covered', loc };
+      }
+    }
     return { el: at };
   }
 

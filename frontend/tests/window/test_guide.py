@@ -214,6 +214,13 @@ def test_a_start_page_is_no_question_and_its_buttons_stay_free(stage):
     page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
 
 
+def test_a_menu_that_opens_behind_the_start_page_is_not_the_person_s_turn(stage):
+    page, app = stage("/home")
+    app.evaluate("document.querySelector('.menubar').style.cssText = 'position:relative;z-index:8'")
+    assert page.evaluate("step({ do: 'act', find: { menu: ['Database', 'Open Database'] } })")["kind"] == "start"
+    assert app.evaluate("[$('menus').hidden, $('sub').hidden, window.ran.length]") == [True, True, 0]
+
+
 def test_a_menu_behind_the_start_page_is_opened_for_the_person(stage):
     page, app = stage("/home")
     assert page.evaluate("step({ do: 'open', find: { menu: ['Database', 'Open Database'] } }, 1)")["shown"]
