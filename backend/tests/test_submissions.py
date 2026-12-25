@@ -327,7 +327,9 @@ def test_a_review_signs_what_the_reviewer_was_shown(owner, finished, site, monke
         site[1]["/review/queue"] = (200, {"items": [{"id": doc["id"], "sha256": sha, "submission": doc}]}, None)
         item = go("reviews.queue", owner)["items"][0]
         assert item["sha256"] == sha and item["problem"] == "" and item["results"][0]["note"] == "Secret note"
-        assert [(r["official"], r["differs"]) for r in item["results"]] == [("full", False), ("full", True), ("partial", False)]
+        graded = {r["id"]: r["grades"][PRODUCT]["grade"] for r in go("comparisons.get", owner, product=PRODUCT)["rows"]}
+        assert [(r["row"], r["official"], r["differs"]) for r in item["results"]] == [
+            ("formlit.r001", graded["formlit.r001"], False), ("formlit.r002", graded["formlit.r002"], True), ("formlit.r003", graded["formlit.r003"], False)]
         refused("reviews.decide", owner, 422, "Say why", submission=doc["id"], decision="rejected")
         site[1]["/review"] = (200, {"status": "verified"}, None)
         go("reviews.decide", owner, submission=doc["id"], decision="verified")

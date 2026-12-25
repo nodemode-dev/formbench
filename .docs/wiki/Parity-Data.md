@@ -6,7 +6,7 @@ FormBench's parity data now comes from the formai-parity release file: one JSON 
 
 | Where | What |
 | --- | --- |
-| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.20), loaded when nothing newer is cached |
+| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.25), loaded when nothing newer is cached |
 | `releases/` in the data folder | downloaded releases, each with its `.sha256` |
 | `https://formai.tools/benchmarks/data/latest.json` | names the newest release, its file and its SHA-256. When it does not answer, `https://formai.wiki/data/latest.json` is asked instead; `FB_PARITY_URL` replaces both |
 | `https://formai.tools/catalog/v1/apps.json` | the current version of every Form app (`FB_CATALOGUE_URL` replaces it), kept with the loaded release |
