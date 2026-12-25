@@ -89,7 +89,7 @@ Published on `WS /api/events` after commit. Payloads carry ids and counts, never
 | `comment` | `target, id, action` (added, edited, deleted, hidden) |
 | `report` | `id, action, product, status` |
 | `poll` | `id, action, ballots` |
-| `row` | `id, product, action` (updated, verified) |
+| `row` | `id, product, action` (updated, agreed, verified) |
 | `comparison` | `product, action` (updated, reverify) |
 | `session` | `id, product, action, rows_done` |
 | `ticket` | `report, state, url` |
@@ -205,8 +205,8 @@ Valid dimensions: `up` on report, comment and poll targets; `stance` and `matter
 | `sessions.start` | tester, test, `20/hour` | `product`, `release?` (defaults to the product's release), `environment?`, `mode?` (manual, agent), `agent?` (`{client, model}`), `rows?`, `categories?` | `SessionDetailDTO` |
 | `sessions.get` | visitor | `session` | `SessionDetailDTO` |
 | `sessions.list` | visitor | `product?`, `account?` (handle), `mine?`, `status?`, `cursor?`, `limit?` | `Page<SessionDTO>` |
-| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `attachments?` | `{ result, verification, session }` |
-| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, verified_rows, mismatches: {row, feature, observed, official}[] }` |
+| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `attachments?`, `guided?`, `command_seen?` (true from the window only) | `{ result, verification, session }` |
+| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, agreed_rows, verified_rows, mismatches: {row, feature, observed, official}[] }` |
 | `sessions.abandon` | owner, test | `session` | `SessionDTO` |
 | `results.for_row` | visitor | `row`, `release?` | `RowResultsDTO` |
 | `verification.status` | visitor | `product`, `release?` | `VerificationStatusDTO` |
@@ -214,7 +214,11 @@ Valid dimensions: `up` on report, comment and poll targets; `stance` and `matter
 | `rankings.get` | visitor | `by?` (official, community, satisfaction, momentum, bugs) | `{ by, items: RankingDTO[] }` |
 | `leaderboards.rows` | visitor | `kind` (gaps, broken), `product?`, `limit?` | `LeaderRowDTO[]` |
 
-A row result is **verified** for a release when `verify.min_independent` distinct accounts observed the same outcome, or a maintainer set it, or an agent session by a verified tester with a transcript observed it (when `verify.agent_counts`). Community-verified parity: works 1, partial 0.5, broken and missing 0, over scored rows that have a verified outcome for the product's current release; `coverage_pct` is verified rows over scored rows. It is always shown beside the official score and never changes it. On `release.published` the testing module flags the comparison for re-verification and notifies followers of the product.
+A row result is **verified** for a release only when nodemode-ai or gbarnai has reviewed a benchmark that holds it (`via: review`, `verified: true`; `.docs/wiki/Benchmarks.md`). When `verify.min_independent` distinct accounts observed the same outcome (`via: consensus`, or `agent` when agent sessions by verified testers with a transcript make up the number and `verify.agent_counts` is on), that is information, shown as "2 testers saw the same", and gives no badge; nor does `verification.set` (`via: maintainer`), which settles the outcome the score counts. The community score: works 1, partial 0.5, broken and missing 0, over scored rows with a settled outcome of any of these kinds for the product's current release; `agreed_rows` counts them, `verified_rows` the reviewed ones among them, and `coverage_pct` is agreed rows over scored rows. It is always shown beside the official score and never changes it. On `release.published` the testing module flags the comparison for re-verification and notifies followers of the product.
+
+### Submissions and reviews · `cmd_submissions.py`, `app/submissions/*` (owner: submissions)
+
+`submissions.preview`, `submissions.export`, `submissions.send`, `submissions.list`, `reviews.queue` and `reviews.decide`, with their parameters and rules in `.docs/wiki/Benchmarks.md`. `submissions.export`, `submissions.send` and `reviews.*` are the local owner's, from the window or the command line, and are in `agent_keys.OWNER_ONLY`. `app/submissions/submission_file.py` imports nothing from FormBench: formai.tools runs a copy, so the two change together.
 
 ### Tickets and releases · `cmd_ticket.py`, `routers/github_hooks.py` (owner: tickets)
 
@@ -244,7 +248,7 @@ Every feature lives in `frontend/src/modules/<domain>/index.ts`, loaded eagerly 
 ### Registry (`frontend/src/app/registry.ts`)
 
 - `registerView({ id, path, nav?, title(ctx), mount(root, ctx), enter?(ctx), leave?() })`. `mount` runs once, the first time the route is visited, into a dedicated `<section>` that stays in the DOM; `enter` runs on every activation with fresh params and query. Paths use `:param`; static segments win over params.
-- Components shared across modules are provided by their owner with `provide(name, factory)` and used by others with `render(name, ...args)` (an empty hidden placeholder when absent). Names and signatures are the `Components` interface: `comments`, `upvote`, `stance`, `rating`, `follow`, `flag`, `attachmentPicker`, `attachmentList`, `ticket`, `bell`, `account`, `reportButton`.
+- Components shared across modules are provided by their owner with `provide(name, factory)` and used by others with `render(name, ...args)` (an empty hidden placeholder when absent). Names and signatures are the `Components` interface: `comments`, `upvote`, `stance`, `rating`, `follow`, `flag`, `attachmentPicker`, `attachmentList`, `ticket`, `bell`, `account`, `reportButton`, `submitBenchmark` (a finished session's id; it fires `fb:ready` once it has painted).
 - Panels contributed into other pages: `contribute(point, { id, label, order, icon?, minRole?, render })` for `admin.panels`, `mod.panels`, `settings.panels`, `profile.tabs` (gets `Profile`), `row.panels` (gets `RowDTO`, `ProductDTO`), `product.panels` (gets `ProductDTO`), `report.panels` (gets `ReportDTO`), `account.menu`.
 
 ### Engine client
@@ -298,6 +302,7 @@ The account button mounts into `#fb-slot-account-in` and the notification bell i
 | reports | `app/reports/*`, `cmd_report.py`, `routers/attachments.py` | `modules/reports/*` |
 | social | `app/social/*`, `cmd_social.py` | `modules/social/*` |
 | testing | `app/testing/*`, `cmd_testing.py` | `modules/testing/*` |
+| submissions | `app/submissions/*`, `cmd_submissions.py`, `data/schema/submission.schema.json` | `modules/submissions/*` |
 | tickets | `app/tickets/*`, `cmd_ticket.py`, `routers/github_hooks.py` | `modules/tickets/*` |
 | mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py` | none |
 | public | `app/public/*`, `routers/public_api.py`, `routers/embed.py`, `deploy/*` | `src/embed/*`, `vite.embed.config.ts` |

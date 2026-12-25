@@ -73,8 +73,8 @@ def payload(fields: dict[str, Any]) -> str:
     return json.dumps(fields, ensure_ascii=True, separators=(",", ":"))
 
 
-def queue_payload(reviewer: str, at: str) -> str:
-    return payload({"action": "queue", "reviewer": reviewer, "at": at})
+def queue_payload(reviewer: str, at: str, after: str = "") -> str:
+    return payload({"action": "queue", "reviewer": reviewer, "at": at, **({"after": after} if after else {})})
 
 
 def review_payload(submission: str, sha256: str, decision: str, reason: str, reviewer: str, at: str) -> str:

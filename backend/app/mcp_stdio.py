@@ -18,7 +18,7 @@ from app.models.account import RANK
 AGENT_SCOPES = frozenset({"read", "test", "report"})
 AGENT_ROLE = "tester"
 OWNER_ONLY = agent_keys.OWNER_ONLY
-OWNER_ONLY_REPLY = ("FormBench does not let outside agents mint or revoke access tokens, change passkeys or roles, or delete anything. "
+OWNER_ONLY_REPLY = ("FormBench does not let outside agents mint or revoke access tokens, change passkeys or roles, send or review benchmarks, or delete anything. "
                     "Ask the person to do it in the FormBench window; do not retry.")
 NO_ENGINE = ("The FormBench window is not running, so nobody can approve this change. Reading still works; ask the person to open "
              "FormBench, then retry.")

@@ -20,7 +20,8 @@ LINE = "formbench-window-key: "
 LOCAL_WINDOW = re.compile(r"^http://(?:localhost|127\.0\.0\.1):\d{1,5}(?:/[A-Za-z0-9_./-]*)?\Z")
 CODE_MAX = 200
 TERMINAL_ONLY = "formbench: the window's claim link is printed only to a terminal; start the engine from one, or set FB_CLAIM_CODE."
-OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set", "parity.propose"})
+OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set", "parity.propose",
+                        "submissions.export", "submissions.send", "reviews.queue", "reviews.decide"})
 
 
 def folder() -> Path:

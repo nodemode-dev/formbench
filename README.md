@@ -32,7 +32,7 @@
   <tr>
     <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or None, for the Form app, the product it is used instead of and each open rival.</td>
     <td width="25%" valign="top"><h3>Official stays official</h3>Tester results show beside the grades and never change them. A grade moves only through an accepted proposal.</td>
-    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer. The desktop app signs its owner in by itself, so there is no account to make.</td>
+    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer until you send it yourself. The desktop app signs its owner in by itself, so there is no account to make.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The window, the command line and an MCP server call the same engine commands, so an agent can test and report too.</td>
   </tr>
 </table>
@@ -42,7 +42,7 @@
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings table: each Form app with the product it is used instead of, its parity, its gaps, its rank among open rivals and the version graded" width="100%"><br><sub>Each app against the product it is used instead of, with the version that was graded.</sub><h3>Rankings</h3>Switch the table between official parity, what testers saw, satisfaction, momentum and open bugs.</td>
-    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. When two independent testers agree, the result is community-verified.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. Submit a finished one to <a href="https://formai.tools/benchmarks/">formai.tools/benchmarks</a>, or save it as a file and drop it there: it shows as awaiting review, and it is Verified once nodemode-ai or gbarnai has reviewed it.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 34 of 58 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 34 of 58 capabilities checked.</sub><h3>Walk the list</h3>Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed and a note for the evidence.</td>
@@ -62,7 +62,7 @@
 
 ## Built for agents
 
-79 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
+79 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
 
 ```sh
 ./formbench cli list                                 # every engine command
@@ -126,6 +126,7 @@ Other commands: `./formbench build`, `./formbench cli parity.release.refresh` (l
 | `FB_LOCAL` | keep one local owner signed in (on everywhere but `FB_ENV=production`) |
 | `FB_OWNER_HANDLE` | the local owner's handle, default `owner` |
 | `FB_PARITY_URL` | where to look for new parity releases, default `https://formai.tools/benchmarks/data/latest.json` |
+| `FB_SITE_URL` | the site benchmarks are submitted to, default `https://formai.tools` |
 
 The old `FR_` names are still read for one release when the `FB_` name is not set.
 

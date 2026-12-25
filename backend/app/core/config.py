@@ -53,6 +53,7 @@ UPLOAD_DIR = DATA_DIR / "uploads"
 LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v5.16.html"
 PARITY_LATEST_URL = _env("FB_PARITY_URL", "https://formai.tools/benchmarks/data/latest.json")
 PARITY_FALLBACK_URL = "" if _env("FB_PARITY_URL") else "https://formai.wiki/data/latest.json"
+SITE_URL = _env("FB_SITE_URL", "https://formai.tools").rstrip("/")
 
 DATABASE_URL = _env("FB_DATABASE_URL", f"sqlite:///{DATA_DIR / 'formbench.db'}")
 OLD_BASE_PATH = "/ranker"
