@@ -62,9 +62,10 @@ def stage_open(ctx: Ctx, product: str) -> dict:
             started = family.start(pid)["started"]
         except family.FamilyError as exc:
             raise CommandError(str(exc), 409)
-        note = ("FormBench started %s; its window appears here once it answers." % before["name"] if before["opens_here"] else
-                "FormBench started %s as its own app, outside FormBench: %s" % (before["name"], before["why"]))
     after = family.status(pid, with_claim=_local(ctx))
+    if not before["running"]:
+        note = ("FormBench started %s; its window appears here once it answers." % after["name"] if after["opens_here"] else
+                "FormBench started %s as its own app, outside FormBench: %s" % (after["name"], after["why"]))
     return {**_with_link(after), "started": started, "next": note}
 
 

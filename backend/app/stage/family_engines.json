@@ -29,7 +29,11 @@
     "formmark": { "claim_env": "FORMMARK_WINDOW_CLAIM", "frame": "proxy", "page_once": true },
     "formmorpheus": { "claim_env": "FORMMORPHEUS_WINDOW_CLAIM_CODE", "frame": "proxy" },
     "formpublisher": { "frame": "proxy" },
-    "formfabric": { "frame": "proxy" },
+    "formfabric": { "prefix": "FFB", "claim_env": "FFB_WINDOW_CLAIM_CODE", "frame": "proxy" },
+    "formchem": { "claim_env": "FORMCHEM_WINDOW_CLAIM_CODE" },
+    "formavatar": { "claim_env": "FORMAVATAR_WINDOW_CLAIM" },
+    "formblocks": { "claim_env": "FORMBLOCKS_WINDOW_CLAIM" },
+    "formdepth": { "claim_env": "FORMDEPTH_WINDOW_CLAIM" },
     "formcad": { "page_once": true },
     "formlingo": { "page_once": true },
     "formmd": {

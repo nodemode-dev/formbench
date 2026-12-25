@@ -18,4 +18,4 @@ This folder holds only code and data adapted from FormDirector 0.16.0 (`nodemode
 | `README.md`, `HASHOUT_LOG.md` | Apache-2.0 | | FormBench's notes on this folder |
 | `LICENSE` | | | FormDirector's licence text |
 
-FormBench's own stage code, all Apache-2.0: the engine commands in `app/engine/cmd_stage.py`, the relay's page handling in `app/engine/stage_page.py` and FormPortal's catalogue ids and install record names in `app/engine/stage_ids.py` (which `apps.py` re-exports). Code adapted from FormDirector goes in this folder and nowhere else; FormBench's own code goes outside it. `docs/TEST-STAGE.md` explains the whole stage.
+FormBench's own stage code, all Apache-2.0: the engine commands in `app/engine/cmd_stage.py`, the relay's page handling in `app/engine/stage_page.py`, the opening of an AppImage in `app/engine/stage_image.py` and FormPortal's catalogue ids and install record names in `app/engine/stage_ids.py` (which `apps.py` re-exports). Code adapted from FormDirector goes in this folder and nowhere else; FormBench's own code goes outside it. `docs/TEST-STAGE.md` explains the whole stage.

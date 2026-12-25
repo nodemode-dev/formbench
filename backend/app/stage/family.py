@@ -16,6 +16,7 @@ from urllib import request as urlreq
 from urllib.error import HTTPError, URLError
 
 from app.core import config
+from app.engine import stage_image
 from app.stage import apps as table_mod
 from app.stage import frame_proxy, portal
 
@@ -58,6 +59,7 @@ class Run:
         self.exit: int | None = None
         self.stopping = False
         self.birth = ""
+        self.image: stage_image.Image | None = None
 
     def alive(self) -> bool:
         return self.proc is not None and self.exit is None
@@ -84,6 +86,7 @@ _runs: dict[str, Run] = {}
 _frames: dict[str, dict] = {}
 _ident: dict[tuple[int, str, str], tuple[float, bool]] = {}
 _said: dict[tuple[str, int], str] = {}
+_shut: dict[str, str] = {}
 
 
 def _own_ports() -> set[int]:
@@ -275,10 +278,27 @@ def headless_why(a: dict, exe: Path) -> str:
     r = recipe(a["id"])
     if r["none"]:
         return r["none"]
+    if stage_image.is_image(exe):
+        return _shut.get(str(exe), "")
     if bundled_engine(exe, a) is None:
         names = ", ".join(p.replace("{id}", a["id"]) for p in r["programs"])
         return "%s's install at %s has no %s beside its program or in its resources, so it opens only as its own app. Reinstalling it with FormPortal, or a checkout in FB_FAMILY_ROOT, can open here." % (a["name"], exe.parent, names)
     return ""
+
+
+def _opened(exe: Path, a: dict) -> tuple[Path, stage_image.Image | None]:
+    if recipe(a["id"])["none"] or not stage_image.is_image(exe) or str(exe) in _shut:
+        return exe, None
+    image = stage_image.open_image(exe, a["id"])
+    if image is None:
+        _shut[str(exe)] = "%s is one packed file (%s) and this computer would not let FormBench open it, so it opens only as its own app." % (a["name"], exe.name)
+        return exe, None
+    inside = portal.program_in(image.folder / "usr" / "bin", a["id"])
+    if inside is None or bundled_engine(inside, a) is None:
+        image.end()
+        _shut[str(exe)] = "%s's package %s holds no engine FormBench can start alone, so it opens only as its own app." % (a["name"], exe.name)
+        return exe, None
+    return inside, image
 
 
 def engine_launch(exe: Path, a: dict) -> tuple[list[str], str, dict] | None:
@@ -696,6 +716,8 @@ def _read(run: Run, master: int | None) -> None:
         run.stopping = False
         run.lines.append("FormBench: the process ended with exit code %d." % code)
         _remember()
+    if run.image is not None:
+        run.image.end()
     if run.app["enginePort"]:
         frame_proxy.close(run.app["enginePort"])
 
@@ -748,8 +770,9 @@ def _group_alive(pgid: int) -> bool:
 
 def _remember() -> None:
     with _lock:
-        keep = [{"product": r.id, "pid": r.proc.pid, "birth": r.birth} for r in _runs.values()
-                if r.proc is not None and (r.alive() or _group_alive(r.proc.pid))]
+        live = [r for r in _runs.values() if r.proc is not None and (r.alive() or _group_alive(r.proc.pid))]
+        keep = [{"product": r.id, "pid": r.proc.pid, "birth": r.birth} for r in live]
+        keep += [{"product": r.id, "pid": r.image.proc.pid, "birth": _birth(r.image.proc.pid)} for r in live if r.image is not None and r.image.proc is not None]
     path = started_file()
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -816,19 +839,23 @@ def start(pid: str) -> dict:
     repo = checkout(pid)
     exe = None
     launch = None
+    image = None
     if repo is None:
         _record, exe = installed(a, portal.installs())
         if exe is None:
             raise FamilyError("%s is not installed on this computer and has no checkout beside FormBench, so there is nothing to start. Install it with FormPortal." % a["name"])
-        launch = engine_launch(exe, a) if not headless_why(a, exe) else None
+        program, image = _opened(exe, a)
+        launch = engine_launch(program, a) if not headless_why(a, program) else None
     if held and launch is None:
         raise FamilyError("Port %s, where %s listens, is held by another program, not %s, so it was not started. Close that program first." % (" and ".join(str(p) for p in held), a["name"], a["name"]))
     if held and a["enginePort"] in held:
         moved = _free_port(frame_ports())
         if not moved:
+            if image is not None:
+                image.end()
             raise FamilyError("Port %d, where %s's engine listens, is held by another program and no free port was left to move it to." % (a["enginePort"], a["name"]))
         a = {**a, "enginePort": moved}
-        launch = engine_launch(exe, a)
+        launch = engine_launch(program, a)
     env = _env(pid)
     mode = "window"
     secret, key_line, window_path = "", "", ""
@@ -844,16 +871,19 @@ def start(pid: str) -> dict:
         argv, cwd, extra = launch
         env.update(extra)
         secret, key_line, window_path = _window_secret(a, env)
-        mode, where = "headless", argv[0]
+        mode, where = "headless", str(exe) if image is not None else argv[0]
     else:
         argv = [str(exe)]
         cwd, where = str(Path.home()), str(exe)
     run = Run(a, mode, argv, where)
     run.secret, run.key_line, run.window_path = secret, key_line, window_path
     run.key = env.get(recipe(pid)["key_env"], "") if recipe(pid)["key_env"] and secret else ""
+    run.image = image
     try:
         run.proc, master = _spawn(argv, cwd, env)
     except OSError as exc:
+        if image is not None:
+            image.end()
         raise FamilyError("%s could not be started: %s" % (a["name"], exc))
     run.birth = _birth(run.proc.pid)
     with _lock:

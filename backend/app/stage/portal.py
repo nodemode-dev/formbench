@@ -11,6 +11,7 @@ APP_FORMAT_VERSIONS = (1, 2)
 CHANNELS = ("stable", "beta", "nightly")
 ROOT_ENV = "FORMPORTAL_ROOT"
 SEARCH_DEPTH = 4
+HELPERS = {"engine", "server", "backend", "core", "node", "cli", "mcp"}
 
 
 def _home() -> Path:
@@ -146,9 +147,19 @@ def install_of(names: tuple[str, ...], found: list[dict]) -> dict | None:
     return hits[0] if hits else None
 
 
+def program_in(folder: Path, product: str) -> Path | None:
+    try:
+        files = sorted(Path(e.path) for e in os.scandir(folder) if e.is_file() and os.access(e.path, os.X_OK))
+    except OSError:
+        return None
+    named = {p.name.lower(): p for p in files}
+    windows = [p for p in files if not set(p.stem.lower().split("-")) & HELPERS]
+    return named.get(product) or named.get(product + "-desktop") or next(iter(windows), None)
+
+
 def _open_target(folder: Path, product: str) -> Path | None:
     try:
-        entries = sorted(Path(e.path) for e in os.scandir(folder))
+        entries = sorted(Path(e.path) for e in os.scandir(folder) if e.name != APP_FILE)
     except OSError:
         return None
     if len(entries) == 1 and entries[0].is_dir() and entries[0].suffix != ".app":
@@ -162,7 +173,7 @@ def _open_target(folder: Path, product: str) -> Path | None:
     image = next((p for p in entries if p.suffix.lower() == ".appimage"), None)
     if image:
         return image
-    return next((p for p in entries if p.is_file() and os.access(p, os.X_OK)), None)
+    return next((p for p in entries if p.is_file() and os.access(p, os.X_OK)), None) or program_in(folder / "usr" / "bin", product.lower()) or program_in(folder / "bin", product.lower())
 
 
 def executable(install: dict) -> Path | None:

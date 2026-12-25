@@ -3,13 +3,15 @@ import http.client
 import re
 import socket
 import socketserver
+import sys
 import threading
 import time
 
 import pytest
 
+from app.core import config
 from app.engine import stage_page
-from app.stage import frame_proxy
+from app.stage import family, frame_proxy, portal
 
 DOC = b"<!doctype html>\n<!-- <head> --><html data-x='a>b'><head><meta charset=\"utf-8\"><title>App</title></head><body>hi</body></html>"
 TAG = b'<script src="/__formbench/guide.js"></script>'
@@ -162,3 +164,49 @@ def test_commands_are_reported_by_id_without_arguments(relay):
     get(port, "/api/commands/catalogue", method="POST", body=b"{}")
     get(port, "/api/commands/library.import")
     assert told == [("formtest", "library.import", True), ("formtest", "edit.undo", False)]
+
+
+def program(path, text="#!/bin/sh\nexit 0\n"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    path.chmod(0o755)
+    return path
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="FormPortal's Linux installs")
+def test_an_install_unpacked_from_a_deb_is_found_beside_its_record(tmp_path):
+    (tmp_path / "form-app.json").write_text("{}")
+    (tmp_path / "usr" / "lib" / "formNET").mkdir(parents=True)
+    (tmp_path / "usr" / "share").mkdir()
+    program(tmp_path / "usr" / "bin" / "formnet-server")
+    window = program(tmp_path / "usr" / "bin" / "formnet-desktop")
+    install = {"product": "formnet", "channel": "stable", "version": "1.0.0", "path": str(tmp_path)}
+    assert portal.executable(install) == window
+    assert family.bundled_engine(window, family.app("formnet")).name == "formnet-server"
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="FormPortal's Linux installs")
+@pytest.mark.parametrize("mounts", [True, False])
+def test_an_appimage_is_opened_for_its_engine_and_let_go(tmp_path, monkeypatch, mounts):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path / "data")
+    program(tmp_path / "inside" / "usr" / "bin" / "formnet-server")
+    program(tmp_path / "inside" / "usr" / "bin" / "formnet-desktop")
+    mount = 'echo "%s"; exec sleep 60' % (tmp_path / "inside") if mounts else "exit 127"
+    image = program(tmp_path / "app" / "formNET.AppImage", '#!/bin/sh\nif [ "$1" = --appimage-mount ]; then %s; fi\ncp -r "%s" squashfs-root\n' % (mount, tmp_path / "inside"))
+    (tmp_path / "app" / "form-app.json").write_text("{}")
+    a = family.app("formnet")
+    assert portal.executable({"product": "formnet", "path": str(tmp_path / "app")}) == image
+    assert family.headless_why(a, image) == ""
+    window, held = family._opened(image, a)
+    assert window.name == "formnet-desktop" and family.engine_launch(window, a)[0][0].endswith("formnet-server")
+    held.end()
+    assert held.proc is None if not mounts else held.proc.poll() is not None
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="FormPortal's Linux installs")
+def test_an_appimage_without_an_engine_says_so_and_offers_no_reinstall(tmp_path):
+    program(tmp_path / "inside" / "usr" / "bin" / "formnet-desktop")
+    image = program(tmp_path / "formNET.AppImage", '#!/bin/sh\necho "%s"; exec sleep 60\n' % (tmp_path / "inside"))
+    a = family.app("formnet")
+    assert family._opened(image, a) == (image, None)
+    assert "holds no engine" in family.headless_why(a, image) and "einstall" not in family.headless_why(a, image)

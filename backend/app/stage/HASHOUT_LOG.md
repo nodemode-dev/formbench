@@ -2,6 +2,14 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## The Linux packages FormPortal installs open on the Stage · _unreleased (portal.py HELPERS, program_in, _open_target; family.py _opened, _shut, headless_why, start, _read, _remember; family_engines.json; ../engine/stage_image.py; ../engine/cmd_stage.py stage_open; ../../tests/test_stage_relay.py) {#linux-packages}
+
+- On Linux FormPortal takes the AppImage first and leaves it as one file, so the engine is inside the image and `bundled_engine` found nothing beside it: no installed app opened on the Stage. `stage_image` asks the image to mount itself (`--appimage-mount`, the folder is the first line it prints), the engine starts from `usr/bin` in there, and the mount ends when the engine has. Where the computer cannot mount (no FUSE) the image is unpacked once into `stage-images/<app>` in the data folder and kept until the package changes; that costs the package's unpacked size on disk.
+- The list never opens an image: `stage.apps` runs every few seconds over every install. It says an image opens here, and only a start finds out whether an engine is in it. `_shut` keeps the answer when there is none, so the app opens as its own from then on. That sentence does not offer a reinstall, which would bring the same file back.
+- The mount's process is written to `stage-started.json` beside the engine's, so a FormBench that was killed ends both at its next start.
+- A deb as FormPortal lays it out is `form-app.json` beside `usr`. The record made `_open_target` see two entries and stop, so the install read as missing. The record is now left out, and the program is looked for in `usr/bin`: the app's own name, then `[id]-desktop`, then the first program that is not an engine or a server.
+- FormChem, FormAvatar, FormBlocks and FormDepth print no claim without a terminal (or never), so their windows came up without a key: the recipe now names the variable that takes one. FormFabric's variables begin with `FFB`, not with its id, so a moved port never reached it.
+
 ## Words for a person, and a card that keeps out of the way · _unreleased (guide.js say, exact, show, controlsIn, place, CSS_TEXT; ../../../setup/guide_check.mjs) {#guide-plain}
 
 - A step whose control was not there showed its selector: "The part of the window at .ft-home-nav [data-v="templates"] is in the app but not on screen now". More than half of the family's checks begin with a selector. `say` now names a control only by words a person can see (a menu path, a name, a text) and otherwise says "What this step points at". The answer to `guide.step` carries the selector in `at`, and `guide_check` prints it in brackets for whoever writes the guide.
