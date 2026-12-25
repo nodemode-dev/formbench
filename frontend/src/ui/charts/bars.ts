@@ -3,6 +3,7 @@ import {
   type BaseOpts,
   type Chart,
   CHAR_W,
+  WIDEST,
   axes,
   barPath,
   catLabels,
@@ -120,7 +121,7 @@ export function bars(host: HTMLElement, opts: BarsOpts): Chart<BarsOpts> {
       const right = noAxis ? w : w - 4;
       const bottom = noCats ? h : h - 18;
       band = n ? (right - left) / n : 0;
-      const gap = band >= 10 ? Math.max(2, band * 0.22) : band >= 3 ? 1 : 0;
+      const gap = band >= 10 ? Math.max(2, band * 0.22, band - WIDEST) : band >= 3 ? 1 : 0;
       const bw = Math.max(0.5, band - gap);
       const y = (v: number) => bottom - (v / top0) * (bottom - top);
       const centres = data.map((_, i) => left + band * i + band / 2);

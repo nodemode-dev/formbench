@@ -10,7 +10,8 @@ import { card, cardGrid, emptyState, glyph, kpiCard, legendChips, skeleton, type
 import { navigate } from '../../app/router';
 import { dashScaffold } from './tabs';
 import { appIcon, setAppIcon } from '../../ui/appicon';
-import { bars, donut, lines, stackedBars, type Chart } from '../../ui/charts';
+import { bars, lines, stackedBars, type Chart } from '../../ui/charts';
+import { num, plural } from '../../ui/format';
 
 type Via = 'stage' | 'test' | 'agent';
 interface Rec { result: ResultDTO; feature: string; via: Via; day: string }
@@ -23,12 +24,11 @@ const OUTCOMES: { key: Observed; label: string; color: string }[] = [
   { key: 'missing', label: 'Missing', color: 'var(--fb-testing-missing)' },
   { key: 'skip', label: 'Skipped', color: 'var(--fb-testing-skip)' },
 ];
-const VIA_LABEL: Record<Via, string> = { stage: 'Stage', test: '/test', agent: 'Agent' };
+const VIA_LABEL: Record<Via, string> = { stage: 'Stage', test: 'Checklist', agent: 'Agent' };
 const RANGES = [{ id: '7d', label: 'Past 7 days' }, { id: '14d', label: 'Past 14 days' }, { id: '30d', label: 'Past 30 days' }, { id: '90d', label: 'Past 90 days' }];
 const STAGE_NOTE = 'FormBench test stage';
 const TABLE_ROWS = 12;
 const APPS_SHOWN = 12;
-const SPARK_DAYS = 14;
 const MAX_SESSION_PAGES = 20;
 
 function dayKey(d: Date): string {
@@ -50,11 +50,6 @@ function dayLabel(key: string): string {
 function viaOf(s: SessionDTO): Via {
   if (s.mode === 'agent') return 'agent';
   return s.environment?.notes === STAGE_NOTE ? 'stage' : 'test';
-}
-
-function change(now: number, before: number): { value: number; suffix: string } | null {
-  if (!before) return null;
-  return { value: Math.round(((now - before) / before) * 100), suffix: '% vs the week before' };
 }
 
 async function pool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {
@@ -179,26 +174,22 @@ export function mount(root: HTMLElement): () => void {
   });
   page.classList.add('fb-tt');
 
-  const kpiGrid = cardGrid(page, { columns: 3 });
-  const kpi = (label: string, caption: string): KpiCard => kpiCard(kpiGrid, { label, value: '0', caption, delta: null, spark: [] });
+  const kpiGrid = cardGrid(page, { columns: 4 });
+  const kpi = (label: string): KpiCard => kpiCard(kpiGrid, { label, value: '0', caption: '\u00a0' });
   const kpis = {
-    sessions: kpi('Test sessions', 'Sum of test sessions'),
-    results: kpi('Results recorded', 'Sum of results recorded'),
-    apps: kpi('Apps tested', 'Apps with a recorded result'),
-    probes: kpi('Probes covered', 'Sum of probes with a result'),
-    week: kpi('Results this week', 'Sum of results in the last 7 days'),
-    testers: kpi('Testers', 'People and agents with a result'),
+    results: kpi('Results recorded'),
+    works: kpi('Worked'),
+    checks: kpi('Checks run'),
+    testers: kpi('Testers'),
   };
 
   const grid = cardGrid(page, { columns: 3 });
-  const pApps = panel(grid, 'Outcomes by app', 'Results per app, split by what the tester saw', 2, 300,
-    ['No results yet', 'Outcomes per app appear here once someone records a result on the stage or in /test.'], 'fb-tt-outcomes');
-  const pDonut = panel(grid, 'Outcomes', 'Share of every recorded result', 1, 300,
-    ['No outcomes yet', 'The share of works, partial, broken, missing and skipped results shows here.'], 'fb-tt-outcomes');
+  const pApps = panel(grid, 'What testers saw in each app', 'Results by outcome, the apps with the most results first', 3, 180,
+    ['No results yet', 'Outcomes per app show here once someone records a result.'], 'fb-tt-outcomes');
   const pDays = panel(grid, 'Results per day', 'Results recorded and sessions started', 2, 260,
-    ['Nothing recorded in this range', 'Daily results and sessions show here; widen the date range or start a test.']);
-  const pCover = panel(grid, 'Probe coverage by app', 'Probes with a result over probes listed', 1, 260,
-    ['No probes covered yet', 'Each app lists probes for its capabilities; this shows how many have a recorded result.']);
+    ['Nothing recorded in this range', 'Widen the date range or start a test.']);
+  const pCover = panel(grid, 'How much of each app was checked', 'Checks with a result, of the checks the app has', 1, 260,
+    ['No check was run yet', 'This shows how many of an app\u2019s checks have a result.']);
   const coverNote = h('p', { class: 'fb-tt-note' });
   pCover.body.appendChild(coverNote);
 
@@ -209,13 +200,12 @@ export function mount(root: HTMLElement): () => void {
   pDays.body.prepend(legDays);
   legendChips(legDays, { items: [{ key: 'results', label: 'Results' }, { key: 'sessions', label: 'Sessions started' }] });
 
-  const cApps = stackedBars(pApps.host, { categories: [], series: [], height: 300, legend: false });
-  const cDonut = donut(pDonut.host, { data: [], centreLabel: 'results', centreValue: '0', height: 300, legend: false });
+  const cApps = stackedBars(pApps.host, { categories: [], series: [], height: 180, orientation: 'h', legend: false });
   const cDays = lines(pDays.host, { x: [], series: [], height: 260, legend: false });
   const pctLabel = (v: number): string => `${Math.round(v)}%`;
   const cCover = bars(pCover.host, { data: [], height: 260, orientation: 'h', valueLabels: true, max: 100, format: pctLabel });
 
-  const tBody = card(grid, { title: 'Recent results', subtitle: 'Newest first; each links to its capability', span: 3 });
+  const tBody = card(grid, { title: 'Recent results', subtitle: 'Newest first. Press one to open its row.', span: 3 });
   tBody.classList.add('fb-tt-panel');
   const tbody = h('tbody');
   const trs = Array.from({ length: TABLE_ROWS }, () => {
@@ -239,11 +229,11 @@ export function mount(root: HTMLElement): () => void {
     return { tr, date, app: appName, appIco, link, rowId, chip, tester, via };
   });
   const table = h('table', { class: 'fb-tt-table' },
-    h('thead', null, h('tr', null, ['Date', 'App', 'Capability', 'Outcome', 'Tester', 'Via'].map((t) => h('th', { scope: 'col', text: t })))), tbody);
+    h('thead', null, h('tr', null, ['Date', 'App', 'Feature', 'Outcome', 'Tester', 'Tested with'].map((t) => h('th', { scope: 'col', text: t })))), tbody);
   const tWrap = h('div', { class: 'fb-tt-tablewrap' }, table);
   tBody.appendChild(tWrap);
   const tSk = overlaySkeleton(tWrap);
-  const tEmpty = overlayEmpty(tWrap, 'No results to show', 'Results recorded on the stage, in /test or by an agent are listed here, newest first.');
+  const tEmpty = overlayEmpty(tWrap, 'No results to show', 'Results from the stage, the checklist or an agent are listed here, newest first.');
   const tFoot = h('p', { class: 'fb-tt-note' });
   tBody.appendChild(tFoot);
 
@@ -256,7 +246,7 @@ export function mount(root: HTMLElement): () => void {
   show(grid, false);
 
   const loaded = (on: boolean): void => {
-    for (const p of [pApps, pDonut, pDays, pCover]) show(p.sk, !on);
+    for (const p of [pApps, pDays, pCover]) show(p.sk, !on);
     show(tSk, !on);
     setAttr(page, 'aria-busy', on ? null : 'true');
   };
@@ -280,32 +270,16 @@ export function mount(root: HTMLElement): () => void {
   }
 
   function paintKpis(d: Loaded): void {
-    const spark = lastDays(SPARK_DAYS);
     const week = new Set(lastDays(7));
-    const prev = new Set(lastDays(14).slice(0, 7));
-    const sDay = (s: SessionDTO): string => dayKey(new Date(s.started_at));
-    const perDay = <T,>(items: T[], key: (t: T) => string): number[] => spark.map((k) => items.filter((t) => key(t) === k).length);
-    const count = <T,>(items: T[], key: (t: T) => string, set: Set<string>): T[] => items.filter((t) => set.has(key(t)));
-    const resWeek = count(d.recs, (r) => r.day, week);
-    const resPrev = count(d.recs, (r) => r.day, prev);
+    const said = d.recs.filter((r) => r.result.observed !== 'skip');
+    const worked = said.filter((r) => r.result.observed === 'works').length;
     const cov = coverage(d);
-    const listed = cov.reduce((a, c) => a + c.listed, 0);
-    const firstHit = new Map<string, string>();
-    for (const r of d.recs) {
-      if (r.result.observed === 'skip' || !d.probes.get(r.result.product)?.listed.has(r.result.row)) continue;
-      const was = firstHit.get(r.result.row);
-      if (!was || r.day < was) firstHit.set(r.result.row, r.day);
-    }
-    const hits = [...firstHit.values()];
-    kpis.sessions.update({ value: d.sessions.length, delta: change(count(d.sessions, sDay, week).length, count(d.sessions, sDay, prev).length), spark: perDay(d.sessions, sDay) });
-    kpis.results.update({ value: d.recs.length, delta: change(resWeek.length, resPrev.length), spark: perDay(d.recs, (r) => r.day) });
-    kpis.apps.update({ value: new Set(d.recs.map((r) => r.result.product)).size, caption: `Apps with a result, of ${d.analytics.totals.apps} with a comparison`,
-      spark: spark.map((k) => new Set(d.recs.filter((r) => r.day === k).map((r) => r.result.product)).size) });
-    kpis.probes.update({ value: hits.length, caption: listed ? `Sum of probes with a result, of ${listed.toLocaleString('en-US')} in tested apps` : 'Sum of probes with a result',
-      spark: spark.map((k) => hits.filter((x) => x <= k).length) });
-    kpis.week.update({ value: resWeek.length, delta: change(resWeek.length, resPrev.length), spark: perDay(d.recs, (r) => r.day).slice(-7) });
-    kpis.testers.update({ value: new Set(d.recs.map(who)).size, delta: change(new Set(resWeek.map(who)).size, new Set(resPrev.map(who)).size),
-      spark: spark.map((k) => new Set(d.recs.filter((r) => r.day === k).map(who)).size) });
+    const apps = new Set(d.recs.map((r) => r.result.product)).size;
+    const agents = new Set(d.recs.filter((r) => r.via === 'agent').map(who)).size;
+    kpis.results.update({ value: d.recs.length, caption: `In ${plural(d.sessions.length, 'session')}, ${num(d.recs.filter((r) => week.has(r.day)).length)} of them in the last 7 days` });
+    kpis.works.update({ value: worked, caption: `Of ${plural(said.length, 'result')} that say what happened` });
+    kpis.checks.update({ value: cov.reduce((a, c) => a + c.covered, 0), caption: `Of ${num(cov.reduce((a, c) => a + c.listed, 0))} in ${plural(apps, 'app')} tested, from ${num(d.analytics.totals.comparisons)}` });
+    kpis.testers.update({ value: new Set(d.recs.map(who)).size, caption: agents ? `${num(agents)} of them through an agent` : 'None of them through an agent' });
   }
 
   function paintCharts(d: Loaded): void {
@@ -318,12 +292,10 @@ export function mount(root: HTMLElement): () => void {
     }
     const total = (m: Map<string, number>): number => [...m.values()].reduce((a, b) => a + b, 0);
     const apps = [...byApp.entries()].sort((a, b) => total(b[1]) - total(a[1])).slice(0, APPS_SHOWN);
-    cApps.update({ categories: apps.map(([p]) => nameOf(p)), series: OUTCOMES.map((o) => ({ key: o.key, label: o.label, values: apps.map(([, m]) => m.get(o.key) ?? 0), color: o.color })), height: 300, legend: false });
+    const height = Math.max(3, apps.length) * 28 + 18;
+    pApps.host.style.blockSize = `${height}px`;
+    cApps.update({ categories: apps.map(([p]) => nameOf(p)), series: OUTCOMES.map((o) => ({ key: o.key, label: o.label, values: apps.map(([, m]) => m.get(o.key) ?? 0), color: o.color })), height, orientation: 'h', legend: false });
     show(pApps.empty, !apps.length);
-
-    const counts = OUTCOMES.map((o) => ({ key: o.key, label: o.label, value: recs.filter((r) => r.result.observed === o.key).length, color: o.color }));
-    cDonut.update({ data: counts, centreLabel: recs.length === 1 ? 'result' : 'results', centreValue: recs.length.toLocaleString('en-US'), height: 300, legend: false });
-    show(pDonut.empty, !recs.length);
 
     const range = lastDays(days);
     const resPer = range.map((k) => recs.filter((r) => r.day === k).length);
@@ -337,7 +309,7 @@ export function mount(root: HTMLElement): () => void {
     show(pCover.empty, !cov.some((c) => c.covered));
     const hit = cov.reduce((a, c) => a + c.covered, 0);
     const listed = cov.reduce((a, c) => a + c.listed, 0);
-    setText(coverNote, cov.length ? `${hit.toLocaleString('en-US')} of ${listed.toLocaleString('en-US')} probes have a result across ${cov.length} tested ${cov.length === 1 ? 'app' : 'apps'}${cov.length > shown.length ? `; the ${shown.length} best covered are shown` : ''}.` : '');
+    setText(coverNote, cov.length ? `${hit.toLocaleString('en-US')} of ${listed.toLocaleString('en-US')} checks have a result across ${cov.length} tested ${cov.length === 1 ? 'app' : 'apps'}${cov.length > shown.length ? `; the ${shown.length} best covered are shown` : ''}.` : '');
   }
 
   function paintTable(): void {
@@ -397,7 +369,7 @@ export function mount(root: HTMLElement): () => void {
       if (mine !== seq) return;
       loaded(true);
       reveal(true);
-      for (const p of [pApps, pDonut, pDays, pCover]) show(p.empty, true);
+      for (const p of [pApps, pDays, pCover]) show(p.empty, true);
       show(tEmpty, true);
     });
   };
@@ -408,7 +380,7 @@ export function mount(root: HTMLElement): () => void {
     timer = window.setTimeout(refresh, 800);
   });
 
-  const charts = [cApps, cDonut, cDays, cCover] as Chart<never>[];
+  const charts = [cApps, cDays, cCover] as Chart<never>[];
   return () => {
     off();
     window.clearTimeout(timer);

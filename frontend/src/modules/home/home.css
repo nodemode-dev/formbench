@@ -343,12 +343,13 @@ a.hm-gap:hover {
 }
 
 @media (max-width: 560px) {
-  .hm { --fb-home-gap-h: 132px; }
-  .hm-gap .hm-row-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
-  .hm-gap { grid-template-columns: 28px auto minmax(0, 1fr) minmax(0, 1fr); align-content: center; row-gap: var(--sp-2); }
+  .hm { --fb-home-gap-h: 148px; }
+  .hm-gap { grid-template-columns: 28px 3.5rem minmax(0, 1fr) minmax(0, 1fr); align-content: center; row-gap: var(--sp-2); }
+  .hm-gap > .hm-ic { align-self: start; }
   .hm-gap .hm-row-main { grid-column: 2 / -1; }
   .hm-gap .hm-row-main + .hm-gap-cell { grid-column: 2; }
-  .hm-gap-cell { gap: 6px; }
+  .hm-gap-cell { flex-direction: column; align-items: flex-start; align-self: start; gap: 4px; }
+  .hm-gap-rival-name { overflow-wrap: anywhere; }
   .hm-gap-rule { display: none; }
   .hm-gap-cols { display: none; }
 }

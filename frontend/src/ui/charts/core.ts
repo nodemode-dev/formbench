@@ -13,6 +13,7 @@ export interface BaseOpts {
 
 const NS = 'http://www.w3.org/2000/svg';
 export const CHAR_W = 6.7;
+export const WIDEST = 48;
 const SERIES_FALLBACK = ['var(--accent)', '#6f9be0', '#6fd29b', '#e7b553', '#b48cf2', '#5fd1c4', '#e24d8b', '#8aab2a', '#4aa8dc', '#8a8f99'];
 const GRADES = new Set(['full', 'partial', 'none', 'untested']);
 const full = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });

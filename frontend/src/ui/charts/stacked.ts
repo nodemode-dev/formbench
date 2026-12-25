@@ -2,6 +2,7 @@ import {
   type BaseOpts,
   type Chart,
   CHAR_W,
+  WIDEST,
   axes,
   barPath,
   catLabels,
@@ -103,7 +104,7 @@ export function stackedBars(host: HTMLElement, opts: StackedOpts): Chart<Stacked
       const right = w - 4;
       const bottom = h - 18;
       band = n ? (right - left) / n : 0;
-      const bgap = band >= 10 ? Math.max(2, band * 0.25) : band >= 3 ? 1 : 0;
+      const bgap = band >= 10 ? Math.max(2, band * 0.25, band - WIDEST) : band >= 3 ? 1 : 0;
       const bw = Math.max(0.5, band - bgap);
       const y = (v: number) => (v / max) * (bottom - top);
       valueGrid(ax, tv, (v) => bottom - y(v), left, right, false, left - 8, fa);
