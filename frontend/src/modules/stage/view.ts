@@ -1,4 +1,5 @@
 import { registerView } from '../../app/registry';
+import { lendSidebar } from '../../app/shell';
 import { cmd, events } from '../../engine/client';
 import type { Observed, Page, SessionDetailDTO, SessionDTO } from '../../engine/types';
 import { uploadFile } from '../reports/parts';
@@ -9,6 +10,7 @@ import { appIcon } from '../../ui/appicon';
 import { toast } from '../../ui/overlay';
 import { BridgeError, NOT_IN_VERSION, StageBridge, newNonce, withNonce } from '../stage-bench/bridge';
 import { makeDock } from '../stage-bench/dock';
+import { fitFrames } from '../stage-bench/fit';
 import { makeMeter, type Tally } from '../stage-bench/meter';
 import type { BridgeHello, BridgeTarget, CommandRan, GuideShown, StageApp, StageComparison, StageInstall, StageOpen, StageRow } from '../stage-bench/types';
 import { makeWalk } from '../stage-bench/walk';
@@ -20,6 +22,7 @@ const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-
 const ALLOW = 'clipboard-read; clipboard-write; fullscreen; autoplay';
 const POLL = 3000;
 const CLAIM_WAIT = 12000;
+const STAYED = 2500;
 const OUTCOMES: { value: Observed; label: string }[] = [
   { value: 'works', label: 'Works' },
   { value: 'partial', label: 'Partial' },
@@ -67,6 +70,7 @@ const missing = new Set<string>();
 let selected = '';
 let activeRow = '';
 let listed = false;
+let here = false;
 let wantRow = '';
 
 function stored(): string {
@@ -94,7 +98,14 @@ const originOf = (url: string): string => {
     return '';
   }
 };
-const plainOf = (a: StageApp): string => (SECRET.test(a.outside) ? (originOf(a.outside) ? `${originOf(a.outside)}/` : '') : baseOf(a.outside));
+const isBlank = (frame: HTMLIFrameElement): boolean => {
+  try {
+    return frame.contentDocument?.URL === 'about:blank';
+  } catch {
+    return false;
+  }
+};
+const plainOf = (a: StageApp): string =>(SECRET.test(a.outside) ? (originOf(a.outside) ? `${originOf(a.outside)}/` : '') : baseOf(a.outside));
 const sameWindow = (x: string, y: string): boolean => {
   if (x === y) return true;
   try {
@@ -175,6 +186,7 @@ registerView({
     const btnChecks = h('button', { class: 'btn btn-small fb-stage-checks-btn', type: 'button', 'aria-pressed': 'true' }, icon('test', 's'), h('span', { class: 'fb-stage-checks-label', text: 'Checks' }));
 
     const framesHost = h('div', { class: 'fb-stage-frames' });
+    const fitted = fitFrames(framesHost);
     const kicker = h('span', { class: 'eyebrow', text: 'Test stage' });
     const cardTitle = h('h2', { class: 'fb-stage-card-title', text: 'Looking for Form apps' });
     const cardBody = h('p', { class: 'fb-stage-card-body', text: 'FormBench is checking which Form apps are on this computer and which are running.' });
@@ -225,6 +237,7 @@ registerView({
         const a = current();
         return Boolean(a && !embeddable(a) && (a.ready || (!a.opens_here && a.why)));
       },
+      scale: () => fitted.scale(),
       reload: () => {
         const held = frames.get(selected);
         if (held) reload(held);
@@ -376,7 +389,7 @@ registerView({
       if (claim) usedClaims.add(claim);
       const made: Held = { product: a.product, frame, base, nonce, loaded: false, blanking: false, bridge: null, status: 'connecting', guide: false, hello: null, targets: [] };
       frame.addEventListener('load', () => {
-        if (made.blanking) {
+        if (made.blanking || isBlank(frame)) {
           made.blanking = false;
           frame.src = withNonce(made.base, made.nonce);
           return;
@@ -390,6 +403,7 @@ registerView({
     };
 
     const reload = (held: Held): void => {
+      const before = held.nonce;
       held.bridge?.close();
       held.bridge = null;
       held.loaded = false;
@@ -398,6 +412,12 @@ registerView({
       held.blanking = true;
       held.frame.src = 'about:blank';
       paint();
+      window.setTimeout(() => {
+        if (!held.blanking || frames.get(held.product) !== held) return;
+        held.blanking = false;
+        held.nonce = before;
+        void connect(held);
+      }, STAYED);
     };
 
     const setCard = (k: string, title: string, body: string, list: string[], action: 'install' | 'start' | 'outside' | '', link = ''): void => {
@@ -597,6 +617,7 @@ registerView({
       setText(walkLabel, walk.on ? 'Guided benchmark is running' : done && done < list.length ? 'Continue guided benchmark' : 'Start guided benchmark');
       btnWalk.disabled = walk.on || !a || !list.length;
       setAttr(side, 'data-walk', walk.on ? '' : null);
+      lendSidebar(walk.on && here);
     };
 
     const fillTab = (el: HTMLElement, a: StageApp): void => {
@@ -769,7 +790,7 @@ registerView({
         }
         const find = one.kind === 'target' ? { target: one.id } : { cmd: one.id };
         try {
-          const got = await held.bridge.call<GuideShown>('guide.step', { step: { do: 'look', find, say: row.feature }, n: 1, of: 1, title: row.feature }, 12000);
+          const got = await held.bridge.call<GuideShown>('guide.step', { step: { do: 'look', find, say: row.feature }, n: 1, of: 1, title: row.feature, enlarge: 1 / fitted.scale() }, 12000);
           if (activeRow === row.id) setText(dMsg, got.shown ? `Pointed at ${one.id} in ${apps.get(held.product)?.name ?? 'the app'}.` : got.reason ?? '');
         } catch {
           return;
@@ -1100,6 +1121,7 @@ registerView({
     paint();
   },
   enter(ctx) {
+    here = true;
     const want = ctx.query.get('app');
     if (want) chooseApp(want);
     const row = ctx.query.get('row');
@@ -1107,6 +1129,8 @@ registerView({
     startPolling();
   },
   leave() {
+    here = false;
+    lendSidebar(false);
     stopPolling();
   },
 });

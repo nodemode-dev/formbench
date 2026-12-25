@@ -2,6 +2,14 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## Faults found by walking FormTxt and FormLit from start to end · _unreleased (view.ts reload, isBlank, STAYED, fitFrames, lendSidebar; ../stage-bench/fit.ts, walk.ts, walk.css, stage.css; ../../app/shell.ts lendSidebar) {#walked}
+
+- **The app was too narrow.** Guides are checked at 1180 by 820. The Stage gave the app 740 px in a 1440 px window and under 600 in FormBench's own first size of 1280, so FormTxt folded into its narrow layout and the controls the guides point at were not there. `fitFrames` lays the app out at 1180 px and scales it down to the room there is, to 0.72 at the least; under that the layout width shrinks instead, so the text stays readable. A Stage that is wide enough scales nothing.
+- **Room.** While a guided benchmark runs, the sidebar is shown as its rail (`lendSidebar`). The person's own choice is not written over: it comes back when the walk ends or the page is left, and a sidebar they open during the walk stays open. The Stage page also gave up its wide side margins.
+- **The second check did not start.** A check's guide begins on the app's first screen, but the person comes from the check before with a document open. When the first control of a new check is not there, the walk opens the app's window again, once, and starts the check; it looks for 0.7 s first. A control that is there but switched off does not cause it. The apps guard unsaved work with their own question before a page is left, and Reload now stands a "stay": if the blank page has not come after 2.5 s the old window is connected again.
+- **The dock did not follow.** The place of the present step was counted twice (`offsetTop` is already relative to the list), so from the third step on the dock showed the first two. It now scrolls whichever box scrolls at this window height.
+- `Check n of m` has a least width, since the text beside it moved when n got a second digit.
+
 ## The guided benchmark · _unreleased (view.ts; ../stage-bench/walk.ts, shot.ts, walk.css, bridge.ts, types.ts, stage.css; ../system/about.ts; the script in the app: ../../../../backend/app/stage/guide.js) {#guided-benchmark}
 
 - `walk.ts` is one component with its own nodes, made once and patched; `view.ts` gives it the app, the rows, the bridge and the recording through `WalkHost`. While it runs, the list of cards is hidden, not rebuilt, and `paintRows` keeps it hidden whatever else paints. The dock's head gives up its legend, its counts, the bridge line and the start button (`data-walk`), or at 900 px of window height no step would fit.

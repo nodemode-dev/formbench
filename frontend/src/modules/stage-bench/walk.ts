@@ -10,6 +10,7 @@ import type { CommandRan, GuideEvent, GuideShown, GuideStep, StageRow } from './
 
 const MOVE_ON = 750;
 const STEP_WAIT = 12000;
+const ELSEWHERE_WAIT = 700;
 const LABELS: Record<Observed, string> = { works: 'Works', partial: 'Partial', broken: 'Broken', missing: 'Missing', skip: 'Skip' };
 const OUTCOMES = (Object.keys(LABELS) as Observed[]).map((value) => ({ value, label: LABELS[value] }));
 const DOES: Record<GuideStep['do'], string> = { open: 'Opens for you', act: 'Your turn', look: 'Look' };
@@ -30,6 +31,7 @@ export interface WalkHost {
   category(row: StageRow): string;
   bridge(): { bridge: StageBridge; own: boolean } | null;
   outside(): boolean;
+  scale(): number;
   reload(): void;
   chosen(row: string): void;
   record(result: WalkResult): Promise<void>;
@@ -79,6 +81,7 @@ export function makeWalk(host: WalkHost): Walk {
   let pointed = false;
   let acted = false;
   let commandSeen = false;
+  let fresh = false;
   let outcome: Observed | '' = '';
   let saving = false;
   let ended = 0;
@@ -147,9 +150,11 @@ export function makeWalk(host: WalkHost): Walk {
     });
     const now = steps.length ? list.children[Math.min(at, steps.length - 1)] as HTMLElement | undefined : undefined;
     if (now) {
-      const top = now.offsetTop - work.offsetTop;
-      if (at === 0) work.scrollTop = 0;
-      else if (top + now.offsetHeight > work.scrollTop + work.clientHeight || top < work.scrollTop) work.scrollTop = top - 8;
+      const view = getComputedStyle(work).overflowY === 'visible' ? run : work;
+      const seenAt = view.getBoundingClientRect();
+      const box = now.getBoundingClientRect();
+      if (at === 0) view.scrollTop = 0;
+      else if (box.bottom > seenAt.bottom || box.top < seenAt.top) view.scrollTop += box.top - seenAt.top - 8;
     }
     show(back, steps.length > 0);
     show(again, steps.length > 0);
@@ -214,7 +219,8 @@ export function makeWalk(host: WalkHost): Walk {
       return;
     }
     tell(step.do === 'open' ? 'Opening it.' : 'Finding it.');
-    const params = { step, n: at + 1, of: steps.length, title: row.feature, back: isBack };
+    const elsewhere = at === 0 && !isBack && !fresh;
+    const params = { step, n: at + 1, of: steps.length, title: row.feature, back: isBack, enlarge: 1 / host.scale(), ...(elsewhere ? { wait: ELSEWHERE_WAIT } : {}) };
     try {
       if (link.own && step.find.target) {
         await link.bridge.call('ui.highlight', { target: step.find.target, label: row.feature }).catch(() => undefined);
@@ -226,6 +232,10 @@ export function makeWalk(host: WalkHost): Walk {
       if (got.shown) {
         pointed = true;
         tell(step.do === 'act' ? yourTurn(step) : step.do === 'open' ? 'Opened. Press Next to go on.' : 'Ringed in the app. Press Next when you have looked.');
+      } else if (elsewhere && got.kind !== 'disabled') {
+        fresh = true;
+        tell(`This check begins on ${host.name()}'s first screen. Opening it again.`);
+        host.reload();
       } else tell(got.reason || 'The guide could not find it. You can still do the step by hand.', 'warn');
     } catch {
       if (mine === turn) tell('The app did not answer the guide. Follow the step by hand, or press Point again.', 'warn');
@@ -260,7 +270,8 @@ export function makeWalk(host: WalkHost): Walk {
     at = 0;
     pointed = false;
     commandSeen = false;
-    outcome = host.recorded().get(id) ?? '';
+    fresh = false;
+    outcome =host.recorded().get(id) ?? '';
     seg.set(outcome);
     note.value = '';
     shot.clear();
@@ -386,6 +397,7 @@ export function makeWalk(host: WalkHost): Walk {
     stop,
     connected() {
       if (!live() || (steps.length && at >= steps.length)) return;
+      fresh = true;
       at = 0;
       void play();
     },

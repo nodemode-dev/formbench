@@ -1,5 +1,5 @@
 .fb-stage-page { --fb-stage-strip-h: 42px; --fb-stage-led: 6px; --fb-stage-tab-max: 15rem; inline-size: 100%; max-inline-size: none; gap: 0; padding-block: var(--sp-3) var(--sp-3); }
-html .fb-stage-page { padding-block: var(--sp-3) var(--sp-3); }
+html .fb-stage-page { padding: var(--sp-3) var(--sp-4); }
 
 .fb-stage-shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--fb-stage-strip-h) auto minmax(0, 1fr); block-size: max(36rem, calc(100dvh - var(--fb-shell-top-h, var(--top-h)) - var(--sp-3) * 2)); min-block-size: 0; overflow: hidden; border-radius: var(--radius-m); background: var(--pane); box-shadow: 0 0 0 1px var(--edge), var(--shadow-lift); }
 
@@ -46,6 +46,7 @@ html .fb-stage-page { padding-block: var(--sp-3) var(--sp-3); }
 .fb-stage-frames { position: absolute; inset: 0; }
 .fb-stage-frame { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; background: var(--ground, var(--inset)); visibility: hidden; }
 .fb-stage-frame[data-on] { visibility: visible; }
+.fb-stage-frames[data-fit] .fb-stage-frame { inline-size: var(--fb-app-w); block-size: var(--fb-app-h); transform: scale(var(--fb-app-scale)); transform-origin: 0 0; }
 
 .fb-stage-card { position: absolute; inset: 0; z-index: var(--z-raised); display: grid; place-items: center; padding: var(--sp-5); overflow-y: auto; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--hue, var(--accent)) 9%, transparent), transparent 62%), var(--inset); }
 .fb-stage-card[hidden] { display: none; }

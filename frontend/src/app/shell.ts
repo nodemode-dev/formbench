@@ -85,7 +85,25 @@ function setupFold(): void {
       flip();
     }
   });
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-nav'] });
   paint();
+}
+
+let lent = false;
+export function lendSidebar(on: boolean): void {
+  if (on === lent || (on && (root.dataset.nav === 'folded' || drawerQuery.matches))) return;
+  lent = on;
+  if (on) {
+    root.dataset.nav = 'folded';
+    return;
+  }
+  let kept = false;
+  try {
+    kept = localStorage.getItem(FOLD_KEY) === 'folded';
+  } catch {
+    kept = false;
+  }
+  if (!kept) delete root.dataset.nav;
 }
 
 function setupSearch(): void {

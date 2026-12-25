@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## The sidebar can be lent · _unreleased (src/app/shell.ts lendSidebar, setupFold) {#lend-sidebar}
+
+- `lendSidebar(true)` shows the rail without writing the person's choice to storage, and `lendSidebar(false)` gives the sidebar back unless they folded it themselves meanwhile. The Stage uses it while a guided benchmark runs (`src/modules/stage/HASHOUT_LOG.md#walked`). The fold button's label follows the attribute through an observer, since it can now change without a press.
+
 ## Submit card and review panel · _unreleased (src/modules/submissions/; src/app/registry.ts submitBenchmark; src/modules/testing/session.ts prepareSubmit, placeSubmit; src/modules/system/about.ts) {#submissions}
 
 - `submitBenchmark(sessionId)` paints what `submissions.preview` answers and nothing it worked out itself, so the card shows what the engine would send. A change of a box asks for the preview again after 120 ms; Submit and Save are off until the answer is there.
