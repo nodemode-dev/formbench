@@ -57,7 +57,7 @@ export function createIntro(): Intro {
       const ranked = o.board.filter((b) => b.rank !== null);
       const ahead = ranked.filter((b) => b.rank === 1).length;
       setText(lead.value, `${num(ahead)} of ${num(ranked.length)}`);
-      setText(lead.text, 'cover more than every open rival graded on the same features');
+      setText(lead.text, 'cover at least as much as every open rival, on the same features');
       const behind = o.board.filter((b) => b.graded?.behind).length;
       setText(old.value, `${num(behind)} of ${num(o.board.length)}`);
       const read = o.board.map((b) => b.graded?.read ?? '').filter(Boolean).sort()[0];

@@ -16,6 +16,8 @@ Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list a
 - The top bar gave the search box 560 px and cut the page's name after two words. At most 400 px below 1360 px.
 - Home said the median app covers 80.7% and the overview 80.3%, because one left out the apps that replace no single product and the other did not. Both now take the apps that have one, and say how many.
 - "0 of 47 apps, a newer release is known" read as its opposite. With none it now says so in words.
+- On an app's page "2nd" ran into the words beside it, since only 1st had been seen. The figure's column is 3.5rem wide (`src/modules/parity/versus.css`).
+- Home said 31 apps "cover more than every open rival", though a shared first place counts among them. It says at least as much.
 - Rankings waited for its rows without a word; it says Loading the rankings after a moment, as the board does.
 
 ## Submit card and review panel · _unreleased (src/modules/submissions/; src/app/registry.ts submitBenchmark; src/modules/testing/session.ts prepareSubmit, placeSubmit; src/modules/system/about.ts) {#submissions}

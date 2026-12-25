@@ -30,7 +30,7 @@
 .vd-big { font: var(--weight-display) clamp(3.25rem, 1.5rem + 4.6vw, 5rem)/0.95 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .vd-bignote { max-inline-size: 30ch; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.45; }
 .vd-facts { display: grid; margin-block-start: var(--sp-4); }
-.vd-fact { display: grid; grid-template-columns: 16px 2.75rem minmax(0, 1fr); gap: var(--sp-2); align-items: baseline; padding: var(--sp-3) 0; border: 0; border-block-start: 1px solid var(--edge); background: none; color: var(--ink-soft); font: 400 var(--fs-s)/1.4 var(--font-ui); text-align: start; }
+.vd-fact { display: grid; grid-template-columns: 16px 3.5rem minmax(0, 1fr); gap: var(--sp-2); align-items: baseline; padding: var(--sp-3) 0; border: 0; border-block-start: 1px solid var(--edge); background: none; color: var(--ink-soft); font: 400 var(--fs-s)/1.4 var(--font-ui); text-align: start; }
 .vd-fact .ic { align-self: start; margin-block-start: 5px; color: var(--ink-faint); }
 .vd-factn { color: var(--ink); font: var(--weight-display) var(--fs-xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
 button.vd-fact { cursor: pointer; }
