@@ -760,8 +760,9 @@
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
       free: s.do === 'open', asked: p, front: cause.over, spot: held?.spot ?? null, tried, stuck: Boolean(why) && (s.do === 'open' || menu) && (blocked(loc) || (menu && why === 'covered' && !cause.over && tried < 3)), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc, el) : '',
-      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, shownAt: performance.now(), popups: popups(), last: n >= (Number(p.of) || n), dialog: topDialog(),
+      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, shownAt: performance.now(), popups: popups(), last: n >= (Number(p.of) || n), dialog: topDialog(), brought: opened, behind: false,
     };
+    step.behind = behind();
     raise();
     host.style.setProperty('display', 'block', 'important');
     fill();
@@ -769,6 +770,8 @@
     start();
     return why ? { shown: false, reason: step.why, kind: why, at: exact(whyLoc), found: name, need } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
   }
+
+  const behind = () => step.free && Boolean(step.el) && step.el !== step.brought && covered(step.el);
 
   function clear() {
     turn++;
@@ -931,6 +934,7 @@
     step.clipsOf = null;
     step.dialog = topDialog();
     step.popups = popups();
+    step.behind = behind();
     const want = step.done.appears;
     if (step.do === 'act' && want && !step.over && step.acted) {
       const got = resolve(want);
@@ -1022,7 +1026,7 @@
 
   function place() {
     const vw = innerWidth, vh = innerHeight;
-    const el = step.el && step.el.isConnected ? step.el : null;
+    const el = step.el && step.el.isConnected && !step.behind ? step.el : null;
     if (el && step.clipsOf !== el) { step.clipsOf = el; step.clips = clips(el); }
     const r = el ? seenBox(el, step.clips) : null;
     const on = r && r.right - r.left > 1 && r.bottom - r.top > 1;

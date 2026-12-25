@@ -301,6 +301,19 @@ def test_a_control_of_which_a_sliver_shows_is_brought_in_whole(stage):
     assert app.evaluate("$('sizes').getBoundingClientRect().bottom") <= 761
 
 
+@pytest.mark.parametrize("after", [0, 1500])
+def test_no_ring_stays_on_a_button_behind_the_page_it_opened(stage, after):
+    page, app = stage("/")
+    ring = "document.querySelector('formbench-guide').shadowRoot.querySelector('.ring').hidden"
+    app.evaluate("(ms) => $('unfiled').addEventListener('click', () => setTimeout(() => { document.querySelector('.ap-home').hidden = false; }, ms))", after)
+    got = page.evaluate("step({ do: 'open', find: { css: '#unfiled' } }, 1)")
+    assert got["shown"] and app.evaluate("window.ran") == ["unfiled"]
+    assert app.evaluate(ring) is (after == 0)
+    app.wait_for_function("!document.querySelector('.ap-home').hidden && " + ring, timeout=5000)
+    app.evaluate("document.querySelector('.ap-home').hidden = true")
+    app.wait_for_function("!" + ring, timeout=3000)
+
+
 def test_the_card_leaves_the_menu_a_step_opened(stage):
     page, app = stage("/")
     assert page.evaluate("step({ do: 'open', find: { css: '#more' } }, 1)")["shown"]
