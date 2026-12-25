@@ -5,6 +5,16 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Submit card and review panel · _unreleased (src/modules/submissions/; src/app/registry.ts submitBenchmark; src/modules/testing/session.ts prepareSubmit, placeSubmit; src/modules/system/about.ts) {#submissions}
+
+- `submitBenchmark(sessionId)` paints what `submissions.preview` answers and nothing it worked out itself, so the card shows what the engine would send. A change of a box asks for the preview again after 120 ms; Submit and Save are off until the answer is there.
+- The name is remembered from the last time but never filled in from the account, whose display name is the computer's user name: it should not reach a public page without the person typing it.
+- Smaller copies: drawn on a canvas, which drops EXIF, XMP and text chunks, as WebP, or JPEG where the webview cannot write WebP (WKWebView). The target per picture is 5.6 MB shared over the pictures that go, since base64 adds a third to the 8 MB file. The first side and quality that fit are kept. A picture that cannot be copied is unticked and says so.
+- The rows sit in a box of fixed height, so the form under them does not move when they arrive. The session page waits for the card's `fb:ready` (at most 800 ms) and puts the card and the rows on screen in one frame, because a sent benchmark's card is much shorter than the form.
+- Pictures in the queue are `data:` addresses in the queue's answer; they open in a dialog because a page may not navigate to one.
+- The queue loads only on a press: it signs with the reviewer's key, which may blink for a touch.
+- The proposal's source is of kind `review`, the nearest in formai-parity's list to a person's own test run.
+
 ## "Verified" only after a review · _unreleased (src/modules/testing/, src/modules/system/index.ts, src/modules/accounts/profile.ts, src/engine/types.ts) {#review-verifies}
 
 - A row two testers saw the same way shows "2 testers saw the same" as a plain pill; the shield and "Verified" appear only when the engine says `verified`. The shield icon left the places that meant "tested": the rankings' tester column, the finished sessions and the community panel. The rule is in `backend/HASHOUT_LOG.md` (`#review-verifies`).

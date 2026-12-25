@@ -29,6 +29,8 @@ function noticesSection(): HTMLElement {
 function aboutPanel(): HTMLElement {
   return h('div', { class: 'section sys-about' },
     h('h3', { class: 'section-title', text: 'About FormBench' }),
+    h('p', { class: 'sys-note', text: 'Your test sessions, notes, pictures, reports and votes stay on this computer. FormBench sends a benchmark only when you press Submit on the screen that shows every row, note and picture that goes, or when you drop a saved file on formai.tools/benchmarks/ yourself. No agent can send one for you.' }),
+    h('p', { class: 'sys-note', text: 'A submitted benchmark shows on the page straight away as awaiting review. Its notes, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has reviewed it, and only that review gives the Verified badge.' }),
     h('p', { class: 'sys-note', text: 'FormBench is licensed under the Apache License 2.0. The software it ships with keeps its own licences, listed here in full.' }),
     noticesSection());
 }

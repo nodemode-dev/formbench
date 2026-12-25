@@ -39,6 +39,7 @@
 .ts-note-btn.has-note { color: var(--accent, var(--fb-gold)); }
 .ts-note-box .ts-note { inline-size: 100%; }
 .ts-verified { margin-inline-start: auto; }
+.ts-submit { scroll-margin-block-start: 9rem; }
 .ts-finish { display: grid; gap: var(--sp-3); }
 .ts-finish-figs { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
 .ts-mism { display: grid; gap: var(--sp-3); }

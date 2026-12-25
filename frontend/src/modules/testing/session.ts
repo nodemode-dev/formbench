@@ -1,7 +1,8 @@
-import { registerView, render } from '../../app/registry';
+import { has, registerView, render } from '../../app/registry';
 import { navigate } from '../../app/router';
 import { cmd } from '../../engine/client';
 import { productSync, products } from '../../engine/catalog';
+import { me } from '../../engine/session';
 import type { CategoryDTO, Observed, ResultDTO, RowVerificationDTO, SessionDetailDTO, SessionDTO, SessionRowDTO, VerificationStatusDTO } from '../../engine/types';
 import { gradePill, observedLabel } from '../../ui/badges';
 import { h, setText, show, toggle } from '../../ui/dom';
@@ -17,6 +18,7 @@ interface RowView {
   noteBox: HTMLElement;
   note: HTMLTextAreaElement;
   badge: HTMLElement;
+  agreed: HTMLElement;
   seq: number;
   lastSavedNote: string;
 }
@@ -55,7 +57,28 @@ registerView({
     );
     const banner = h('p', { class: 'empty ts-banner', hidden: true });
     const body = h('div', { class: 'ts-groups reserve', style: `--reserve: ${'24rem'}` });
-    root.appendChild(h('div', { class: 'page ts-page' }, bar, banner, body));
+    const submitSlot = h('div', { class: 'ts-submit', hidden: true });
+    root.appendChild(h('div', { class: 'page ts-page' }, bar, banner, submitSlot, body));
+
+    const prepareSubmit = async (s: SessionDTO): Promise<HTMLElement | null> => {
+      if (s.status !== 'finished' || me()?.id !== s.account.id || !has('submitBenchmark')) return null;
+      if (submitSlot.dataset.session === String(s.id)) return submitSlot.firstElementChild as HTMLElement | null;
+      const el = render('submitBenchmark', s.id);
+      if (!('ready' in el.dataset)) {
+        await new Promise<void>((resolve) => {
+          el.addEventListener('fb:ready', () => resolve(), { once: true });
+          window.setTimeout(resolve, 800);
+        });
+      }
+      return el;
+    };
+    const placeSubmit = (s: SessionDTO, el: HTMLElement | null) => {
+      if (el && el.parentElement !== submitSlot) submitSlot.replaceChildren(el);
+      if (el) submitSlot.dataset.session = String(s.id);
+      else delete submitSlot.dataset.session;
+      if (!el) submitSlot.replaceChildren();
+      show(submitSlot, Boolean(el));
+    };
 
     const isOpen = () => detail?.session.status === 'open';
 
@@ -79,8 +102,10 @@ registerView({
       v.noteBtn.disabled = !res || !isOpen();
       toggle(v.noteBtn, 'has-note', Boolean(res?.note));
       const ver = verification[v.data.id];
-      const verified = Boolean(res && ver && ver.observed === res.observed);
-      show(v.badge, verified);
+      const same = Boolean(res && ver && ver.observed === res.observed);
+      show(v.badge, same && Boolean(ver?.verified));
+      show(v.agreed, same && !ver?.verified && (ver?.testers ?? 0) > 1);
+      setText(v.agreed, `${num(ver?.testers ?? 0)} testers saw the same`);
     };
 
     const setActive = (i: number, scroll = true) => {
@@ -139,6 +164,7 @@ registerView({
       const note = h('textarea', { class: 'input textarea ts-note', rows: '2', maxlength: '2000', placeholder: 'What happened? Steps, error messages, anything a maintainer can check.' }) as HTMLTextAreaElement;
       const noteBox = h('div', { class: 'ts-note-box', hidden: true }, note);
       const badge = h('span', { class: 'pill ts-verified', 'data-status': 'verified', hidden: true }, icon('verified', 's'), 'Verified');
+      const agreed = h('span', { class: 'pill ts-verified', hidden: true });
       noteBtn.addEventListener('click', () => {
         const open = noteBox.hidden;
         noteBox.hidden = !open;
@@ -155,11 +181,11 @@ registerView({
         'div',
         { class: 'ts-row', 'data-observed': '' },
         h('div', { class: 'ts-row-main' }, h('span', { class: 'ts-feature', text: data.feature }), data.baseline_note ? h('span', { class: 'ts-baseline', text: data.baseline_note }) : null),
-        h('div', { class: 'ts-row-tools' }, gradePill(data.official), seg, noteBtn, badge),
+        h('div', { class: 'ts-row-tools' }, gradePill(data.official), seg, noteBtn, agreed, badge),
         noteBox,
       );
       el.addEventListener('focusin', () => setActive(rows.indexOf(view), false));
-      Object.assign(view, { data, el, buttons, noteBtn, noteBox, note, badge, seq: 0, lastSavedNote: data.result?.note ?? '' });
+      Object.assign(view, { data, el, buttons, noteBtn, noteBox, note, badge, agreed, seq: 0, lastSavedNote: data.result?.note ?? '' });
       note.value = data.result?.note ?? '';
       if (data.result?.note) {
         noteBox.hidden = false;
@@ -211,23 +237,29 @@ registerView({
       const stage2 = h('div', { class: 'form', hidden: true }, mism);
       const go = h('button', { class: 'btn btn-primary', type: 'button', text: 'Finish session' }) as HTMLButtonElement;
       const cancel = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Keep testing' });
-      const done = h('button', { class: 'btn btn-primary', type: 'button', text: 'Done', hidden: true }) as HTMLButtonElement;
-      const foot = h('div', { class: 'actions' }, cancel, go, done);
+      const done = h('button', { class: 'btn btn-ghost', type: 'button', text: 'Not now', hidden: true }) as HTMLButtonElement;
+      const submitNow = h('button', { class: 'btn btn-primary', type: 'button', text: 'See what submitting sends', hidden: true }) as HTMLButtonElement;
+      const foot = h('div', { class: 'actions' }, cancel, go, done, submitNow);
       const dlg = openDialog({ title: 'Finish this session', body: h('div', { class: 'ts-finish' }, stage1, stage2, foot), wide: true });
       cancel.addEventListener('click', () => dlg.close());
       done.addEventListener('click', () => {
         dlg.close();
         navigate('/test');
       });
+      submitNow.addEventListener('click', () => {
+        dlg.close();
+        submitSlot.scrollIntoView({ block: 'start' });
+        submitSlot.querySelector<HTMLElement>('input[type="text"]')?.focus({ preventScroll: true });
+      });
       go.addEventListener('click', async () => {
         go.disabled = true;
         try {
-          const out = await cmd<{ session: SessionDTO; verified_rows: string[]; mismatches: { row: string; feature: string; observed: Observed; official: string }[] }>('sessions.finish', { session: sessionId, summary: summary.value.trim() || undefined });
+          const out = await cmd<{ session: SessionDTO; agreed_rows: string[]; mismatches: { row: string; feature: string; observed: Observed; official: string }[] }>('sessions.finish', { session: sessionId, summary: summary.value.trim() || undefined });
           d.session = out.session;
           rows.forEach(patchRow);
           showBanner();
           mism.replaceChildren(
-            h('p', { class: 'dialog-text', text: `Session finished. ${plural(out.verified_rows.length, 'result')} verified by a second tester so far.` }),
+            h('p', { class: 'dialog-text', text: `Session finished.${out.agreed_rows.length ? ` Another tester saw the same on ${plural(out.agreed_rows.length, 'result')}.` : ''} It is kept on this computer. You can submit it to formai.tools from this page.` }),
             out.mismatches.length
               ? h('h3', { class: 'ts-mism-title', text: `${plural(out.mismatches.length, 'difference')} from the official grade` })
               : h('p', { class: 'empty', text: 'Everything you saw matches the official grades.' }),
@@ -267,6 +299,9 @@ registerView({
           show(go, false);
           show(cancel, false);
           show(done, true);
+          const submit = await prepareSubmit(out.session);
+          placeSubmit(out.session, submit);
+          show(submitNow, Boolean(submit));
         } catch (e) {
           go.disabled = false;
           toast((e as Error).message, 'fault');
@@ -278,7 +313,7 @@ registerView({
       if (!detail) return;
       const s = detail.session.status;
       show(banner, s !== 'open');
-      setText(banner, s === 'finished' ? 'This session is finished. Results are locked; start a new session to test again.' : s === 'abandoned' ? 'This session was abandoned.' : '');
+      setText(banner, s === 'finished' ? 'This session is finished and kept on this computer. Results are locked; start a new session to test again.' : s === 'abandoned' ? 'This session was abandoned.' : '');
       finishBtn.disabled = s !== 'open';
       abandonBtn.disabled = s !== 'open';
       show(hint, s === 'open');
@@ -322,6 +357,9 @@ registerView({
         setText(release, `Release ${d.session.release}`);
         const status = await cmd<VerificationStatusDTO>('verification.status', { product: d.session.product, release: d.session.release }).catch(() => null);
         verification = status?.rows ?? {};
+        const submit = await prepareSubmit(d.session);
+        if (mine !== loadSeq) return;
+        placeSubmit(d.session, submit);
         build(d);
         showBanner();
       } catch (e) {
