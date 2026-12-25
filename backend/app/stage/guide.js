@@ -1,0 +1,814 @@
+(() => {
+  'use strict';
+  document.currentScript?.remove();
+  if (window.parent === window || window.parent !== window.top) return;
+
+  const STORE = 'formbench.guide';
+  const NONCE = /^[0-9a-f]{32}$/i;
+  const LOOPBACK = /^http:\/\/(127\.0\.0\.1|localhost):\d{1,5}$/;
+  const TAURI = new Set(['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);
+  const GAP = 12;
+  const EDGE = 8;
+  const PAD = 4;
+  let FIND_WAIT = 2500;
+  let MENU_WAIT = 1500;
+  const OPEN_WAIT = 1200;
+  const LOST_AFTER = 700;
+  const LOOK_EVERY = 250;
+  const PRESSABLE = 'button, a[href], summary, label, input, select, [role="button"], [role="tab"], [role="link"], [role="option"], [role="treeitem"], [role="switch"], [role="radio"], [role="checkbox"], [role^="menuitem"], [data-cmd], [data-command], [data-act], [data-action]';
+  const DIALOGS = 'dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+  const MENUS = '[role="menu"], [role="listbox"], [popover], [class*="menu"], [class*="dropdown"]';
+  const COMMANDS = ['data-cmd', 'data-command', 'data-act', 'data-action'];
+  const FIELDS = 'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="image"]):not([type="file"]), textarea, select, [contenteditable=""], [contenteditable="true"]';
+  const ROLES = {
+    button: 'button, input[type="button"], input[type="submit"], input[type="reset"], summary',
+    link: 'a[href]',
+    textbox: 'input:not([type]), input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], textarea, [contenteditable="true"], [contenteditable=""]',
+    searchbox: 'input[type="search"]',
+    spinbutton: 'input[type="number"]',
+    slider: 'input[type="range"]',
+    checkbox: 'input[type="checkbox"]',
+    radio: 'input[type="radio"]',
+    combobox: 'select, input[list]',
+    option: 'option',
+    heading: 'h1, h2, h3, h4, h5, h6',
+    dialog: 'dialog',
+    img: 'img, svg[aria-label]',
+    list: 'ul, ol',
+    listitem: 'li',
+    table: 'table',
+    row: 'tr',
+    cell: 'td',
+    columnheader: 'th',
+    navigation: 'nav',
+    main: 'main',
+    banner: 'header',
+    contentinfo: 'footer',
+    complementary: 'aside',
+    region: 'section[aria-label], section[aria-labelledby]',
+    form: 'form',
+    group: 'fieldset',
+    progressbar: 'progress',
+    menubar: 'nav[class*="menubar"]',
+    tab: '',
+    tabpanel: '',
+    menuitem: '',
+    menu: '',
+    switch: '',
+    tree: '',
+    treeitem: '',
+    grid: '',
+    gridcell: '',
+    toolbar: '',
+    status: 'output',
+  };
+
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
+  const quote = (value) => CSS.escape(String(value));
+  const norm = (value) => String(value ?? '').replace(/\s+/g, ' ').trim().replace(/(\u2026|\.{3})$/, '').trim().toLowerCase();
+
+  let nonce = '';
+  let origin = '';
+  let step = null;
+  let turn = 0;
+  let host = null;
+  let ui = null;
+  let frame = 0;
+  let parked = null;
+  let lastDone = 0;
+
+  function take() {
+    const parts = location.hash.replace(/^#/, '').split('&');
+    const mine = parts.find((p) => p.startsWith('formbench='));
+    if (!mine) return false;
+    const value = mine.slice('formbench='.length);
+    if (!NONCE.test(value)) return false;
+    nonce = value;
+    origin = '';
+    try { sessionStorage.setItem(STORE, value); } catch { return true; }
+    return true;
+  }
+
+  function tidy() {
+    const parts = location.hash.replace(/^#/, '').split('&');
+    if (!parts.some((p) => p.startsWith('formbench='))) return;
+    const rest = parts.filter((p) => !p.startsWith('formbench='));
+    history.replaceState(history.state, '', location.pathname + location.search + (rest.length ? `#${rest.join('&')}` : ''));
+  }
+
+  if (!take()) {
+    try { nonce = sessionStorage.getItem(STORE) ?? ''; } catch { nonce = ''; }
+    if (!NONCE.test(nonce)) nonce = '';
+  }
+  window.addEventListener('hashchange', () => { if (take()) { clear(); setTimeout(tidy, 0); } });
+  if (document.readyState === 'complete') tidy();
+  else window.addEventListener('load', () => setTimeout(tidy, 0));
+
+  const post = (message) => { if (origin) window.parent.postMessage({ formbench: 1, ...message }, origin); };
+  const tell = (event, data = {}) => post({ event, data });
+
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (e.source !== window.parent || !m || typeof m !== 'object' || m.formbench !== 1 || typeof m.method !== 'string' || !m.method.startsWith('guide.')) return;
+    e.stopImmediatePropagation();
+    if (!nonce || m.nonce !== nonce || typeof m.id !== 'string') return;
+    if (!origin) {
+      if (!LOOPBACK.test(e.origin) && !TAURI.has(e.origin)) return;
+      origin = e.origin;
+    } else if (e.origin !== origin) return;
+    const params = m.params && typeof m.params === 'object' ? m.params : {};
+    answer(m.method, params).then(
+      (result) => post({ id: m.id, result }),
+      (err) => post({ id: m.id, error: { code: err?.code ?? -32603, message: String(err?.message ?? err) } }),
+    );
+  }, true);
+
+  const fault = (code, message) => Object.assign(new Error(message), { code });
+
+  async function answer(method, params) {
+    if (method === 'guide.hello') return { guide: 1, title: document.title };
+    if (method === 'guide.clear') { clear(); return { shown: false }; }
+    if (method === 'guide.seen') {
+      if (step && step.do === 'act') { step.over = true; hint(); }
+      return { shown: Boolean(step) };
+    }
+    if (method === 'guide.step') return show(params);
+    throw fault(-32601, `Unknown method: ${method}`);
+  }
+
+  let shadowRoots = [];
+  let shadowsAt = -1e9;
+  function roots() {
+    const now = performance.now();
+    if (now - shadowsAt > 1000) {
+      shadowsAt = now;
+      shadowRoots = [];
+      const visit = (root) => {
+        for (const node of root.querySelectorAll('*')) if (node.shadowRoot && node !== host) { shadowRoots.push(node.shadowRoot); visit(node.shadowRoot); }
+      };
+      visit(document);
+    }
+    return [document, ...shadowRoots];
+  }
+
+  const all = (selector) => {
+    const out = [];
+    for (const root of roots()) for (const node of root.querySelectorAll(selector)) if (node !== host) out.push(node);
+    return out;
+  };
+
+  const box = (el) => el.getBoundingClientRect();
+  function visible(el) {
+    if (!el || !el.isConnected) return false;
+    const r = box(el);
+    if (r.width <= 0 || r.height <= 0) return false;
+    if (el.checkVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const s = getComputedStyle(el);
+    return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0';
+  }
+  function clips(el) {
+    const out = [];
+    let fixed = getComputedStyle(el).position === 'fixed';
+    for (let at = el.assignedSlot ?? el.parentElement ?? el.getRootNode().host; at && at !== document.body && at !== document.documentElement; at = at.assignedSlot ?? at.parentElement ?? at.getRootNode().host) {
+      const s = getComputedStyle(at);
+      if (!fixed && s.display !== 'contents' && (s.overflowX !== 'visible' || s.overflowY !== 'visible')) out.push(at);
+      if (s.position === 'fixed') fixed = true;
+      else if (s.transform !== 'none' || s.contain.includes('paint')) fixed = false;
+    }
+    return out;
+  }
+  function seenBox(el, by) {
+    const r = box(el);
+    const out = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (const at of by) {
+      const c = box(at);
+      out.left = Math.max(out.left, c.left);
+      out.top = Math.max(out.top, c.top);
+      out.right = Math.min(out.right, c.right);
+      out.bottom = Math.min(out.bottom, c.bottom);
+    }
+    return out;
+  }
+  const inView = (el) => {
+    const r = seenBox(el, clips(el));
+    return r.right - r.left > 1 && r.bottom - r.top > 1 && r.right > 1 && r.bottom > 1 && r.left < innerWidth - 1 && r.top < innerHeight - 1;
+  };
+  function within(outer, el) {
+    for (let at = el; at; at = at.parentNode ?? at.host) if (at === outer) return true;
+    return false;
+  }
+  function topAt(x, y) {
+    let root = document;
+    let hit = null;
+    for (;;) {
+      const next = root.elementsFromPoint(x, y).find((n) => n !== host);
+      if (!next || next === hit) return hit ?? next ?? null;
+      hit = next;
+      if (!next.shadowRoot) return hit;
+      root = next.shadowRoot;
+    }
+  }
+  function covered(el) {
+    const r = seenBox(el, clips(el));
+    const left = Math.max(0, r.left), right = Math.min(innerWidth, r.right), top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom);
+    if (right <= left || bottom <= top) return true;
+    const spots = [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]];
+    const passes = getComputedStyle(el).pointerEvents === 'none';
+    return !spots.some(([fx, fy]) => {
+      const hit = topAt(left + (right - left) * fx, top + (bottom - top) * fy);
+      return hit && (within(el, hit) || (passes && within(hit, el)));
+    });
+  }
+  const off = (el) => el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true';
+
+  function words(el) {
+    const out = [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('alt'), el.getAttribute('placeholder')];
+    const by = el.getAttribute('aria-labelledby');
+    if (by) out.push(by.split(/\s+/).map((id) => el.getRootNode().getElementById?.(id)?.textContent ?? '').join(' '));
+    if (el.labels) for (const label of el.labels) out.push(label.textContent);
+    if (el instanceof HTMLInputElement && /^(button|submit|reset)$/.test(el.type)) out.push(el.value);
+    out.push(el.textContent, Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' '));
+    for (const child of el.children) { out.push(child.textContent); for (const leaf of child.children) out.push(leaf.textContent); }
+    return out.map(norm).filter(Boolean);
+  }
+  const called = (el, name) => words(el).includes(norm(name));
+
+  const seen = (list) => [...list.filter((n) => visible(n) && inView(n)), ...list.filter((n) => visible(n) && !inView(n))];
+
+  function byRole(role, name) {
+    const native = ROLES[role] ?? '';
+    const list = all(`[role="${quote(role)}"]${native ? `, ${native.split(', ').map((s) => `${s}:not([role])`).join(', ')}` : ''}`);
+    if (name === undefined || name === '') return list;
+    const exact = list.filter((n) => called(n, name));
+    if (exact.length) return exact;
+    const want = norm(name);
+    return list.filter((n) => words(n).some((w) => w.includes(want)));
+  }
+
+  function byText(text) {
+    const want = norm(text);
+    const exact = [];
+    const loose = [];
+    for (const root of roots()) {
+      const walk = document.createTreeWalker(root === document ? document.body ?? document : root, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const node = walk.currentNode;
+        const parent = node.parentElement;
+        if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(parent.tagName)) continue;
+        const has = norm(node.data);
+        if (!has) continue;
+        if (has === want) exact.push(parent);
+        else if (want.length > 3 && has.includes(want)) loose.push(parent);
+      }
+    }
+    if (exact.length) return exact;
+    const whole = all('button, a, label, summary, h1, h2, h3, h4, h5, h6, [role]').filter((n) => norm(n.textContent) === want);
+    return whole.length ? whole.reverse() : loose;
+  }
+
+  function topItems(name) {
+    const list = all('[role="menubar"] *, [class*="menubar"] *, header *, nav *').filter((n) => n.matches('button, a, [role="menuitem"], [role="button"], [role="tab"], summary, [data-menu]') && called(n, name));
+    const rest = all('button, [role="menuitem"], [role="button"], summary').filter((n) => called(n, name));
+    return seen([...new Set([...list, ...rest])]);
+  }
+
+  const inBar = (n) => {
+    const bar = n.closest('[role="menubar"], [class*="menubar"]');
+    const pop = n.parentElement?.closest('[role="menu"], [role="listbox"], [popover], [class*="dropdown"]');
+    return Boolean(bar && !(pop && bar.contains(pop) && pop !== bar));
+  };
+
+  function menuItems(name, not) {
+    const list = all('button, a, li, label, [role^="menuitem"], [role="option"], [data-cmd], [data-command]')
+      .filter((n) => visible(n) && !not.some((x) => within(x, n)) && n.closest(MENUS) && called(n, name));
+    const leaf = list.filter((n) => !list.some((x) => x !== n && n.contains(x)));
+    const exact = leaf.filter((n) => n.matches('[role^="menuitem"], [role="option"]'));
+    return exact.length ? exact : leaf;
+  }
+
+  function candidates(loc, strict) {
+    let list = [];
+    if (typeof loc.target === 'string') list = all(`[data-formext-target="${quote(loc.target)}"]`);
+    else if (typeof loc.cmd === 'string') list = all(COMMANDS.map((a) => `[${a}="${quote(loc.cmd)}"]`).join(', '));
+    else if (typeof loc.css === 'string') {
+      try { list = all(loc.css); } catch { throw fault(-32602, `Not a valid selector: ${loc.css}`); }
+    } else if (typeof loc.role === 'string') list = byRole(loc.role, loc.name);
+    else if (typeof loc.text === 'string') list = byText(loc.text);
+    else if (Array.isArray(loc.menu) && loc.menu.length) {
+      const last = loc.menu[loc.menu.length - 1];
+      list = loc.menu.length > 1 ? menuItems(last, []).filter((n) => !inBar(n)) : [];
+      if (!list.length && (loc.menu.length === 1 || !strict)) list = topItems(loc.menu[0]);
+    } else throw fault(-32602, 'A locator is one of target, cmd, css, role and name, text, or menu.');
+    if (typeof loc.in === 'string') {
+      let areas = [];
+      try { areas = all(loc.in); } catch { throw fault(-32602, `Not a valid selector: ${loc.in}`); }
+      list = list.filter((n) => areas.some((a) => a !== n && within(a, n)));
+    }
+    return list;
+  }
+
+  function resolve(loc, strict = false) {
+    const list = candidates(loc, strict);
+    const shown = seen(list);
+    const clear = shown.find((n) => inView(n) && !covered(n));
+    if (clear) return { el: clear };
+    if (shown.length) return { el: shown[0], why: 'covered' };
+    return { el: null, why: list.length ? 'hidden' : 'missing' };
+  }
+
+  function say(loc) {
+    if (loc.target) return `the control ${loc.target}`;
+    if (loc.cmd) return `the control for ${loc.cmd}`;
+    if (loc.role) return loc.name ? `the ${loc.role} ${loc.name}` : `a ${loc.role}`;
+    if (loc.text) return `the text ${loc.text}`;
+    if (loc.menu) return loc.menu.join(', ');
+    return `the part of the window at ${loc.css}`;
+  }
+  const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const REASONS = {
+    missing: (loc) => `${cap(say(loc))} is not in the window now. It may not exist in this version.`,
+    hidden: (loc) => `${cap(say(loc))} is in the app but not on screen now.`,
+    covered: (loc) => `${cap(say(loc))} is behind another part of the app. Close what is in front of it, then try again.`,
+    disabled: (loc) => `${cap(say(loc))} is switched off now. The app may need something open or selected first.`,
+  };
+
+  function describe(el) {
+    const r = box(el);
+    const role = el.getAttribute('role') ?? el.tagName.toLowerCase();
+    const label = (el.getAttribute('aria-label') ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    return `${role}${label ? ` "${label}"` : ''} at ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+  }
+
+  function hover(el) {
+    const r = box(el);
+    const at = { bubbles: true, cancelable: true, composed: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    const pointer = { ...at, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+    el.dispatchEvent(new PointerEvent('pointerover', pointer));
+    el.dispatchEvent(new PointerEvent('pointerenter', { ...pointer, bubbles: false }));
+    el.dispatchEvent(new MouseEvent('mouseover', at));
+    el.dispatchEvent(new MouseEvent('mouseenter', { ...at, bubbles: false }));
+    el.dispatchEvent(new PointerEvent('pointermove', pointer));
+    el.dispatchEvent(new MouseEvent('mousemove', at));
+  }
+
+  function press(el) {
+    hover(el);
+    const r = box(el);
+    const at = { bubbles: true, cancelable: true, composed: true, view: window, detail: 1, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    const pointer = { ...at, detail: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+    el.dispatchEvent(new PointerEvent('pointerdown', { ...pointer, buttons: 1 }));
+    el.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
+    if (!el.isConnected) return;
+    el.dispatchEvent(new PointerEvent('pointerup', pointer));
+    el.dispatchEvent(new MouseEvent('mouseup', at));
+    el.dispatchEvent(new MouseEvent('click', at));
+  }
+
+  function pressable(el) {
+    const at = el.closest(PRESSABLE);
+    if (at && box(at).width < innerWidth * 0.9) return at;
+    return getComputedStyle(el).cursor === 'pointer' ? el : null;
+  }
+  const isOpen = (el) => ['aria-expanded', 'aria-selected', 'aria-pressed', 'aria-checked'].some((a) => el.getAttribute(a) === 'true')
+    || /^(true|page|step|location)$/.test(el.getAttribute('aria-current') ?? '') || /(^|[\s_-])(active|open|selected)(\s|$)/.test(el.getAttribute('class') ?? '');
+
+  const dialogs = () => all(DIALOGS).filter((n) => visible(n) && inView(n));
+  function topDialog() {
+    const list = dialogs();
+    return list.find((n) => { const r = box(n); const hit = topAt((Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2); return hit && within(n, hit); }) ?? list[list.length - 1] ?? null;
+  }
+
+  async function until(test, wait) {
+    const end = performance.now() + wait;
+    for (;;) {
+      const got = test();
+      if (got) return got;
+      if (performance.now() >= end) return null;
+      await sleep(50);
+    }
+  }
+
+  async function settle(before) {
+    let quiet = performance.now();
+    const watch = new MutationObserver(() => { quiet = performance.now(); });
+    watch.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open', 'aria-expanded', 'aria-selected'] });
+    const start = quiet;
+    const found = await until(() => {
+      const fresh = dialogs().find((d) => !before.includes(d));
+      if (fresh) return fresh;
+      const now = performance.now();
+      return now - start > 200 && now - quiet > 250 ? 'quiet' : null;
+    }, OPEN_WAIT);
+    watch.disconnect();
+    return found instanceof Element ? found : null;
+  }
+
+  async function walkMenu(path, last) {
+    const loc = { menu: path };
+    const top = await until(() => { const got = topItems(path[0]); return got.length ? got : null; }, FIND_WAIT);
+    if (!top) return { el: null, why: 'missing', loc: { menu: [path[0]] } };
+    let at = top.find((n) => !covered(n));
+    if (!at) return { el: top[0], why: 'covered', loc: { menu: [path[0]] } };
+    if (path.length === 1) {
+      if (last && !isOpen(at)) press(at);
+      return { el: at };
+    }
+    const trail = [at];
+    const was = menuItems(path[1], trail).filter(inBar);
+    const item = (name) => menuItems(name, trail).find((n) => !was.includes(n)) ?? null;
+    if (!item(path[1])) {
+      hover(at);
+      if (!await until(() => item(path[1]), 120)) press(at);
+    }
+    for (let i = 1; i < path.length; i++) {
+      let next = await until(() => item(path[i]), i === 1 ? MENU_WAIT : 400);
+      if (!next && i > 1) {
+        press(at);
+        next = await until(() => item(path[i]), MENU_WAIT);
+      }
+      if (!next) return { el: at, why: 'missing', loc: { menu: path.slice(0, i + 1) } };
+      next.scrollIntoView({ block: 'nearest' });
+      at = next;
+      trail.push(at);
+      if (i < path.length - 1) hover(at);
+    }
+    if (off(at)) return { el: at, why: 'disabled', loc };
+    if (last) press(at);
+    else shownMenu = at;
+    return { el: at };
+  }
+
+  let shownMenu = null;
+  async function closeMenu() {
+    const at = shownMenu;
+    shownMenu = null;
+    if (!at || !visible(at)) return;
+    at.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true }));
+    await sleep(60);
+  }
+
+  function reveal(el, tries) {
+    if (tries <= 8 && (!inView(el) || covered(el))) el.scrollIntoView({ block: tries > 3 ? 'center' : 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
+
+  async function show(p) {
+    const s = p.step;
+    if (!s || typeof s !== 'object' || !s.find || typeof s.find !== 'object' || !['open', 'act', 'look'].includes(s.do)) throw fault(-32602, 'guide.step takes step {do, find, say}, n, of and title.');
+    const mine = ++turn;
+    FIND_WAIT = Math.min(Math.max(Number(p.wait) || 2500, 200), 15000);
+    MENU_WAIT = Math.min(FIND_WAIT, 5000);
+    const n = Number(p.n) || 1;
+    stop();
+    build();
+    const loc = s.find;
+    if (!same(loc, step?.find)) await closeMenu();
+    const menu = Array.isArray(loc.menu);
+    const again = p.back === true;
+    let el = null;
+    let why = '';
+    let whyLoc = loc;
+    let opened = null;
+    let name = '';
+    if (menu && !again && (s.do === 'open' || !resolve(loc, true).el)) {
+      const before = dialogs();
+      const got = await walkMenu(loc.menu, s.do === 'open');
+      if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
+      el = got.el;
+      why = got.why ?? '';
+      whyLoc = got.loc ?? loc;
+      name = el ? describe(el) : '';
+      if (s.do === 'open' && !why) opened = await settle(before);
+    } else {
+      let tries = 0;
+      const got = await until(() => { const r = resolve(loc); if (r.el && !r.why) return r; if (r.el) reveal(r.el, ++tries); return null; }, again ? 400 : FIND_WAIT) ?? resolve(loc);
+      if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
+      el = got.el;
+      why = got.why ?? '';
+      name = el ? describe(el) : '';
+      if (el && !why && s.do === 'open' && !again) {
+        const at = pressable(el);
+        if (at && off(at)) why = 'disabled';
+        else if (at && !isOpen(at)) {
+          const before = dialogs();
+          press(at);
+          opened = await settle(before);
+        }
+      }
+    }
+    if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
+    if (why === 'disabled' && s.do === 'look') why = '';
+    if (again && s.do === 'open' && why) { why = ''; el = topDialog(); }
+    const done = s.done ?? { used: true };
+    step = {
+      n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
+      el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
+      free: s.do === 'open', lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
+      acted: false, over: false, before: done.appears ? Boolean(resolve(done.appears).el) : false, lookAt: 0, last: n >= (Number(p.of) || n),
+    };
+    fill();
+    start();
+    return why ? { shown: false, reason: step.why, kind: why, found: name } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
+  }
+
+  function clear() {
+    turn++;
+    stop();
+    step = null;
+    if (host) host.style.setProperty('display', 'none');
+  }
+
+  const CSS_TEXT = `
+    :host { --z-guide: 2147483647; }
+    .g { --bg: #1b1e25; --ink: #eef0f4; --soft: #b4bac6; --line: #3b414e; --btn: #2a2f39; --acc: #8fb4ff; --on: #0d1420; --warn: #f2c063; --good: #7fd6a2;
+      position: fixed; inset: 0; pointer-events: none; color: var(--ink); font: 400 13px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-align: start; }
+    .g[data-mode="light"] { --bg: #ffffff; --ink: #14161b; --soft: #4d5564; --line: #c5cad4; --btn: #eceef3; --acc: #2456c7; --on: #ffffff; --warn: #8a5300; --good: #12693a; }
+    .ring { position: fixed; left: 0; top: 0; box-sizing: border-box; border: 2px solid var(--acc); border-radius: 7px; box-shadow: 0 0 0 1.5px var(--bg), inset 0 0 0 1px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 0 5px color-mix(in srgb, var(--acc) 28%, transparent); }
+    .ring[hidden] { display: none; }
+    .ring.fresh { animation: fresh 900ms ease-out 1; }
+    @keyframes fresh { 0% { outline: 2px solid var(--acc); outline-offset: 22px; } 100% { outline: 2px solid transparent; outline-offset: 2px; } }
+    .card { position: fixed; left: 0; top: 0; box-sizing: border-box; width: min(320px, calc(100vw - 16px)); padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38); pointer-events: auto; cursor: default; user-select: text; }
+    .top { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+    .count { flex: 1; color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .title { margin: 2px 0 0; font-size: 13px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .say { margin: 6px 0 0; font-size: 14px; }
+    .note { margin: 6px 0 0; color: var(--soft); font-size: 12px; min-height: 1.45em; }
+    .note[data-tone="warn"] { color: var(--warn); }
+    .note[data-tone="good"] { color: var(--good); }
+    .nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+    button { all: unset; box-sizing: border-box; min-height: 28px; padding: 4px 12px; border-radius: 7px; background: var(--btn); color: var(--ink); font-size: 13px; font-weight: 550; text-align: center; cursor: pointer; }
+    button:hover { background: color-mix(in srgb, var(--btn) 82%, var(--ink)); }
+    button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    button[hidden] { display: inline-block; visibility: hidden; }
+    .x { margin-inline-end: auto; }
+    .go { background: var(--acc); color: var(--on); }
+    .go:hover { background: color-mix(in srgb, var(--acc) 86%, var(--ink)); }
+    .move { min-height: 24px; padding: 3px 5px; background: transparent; color: var(--soft); cursor: grab; touch-action: none; }
+    .move svg { display: block; width: 14px; height: 14px; }
+    @media (prefers-reduced-motion: reduce) { .ring.fresh { animation: none; } }
+    @media (forced-colors: active) { .ring { border-color: Highlight; } .card, button { border: 1px solid CanvasText; } }
+  `;
+
+  const make = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const attr = (node, name, value) => { if (node.getAttribute(name) !== value) { if (value === null) node.removeAttribute(name); else node.setAttribute(name, value); } };
+
+  function build() {
+    if (!host) {
+      host = document.createElement('formbench-guide');
+      const base = { all: 'initial', position: 'fixed', inset: '0', width: '100vw', height: '100vh', 'max-width': 'none', 'max-height': 'none', margin: '0', padding: '0', border: '0', background: 'transparent', overflow: 'visible', 'pointer-events': 'none', 'z-index': '2147483647', display: 'block' };
+      for (const [k, v] of Object.entries(base)) host.style.setProperty(k, v, 'important');
+      const root = host.attachShadow({ mode: 'open' });
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(CSS_TEXT);
+      root.adoptedStyleSheets = [sheet];
+      const wrap = make('div', 'g');
+      const ring = make('div', 'ring');
+      ring.hidden = true;
+      const card = make('section', 'card');
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-label', 'FormBench guide');
+      const count = make('span', 'count');
+      const move = make('button', 'move');
+      move.type = 'button';
+      move.dataset.do = 'move';
+      move.setAttribute('aria-label', 'Move this card. Drag it, or use the arrow keys');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 14 14');
+      svg.setAttribute('aria-hidden', 'true');
+      for (const [x, y] of [[5, 3], [9, 3], [5, 7], [9, 7], [5, 11], [9, 11]]) {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        for (const [k, v] of [['cx', x], ['cy', y], ['r', 1.2], ['fill', 'currentColor']]) dot.setAttribute(k, String(v));
+        svg.append(dot);
+      }
+      move.append(svg);
+      const top = make('div', 'top');
+      top.append(count, move);
+      const live = make('div');
+      live.setAttribute('aria-live', 'polite');
+      const title = make('p', 'title');
+      const text = make('p', 'say');
+      const note = make('p', 'note');
+      live.append(title, text, note);
+      const nav = make('div', 'nav');
+      const button = (cls, action, label) => { const b = make('button', cls, label); b.type = 'button'; b.dataset.do = action; nav.append(b); return b; };
+      const close = button('x', 'close', 'Close');
+      const back = button('', 'back', 'Back');
+      const next = button('go', 'next', 'Next');
+      card.append(top, live, nav);
+      wrap.append(ring, card);
+      root.append(wrap);
+      ui = { root, wrap, ring, card, count, title, text, note, close, back, next, move, at: '', cardAt: '', ringBox: '' };
+      if ('popover' in host) host.popover = 'manual';
+    }
+    raise();
+    host.style.setProperty('display', 'block', 'important');
+  }
+
+  function raise() {
+    const modals = document.querySelectorAll(':modal');
+    const home = modals.length ? modals[modals.length - 1] : document.documentElement;
+    if (host.parentNode === home && (!host.popover || host.matches(':popover-open'))) return;
+    if (host.parentNode !== home) home.append(host);
+    if (host.popover) { try { if (!host.matches(':popover-open')) host.showPopover(); } catch { return; } }
+  }
+
+  function mode() {
+    for (const el of [document.body, document.documentElement]) {
+      const m = el && /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(getComputedStyle(el).backgroundColor);
+      if (m && (m[4] === undefined || Number(m[4]) > 0.5)) return 0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3] > 140 ? 'light' : 'dark';
+    }
+    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+
+  const HINTS = { open: 'The guide opened this for you.', act: 'Your turn. The guide moves on when you have done it.', look: 'Look for this, then press Next.' };
+  function fill() {
+    attr(ui.wrap, 'data-mode', mode());
+    put(ui.count, `Step ${step.n} of ${step.of}`);
+    put(ui.title, step.title);
+    put(ui.text, step.say);
+    ui.back.hidden = step.n <= 1;
+    put(ui.next, step.why ? 'Skip step' : step.last ? 'Done' : 'Next');
+    hint();
+    ui.at = '';
+    ui.cardAt = '';
+    ui.ringBox = '';
+    ui.ring.classList.remove('fresh');
+    void ui.ring.offsetWidth;
+    ui.ring.classList.add('fresh');
+  }
+  function hint() {
+    const manual = step.do === 'act' && step.done.manual;
+    const text = step.why || (step.over ? 'Seen. Moving on.' : step.lost ? 'That control has gone from the screen. Bring it back, or press Next.' : manual ? 'Your turn. Press Next when you have done it.' : step.do === 'look' && step.last ? 'Look for this, then press Done and say what you saw.' : HINTS[step.do]);
+    put(ui.note, text);
+    attr(ui.note, 'data-tone', step.why || step.lost ? 'warn' : step.over ? 'good' : null);
+  }
+
+  const start = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  const stop = () => { if (frame) cancelAnimationFrame(frame); frame = 0; };
+
+  function tick(now) {
+    frame = 0;
+    if (!step) return;
+    if (now - step.lookAt > LOOK_EVERY) { step.lookAt = now; check(now); }
+    if (step) { place(); start(); }
+  }
+
+  function check(now) {
+    raise();
+    step.clipsOf = null;
+    step.dialog = topDialog();
+    const want = step.done.appears;
+    if (step.do === 'act' && want && !step.over && (step.acted || !step.before)) {
+      const got = resolve(want);
+      if (got.el && !(got.why === 'covered' && !step.acted)) finish('appeared');
+    }
+    if (step.over) return;
+    if (step.free || step.why) {
+      if (step.el && !(visible(step.el) && inView(step.el))) step.el = null;
+      return;
+    }
+    if (step.el && visible(step.el) && (step.el === step.dialog || !covered(step.el))) { found(); return; }
+    let got = { el: null };
+    try { got = resolve(step.find); } catch { got = { el: null }; }
+    if (got.el && !got.why) { step.el = got.el; found(); return; }
+    if (!step.lostAt) step.lostAt = now;
+    if (now - step.lostAt > LOST_AFTER && !step.lost) {
+      step.lost = true;
+      step.el = null;
+      hint();
+      tell('guide.lost', { n: step.n, reason: REASONS[got.why ?? 'missing'](step.find) });
+    }
+  }
+  function found() {
+    step.lostAt = 0;
+    if (step.lost) { step.lost = false; hint(); }
+  }
+
+  function finish(how) {
+    if (!step || step.over || step.do !== 'act') return;
+    step.over = true;
+    hint();
+    tell('guide.done', { n: step.n, how });
+  }
+
+  function move(node, x, y, w, h) {
+    const tx = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    if (node.style.transform !== tx) node.style.transform = tx;
+    if (w > 0 && node.style.width !== `${Math.round(w)}px`) node.style.width = `${Math.round(w)}px`;
+    if (h > 0 && node.style.height !== `${Math.round(h)}px`) node.style.height = `${Math.round(h)}px`;
+  }
+
+  const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+  function place() {
+    const vw = innerWidth, vh = innerHeight;
+    const el = step.el && step.el.isConnected ? step.el : null;
+    if (el && step.clipsOf !== el) { step.clipsOf = el; step.clips = clips(el); }
+    const r = el ? seenBox(el, step.clips) : null;
+    const on = r && r.right - r.left > 1 && r.bottom - r.top > 1;
+    const b = on ? { left: Math.max(1, r.left - PAD), top: Math.max(1, r.top - PAD), right: Math.min(vw - 1, r.right + PAD), bottom: Math.min(vh - 1, r.bottom + PAD) } : null;
+    if (b) move(ui.ring, b.left, b.top, b.right - b.left, b.bottom - b.top);
+    if (ui.ring.hidden !== !b) ui.ring.hidden = !b;
+    const cw = ui.card.offsetWidth || 320, ch = ui.card.offsetHeight || 150;
+    const clampX = (x) => Math.min(Math.max(EDGE, x), Math.max(EDGE, vw - cw - EDGE));
+    const clampY = (y) => Math.min(Math.max(EDGE, y), Math.max(EDGE, vh - ch - EDGE));
+    if (parked) { move(ui.card, clampX(parked.x), clampY(parked.y), 0, 0); return; }
+    const key = `${b ? [b.left, b.top, b.right, b.bottom].map(Math.round).join() : ''}|${vw}x${vh}|${ch}`;
+    const dialog = step.dialog && step.dialog.isConnected ? step.dialog : null;
+    const block = dialog && !(el && within(dialog, el)) ? box(dialog) : null;
+    const whole = `${key}|${block ? [block.left, block.top, block.right, block.bottom].map(Math.round).join() : ''}`;
+    if (whole === ui.at) return;
+    ui.at = whole;
+    const spots = [];
+    if (b) {
+      const midX = clampX((b.left + b.right) / 2 - cw / 2), midY = clampY((b.top + b.bottom) / 2 - ch / 2);
+      if (b.bottom + GAP + ch <= vh - EDGE) spots.push([midX, b.bottom + GAP]);
+      if (b.top - GAP - ch >= EDGE) spots.push([midX, b.top - GAP - ch]);
+      if (b.left - GAP - cw >= EDGE) spots.push([b.left - GAP - cw, midY]);
+      if (b.right + GAP + cw <= vw - EDGE) spots.push([b.right + GAP, midY]);
+    }
+    const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
+    const cost = ([x, y]) => (block ? overlap({ left: x, top: y, right: x + cw, bottom: y + ch }, block) : 0);
+    let best = spots.find((s) => cost(s) === 0);
+    if (!best) best = [...spots, ...corners].reduce((low, s) => (cost(s) < cost(low) ? s : low), spots[0] ?? corners[0]);
+    move(ui.card, best[0], best[1], 0, 0);
+    parkedFrom = best;
+  }
+  let parkedFrom = [EDGE, EDGE];
+
+  function act(name) {
+    if (!step) return;
+    if (name === 'next') tell('guide.next', { n: step.n });
+    else if (name === 'back') tell('guide.back', { n: step.n });
+    else if (name === 'close') { const n = step.n; clear(); tell('guide.close', { n }); }
+  }
+
+  let drag = null;
+  function ours(e, path) {
+    e.stopImmediatePropagation();
+    const button = path.find((n) => n instanceof HTMLElement && n.dataset?.do);
+    const name = button?.dataset.do ?? '';
+    if (e.type === 'mousedown') { if (name || !path.some((n) => n === ui.text || n === ui.title || n === ui.note)) e.preventDefault(); return; }
+    if (e.type === 'pointerdown' && name === 'move' && e.isTrusted) {
+      const r = box(ui.card);
+      drag = { x: e.clientX - r.left, y: e.clientY - r.top };
+      button.setPointerCapture(e.pointerId);
+    } else if (e.type === 'pointermove' && drag) parked = { x: e.clientX - drag.x, y: e.clientY - drag.y };
+    else if (e.type === 'pointerup' || e.type === 'pointercancel') drag = null;
+    else if (e.type === 'click' && e.isTrusted && name && name !== 'move') act(name);
+    else if (e.type === 'keydown' && e.isTrusted) {
+      const by = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
+      if (e.key === 'Escape') { e.preventDefault(); act('close'); }
+      else if (by && name === 'move') {
+        e.preventDefault();
+        const from = parked ?? { x: parkedFrom[0], y: parkedFrom[1] };
+        parked = { x: from.x + by[0], y: from.y + by[1] };
+      }
+    }
+  }
+
+  let pressed = false;
+  let typed = false;
+  function theirs(e, path) {
+    if (!step || !e.isTrusted || step.do !== 'act') return;
+    if ((e.type === 'pointerdown' || e.type === 'keydown') && step.el && !step.el.isConnected) step.el = resolve(step.find).el;
+    const top = Array.isArray(step.find.menu) && step.find.menu.length > 1 && step.el && inBar(step.el);
+    const on = Boolean(step.el && !top && path.includes(step.el));
+    if (e.type === 'pointerdown' || e.type === 'keydown') {
+      if (!step.acted) { step.acted = true; tell('guide.acted', { n: step.n }); }
+      if (e.type === 'pointerdown') pressed = on;
+    }
+    if (e.type === 'click') {
+      for (const node of path) {
+        if (!(node instanceof Element)) continue;
+        const own = node.getAttribute('data-cmd') ?? node.getAttribute('data-command');
+        const id = own ?? COMMANDS.map((a) => node.getAttribute(a)).find((v) => v && v === step.done.command);
+        if (id) { tell('command.ran', { command: id, ok: true, via: 'window', at: new Date().toISOString() }); break; }
+      }
+    }
+    if (!step.done.used && step.done.used !== undefined) return;
+    if (step.done.command || step.done.appears || step.done.manual) return;
+    const field = path[0] instanceof Element && path[0].matches(FIELDS);
+    if (e.type === 'input' && on) typed = true;
+    if (e.type === 'change' && on) finish('used');
+    else if (e.type === 'keydown' && on && (e.key === 'Enter' || (e.key === ' ' && !field))) finish('used');
+    else if (e.type === 'focusout' && on && typed) { typed = false; finish('used'); }
+    else if ((e.type === 'click' || e.type === 'auxclick' || e.type === 'contextmenu') && (on || pressed) && !field) { pressed = false; finish('used'); }
+    else if (e.type === 'drop' && on) finish('used');
+  }
+
+  const HEARD = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchend', 'keydown', 'keyup', 'keypress', 'focusin', 'focusout', 'input', 'change', 'drop', 'wheel'];
+  const hear = (e) => {
+    if (!step || !host) return;
+    if (e.target === host || drag) { ours(e, e.composedPath()); return; }
+    if (e.type === 'pointermove' || e.type === 'wheel') return;
+    theirs(e, e.composedPath());
+  };
+  for (const type of HEARD) window.addEventListener(type, hear, { capture: true, passive: type === 'wheel' || type === 'touchstart' || type === 'pointermove' });
+})();

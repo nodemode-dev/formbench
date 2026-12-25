@@ -21,6 +21,7 @@ mkdir -p src-tauri/binaries build/pyinstaller
     --name formbench-engine --paths . \
     --collect-submodules app --collect-submodules uvicorn --collect-data webauthn \
     --add-data "$PWD/../THIRD-PARTY-NOTICES.txt:." --add-data "$PWD/app/stage/family_engines.json:app/stage" \
+    --add-data "$PWD/app/stage/guide.js:app/stage" \
     --distpath ../build/pyinstaller/dist --workpath ../build/pyinstaller/work --specpath ../build/pyinstaller \
     desktop_engine.py )
 cp build/pyinstaller/dist/formbench-engine "src-tauri/binaries/formbench-engine-$triple"

@@ -2,6 +2,31 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## The guide in the app's window · _unreleased (guide.js, frame_proxy.py, family.py; ../engine/stage_page.py, ../engine/cmd_stage.py; ../../tests/test_stage_relay.py; ../../../setup/guide_check.py, guide_check.mjs; ../../../build_app, build_app.bat) {#guide}
+
+The owner opens an app inside FormBench and a guide opens the things to test in the real app, as FormDirector's tour does in its own dock. FormDirector draws its ring in its own page; here the page is another app's, so the relay brings the script.
+
+**The relay.** `_framed` now sends every window that can be framed through the relay, not only the ones marked `frame: proxy`; a window that refuses frames and is not marked is still refused. A checkout's window is Vite's dev server, not the engine, so the relay also reaches that app's own window port on `localhost` (127.0.0.1, then ::1); nothing else. The first port tried is taken from the engine's port, so an app keeps the same relay address, and with it its own browser storage, from one day to the next.
+
+- The tag goes only to FormBench's own frame. `Sec-Fetch-Dest` is `iframe` and `Sec-Fetch-Site` is not `same-origin`; an app's own inner frames are `same-origin` and get nothing. When the window loads itself again it is `same-origin` too, so a path that was tagged once is tagged again. A browser that sends no `Sec-Fetch` headers for a loopback address is told by its `Referer`: one of FormBench's origins, or the relay's own for a path already tagged.
+- For that one request the relay asks for a plain body (`Accept-Encoding: identity`, no `If-None-Match`, no `Range`) and gives the answer `Cache-Control: no-store` without its `ETag`, so there is never a 304 or a cached page without the tag. gzip and chunked answers are still read if an engine sends them; brotli and zstd cannot be, and pass through untouched and without a guide. The page is sent on in chunks as it comes, so a page that streams still streams.
+- `place` puts the tag right after `<head>`, past a byte order mark, comments, the doctype and `<html>`, and before anything else when there is no head. An answer with no `Content-Type` is a page only if it looks like one. UTF-16 pages are left alone.
+- A Content-Security-Policy with `'self'` for scripts already covers the script. Else its exact address is added to the rule that governs scripts, which does not switch off `'unsafe-inline'` as a nonce would. Under `'strict-dynamic'` addresses count for nothing, so the policy's own nonce is used, or a new one is added. A `sandbox` policy without scripts gets no guide.
+- A service worker would answer the next load from its cache, without the tag. The relay answers every service worker script with one that takes itself away, which also clears one kept from before. The apps' own offline copies therefore do not work on the Stage.
+- `on_command` tells `cmd_stage` the id of each command the window sends (`POST /api/commands/<id>`, or the id in the body of `/api/commands/run`, `/api/command`, `/api/rpc` and `/api/tools/call`) and whether it was answered ok; it goes to the window as the live event `stage.ran`. The body is read for the id alone and dropped. An app's window also sends commands by itself, so the Stage counts one only after the person did something in the app during that step.
+
+**The script.** One plain file with no build step; the frozen engine carries it as data. It runs before the app's own scripts, removes its own tag, and does nothing outside FormBench's frame.
+
+- Its listener for messages is the first on the window and stops the ones named `guide.` there, so an app's own bridge never answers "unknown method" to them. It takes the nonce from the same `#formbench=` fragment and leaves the fragment for the app's own bridge; what is left of it after the page has loaded is taken away.
+- It draws in a shadow root on one fixed element beside `<body>`, in the browser's top layer (`popover`), and moves into an open modal dialog, since everything outside one is inert. Styles are a constructed sheet, which a style policy does not block. Nothing in the app's own layout changes.
+- Presses, keys and focus changes on the card stop at the window, first in line, so the app never sees them: a click on Next does not close the app's menu, and the card takes no focus from the app's text. Tab still reaches it, last in the page.
+- `open` steps send the whole run of pointer and mouse events a person's click would, because some of the family's menus open on the press and some on the click. A menu that is open already switches when the pointer moves over another name, so the script hovers first and clicks only if nothing came; clicking at once closed it again.
+- Four wrong answers found in the trial, each now refused: a menu's own button taken for an item of the same name in another menu; the menu's button ringed when its item does not exist; a control scrolled out of a panel counted as on screen; a ring drawn over whatever covered the control.
+- What the person did counts only from trusted events. A text field counts as used when it was changed and left, not at its first letter.
+- `guide.acted` and `guide.seen` are two small additions to the contract's messages: the first says the person touched the app during this step (see the relay's commands above), the second lets the Stage show "Seen" on the card when it saw the command.
+
+**The checker** (`setup/guide_check.py`) plays guides with the same relay and the same script, so what it resolves is what the Stage will find. It starts a checkout's engine with an empty data folder and the claim the engine prints; without the claim an app opens and refuses every action.
+
 ## FormDirector 0.16.0: frames inside a framed app, Playwright's browser, the studio flag and the held key · _unreleased (family.py, family_engines.json; ../../../frontend/src/modules/stage-bench/types.ts) {#director-0160}
 
 Ported from FormDirector's `backend/HASHOUT_LOG.md` entry of the same release (3878b27):

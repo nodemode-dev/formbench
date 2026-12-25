@@ -1,7 +1,8 @@
-from app.core import config, lifecycle
+from app.core import config, events, lifecycle
+from app.core.db import iso, now
 from app.engine.commands import CommandError, Ctx, command
 from app.engine.stage_ids import catalogue_id
-from app.stage import family
+from app.stage import family, frame_proxy
 
 PRODUCT = {"type": "string", "required": True, "maxLength": 40, "description": "Form app id, for example formlit"}
 HERE_ONLY = "The test stage works only in FormBench on this computer, not on a hosted FormBench."
@@ -102,10 +103,15 @@ def stage_install(ctx: Ctx, product: str, confirm: bool | None = None) -> dict:
             "Open %s to install %s with FormPortal." % (link, a["name"])}
 
 
+def _ran(product: str, name: str, ok: bool) -> None:
+    events.publish("stage.ran", product=product, command=name, ok=ok, via="relay", at=iso(now()))
+
+
 @lifecycle.on_startup(order=60)
 def _reap_left() -> None:
     if config.LOCAL:
         family.reap()
+        frame_proxy.on_command(_ran)
 
 
 @lifecycle.on_shutdown

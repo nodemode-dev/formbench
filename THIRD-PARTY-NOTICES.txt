@@ -20,7 +20,7 @@ components are printed once, at the end, and referred to by number.
 adapted: FormDirector 0.16.0
 Licence: NodeAgentc Revenue-Limited License 1.0
 Source: https://github.com/nodemode-dev/formdirector at 3878b27
-Note: FormBench adapted these files from it, and they stay under its licence: backend/app/stage/apps.py, backend/app/stage/family.py, backend/app/stage/family_engines.json, backend/app/stage/frame_proxy.py, backend/app/stage/portal.py, frontend/src/modules/stage/live.css, frontend/src/modules/stage/theme.ts, frontend/src/modules/stage/view.ts. Everything else in FormBench is Apache-2.0. The folders backend/app/stage and frontend/src/modules/stage hold only such code, each with this text as LICENSE.
+Note: FormBench adapted these files from it, and they stay under its licence: backend/app/stage/apps.py, backend/app/stage/family.py, backend/app/stage/family_engines.json, backend/app/stage/frame_proxy.py, backend/app/stage/guide.js, backend/app/stage/portal.py, frontend/src/modules/stage/live.css, frontend/src/modules/stage/theme.ts, frontend/src/modules/stage/view.ts. Everything else in FormBench is Apache-2.0. The folders backend/app/stage and frontend/src/modules/stage hold only such code, each with this text as LICENSE.
 [[ begin file LICENSE ]]
 NodeAgentc Revenue-Limited License
 Version 1.0

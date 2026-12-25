@@ -470,11 +470,14 @@ def _bare(url: str) -> str:
     return url.split("#", 1)[0]
 
 
-def _framed(a: dict, address: str, ready: bool) -> str:
-    port = a["enginePort"]
-    if not (ready and address and port and _port_of(address) == port and recipe(a["id"])["frame"] == "proxy"):
+def _framed(a: dict, address: str, ready: bool, frame: dict | None) -> str:
+    port = _port_of(address)
+    if not (ready and port and port in (a["enginePort"], a["windowPort"])):
         return address
-    relay = frame_proxy.ensure(port, frame_ports())
+    if recipe(a["id"])["frame"] != "proxy" and (frame or {}).get("state") != "ok":
+        return address
+    name = "127.0.0.1" if port == a["enginePort"] else "localhost"
+    relay = frame_proxy.ensure(port, frame_ports(), name, a["id"])
     if not relay:
         return address
     return re.sub(r"^https?://[^/?#]+", "http://127.0.0.1:%d" % relay, address, count=1)
@@ -488,7 +491,6 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
     repo = checkout(a["id"])
     record, exe = installed(a, records)
     direct, ready = _address(live, engine, window, run, with_claim)
-    address = _framed(live, direct, ready)
     base = _bare(direct)
     frame = None
     if base:
@@ -498,12 +500,14 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
             frame = frame_check(direct, live)
             with _lock:
                 _frames[base] = frame
+    address = _framed(live, direct, ready, frame)
     if not (engine or window):
         with _lock:
             for key in [k for k in _frames if _port_of(k) in (live["enginePort"], live["windowPort"])]:
                 _frames.pop(key, None)
-        if live["enginePort"]:
-            frame_proxy.close(live["enginePort"])
+        for port in (live["enginePort"], live["windowPort"]):
+            if port:
+                frame_proxy.close(port)
     running = engine or window or bool(run and run.alive())
     why = headless_why(a, exe) if exe is not None and repo is None else ""
     return {
