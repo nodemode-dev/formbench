@@ -5,7 +5,7 @@
 .vs-version .ic { flex: none; margin-block-start: 3px; }
 .vs-version[data-state="behind"] { color: var(--fb-part); }
 .vs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); min-block-size: 36px; }
-.vs-tags { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2); margin-inline-start: auto; }
+.vs-tags { display: flex; flex: 1 1 12rem; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
 .vs-quiet { max-inline-size: 72ch; margin: 0; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.5; }
 .vs-prose { max-inline-size: 76ch; margin: 0; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.6; }
 .vs-host { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
@@ -137,7 +137,7 @@ th[aria-sort="descending"] .vm-sort i { transform: rotate(180deg); }
   .vd-answer, .vd-pair, .vd-facts { grid-template-columns: minmax(0, 1fr); }
   .vd-facts { gap: 0; }
   .vd-pair { gap: var(--sp-6); }
-  .vs-tags { margin-inline-start: 0; }
+  .vs-tags { flex-basis: 100%; flex-direction: row-reverse; }
   .vm-root { --vm-first: 9.5rem; }
   .vm { min-inline-size: calc(var(--vm-first) + var(--vm-lanes, 5) * 5.75rem); }
   .vm-wrap { max-block-size: 78dvh; }

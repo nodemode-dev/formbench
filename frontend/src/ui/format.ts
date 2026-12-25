@@ -8,13 +8,15 @@ const UNITS: [number, Intl.RelativeTimeFormatUnit][] = [
   [Number.POSITIVE_INFINITY, 'year'],
 ];
 const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const DAY = /^\d{4}-\d\d-\d\d$/;
 const dateFmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric' });
+const dayFmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const dateTimeFmt = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const numFmt = new Intl.NumberFormat('en-US');
 
 export function parseTime(iso: string | null | undefined): Date | null {
   if (!iso) return null;
-  const d = new Date(iso.endsWith('Z') || iso.includes('+') ? iso : `${iso}Z`);
+  const d = new Date(DAY.test(iso) ? `${iso}T00:00:00Z` : /(?:Z|[+-]\d\d:?\d\d)$/i.test(iso) ? iso : `${iso}Z`);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
@@ -31,7 +33,7 @@ export function relTime(iso: string | null | undefined): string {
 
 export function shortDate(iso: string | null | undefined): string {
   const d = parseTime(iso);
-  return d ? dateFmt.format(d) : '';
+  return d ? (DAY.test(iso ?? '') ? dayFmt : dateFmt).format(d) : '';
 }
 
 export function dateTime(iso: string | null | undefined): string {

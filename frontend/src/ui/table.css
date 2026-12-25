@@ -29,7 +29,7 @@
 .fb-dbhead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-block-size: var(--control-h-compact, 32px); color: var(--ink-soft); font: 400 var(--fs-s)/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
 .fb-dbhead-meta > span:last-child { flex: 1 1 20rem; min-inline-size: 0; }
 @media (max-width: 75rem) {
-  .fb-dbhead-meta { min-block-size: calc(var(--control-h-compact, 32px) + var(--sp-2) + 2.8em); align-content: start; }
+  .fb-dbhead-meta { min-block-size: calc(var(--control-h-compact, 32px) + var(--sp-2) + 2.8em); align-content: start; align-items: flex-start; }
 }
 
 .fb-dbbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); padding-block-end: var(--sp-1); border-block-end: 1px solid var(--fb-tbl-line); }

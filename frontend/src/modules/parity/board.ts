@@ -304,11 +304,11 @@ function mountBoard(root: HTMLElement): { load: () => void } {
   const failed = h('p', { class: 'fb-fail', hidden: true, text: 'The board could not be loaded. It will try again when the engine answers.' });
   const stage = h('div', { class: 'fb-db-stage' }, table.el, kanban, gallery, wait, failed);
   const wide = matchMedia('(min-width: 1290px)').matches;
-  let tall = wide ? 456 : 800;
+  let tall = wide ? 440 : 800;
   try {
     tall = Number(localStorage.getItem(`${CHART_KEY}-${wide ? 'wide' : innerWidth}`)) || tall;
   } catch {
-    tall = wide ? 456 : 800;
+    tall = wide ? 440 : 800;
   }
   const chartHost = h('div', { class: 'fb-bd-chart', style: `min-block-size: ${tall}px` });
   const chartNote = h('p', { class: 'fb-bd-note', text: '\u00a0' });

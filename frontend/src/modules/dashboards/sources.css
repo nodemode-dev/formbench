@@ -17,7 +17,8 @@
 .src-status[data-tone="fault"] { color: var(--fault); }
 .src-note { margin: 0; color: var(--ink-faint); font-size: var(--fs-xs); }
 .src-legend-host { min-block-size: 1.4em; }
-.src-legend-kinds { min-block-size: 4.4em; }
+.src-legend-kinds { min-block-size: 5.9rem; }
+@media (min-width: 761px) and (max-width: 1240px) { .src-legend-kinds { min-block-size: 8.8rem; } }
 
 .src-root.is-loading .dk-kpi-value,
 .src-root.is-loading .dk-kpi-caption { color: transparent; background: linear-gradient(90deg, var(--control) 0%, var(--control-hover) 50%, var(--control) 100%); background-size: 200% 100%; border-radius: var(--radius-s); animation: src-shimmer 1.4s linear infinite; }

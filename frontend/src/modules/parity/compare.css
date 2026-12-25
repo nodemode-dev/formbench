@@ -2,6 +2,8 @@
 .cx .page-title { text-wrap: balance; }
 .cx .lede { margin: 0; }
 .cx-stage { min-block-size: 60rem; }
+.cx-stage[data-wait], .cx-controls[data-wait] { visibility: hidden; }
+.cx-stage[data-wait] > .fb-wait, .cx-stage[data-wait] > .fb-fail { visibility: visible; }
 .cx-index, .cx-tool, .cx-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
 .cx-main { gap: var(--sp-7); }
 .cx-findbox { display: flex; align-items: center; gap: var(--sp-3); max-inline-size: 34rem; block-size: 52px; padding-inline: var(--sp-4); border: 1px solid var(--edge-strong); border-radius: var(--radius-m); background: var(--pane); color: var(--ink-soft); cursor: text; }
@@ -10,7 +12,7 @@
 .cx-pairs { container-type: inline-size; }
 .cx-pairs + .vs-quiet + .vs-block { margin-block-start: var(--sp-5); }
 .cx-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
-.cx-controls .select { inline-size: auto; }
+.cx-controls .select { inline-size: 11rem; }
 .cx-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .cx-chip { display: inline-flex; align-items: center; gap: var(--sp-2); min-block-size: 32px; padding-inline: var(--sp-3); border: 1px solid var(--edge-strong); border-radius: var(--radius-s); background: none; color: var(--ink-soft); font: 500 var(--fs-s)/1 var(--font-ui); cursor: pointer; }
 .cx-chip:hover { color: var(--ink); }

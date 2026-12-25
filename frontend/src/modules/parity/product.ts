@@ -140,7 +140,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const compareLink = h('a', { class: 'btn btn-small', href: '/compare' }, icon('compare', 's'), h('span', { text: 'Pick who to compare' }));
   const stageLink = h('a', { class: 'btn btn-small', href: '/test' }, icon('test', 's'), h('span', { text: 'Test it' }));
   const maintainBtn = h('button', { class: 'btn btn-small', type: 'button', 'data-min-role': 'admin', 'aria-pressed': 'false' }, icon('edit', 's'), h('span', { text: 'Maintain' }));
-  const tools = h('div', { class: 'vs-tools' }, stageLink, compareLink, maintainBtn, releaseBadge(), h('span', { class: 'vs-tags' }, tagStatus, tagCat));
+  const tools = h('div', { class: 'vs-tools' }, stageLink, compareLink, maintainBtn, releaseBadge(), h('span', { class: 'vs-tags' }, tagCat, tagStatus));
   const tray: Tray = maintainTray();
 
   const state: State = { view: 'grade', sort: { ...DEFAULT_SORT }, f: { section: '', category: '', grade: '', differ: false, behind: false, tested: false, probes: false, q: '' } };
@@ -415,7 +415,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     });
     const method = methodBlock(c);
     const testers = testerBlock((id) => openRow(id));
-    const tail = h('div', { class: 'vs-tail' }, testers.el, method.el);
+    const tail = h('div', { class: 'vs-tail' }, method.el, testers.el);
     verdictHost.appendChild(verdict.el);
     matrixHost.appendChild(matrix.el);
     tailHost.appendChild(tail);

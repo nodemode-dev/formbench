@@ -62,6 +62,7 @@ export function pctFrom(t: Tally): number | null {
 }
 
 export function replacedName(c: ComparisonDTO): string {
+  if (c.rivals_only) return '';
   return c.baseline_lane?.label || c.baseline_label || (c.baseline ? laneName(c, c.baseline) : '');
 }
 
@@ -158,6 +159,7 @@ export function pairRow(x: AppStat): DumbbellRow {
   const by = x.instead_of;
   return {
     label: by ? `${x.name}, ${by.name}` : x.name,
+    short: x.name,
     a: x.parity,
     b: x.best_rival?.parity ?? null,
     c: by?.parity ?? null,

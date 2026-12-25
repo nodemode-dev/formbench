@@ -40,7 +40,7 @@ function finder(): { el: HTMLElement; set: (items: BoardItemDTO[]) => void } {
   const host = h('div', { class: 'cx-pairs' });
   const soloHost = h('div', { class: 'cx-pairs cx-solo' });
   const none = h('p', { class: 'vs-quiet', hidden: true });
-  const solo = h('section', { class: 'vs-block', 'aria-labelledby': 'cx-solo' }, h('header', { class: 'vs-head' }, h('h2', { class: 'vs-h', id: 'cx-solo', text: 'No single product to replace' }), h('p', { class: 'vs-sub', text: 'No paid product is a fair match for these, so they are measured against open apps of the same kind.' })), soloHost);
+  const solo = h('section', { class: 'vs-block', hidden: true, 'aria-labelledby': 'cx-solo' }, h('header', { class: 'vs-head' }, h('h2', { class: 'vs-h', id: 'cx-solo', text: 'No single product to replace' }), h('p', { class: 'vs-sub', text: 'No paid product is a fair match for these, so they are measured against open apps of the same kind.' })), soloHost);
   const chart = pairBars(host, { rows: [], label: 'Every paid product with the Form app used instead of it' });
   const soloChart = pairBars(soloHost, { rows: [], label: 'Form apps measured against open rivals only' });
   const el = h('div', { class: 'cx-index' }, h('label', { class: 'cx-findbox' }, icon('search'), input), pairLegend(), host, none, solo);
@@ -154,9 +154,9 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
   const host = h('div', { class: 'vs-host' });
   const wait = h('div', { class: 'fb-wait', role: 'status', hidden: true }, h('span', { class: 'fb-wait-bar', 'aria-hidden': 'true' }), h('span', { text: 'Loading' }));
   const failed = h('p', { class: 'fb-fail', hidden: true, text: 'This could not be loaded. It will try again when the engine answers.' });
+  const stage = h('div', { class: 'fb-app-stage cx-stage' }, index.el, host, wait, failed);
   root.appendChild(h('div', { class: 'page page-wide fb-compare fb-app cx' },
-    h('header', { class: 'vs-top' }, back, title, lede, controls),
-    h('div', { class: 'fb-app-stage cx-stage' }, index.el, host, wait, failed)));
+    h('header', { class: 'vs-top' }, back, title, lede, controls), stage));
 
   const tools = new Map<string, Tool>();
   const data = new Map<string, ComparisonDTO>();
@@ -173,6 +173,8 @@ function mountCompare(root: HTMLElement): { enter: (ctx: RouteContext) => void }
     setText(title, !on ? 'What do you use now?' : c ? `${nameOf(c, c.product)}, side by side` : 'Side by side');
     setText(lede, on ? 'Pick any of the apps graded together. The numbers are counted again over the rows they share.' : 'Find the product you have. See the Form app people use instead of it, and how close it comes.');
     for (const [id, t] of tools) show(t.el, id === product);
+    setAttr(stage, 'data-wait', on && !c ? '' : null);
+    setAttr(controls, 'data-wait', on && !c ? '' : null);
   };
 
   const fillBoard = (items: BoardItemDTO[]) => {

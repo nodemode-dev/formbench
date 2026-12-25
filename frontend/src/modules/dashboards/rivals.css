@@ -3,8 +3,8 @@
   --rv-table-h: 34rem;
 }
 
-.dk-grid.rv-kpis {
-  grid-template-columns: repeat(auto-fill, minmax(max(10rem, calc((100% - 5 * var(--fb-dash-gap, var(--sp-4))) / 6)), 1fr));
+@media (min-width: 641px) and (max-width: 1240px) {
+  .rv-kpis { --dk-cols: 3 !important; }
 }
 
 .rv-kpis .dk-kpi-value {
@@ -109,7 +109,7 @@
 
 .rv-table {
   inline-size: 100%;
-  min-inline-size: 60rem;
+  min-inline-size: 66rem;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--fs-s);

@@ -164,7 +164,7 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
     setText(bigNote, c.baseline ? `of ${old}'s ${num(graded)} graded features. A part counts as half.` : `of the ${num(graded)} features this kind of app is graded on. A part counts as half.`);
     const fallN = me.tally.none + me.tally.partial;
     setText(short.querySelector('.vd-factn'), num(fallN));
-    setText(short.querySelector('.vd-factt'), fallN ? `short of ${old || 'full'}: ${num(me.tally.none)} missing, ${num(me.tally.partial)} only in part` : 'features missing');
+    setText(short.querySelector('.vd-factt'), fallN ? `${old ? `short of ${old}` : 'not there in full'}: ${num(me.tally.none)} missing, ${num(me.tally.partial)} only in part` : 'features missing');
     setText(extra.querySelector('.vd-factn'), num(me.beyond));
     setText(extra.querySelector('.vd-factt'), old ? `${me.beyond === 1 ? 'feature' : 'features'} ${old} does not have` : `extra ${me.beyond === 1 ? 'feature' : 'features'} beyond the shared rows`);
     const rivals = lanes.filter((l) => l.role === 'rival' && l.pct !== null);
@@ -192,7 +192,7 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
     const useAlone = beyond.length < 3;
     const wins = useAlone ? [...beyond, ...alone] : beyond;
     setText(ahead.title, `Where ${me.name} is ahead`);
-    setText(ahead.sub, [beyond.length && old ? `${num(beyond.length)} ${beyond.length === 1 ? 'feature' : 'features'} ${old} does not have` : '', alone.length ? `${num(alone.length)} that no open rival has at all` : ''].filter(Boolean).join(', and ') + (beyond.length || alone.length ? '.' : ''));
+    setText(ahead.sub, [beyond.length && old ? `${plural(beyond.length, 'feature')} ${old} does not have` : '', alone.length ? `${beyond.length && old ? num(alone.length) : plural(alone.length, 'feature')} that no open rival has at all` : ''].filter(Boolean).join(', and ') + (beyond.length || alone.length ? '.' : ''));
     aheadList.set(wins, act.open);
     show(aheadNone, !wins.length);
 

@@ -435,8 +435,8 @@ export function mount(root: HTMLElement): () => void {
     kRivals.update({ value: ids('rival') });
     kRefs.update({ value: ids('reference') });
     kBase.update({ value: ids('baseline') });
-    kOpen.update({ value: share(outside.filter((p) => p.kind === 'open-source').length, outside.length), caption: `${outside.filter((p) => p.kind === 'open-source').length} of the ${outside.length} products that are not Form apps` });
-    kVerified.update({ value: share(list.filter((p) => p.verified).length, list.length), caption: `${list.filter((p) => p.verified).length} of ${list.length} product records checked against their source` });
+    kOpen.update({ value: share(outside.filter((p) => p.kind === 'open-source').length, outside.length), caption: `${outside.filter((p) => p.kind === 'open-source').length} of ${outside.length} products by others` });
+    kVerified.update({ value: share(list.filter((p) => p.verified).length, list.length), caption: `${list.filter((p) => p.verified).length} of ${list.length} records read against their source` });
     toggle(kpiGrid, 'rv-loading', false);
 
     const kinds = [...KINDS.map((k) => k as string), ...new Set(list.map((p) => p.kind).filter((k) => !(KINDS as readonly string[]).includes(k)))];

@@ -4,7 +4,9 @@
 .pk-steps p { margin: 0; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.45; }
 .pk-bar .fb-tb-search { flex: 0 1 22rem; }
 .pk-bar .fb-tb-search-input { inline-size: 100%; }
-.pk-count { color: var(--ink-soft); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.pk-count { min-inline-size: 8rem; text-align: end; color: var(--ink-soft); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.pk-page { --fb-tbl-min: 69rem; }
+.pk-page .fb-tbl td[data-col="baseline"] { white-space: normal; line-height: 1.25; }
 .pk-go { display: inline-flex; gap: var(--sp-1); }
 .pk-quiet { margin: 0; color: var(--ink-soft); }
 

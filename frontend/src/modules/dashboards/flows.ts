@@ -307,7 +307,7 @@ export function mount(root: HTMLElement): () => void {
     flowsTable.set(flows);
     nodesTable.set(nodeRows(flows));
     const s = summarise(flows);
-    kRows.update({ value: s.rows, caption: `Across ${fmt(a.totals.comparisons)} apps. The product each is used instead of has them all, by definition` });
+    kRows.update({ value: s.rows, caption: `Across ${fmt(a.totals.comparisons)} apps, each on its own list` });
     kForm.update({ value: pct(s.formFull, s.rows), caption: `${fmt(s.formFull)} of ${fmt(s.rows)} features` });
     kRival.update({ value: pct(s.rivalFull, s.rivalRows), caption: `${fmt(s.rivalFull)} of ${fmt(s.rivalRows)} features, one rival per app` });
     kLead.update({ value: s.leads, caption: `Its closest rival does better on ${fmt(s.trails)}` });

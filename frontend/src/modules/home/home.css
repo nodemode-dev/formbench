@@ -332,9 +332,10 @@ a.hm-gap:hover {
 }
 
 @media (max-width: 1240px) {
-  .hm-gap { grid-template-columns: 28px minmax(0, 1fr) 5rem 11rem; }
-  .hm-gap-cols { grid-template-columns: minmax(0, 1fr) 5rem 11rem; }
-  .hm-gap-usedcell { display: none; }
+  .hm { --fb-home-gap-h: 72px; }
+  .hm-gap { grid-template-columns: 28px minmax(0, 1fr) 4rem 10rem 9rem; }
+  .hm-gap-cols { grid-template-columns: minmax(0, 1fr) 4rem 10rem 9rem; }
+  .hm-gap-feature { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; white-space: normal; }
 }
 
 @media (max-width: 860px) {
@@ -342,9 +343,13 @@ a.hm-gap:hover {
 }
 
 @media (max-width: 560px) {
-  .hm-gap { grid-template-columns: 28px minmax(0, 1fr) auto; }
-  .hm-gap .hm-gap-cell:first-of-type { display: none; }
-  .hm-gap-rival-name { display: none; }
+  .hm { --fb-home-gap-h: 132px; }
+  .hm-gap .hm-row-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .hm-gap { grid-template-columns: 28px auto minmax(0, 1fr) minmax(0, 1fr); align-content: center; row-gap: var(--sp-2); }
+  .hm-gap .hm-row-main { grid-column: 2 / -1; }
+  .hm-gap .hm-row-main + .hm-gap-cell { grid-column: 2; }
+  .hm-gap-cell { gap: 6px; }
+  .hm-gap-rule { display: none; }
   .hm-gap-cols { display: none; }
 }
 

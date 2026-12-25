@@ -20,6 +20,7 @@ import { headLegend } from './legend';
 
 export interface DumbbellRow {
   label: string;
+  short?: string;
   a: number | null;
   b: number | null;
   aLabel: string;
@@ -71,7 +72,10 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
     const tv = ticks(dmax, 4, dmin);
     const lo = o.domain ? dmin : tv[0];
     const hi = o.domain ? dmax : tv[tv.length - 1];
-    const gutter = Math.min(Math.ceil(rows.reduce((m, r) => Math.max(m, r.label.length), 0) * CHAR_W) + 12, Math.round(f.w * 0.34));
+    const wide = Math.ceil(rows.reduce((m, r) => Math.max(m, r.label.length), 0) * CHAR_W) + 12;
+    const room = Math.round(f.w * 0.34);
+    const labels = rows.map((r) => (wide > room ? r.short ?? r.label : r.label));
+    const gutter = Math.min(Math.ceil(labels.reduce((m, l) => Math.max(m, l.length), 0) * CHAR_W) + 12, room);
     const left = gutter;
     const right = f.w - 10;
     top = 2;
@@ -80,7 +84,7 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
     const x = (v: number) => left + ((v - lo) / (hi - lo || 1)) * (right - left);
     valueGrid(ax, tv.filter((t) => t >= lo && t <= hi), x, top, bottom, true, bottom + 6, fa);
     const centres = rows.map((_, i) => top + band * i + band / 2);
-    catLabels(ax.y, rows.map((r) => r.label), centres, left - 8, band, true, gutter - 12);
+    catLabels(ax.y, labels, centres, left - 8, band, true, gutter - 12);
     const ls = pool(links, 'line', rows.length, 'fb-chart-link');
     const as = pool(aDots, 'circle', rows.length, 'fb-chart-dot');
     const bs = pool(bDots, 'circle', rows.length, 'fb-chart-ring');

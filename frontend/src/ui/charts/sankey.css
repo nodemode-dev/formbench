@@ -166,7 +166,8 @@
 }
 
 @media (max-width: 520px) {
-  .sk-show {
+  .sk-show,
+  .sk-value {
     display: none;
   }
 
