@@ -64,4 +64,6 @@ def current(db: Session, products: list[dict[str, Any]]) -> dict[str, dict[str, 
 def standing(tested: dict[str, Any] | None, current_version: dict[str, Any] | None) -> dict[str, Any]:
     graded = (tested or {}).get("version")
     entry = current_version or {}
+    if behind(entry.get("version"), graded):
+        entry = {"version": graded, "read": (tested or {}).get("date")}
     return {"graded": graded, "current": entry.get("version"), "read": entry.get("read"), "behind": behind(graded, entry.get("version"))}

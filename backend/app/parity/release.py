@@ -277,12 +277,13 @@ def header(c: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in c.items() if k not in ("rows", "scores", "sources")}
 
 
-def upsert_product(db: Session, p: dict[str, Any], sort: int) -> None:
+def upsert_product(db: Session, p: dict[str, Any], sort: int, graded: str | None = None) -> None:
     family = p.get("family") or {}
     latest = p.get("latest") or {}
+    known = family.get("released") or latest.get("version")
     values = {"name": p.get("name") or p["id"], "repository": p.get("repository") or "", "licence": p.get("licence") or "",
               "summary": p.get("note") or "", "alt_of": family.get("replaces") or "",
-              "release_version": family.get("released") or latest.get("version"), "release_date": latest.get("date"),
+              "release_version": graded if versions.behind(known, graded) else known, "release_date": latest.get("date"),
               "release_url": latest.get("url")}
     existing = db.get(Product, p["id"])
     if existing is None:
@@ -368,8 +369,9 @@ def load(db: Session, doc: dict[str, Any], sha256: str, source: str, path: Path)
     forms = [p for p in doc["products"] if p.get("kind") == "form"]
     rename_ids(db, doc)
     db.flush()
+    graded = {c["product"]: ((c.get("tested") or {}).get(c["product"]) or {}).get("version") for c in doc["comparisons"]}
     for i, p in enumerate(forms, 1):
-        upsert_product(db, p, 10 * i)
+        upsert_product(db, p, 10 * i, graded.get(p["id"]))
         counts["products"] += 1
     db.flush()
     with db.no_autoflush:
