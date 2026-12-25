@@ -51,17 +51,17 @@
 .fb-walk-answer .seg button[aria-pressed="true"][data-value="skip"] { background: var(--ink-faint); }
 .fb-walk-save { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
 
-.fb-shot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-1); border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px var(--edge); }
+.fb-walk-notes { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: var(--sp-2); }
+.fb-shot { position: relative; display: grid; overflow: hidden; border-radius: var(--radius-s); box-shadow: inset 0 0 0 1px var(--edge); }
 .fb-shot[data-over] { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
-.fb-shot-pick { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: var(--sp-3); min-block-size: 48px; padding: 5px var(--sp-2); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.fb-shot-pick { display: grid; align-content: center; justify-items: center; gap: 2px; min-inline-size: 0; padding: 4px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .fb-shot-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-s); }
-.fb-shot-frame { position: relative; display: grid; place-items: center; inline-size: 56px; block-size: 38px; overflow: hidden; border-radius: 4px; background: var(--inset); color: var(--ink-faint); }
+.fb-shot-frame { display: grid; color: var(--ink-faint); }
 .fb-shot-frame [data-off] { visibility: hidden; }
 .fb-shot-thumb { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .fb-shot-thumb[hidden] { display: none; }
-.fb-shot-words { display: grid; min-inline-size: 0; }
-.fb-shot-label { font-size: var(--fs-s); }
-.fb-shot-hint { color: var(--ink-faint); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.fb-shot-label { color: var(--ink-soft); font-size: var(--fs-xs); white-space: nowrap; }
+.fb-shot-drop { position: absolute; inset-block-start: 3px; inset-inline-end: 3px; background: var(--pane); color: var(--ink); }
 .fb-shot-drop:disabled { visibility: hidden; }
 
 .fb-walk-end { display: grid; gap: var(--sp-3); align-content: start; min-block-size: 0; padding: var(--sp-4); overflow-y: auto; }

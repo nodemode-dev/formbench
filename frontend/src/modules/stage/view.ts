@@ -128,7 +128,8 @@ const sessionKey = (product: string, version: string): string => `${product}|${c
 const onComputer = (a: StageApp): boolean => Boolean(a.installed || a.checkout || a.running);
 const embeddable = (a: StageApp): boolean => a.run?.stopping !== true && a.ready && a.address !== '' && (a.frame.state === 'ok' || a.frame.state === 'unknown');
 
-const ownWindow = (a: StageApp): boolean => Boolean(a.run?.alive && !a.run.stopping && !a.opens_here && !a.ready);
+const hasWindow = (a: StageApp): boolean => Boolean(a.ports.engine || a.ports.window || a.ports.shared_with_formbench.length);
+const ownWindow = (a: StageApp): boolean =>Boolean(a.run?.alive && !a.run.stopping && !a.opens_here && !a.ready);
 
 function where(a: StageApp): string {
   const parts: string[] = [];
@@ -250,6 +251,10 @@ registerView({
       outside: () => {
         const a = current();
         return Boolean(a && !embeddable(a) && (a.ready || (!a.opens_here && a.why)));
+      },
+      place: () => {
+        const a = current();
+        return !a || hasWindow(a) ? `${a?.name ?? 'the app'}'s own window` : 'a terminal';
       },
       scale: () => fitted.scale(),
       widen: (by) => fitted.widen(by),
@@ -467,8 +472,8 @@ registerView({
         setCard('Not installed', `${a.name} is not installed`, 'FormBench never installs software itself. Install with FormPortal opens its page in FormPortal, where you install it; then come back here and press Start and open.', [], 'install', a.link);
         return;
       }
-      if (!a.ports.engine && !a.ports.window && !a.ports.shared_with_formbench.length) {
-        setCard('No window', `${a.name} has no window to show`, `${a.why || 'It serves no window FormBench could show.'} The guided benchmark shows each check's steps on the right; do them there and record what you see here.`, [], '');
+      if (!hasWindow(a)) {
+        setCard('No window', `${a.name} has no window to show`, `${a.why || 'It serves no window FormBench could show.'}${a.installed ? ` It is installed in ${a.installed.path}.` : ''} The guided benchmark shows each check's steps on the right; do them there and record what you see here.`, [], '');
         return;
       }
       if (!a.running) {

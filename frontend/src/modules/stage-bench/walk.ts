@@ -33,6 +33,7 @@ export interface WalkHost {
   category(row: StageRow): string;
   bridge(): { bridge: StageBridge; own: boolean } | null;
   outside(): boolean;
+  place(): string;
   scale(): number;
   widen(by: number): boolean;
   narrow(): void;
@@ -117,7 +118,7 @@ export function makeWalk(host: WalkHost): Walk {
   const toSteps = h('button', { class: 'btn btn-small', type: 'button' }, icon('chevron-left', 's'), 'Back to the steps');
   const lead = h('p', { class: 'fb-walk-lead', text: '' });
   const answer = h('section', { class: 'fb-walk-answer', 'aria-label': 'What you saw', hidden: true },
-    h('div', { class: 'fb-walk-ask' }, h('span', { class: 'eyebrow', text: 'What did you see?' }), toSteps), lead, seg.el, note, shot.el, h('div', { class: 'fb-walk-save' }, skip, save));
+    h('div', { class: 'fb-walk-ask' }, h('span', { class: 'eyebrow', text: 'What did you see?' }), toSteps), lead, seg.el, h('div', { class: 'fb-walk-notes' }, note, shot.el), h('div',{ class: 'fb-walk-save' }, skip, save));
 
   const endTitle = h('h3', { class: 'fb-walk-title', text: '' });
   const endText = h('p', { class: 'fb-walk-end-text', text: '' });
@@ -224,13 +225,13 @@ export function makeWalk(host: WalkHost): Walk {
     if (at >= steps.length) {
       clearGuide();
       tell('');
-      if (!steps.length) setText(lead, host.outside() ? `Do this in ${host.name()}'s own window, then say what you saw.` : 'No guide is written for this check. Follow the steps above, then say what you saw.');
+      if (!steps.length) setText(lead, host.outside() ? `Do this in ${host.place()}, then say what you saw.` : 'This check has no guide. Follow the steps above.');
       return;
     }
     const step = steps[at];
     const link = host.bridge();
     if (!link) {
-      tell(host.outside() ? `Do this in ${host.name()}'s own window, then press Next.` : `Waiting for ${host.name()}'s window. The guide points as soon as it answers.`);
+      tell(host.outside() ? `Do this in ${host.place()}, then press Next.` : `Waiting for ${host.name()}'s window. The guide points as soon as it answers.`);
       return;
     }
     tell(step.do === 'open' ? 'Opening it.' : 'Finding it.');

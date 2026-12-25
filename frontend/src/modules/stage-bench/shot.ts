@@ -4,6 +4,7 @@ import { icon } from '../../ui/icons';
 const LONGEST = 1600;
 const LIMIT = 1_500_000;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const HOW = 'Paste, drop or choose a picture';
 
 export interface ShotPicker {
   el: HTMLElement;
@@ -37,8 +38,7 @@ export function makeShotPicker(onError: (message: string) => void): ShotPicker {
   const thumb = h('img', { class: 'fb-shot-thumb', alt: '', hidden: true });
   const mark = icon('image', 'm');
   const label = h('span', { class: 'fb-shot-label', text: 'Add a picture' });
-  const hint = h('span', { class: 'fb-shot-hint', text: 'Paste, drop or choose' });
-  const pick = h('button', { class: 'fb-shot-pick', type: 'button' }, h('span', { class: 'fb-shot-frame' }, mark, thumb), h('span', { class: 'fb-shot-words' }, label, hint));
+  const pick = h('button', { class: 'fb-shot-pick', type: 'button', title: HOW }, h('span', { class: 'fb-shot-frame' }, mark, thumb), label);
   const drop = h('button', { class: 'icon-btn fb-shot-drop', type: 'button', 'aria-label': 'Remove the picture', title: 'Remove the picture', disabled: true }, icon('close', 's'));
   const el = h('div', { class: 'fb-shot' }, pick, drop, input);
   let held: File | null = null;
@@ -49,7 +49,7 @@ export function makeShotPicker(onError: (message: string) => void): ShotPicker {
     show(thumb, held !== null);
     setAttr(mark, 'data-off', held ? '' : null);
     setText(label, held ? 'Picture added' : 'Add a picture');
-    setText(hint, held ? `${Math.max(1, Math.round(held.size / 1024))} KB. Choose again to replace it` : 'Paste, drop or choose');
+    setAttr(pick, 'title', held ? `${Math.max(1, Math.round(held.size / 1024))} KB. Choose again to replace it` : HOW);
     drop.disabled = held === null;
   };
   const clear = (): void => {
