@@ -391,7 +391,7 @@
       return { why: 'asked', over: at };
     }
     const page = homePage();
-    if (page && !(over && box(over).width < innerWidth * 0.5)) return { why: 'start', over: page };
+    if (page && !(over && box(over).width < innerWidth * 0.5)) return { why: why === 'covered' || !touched ? 'start' : 'home', over: page };
     if (!over || why !== 'covered') return { why, over: null };
     return { why: asks(over) || box(over).width < innerWidth * 0.5 ? 'covered' : 'page', over };
   }
@@ -412,6 +412,7 @@
     missing: (loc) => `${cap(say(loc))} is not in the window now. It may not exist in this version.`,
     hidden: (loc) => `${cap(say(loc))} is there but not on the screen now.`,
     start: () => 'Open or start something on the app\'s start page first. The guide then goes on by itself.',
+    home: () => REASONS.start(),
     asked: () => 'The app asks something first. Answer or close it, and the guide goes on by itself.',
     covered: (loc) => `Something in front covers ${say(loc)}. Close it, and the guide goes on.`,
     page: (loc) => `${cap(say(loc))} is behind the open page. Leave that page, and the guide goes on.`,

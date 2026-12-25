@@ -166,6 +166,9 @@ def test_a_button_of_the_whole_window_is_not_taken_for_a_folded_group(stage):
     page, app = stage("/whole")
     assert page.evaluate("step({ do: 'look', find: { css: '#deep' } })")["kind"] == "start"
     assert app.evaluate("$('left').hidden") is True
+    app.locator("#whole").click(position={"x": 600, "y": 400})
+    assert page.evaluate("step({ do: 'look', find: { css: '#deep' } })")["kind"] == "home", "another load may bring it"
+    assert page.evaluate("step({ do: 'look', find: { css: '#lists' } })")["kind"] == "start"
 
 
 def test_a_tour_bubble_of_the_app_is_neither_ringed_nor_a_reason_to_start_over(stage):
