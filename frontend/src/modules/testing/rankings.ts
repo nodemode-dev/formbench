@@ -17,7 +17,7 @@ type Sort = 'official' | 'community' | 'satisfaction' | 'momentum' | 'bugs';
 
 const SORTS: { value: Sort; label: string; note: string; icon: string }[] = [
   { value: 'official', label: 'Official parity', note: 'How much each app covers of the product it is used instead of. Every app is scored on its own product\'s features, so this is not one race.', icon: 'gauge' },
-  { value: 'community', label: 'Community-verified', note: 'Parity on rows that two independent testers confirmed for the current release.', icon: 'verified' },
+  { value: 'community', label: 'What testers saw', note: 'Parity on the rows where testers saw the same on the current release, or a reviewer verified the outcome.', icon: 'test' },
   { value: 'satisfaction', label: 'Satisfaction', note: 'Star ratings from the community, weighted so a handful of votes cannot top the table.', icon: 'star' },
   { value: 'momentum', label: 'Momentum', note: 'Grades raised minus grades lowered in FormBench in the last 30 days.', icon: 'pulse' },
   { value: 'bugs', label: 'Open bugs', note: 'Most open bugs first.', icon: 'bug' },
@@ -25,7 +25,7 @@ const SORTS: { value: Sort; label: string; note: string; icon: string }[] = [
 
 const EMPTY: Record<Sort, { has: (r: RankingDTO) => boolean; text: string }> = {
   official: { has: () => true, text: '' },
-  community: { has: (r) => r.community.pct !== null, text: 'No row has been confirmed by two testers yet, so the apps are in order of official parity.' },
+  community: { has: (r) => r.community.pct !== null, text: 'No two testers have seen the same on a row yet, so the apps are in order of official parity.' },
   satisfaction: { has: (r) => r.satisfaction.avg !== null, text: 'Nobody has rated an app yet, so the apps are in order of official parity.' },
   momentum: { has: (r) => r.momentum.improved + r.momentum.regressed > 0, text: 'No grade was changed here in the last 30 days, so the apps are in order of official parity.' },
   bugs: { has: (r) => r.bugs.open > 0, text: 'No open bug is reported, so the apps are in order of official parity.' },
@@ -103,7 +103,7 @@ registerView({
           setText(td.querySelector('small'), old ? `now ${shortVersion(b?.graded?.current ?? '')}` : b?.graded?.behind === false ? 'newest' : '');
           setAttr(td.querySelector('small'), 'data-warn', old ? '' : null);
         } },
-      { key: 'community', label: 'Community parity', width: '13rem', sort: () => null, first: 'desc',
+      { key: 'community', label: 'Testers', width: '13rem', sort: () => null, first: 'desc',
         create: () => {
           const m = fillMeter();
           const box = h('span', { class: 'rk-metric' }, h('strong', { class: 'rk-val ts-num' }), m.el, h('span', { class: 'rk-sub ts-num' }));
@@ -114,7 +114,7 @@ registerView({
           const box = td.firstElementChild!;
           setText(box.querySelector('.rk-val'), pct1(r.community.pct, dec.c));
           meters.get(box)?.set(r.community.coverage_pct);
-          setText(box.querySelector('.rk-sub'), `${Math.round(r.community.coverage_pct)}% verified`);
+          setText(box.querySelector('.rk-sub'), `${Math.round(r.community.coverage_pct)}% of rows`);
         } },
       { key: 'satisfaction', label: 'Rating', width: '12rem', sort: () => null, first: 'desc',
         create: () => h('span', { class: 'rk-metric' }, stars(null), h('span', { class: 'rk-sub ts-num' })),
@@ -172,7 +172,7 @@ registerView({
         { class: 'page page-wide fb-db ts-page rk-page' },
         h('header', { class: 'fb-dbhead' },
           h('h1', { class: 'fb-dbhead-title', text: 'Rankings' }),
-          h('p', { class: 'fb-dbhead-lede', text: 'The Form apps in order: by official parity, by what testers confirmed, by ratings, by recent changes or by open bugs.' })),
+          h('p', { class: 'fb-dbhead-lede', text: 'The Form apps in order: by official parity, by what testers saw, by ratings, by recent changes or by open bugs.' })),
         h('section', { class: 'fb-db-section', 'aria-label': 'Ranking table' },
           h('div', { class: 'fb-dbbar' }, tabs.el, h('div', { class: 'fb-tools' },
             h('a', { class: 'fb-tb-btn', href: '/board' }, icon('list', 's'), h('span', { text: 'Board' })),
@@ -180,7 +180,7 @@ registerView({
           note,
           table.el,
           empty),
-        h('p', { class: 'ts-fair', text: 'Community numbers sit beside the official ones and never change an official grade.' }),
+        h('p', { class: 'ts-fair', text: 'What testers saw sits beside the official grade and never changes it. The product an app is used instead of is not ranked: it has 100% by definition, because the rows are its own features.' }),
         h(
           'div',
           { class: 'ts-sides rk-sides' },

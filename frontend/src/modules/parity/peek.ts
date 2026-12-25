@@ -156,10 +156,11 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
         setText(tested, st?.behind ? `Graded at ${at}, now ${shortVersion(st.current ?? '')}${how}` : `Graded at ${at} · ${freshText(f.days, f.stale)}${how}`);
         setAttr(tested, 'data-stale', f.stale || st?.behind ? '' : null);
         setGrade(node.querySelector('.fb-grade'), draft ? String(draft.to) : gradeOf(cell), Boolean(draft));
-        const level = cell?.verified === true ? 'owner-tested' : typeof cell?.verified === 'string' ? cell.verified : '';
+        const level = cell?.verified === true ? 'owner-tested' : cell?.verified;
+        const word = level === 'community-verified' ? 'Verified by a reviewer' : level === 'owner-tested' ? 'Owner tested' : '';
         const badge = node.querySelector<HTMLElement>('.fb-ld-verified');
-        show(badge, level === 'owner-tested' || level === 'community-verified');
-        setText(badge?.lastElementChild, level === 'community-verified' ? 'Community verified' : 'Owner tested');
+        show(badge, Boolean(word) && !draft);
+        setText(badge?.lastElementChild, word);
         setText(node.querySelector('.fb-ld-ev'), draft?.evidence ?? cell?.evidence ?? 'Not graded.');
         const ids = draft?.sources ?? cell?.sources ?? [];
         keyed(node.querySelector('.fb-srcs') as HTMLElement, ids, { key: (id) => id, create: (id) => sourceLink(byId.get(id), id) });
