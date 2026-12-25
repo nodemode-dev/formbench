@@ -2,6 +2,13 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## A step waits for the person · _unreleased (guide.js covered, shownOf, acted, watch, crowd, bring, reveal; ../../../frontend/tests/window/test_guide.py) {#waits-for-the-person}
+
+- A step that waits for something to appear was over at once when the thing was already there, or when the app put it up while it was still loading. It now ends only after the person did something in the app, and only when the thing is new or there is more of it than when the person began. When it was there all along and stays the same, the step ends ten seconds after the person's first action.
+- After the person used the ringed control, the control often goes away (a menu item, a button in a window that closes). The card then said the control was missing while the person was doing what the step says. A control that was used no longer counts as lost: the ring goes and the card waits for the step's end.
+- One free point of five was enough for a control to count as reachable. For an area that fills more than 30 percent of the window that let a start page over the editor pass, with only its rim free. Such an area now needs three free points.
+- Seen with four photos in FormDAM: `scrollIntoView` also moves a container with hidden overflow, which a person cannot move back, so the library slid under the sidebar and the title bar went off the top for the rest of the benchmark. `bring` puts such containers back. A control past the side is then `outside` and the Stage lays the app out wider, as meant. Only a control that is wholly above or below such a container is still brought in by moving it, after three other tries, since a wider window would not show it.
+
 ## Found by opening the released apps · _unreleased (guide.js place, formOf, pause, until, LEFT, perform; family.py _packed_as, _has_window, start; portal.py _open_target; family_engines.json folder; ../engine/cmd_stage.py stage_open; ../../../frontend/tests/window/test_guide.py) {#released-apps}
 
 - With the ring on a whole window of the app every corner cost the same, so the card took the lower right one, where Save and Cancel are. The controls of the window now count there too. On a page they count for the form the ringed field belongs to; FormLedger's Type and Currency lay under the card.

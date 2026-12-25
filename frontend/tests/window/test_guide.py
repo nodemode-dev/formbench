@@ -42,6 +42,7 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <div class="sel-bar" hidden><button id="first">First</button><button id="clear">Clear</button></div>
 <form id="entry" style="position:absolute;left:60px;top:260px;display:grid;gap:4px;width:420px" hidden><input id="code"><input><input><input><input><input><button type="button">Save</button></form>
 <div id="rule" role="dialog" aria-label="Rule" style="position:fixed;left:200px;top:100px;width:780px;height:640px;background:#eee" hidden><button style="position:absolute;right:20px;bottom:20px;width:200px;height:120px">Save</button><button style="position:absolute;right:20px;top:20px;width:200px;height:120px">Add</button></div>
+<div id="shell" style="position:absolute;left:0;top:300px;width:100%;height:300px;overflow:hidden" hidden><div style="position:relative;width:1800px;height:900px"><button id="right" style="position:absolute;left:1600px;top:20px">Right</button><button id="low" style="position:absolute;left:20px;top:700px">Low</button></div></div>
 <div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -54,7 +55,8 @@ $('tools').addEventListener('click', () => { const on = $('tools').getAttribute(
 $('easy').addEventListener('click', () => { document.querySelector('.ask').hidden = true; });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } });
 if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
-if (location.pathname === '/rule') $('rule').hidden = false;
+if (location.pathname === '/shell') $('shell').hidden = false;
+if (location.pathname === '/rule')$('rule').hidden = false;
 if (location.pathname === '/entry') $('entry').hidden = false;
 if (location.pathname === '/asks') document.querySelector('.ask').hidden = false;
 </script></body></html>"""
@@ -164,12 +166,34 @@ def test_the_card_covers_no_control_the_step_needs(stage, path, ring, clear):
     }""", clear) == 0
 
 
+def test_a_step_ends_when_the_person_acted_and_the_thing_is_new_and_does_not_warn_meanwhile(stage):
+    page, app = stage("/entry")
+    ended = "events.filter((e) => e.event === 'guide.done').length"
+    assert page.evaluate("step({ do: 'act', find: { css: '#code' }, done: { appears: { css: '#lists' } } })")["shown"]
+    page.wait_for_timeout(900)
+    assert page.evaluate(ended) == 0
+    app.evaluate("$('code').addEventListener('click', () => { $('rule').hidden = false; $('code').remove(); $('lists').hidden = true; })")
+    app.locator("#code").click()
+    page.wait_for_timeout(1400)
+    assert page.evaluate(ended) == 0 and not page.evaluate("events.some((e) => e.event === 'guide.lost')")
+    app.evaluate("$('rule').hidden = true; $('lists').hidden = false")
+    page.wait_for_function(ended + " === 1", timeout=5000)
+
+
 def test_a_step_that_was_left_behind_presses_nothing(stage):
     page, app = stage("/")
     got = page.evaluate("Promise.all([step({ do: 'open', find: { menu: ['Database', 'Open Database'] } }), step({ do: 'look', find: { css: '#lists' } })])")
     assert not got[0]["shown"] and got[1]["shown"]
     page.wait_for_timeout(900)
     assert app.evaluate("window.ran") == []
+
+
+def test_an_app_is_not_pushed_sideways_where_the_person_cannot_scroll_it_back(stage):
+    page, app = stage("/shell")
+    assert page.evaluate("step({ do: 'look', find: { css: '#right' } })")["kind"] == "outside"
+    assert app.evaluate("[$('shell').scrollLeft, $('shell').scrollTop]") == [0, 0]
+    assert page.evaluate("step({ do: 'look', find: { css: '#low' } })")["shown"], "the last resort"
+    assert app.evaluate("$('shell').scrollLeft") == 0
 
 
 def test_a_control_past_the_edge_says_how_much_wider_the_window_has_to_be(stage):

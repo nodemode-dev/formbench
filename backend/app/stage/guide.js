@@ -18,6 +18,7 @@
   const LOOK_EVERY = 250;
   const FOLD_AFTER = 700;
   const FOLD_WAIT = 600;
+  const SAME_WAIT = 10000;
   const QUESTION_MAX = 14;
   const MORE = /^(show )?(more|overflow)( (menus?|items?|tools?|commands?|controls?|options|actions|buttons|tabs|panels))?$/;
   const PRESSABLE = 'button, a[href], summary, label, input, select, [role="button"], [role="tab"], [role="link"], [role="option"], [role="treeitem"], [role="switch"], [role="radio"], [role="checkbox"], [role^="menuitem"], [data-cmd], [data-command], [data-act], [data-action]';
@@ -222,10 +223,11 @@
     if (right <= left || bottom <= top) return true;
     const spots = [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]];
     const passes = getComputedStyle(el).pointerEvents === 'none';
-    return !spots.some(([fx, fy]) => {
+    const free = spots.filter(([fx, fy]) => {
       const hit = topAt(left + (right - left) * fx, top + (bottom - top) * fy);
       return hit && (within(el, hit) || (passes && within(hit, el)));
-    });
+    }).length;
+    return free < ((right - left) * (bottom - top) > innerWidth * innerHeight * 0.3 ? 3 : 1);
   }
   const off = (el) => el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true';
 
@@ -333,6 +335,7 @@
     return { el: null, why: list.length ? 'hidden' : 'missing' };
   }
 
+  const shownOf = (loc) => candidates(loc, true).filter(visible).length;
   const beyond = (el) => {
     const r = box(el);
     return Math.ceil(Math.max(r.right - innerWidth, -r.left, 0)) + 16;
@@ -518,7 +521,7 @@
         next = await until(() => item(path[i]), MENU_WAIT);
       }
       if (!next) return { el: at, why: 'missing', at: i, loc: { menu: path.slice(0, i + 1).filter(Boolean) } };
-      next.scrollIntoView({ block: 'nearest' });
+      bring(next, 'nearest');
       at = next;
       trail.push(at);
       if (i < path.length - 1) hover(at);
@@ -589,8 +592,26 @@
     return false;
   }
 
+  function bring(el, block, lift = false) {
+    const fixed = [];
+    for (let at = el.parentNode ?? el.host; at; at = at.parentNode ?? at.host) {
+      if (at.nodeType !== 1) continue;
+      const css = getComputedStyle(at);
+      const x = /hidden|clip/.test(css.overflowX);
+      const y = !lift && /hidden|clip/.test(css.overflowY);
+      if (x || y) fixed.push([at, x ? at.scrollLeft : null, y ? at.scrollTop : null]);
+    }
+    el.scrollIntoView({ block, inline: 'nearest', behavior: 'instant' });
+    for (const [at, x, y] of fixed) {
+      if (x !== null && at.scrollLeft !== x) at.scrollLeft = x;
+      if (y !== null && at.scrollTop !== y) at.scrollTop = y;
+    }
+  }
+
   function reveal(el, tries) {
-    if (tries <= 8 && (!inView(el) || covered(el))) el.scrollIntoView({ block: tries > 3 ? 'center' : 'nearest', inline: 'nearest', behavior: 'instant' });
+    if (tries > 8 || (inView(el) && !covered(el))) return;
+    const r = seenBox(el, clips(el));
+    bring(el, tries > 3 ? 'center' : 'nearest', tries > 3 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) <= 1);
   }
 
   let present = [];
@@ -681,7 +702,7 @@
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
       free: s.do === 'open', asked: p, front: cause.over, stuck: Boolean(why) && (s.do === 'open' || menu) && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
-      acted: false, over: false, before: done.appears ? Boolean(resolve(done.appears).el) : false, lookAt: 0, last: n >= (Number(p.of) || n), dialog: topDialog(),
+      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, last: n >= (Number(p.of) || n), dialog: topDialog(),
     };
     raise();
     host.style.setProperty('display', 'block', 'important');
@@ -852,9 +873,11 @@
     step.clipsOf = null;
     step.dialog = topDialog();
     const want = step.done.appears;
-    if (step.do === 'act' && want && !step.over && (step.acted || !step.before)) {
+    if (step.do === 'act' && want && !step.over && step.acted) {
       const got = resolve(want);
-      if (got.el && !(got.why === 'covered' && !step.acted)) finish('appeared');
+      const there = got.el && !got.why ? got.el : null;
+      if (there && (there !== step.before || shownOf(want) > step.many || now - step.actedAt > SAME_WAIT)) finish('appeared');
+      else if (!there) step.before = null;
     }
     if (step.over) return;
     if (step.why && step.do !== 'open') {
@@ -885,6 +908,7 @@
     let got = { el: null };
     try { got = resolve(step.find); } catch { got = { el: null }; }
     if (got.el && !got.why) { step.el = got.el; found(); return; }
+    if (step.used) { step.el = null; return; }
     if (!step.lostAt) step.lostAt = now;
     if (now - step.lostAt > LOST_AFTER && !step.lost) {
       const cause = reason(got.el, got.why ?? 'missing');
@@ -960,7 +984,7 @@
     }
     const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
     const form = dialog || !el ? null : formOf(el);
-    const crowd = over ? controlsIn(over) : dialog && el && !block ? controlsIn(dialog) : form ? controlsIn(form) : [];
+    const crowd = over ? controlsIn(over) : dialog ? controlsIn(dialog) : form ? controlsIn(form) : [];
     if (crowd.length && !over) corners.unshift([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
     const cost = ([x, y]) => {
       const at = { left: x, top: y, right: x + cw, bottom: y + ch };
@@ -1011,8 +1035,14 @@
     if ((e.type === 'pointerdown' || e.type === 'keydown') && step.el && !step.el.isConnected) step.el = resolve(step.find).el;
     const top = Array.isArray(step.find.menu) && step.find.menu.length > 1 && step.el && inBar(step.el);
     const on = Boolean(step.el && !top && path.includes(step.el));
-    if (e.type === 'pointerdown' || e.type === 'keydown') {
-      if (!step.acted) { step.acted = true; tell('guide.acted', { n: step.n }); }
+    if (on && (e.type === 'click' || e.type === 'drop' || (e.type === 'keydown' && /^(Enter| )$/.test(e.key)))) step.used = true;
+    if (['pointerdown', 'keydown', 'drop', 'change'].includes(e.type)) {
+      if (!step.acted) {
+        step.acted = true;
+        step.actedAt = performance.now();
+        if (step.done.appears) { step.before = resolve(step.done.appears).el; step.many = shownOf(step.done.appears); }
+        tell('guide.acted', { n: step.n });
+      }
       if (e.type === 'pointerdown') pressed = on;
     }
     if (e.type === 'click') {
