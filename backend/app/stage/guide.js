@@ -225,11 +225,12 @@
     if (right <= left || bottom <= top) return true;
     const spots = [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]];
     const passes = getComputedStyle(el).pointerEvents === 'none';
-    const free = spots.filter(([fx, fy]) => {
+    const free = spots.map(([fx, fy]) => {
       const hit = topAt(left + (right - left) * fx, top + (bottom - top) * fy);
-      return hit && (within(el, hit) || (passes && within(hit, el)));
-    }).length;
-    return free < ((right - left) * (bottom - top) > innerWidth * innerHeight * 0.3 ? 3 : 1);
+      return Boolean(hit && (within(el, hit) || (passes && within(hit, el))));
+    });
+    const large = (right - left) * (bottom - top) > innerWidth * innerHeight * 0.3;
+    return !free[0] && free.filter(Boolean).length < (large ? 3 : 1);
   }
   const off = (el) => el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true';
 

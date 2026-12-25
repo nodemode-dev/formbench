@@ -31,6 +31,7 @@ window.step = (step, n = 2) => window.call('guide.step', { step: { say: 'Do it.'
 APP = """<!doctype html><html><head><title>App</title><style>
 body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display:none!important}
 .menubar{display:flex}.pop{position:fixed;top:40px;left:300px;background:#fff;border:1px solid}.group{display:inline-block;margin:40px 20px}.sel-bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:1500px;display:flex;justify-content:space-between}
+.desk i{position:absolute;background:#ccc}
 .ask{position:fixed;inset:0;z-index:9;background:#ccc;display:grid;place-items:center}
 </style></head><body>
 <script>window.found = /^#claim=([a-z]+)$/.exec(location.hash)?.[1] ?? ''; window.hashAtStart = location.hash; window.picks = 'showOpenFilePicker' in window; window.ran = [];</script>
@@ -43,7 +44,8 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <form id="entry" style="position:absolute;left:60px;top:260px;display:grid;gap:4px;width:420px" hidden><input id="code"><input><input><input><input><input><button type="button">Save</button></form>
 <div id="rule" role="dialog" aria-label="Rule" style="position:fixed;left:200px;top:100px;width:780px;height:640px;background:#eee" hidden><button style="position:absolute;right:20px;bottom:20px;width:200px;height:120px">Save</button><button style="position:absolute;right:20px;top:20px;width:200px;height:120px">Add</button></div>
 <section class="ap-home" style="position:absolute;inset:0;z-index:5;background:#ddd" hidden><h1>Good morning</h1><button id="new" style="position:absolute;right:20px;bottom:20px;width:300px;height:200px">New</button><button style="position:absolute;left:20px;bottom:20px;width:300px;height:200px">Open</button><div role="dialog" hidden>Not shown</div></section>
-<div id="shell"style="position:absolute;left:0;top:300px;width:100%;height:300px;overflow:hidden" hidden><div style="position:relative;width:1800px;height:900px"><button id="right" style="position:absolute;left:1600px;top:20px">Right</button><button id="low" style="position:absolute;left:20px;top:700px">Low</button></div></div>
+<div class="desk" style="position:absolute;inset:0;background:#fff" hidden><canvas id="view" style="position:absolute;inset:0;width:100%;height:100%"></canvas><i style="left:0;top:0;width:25%;height:100%"></i><i style="right:0;top:0;width:25%;height:100%"></i><i style="left:0;bottom:0;width:100%;height:25%"></i><i id="page" style="left:5%;top:5%;width:90%;height:90%" hidden></i></div>
+<div id="shell" style="position:absolute;left:0;top:300px;width:100%;height:300px;overflow:hidden" hidden><div style="position:relative;width:1800px;height:900px"><button id="right" style="position:absolute;left:1600px;top:20px">Right</button><button id="low" style="position:absolute;left:20px;top:700px">Low</button></div></div>
 <div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -58,7 +60,8 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('menus').hidden
 if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
 $('new').addEventListener('click', () => { document.querySelector('.ap-home').hidden = true; });
 if (location.pathname === '/home') document.querySelector('.ap-home').hidden = false;
-if (location.pathname === '/shell')$('shell').hidden = false;
+if (location.pathname === '/desk') document.querySelector('.desk').hidden = false;
+if (location.pathname === '/shell') $('shell').hidden = false;
 if (location.pathname === '/rule')$('rule').hidden = false;
 if (location.pathname === '/entry') $('entry').hidden = false;
 if (location.pathname === '/asks') document.querySelector('.ask').hidden = false;
@@ -158,6 +161,13 @@ def test_a_question_at_the_start_is_named_and_the_guide_goes_on_when_it_is_answe
     app.locator("#easy").click()
     page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
     assert app.evaluate("window.ran") == ["open"]
+
+
+def test_a_canvas_between_panels_is_free_and_under_a_page_it_is_covered(stage):
+    page, app = stage("/desk")
+    assert page.evaluate("step({ do: 'look', find: { css: '#view' } })")["shown"]
+    app.evaluate("$('page').hidden = false")
+    assert page.evaluate("step({ do: 'look', find: { css: '#view' } })")["shown"] is False
 
 
 def test_a_start_page_is_no_question_and_its_buttons_stay_free(stage):
