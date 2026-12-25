@@ -31,10 +31,16 @@ const EMPTY: Record<Sort, { has: (r: RankingDTO) => boolean; text: string }> = {
   bugs: { has: (r) => r.bugs.open > 0, text: 'No open bug is reported, so the apps are in order of official parity.' },
 };
 
-function leaderList(): { el: HTMLElement; list: HTMLElement; empty: HTMLElement } {
+interface Side {
+  el: HTMLElement;
+  list: HTMLElement;
+}
+
+function side(title: string, sub: string, ic: string): Side {
   const list = h('div', { class: 'rk-list' });
-  const empty = h('p', { class: 'empty', text: 'Nothing here yet.' });
-  return { el: h('div', { class: 'ts-side-body' }, list, empty), list, empty };
+  const el = h('section', { class: 'rk-side', hidden: true },
+    h('header', { class: 'ts-side-head' }, icon(ic), h('div', null, h('h2', { class: 'dk-card-title', text: title }), h('p', { class: 'dk-card-sub', text: sub }))), list);
+  return { el, list };
 }
 
 const meters = new WeakMap<Element, { set: (...a: number[]) => void }>();
@@ -100,7 +106,7 @@ registerView({
           const b = board.get(r.product.id);
           setText(td.querySelector('span span'), shortVersion(b?.graded?.graded ?? '') || 'Unknown');
           const old = Boolean(b?.graded?.behind);
-          setText(td.querySelector('small'), old ? `now ${shortVersion(b?.graded?.current ?? '')}` : b?.graded?.behind === false ? 'newest' : '');
+          setText(td.querySelector('small'), old ? `now ${shortVersion(b?.graded?.current ?? '')}` : b?.graded?.behind === false ? 'newest known' : '');
           setAttr(td.querySelector('small'), 'data-warn', old ? '' : null);
         } },
       { key: 'community', label: 'Testers', width: '13rem', sort: () => null, first: 'desc',
@@ -159,12 +165,12 @@ registerView({
     });
     const empty = h('p', { class: 'empty', hidden: true, text: 'No rankings yet. Once apps have comparisons they will line up here.' });
 
-    const gaps = leaderList();
-    const broken = leaderList();
-    const testers = leaderList();
-    const reporters = leaderList();
-    const side = (title: string, sub: string, ic: string, body: HTMLElement) =>
-      h('section', { class: 'ts-side dk-card rk-side' }, h('header', { class: 'ts-side-head' }, icon(ic), h('div', null, h('h2', { class: 'dk-card-title', text: title }), h('p', { class: 'dk-card-sub', text: sub }))), body);
+    const gaps = side('Most wanted', 'Missing features people say matter to them', 'flag');
+    const broken = side('Broken for testers', 'Features testers saw fail', 'bug');
+    const testers = side('Testers', 'By the results they recorded', 'test');
+    const reporters = side('Reporters', 'By the bugs and ideas they reported', 'feedback');
+    const sides = [gaps, broken, testers, reporters];
+    const quiet = h('p', { class: 'ts-fair', hidden: true, text: 'Nobody has voted for a feature, tested an app or reported a bug here yet. The lists of what people want and what is broken start with the first one.' });
 
     root.appendChild(
       h(
@@ -181,14 +187,8 @@ registerView({
           table.el,
           empty),
         h('p', { class: 'ts-fair', text: 'What testers saw sits beside the official grade and never changes it. The product an app is used instead of is not ranked: it has 100% by definition, because the rows are its own features.' }),
-        h(
-          'div',
-          { class: 'ts-sides rk-sides' },
-          side('Most wanted gaps', 'Capabilities people want most that apps still lack', 'flag', gaps.el),
-          side('Most broken right now', 'Where testers keep seeing failures', 'bug', broken.el),
-          side('Top testers', 'Reputation and verified results', 'trophy', testers.el),
-          side('Top reporters', 'Verified reports', 'bug', reporters.el),
-        ),
+        h('div', { class: 'ts-sides rk-sides' }, sides.map((s) => s.el)),
+        quiet,
       ),
     );
 
@@ -216,7 +216,7 @@ registerView({
       }
     };
 
-    const fillRows = (box: { list: HTMLElement; empty: HTMLElement }, items: LeaderRowDTO[]) => {
+    const fillRows = (box: Side, items: LeaderRowDTO[]) => {
       keyed(box.list, items, {
         key: (r) => r.row,
         create: (r) =>
@@ -228,14 +228,14 @@ registerView({
             h('span', { class: 'fb-chip', 'data-tone': 'muted', text: String(Math.round(r.score)) }),
           ),
       });
-      show(box.empty, items.length === 0);
+      show(box.el, items.length > 0);
     };
-    const fillPeople = (box: { list: HTMLElement; empty: HTMLElement }, items: LeaderPersonDTO[]) => {
+    const fillPeople = (box: Side, items: LeaderPersonDTO[]) => {
       keyed(box.list, items, {
         key: (p) => p.account.handle,
         create: (p) => h('div', { class: 'rk-lrow' }, h('span', { class: 'rk-lmain' }, accountLink(p.account), h('span', { class: 'rk-lmeta', text: p.detail })), h('span', { class: 'fb-chip', 'data-tone': 'muted', text: num(Math.round(p.score)) })),
       });
-      show(box.empty, items.length === 0);
+      show(box.el, items.length > 0);
     };
     const side_ = async () => {
       const safe = <T,>(p: Promise<T[]>) => p.catch(() => [] as T[]);
@@ -245,10 +245,11 @@ registerView({
         safe(cmd<LeaderPersonDTO[]>('leaderboards.people', { kind: 'testers' })),
         safe(cmd<LeaderPersonDTO[]>('leaderboards.people', { kind: 'reporters' })),
       ]);
-      fillRows(gaps, g);
-      fillRows(broken, b);
+      fillRows(gaps, g.filter((x) => x.score > 0));
+      fillRows(broken, b.filter((x) => x.score > 0));
       fillPeople(testers, t.slice(0, 6));
       fillPeople(reporters, r.slice(0, 6));
+      show(quiet, sides.every((s) => s.el.hidden));
     };
     load = () => {
       cache.clear();

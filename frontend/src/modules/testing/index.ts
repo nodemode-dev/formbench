@@ -1,5 +1,5 @@
 import './testing.css';
-import './test';
+import './pick';
 import './session';
 import './rankings';
 import './panels';

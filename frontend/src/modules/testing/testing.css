@@ -1,25 +1,10 @@
 .ts-num { font-variant-numeric: tabular-nums; }
 .ts-ast { margin-inline-start: 1px; color: var(--accent, var(--fb-gold)); font-weight: var(--weight-strong); }
 
-/* Test page */
-.ts-hero { gap: var(--sp-3); }
-.ts-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
-.ts-step { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-m); background: var(--pane); box-shadow: 0 0 0 1px var(--edge); }
-.ts-step p { margin: 2px 0 0; color: var(--ink-soft); font-size: var(--fs-s); }
-.ts-step-n { display: grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-weight: var(--weight-strong); }
-.ts-app { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
-.ts-app-head { display: grid; gap: 2px; }
-.ts-app-name { margin: 0; font-family: var(--font-display); font-size: var(--fs-l); }
-.ts-app-release { color: var(--ink-soft); font-size: var(--fs-xs); font-family: var(--font-mono); }
-.ts-app-figs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
-.ts-fig { padding: var(--sp-3); }
-.ts-fig .fig-value { font-family: var(--font-display); }
 .ts-meter { min-inline-size: 3rem; }
 .ts-fill .m-none { background: var(--fb-track, var(--inset)); opacity: 1; }
-.ts-side-body { min-block-size: 14rem; }
 .ts-list .ts-count, .ts-count { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: var(--fs-s); }
 .ts-start .ts-picks { display: grid; gap: var(--sp-2); }
-.ts-grid.reserve { min-block-size: var(--reserve); }
 
 /* Session page */
 .ts-bar { position: sticky; inset-block-start: var(--top-h, 0); z-index: var(--z-chrome); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-m); background: var(--pane); box-shadow: 0 0 0 1px var(--edge); }
