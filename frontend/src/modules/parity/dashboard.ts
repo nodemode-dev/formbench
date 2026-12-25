@@ -9,8 +9,10 @@ import { card, cardGrid, kpiCard, section, type KpiOpts } from '../../ui/dashkit
 import { openPopover } from '../../ui/overlay';
 import { checkGroup } from '../../ui/table';
 import { dashScaffold } from '../dashboards/tabs';
-import { PAIR_LABEL, PAIR_NAMES, pairRow } from './lanes';
+import { num, plural } from '../../ui/format';
+import { PAIR_LABEL, PAIR_NAMES, pairRow, rankedFirst } from './lanes';
 import { noteRelease } from './release';
+import { readText } from './stars';
 import { daysSince, onOverview } from './store';
 import { bars, dumbbell, stackedBars } from '../../ui/charts';
 
@@ -125,11 +127,14 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   const failed = h('p', { class: 'fb-dash-fail', hidden: true, text: 'The dashboard could not be loaded. It will try again when the engine answers.' });
   page.append(meta, failed);
 
-  const kpis = cardGrid(page, { columns: 4 });
+  const kpis = cardGrid(page, { columns: 6 });
+  kpis.classList.add('fb-dash-kpis');
   const blank = (label: string): KpiOpts => ({ label, value: '\u00a0', caption: '\u00a0' });
   const k = {
     median: kpiCard(kpis, blank('Median parity')),
-    first: kpiCard(kpis, blank('First among open rivals')),
+    first: kpiCard(kpis, blank('First on parity')),
+    beyond: kpiCard(kpis, blank('Median Beyond')),
+    beyondFirst: kpiCard(kpis, blank('First on Beyond')),
     missing: kpiCard(kpis, blank('Features still missing')),
     old: kpiCard(kpis, blank('Graded at an older version')),
   };
@@ -147,8 +152,8 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
   const tall = reserve * ROW_H;
   const pctFmt = (v: number) => `${Number(v.toFixed(1))}%`;
   const c = {
-    rival: dumbbell(card(grid, { title: 'Each Form app, its closest open rival and the product it is used instead of', subtitle: 'Parity in percent, the widest lead over an open rival on top. The product used until now is at 100% by definition, because the rows are its own features, or at its own grade. An app with open rivals only has no mark for it.', span: 4 }), { rows: [], height: tall + LEGEND + AXIS, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL }),
-    stacked: stackedBars(card(grid, { title: 'How many features each app has in full, in part and missing', subtitle: 'The whole bar is the product it is used instead of, which has every feature by definition. Bars differ in length because each product has its own list.', span: 4 }), { categories: [], series: [], height: tall + LEGEND + AXIS, orientation: 'h', label: 'Form app' }),
+    rival: dumbbell(card(grid, { title: 'Each Form app, its closest open rival and the product it is used instead of', subtitle: 'Parity in percent, the widest lead over an open rival on top. The product used until now is at 100% by definition, because the rows are its own features, or at its own grade. An app with open rivals only has no mark for it, and an app or a rival graded on less than 90 percent of the rows is not measured against anyone.', span: 4 }), { rows: [], height: tall + LEGEND + AXIS, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL }),
+    stacked: stackedBars(card(grid, { title: 'How many features each app has in full, in part and missing', subtitle: 'The whole bar is the product it is used instead of, which has every feature by definition. Bars differ in length because each product has its own list. Full* and Partial* are grades with fewer than three separate sources: they count half until there are three.', span: 4 }), { categories: [], series: [], height: tall + LEGEND + AXIS, orientation: 'h', label: 'Form app' }),
     category: bars(card(grid, { title: 'The middle app of each kind', subtitle: 'Median parity of the Form apps in that kind', span: 2 }), { data: [], height: 220, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Kind of app' }),
     age: bars(card(grid, { title: 'How many days ago the products were graded', subtitle: 'Form apps and rivals. A grade is stale after 30 days.', span: 2 }), { data: [], height: 220, orientation: 'v', valueLabels: true, label: 'Age', unit: 'products', format: (v) => String(Math.round(v)) }),
     changes: stackedBars(card(workGrid, { title: 'Grades changed per day', subtitle: 'First grades are left out', span: 2 }), { categories: [], series: [], height: 220 + LEGEND, orientation: 'v', label: 'Day' }),
@@ -175,13 +180,21 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     const all = (n: number) => n.toLocaleString('en-US');
     setText(meta, `Data ${a.release.version}: ${apps.length === a.apps.length ? a.apps.length : `${apps.length} of ${a.apps.length}`} Form apps, ${a.rivals.length} other products, ${all(apps.reduce((n, x) => n + x.rows, 0))} features compared, ${all(apps.reduce((n, x) => n + x.probes, 0))} of them with a check to run.`);
 
-    const parities = apps.filter((x) => x.instead_of).map((x) => x.parity).filter((v): v is number => v !== null);
-    const med = median(parities);
+    const covering = apps.filter((x) => x.instead_of && x.parity !== null && !x.unranked);
+    const med = median(covering.map((x) => x.parity as number));
+    const medRead = median(covering.map((x) => x.read ?? (x.parity as number)));
+    const starred = apps.reduce((n, x) => n + (x.starred ?? 0), 0);
     const appGrades = apps.reduce((g, x) => ({ full: g.full + x.grades.full, partial: g.partial + x.grades.partial, none: g.none + x.grades.none, untested: g.untested + x.grades.untested }), zero());
-    const ranked = apps.filter((x) => x.rank !== null);
+    const raced = (p: { rank?: number | null; of?: number | null } | undefined) => Boolean(p?.rank) && (p?.of ?? 0) > 1;
+    const ranked = apps.filter(raced);
+    const extras = apps.filter((x) => x.beyond_score?.rank && x.beyond_score.pct !== null);
+    const extraRaced = extras.filter((x) => raced(x.beyond_score));
+    const extraMed = median(extras.map((x) => x.beyond_score?.pct ?? 0));
     const old = apps.filter((x) => x.graded?.behind).length;
-    k.median.update({ value: med === null ? 'n/a' : `${med.toFixed(1)}%`, caption: `Of the product it is used instead of, the middle of ${parities.length} apps` });
-    k.first.update({ value: ranked.filter((x) => x.rank === 1).length, caption: `Of ${ranked.length} apps ranked with their open rivals` });
+    k.median.update({ value: med === null ? 'n/a' : `${med.toFixed(1)}%`, caption: covering.length ? `The middle of ${plural(covering.length, 'app')}${starred ? `; ${readText(medRead)} with three sources for every grade` : ''}` : 'No app is ranked yet' });
+    k.first.update({ value: ranked.filter((x) => x.rank === 1).length, caption: `Of ${plural(ranked.length, 'app')} ranked beside an open rival` });
+    k.beyond.update({ value: extraMed === null ? 'n/a' : `${extraMed.toFixed(1)}%`, caption: extras.length ? `Of what the replaced product lacks, the middle of ${plural(extras.length, 'app')}` : 'No app has a Beyond grade yet' });
+    k.beyondFirst.update({ value: extraRaced.filter((x) => x.beyond_score?.rank === 1).length, caption: `Of ${plural(extraRaced.length, 'app')} ranked beside an open rival` });
     k.missing.update({ value: appGrades.none, caption: `Another ${all(appGrades.partial)} are there only in part` });
     k.old.update({ value: old, caption: old ? `Of ${apps.length} apps, a newer release is out` : `No newer release is known for any of ${apps.length} apps` });
     w.changes.update({ label: `Grades changed, ${when}`, value: sum(changes), caption: `${all(changes.reduce((n, d) => n + d.up, 0))} raised, ${all(changes.reduce((n, d) => n + d.down, 0))} lowered, all apps and rivals` });
@@ -189,11 +202,16 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     w.sources.update({ label: `Sources read, ${when}`, value: sum(read), caption: 'By the day each was read' });
     w.lanes.update({ label: `Versions graded, ${when}`, value: sum(lanes), caption: 'Form apps and rivals, by the day of the grade' });
 
-    const byParity = apps.slice().sort((x, y) => (y.parity ?? -1) - (x.parity ?? -1) || x.name.localeCompare(y.name));
+    const byParity = apps.slice().sort((x, y) => rankedFirst(x, y) || (y.parity ?? -1) - (x.parity ?? -1) || x.name.localeCompare(y.name));
+    const named = (x: AppStat) => (x.unranked ? `${x.name}, not ranked` : x.name);
     const tallH = Math.max(1, byParity.length) * ROW_H + LEGEND + AXIS;
-    c.stacked.update({ categories: byParity.map((x) => x.name), series: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], values: byParity.map((x) => x.grades[g]) })), height: tallH, orientation: 'h', label: 'Form app' });
+    c.stacked.update({ categories: byParity.map(named), series: GRADES.flatMap((g) => {
+      const star = (x: AppStat) => (g === 'full' || g === 'partial' ? x.stars?.[g] ?? 0 : 0);
+      const solid = { key: g, label: GRADE_NAME[g], values: byParity.map((x) => x.grades[g] - star(x)) };
+      return starred && (g === 'full' || g === 'partial') ? [solid, { key: `star:${g}`, label: `${GRADE_NAME[g]}*`, values: byParity.map(star), hollow: true }] : [solid];
+    }), height: tallH, orientation: 'h', label: 'Form app' });
     const gap = (x: AppStat) => (x.parity ?? 0) - (x.best_rival?.parity ?? 0);
-    const byGap = apps.slice().sort((x, y) => gap(y) - gap(x) || x.name.localeCompare(y.name));
+    const byGap = apps.slice().sort((x, y) => rankedFirst(x, y) || Number(!x.best_rival) - Number(!y.best_rival) || gap(y) - gap(x) || x.name.localeCompare(y.name));
     c.rival.update({ rows: byGap.map(pairRow), height: tallH, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL });
     c.read.update({ data: read.map((d) => ({ key: d.date, label: dayLabel(d.date), value: d.count })), height: 220 + LEGEND, orientation: 'v', label: 'Day', unit: 'sources' });
     c.changes.update({ categories: changes.map((d) => dayLabel(d.date)), series: [
@@ -201,7 +219,7 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
       { key: 'down', label: 'Lowered', values: changes.map((d) => d.down), color: 'var(--fb-grade-none)' },
     ], height: 220 + LEGEND, orientation: 'v', label: 'Day' });
     const shownCats = a.categories.filter((x) => !cats.size || cats.has(x.category)).sort((x, y) => (y.median_parity ?? 0) - (x.median_parity ?? 0));
-    c.category.update({ data: shownCats.map((x) => ({ key: x.category, label: x.category, value: x.median_parity ?? 0, note: `${x.apps} Form apps` })), height: 220, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Kind of app' });
+    c.category.update({ data: shownCats.map((x) => ({ key: x.category, label: x.category, value: x.median_parity ?? 0, note: x.ranked === undefined || x.ranked === x.apps ? plural(x.apps, 'Form app') : `${num(x.ranked)} of ${plural(x.apps, 'Form app')} ranked` })), height: 220, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Kind of app' });
     const ages = new Map<string, number>([['Today', 0], ['1 to 7', 0], ['8 to 30', 0], ['31 to 90', 0], ['Longer', 0]]);
     for (const d of a.series.lanes_tested) {
       const age = daysSince(d.date) ?? 0;

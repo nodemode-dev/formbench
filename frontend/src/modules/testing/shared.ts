@@ -3,7 +3,7 @@ import { icon } from '../../ui/icons';
 import { accountLink, productChip } from '../../ui/badges';
 import { num, pct, plural, relTime } from '../../ui/format';
 import { productSync } from '../../engine/catalog';
-import type { Observed, ProductDTO, ScoreDTO, SessionDTO } from '../../engine/types';
+import type { Observed, ProductDTO, SessionDTO } from '../../engine/types';
 
 export const OUTCOMES: { value: Observed; label: string; key: string }[] = [
   { value: 'works', label: 'Works', key: '1' },
@@ -62,11 +62,6 @@ export function fillMeter(): { el: HTMLElement; set: (percent: number) => void }
       m.set(v, 0, 100 - v);
     },
   };
-}
-
-export function scoreMeterValues(score: ScoreDTO | null): [number, number, number] {
-  if (!score || !score.n) return [0, 0, 1];
-  return [score.full, score.partial, score.none];
 }
 
 export function mark(product: Pick<ProductDTO, 'id' | 'name'>, link = true): HTMLElement {

@@ -4,7 +4,8 @@ import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { draftFor, editCell, editGap, editProbe, pendingCell } from './maintain';
-import { BY_DEFINITION, derivedLane, gradeAt, laneKeys, nameOf, ROLE_WORD, shortVersion, SUPPORT_LABEL } from './lanes';
+import { BY_DEFINITION, derivedLane, gradeAt, laneKeys, nameOf, ROLE_WORD, shortVersion, starAt, supportLabel } from './lanes';
+import { sourcesWords, starred, starWords } from './stars';
 import { freshnessOf, freshText, GRADE_LABEL, gradeOf, keyedFull, laneName, laneRole, rowCategory, SECTIONS } from './store';
 import { rowTesters, type TesterMark } from './testers';
 
@@ -12,9 +13,9 @@ export function gradeChip(grade = 'untested'): HTMLElement {
   return h('span', { class: 'fb-grade', 'data-grade': grade, text: GRADE_LABEL[grade as keyof typeof GRADE_LABEL] ?? grade });
 }
 
-export function setGrade(el: Element | null, grade: string, draft = false): void {
+export function setGrade(el: Element | null, grade: string, draft = false, star = false): void {
   setAttr(el, 'data-grade', grade);
-  setText(el, GRADE_LABEL[grade as keyof typeof GRADE_LABEL] ?? grade);
+  setText(el, starred(GRADE_LABEL[grade as keyof typeof GRADE_LABEL] ?? grade, star));
   setAttr(el, 'data-draft', draft ? '' : null);
 }
 
@@ -113,7 +114,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
     setText(secChip, SECTIONS.find((s) => s.id === r.section)?.title ?? r.section);
     setAttr(secChip, 'data-section', r.section);
     setText(catChip, rowCategory(cc, r));
-    setText(scored, r.scored ? 'Yes' : 'No, shown only');
+    setText(scored, r.section === 'beyond' ? 'Yes, in the Beyond grade' : r.section === 'reference' ? 'No, shown for reference' : r.scored ? 'Yes, in the parity grade' : 'No, shown only');
     setText(added, r.added_in ? `v${r.added_in}` : 'Unknown');
     setText(idText, r.id);
     keyedFull(lanesEl, laneKeys(cc), {
@@ -124,10 +125,15 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
         return h('div', { class: 'fb-ld' },
           h('div', { class: 'fb-ld-head' }, h('strong', { class: 'fb-ld-name' }), h('span', { class: 'fb-ld-role' }), gradeChip(), h('span', { class: 'fb-ld-verified', hidden: true }, icon('verified', 's'), h('span')), edit),
           h('small', { class: 'fb-ld-tested' }),
+          h('p', { class: 'fb-ld-star', hidden: true }),
           h('p', { class: 'fb-ld-ev' }),
           h('ul', { class: 'fb-srcs' }));
       },
       update: (node, lane) => {
+        const star = starAt(cc, r, lane) && !pendingCell(cc.product, r.id, lane);
+        const starLine = node.querySelector<HTMLElement>('.fb-ld-star');
+        setText(starLine, star ? `* ${starWords(r.grades[lane])}` : '');
+        show(starLine, star);
         if (lane === derivedLane(cc)) {
           setAttr(node, 'data-role', 'baseline');
           setAttr(node, 'data-derived', '');
@@ -152,10 +158,12 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
         const tested = node.querySelector('.fb-ld-tested');
         const st = cc.standing?.[lane];
         const at = shortVersion(t?.version ?? '') || t?.version || 'no version number';
-        const how = !draft && cell?.support ? ` · ${SUPPORT_LABEL[cell.support] ?? cell.support}` : '';
+        const counts = cell?.source_count !== undefined;
+        const support = cell?.support && !(counts && cell.support === 'single') ? supportLabel(cell.support, counts) : '';
+        const how = draft ? '' : [support, sourcesWords(cell)].filter(Boolean).map((t) => ` · ${t}`).join('');
         setText(tested, st?.behind ? `Graded at ${at}, now ${shortVersion(st.current ?? '')}${how}` : `Graded at ${at} · ${freshText(f.days, f.stale)}${how}`);
         setAttr(tested, 'data-stale', f.stale || st?.behind ? '' : null);
-        setGrade(node.querySelector('.fb-grade'), draft ? String(draft.to) : gradeOf(cell), Boolean(draft));
+        setGrade(node.querySelector('.fb-grade'), draft ? String(draft.to) : gradeOf(cell), Boolean(draft), star);
         const level = cell?.verified === true ? 'owner-tested' : cell?.verified;
         const word = level === 'community-verified' ? 'Verified by a reviewer' : level === 'owner-tested' ? 'Owner tested' : '';
         const badge = node.querySelector<HTMLElement>('.fb-ld-verified');

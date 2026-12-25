@@ -2,11 +2,22 @@
 .rk-wait { inset-block-start: var(--fb-tbl-head-h, 44px); }
 .rk-page .ts-sort-note { min-block-size: 1.5em; }
 @media (max-width: 1360px) {
-  .rk-page { --fb-tbl-min: 59rem; --col-rank: 3.5rem; --col-app: 10.75rem; --col-official: 9.5rem; --col-gaps: 10.75rem; --col-rivals: 5.5rem; --col-version: 7rem; }
+  .rk-page { --fb-tbl-min: 59rem; --col-rank: 3.5rem; --col-app: 10.75rem; --col-gaps: 9.75rem; --col-rivals: 5.5rem; }
+  .rk-page .fb-tbl [data-col="version"] { display: none; }
 }
+.rk-page .fb-tbl:not([data-hot="beyond"]) { --col-beyond: 6rem; }
+.rk-page .fb-tbl[data-hot="beyond"] { --col-official: 6rem; --col-beyond: 11.75rem; }
+.rk-place { flex-basis: 100%; color: var(--ink-soft); font-size: var(--fs-xs); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.rk-place:empty { display: none; }
+.fb-tbl:not([data-hot="beyond"]) [data-col="beyond"] :is(.fb-pbar-track, .fb-pbar-sub),
+.fb-tbl[data-hot="beyond"] [data-col="official"] :is(.fb-pbar-track, .fb-pbar-sub),
+.fb-tbl:not([data-hot="beyond"]) [data-col="official"] .rk-place,
+.fb-tbl[data-hot="beyond"] [data-col="beyond"] .rk-place { display: none; }
+.fb-tbl[data-hot="beyond"] :is([data-col="community"], [data-col="satisfaction"], [data-col="bugs"], [data-col="momentum"], [data-col="gaps"], [data-col="version"]),
+.fb-tbl:not([data-hot="beyond"]) [data-col="met"],
 .fb-tbl[data-hot="official"] :is([data-col="community"], [data-col="satisfaction"], [data-col="bugs"], [data-col="momentum"]),
 .fb-tbl:not([data-hot]) :is([data-col="community"], [data-col="satisfaction"], [data-col="bugs"], [data-col="momentum"]),
-.fb-tbl[data-hot]:not([data-hot="official"]) :is([data-col="gaps"], [data-col="rivals"], [data-col="version"]),
+.fb-tbl:is([data-hot="community"], [data-hot="satisfaction"], [data-hot="momentum"], [data-hot="bugs"]) :is([data-col="gaps"], [data-col="rivals"], [data-col="version"]),
 .fb-tbl[data-hot="community"] :is([data-col="satisfaction"], [data-col="bugs"], [data-col="momentum"]),
 .fb-tbl[data-hot="satisfaction"] :is([data-col="community"], [data-col="bugs"], [data-col="momentum"]),
 .fb-tbl[data-hot="bugs"] :is([data-col="community"], [data-col="satisfaction"], [data-col="momentum"]),
@@ -18,6 +29,7 @@
 .rk-val { min-inline-size: 3.2rem; font: var(--weight-strong) var(--fs-s)/1 var(--font-ui); font-variant-numeric: tabular-nums; }
 .rk-sub { color: var(--ink-soft); font-size: var(--fs-xs); white-space: nowrap; }
 .fb-tbl[data-hot="official"] [data-col="official"],
+.fb-tbl[data-hot="beyond"] [data-col="beyond"],
 .fb-tbl[data-hot="community"] [data-col="community"],
 .fb-tbl[data-hot="satisfaction"] [data-col="satisfaction"],
 .fb-tbl[data-hot="bugs"] [data-col="bugs"],

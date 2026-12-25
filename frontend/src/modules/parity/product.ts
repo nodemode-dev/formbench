@@ -11,11 +11,13 @@ import { icon } from '../../ui/icons';
 import { appIcon, setAppIcon } from '../../ui/appicon';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { gradeLegend } from '../../ui/charts/lanebars';
-import { currentLine, gradeAt, inForce, lanesOf, replacedName, ROLE_WORD, shortVersion, SUPPORT_LABEL, type Lane } from './lanes';
+import { createBeyond, type Beyond } from './beyond';
+import { countsSources, currentLine, gradeAt, inForce, lanesOf, replacedName, ROLE_WORD, shortVersion, starAt, supportLabel, type Lane } from './lanes';
 import { canMaintain, maintainTray, onDraft, type Tray } from './maintain';
 import { createMatrix, type Matrix, type MatrixGroup, type MatrixSort } from './matrix';
 import { createPeek } from './peek';
 import { releaseBadge } from './release';
+import { anyStars, starNote } from './stars';
 import { ALL, GRADE_LABEL, GRADE_ORDER, keyedFull, laneName, loadComparison, loadOverview, names, onComparison, rowCategory, SECTIONS, STATUS_LABEL } from './store';
 import { marksOf, submissionsOf, testerBlock, type Submission, type TesterMark } from './testers';
 import { createVerdict, type Verdict } from './verdict';
@@ -37,6 +39,7 @@ interface Filters {
   behind: boolean;
   tested: boolean;
   probes: boolean;
+  star: boolean;
   q: string;
 }
 
@@ -50,6 +53,7 @@ function matches(c: ComparisonDTO, r: ParityRowDTO, f: Filters, marks: Map<strin
   if (f.category && r.category !== f.category) return false;
   if (f.grade && gradeAt(c, r, c.product) !== f.grade) return false;
   if (f.probes && !r.probe) return false;
+  if (f.star && !starAt(c, r, c.product)) return false;
   if (f.tested && !marks.has(r.id)) return false;
   if (f.differ && new Set(c.lanes.map((l) => gradeAt(c, r, l)).filter((g) => g !== 'untested')).size < 2) return false;
   if (f.behind) {
@@ -62,6 +66,10 @@ function matches(c: ComparisonDTO, r: ParityRowDTO, f: Filters, marks: Map<strin
     if (!f.q.split(/\s+/).every((w) => hay.includes(w))) return false;
   }
   return true;
+}
+
+function mainRows(c: ComparisonDTO): ParityRowDTO[] {
+  return inForce(c).filter((r) => r.section !== 'beyond');
 }
 
 interface Method {
@@ -95,7 +103,10 @@ function methodBlock(c0: ComparisonDTO): Method {
         }
       }
       show(support, all > 0);
-      setText(support, `How well the grades are supported: ${Object.keys(n).filter((k) => n[k]).map((k) => `${SUPPORT_LABEL[k].toLowerCase()} for ${num(n[k])}`).join(', ')}.`);
+      const counts = countsSources(c);
+      setText(support, counts
+        ? `Of ${num(all)} grades, ${num(n.run + n.independent)} rest on three separate sources or more${n.run ? `, ${num(n.run)} of them with a run of our own` : ''}. The other ${num(n.single)} have fewer. The maker's own pages count as one source however many there are, its source code as one, a run of our own as one, and each other publisher as one.`
+        : `How well the grades are supported: ${Object.keys(n).filter((k) => n[k]).map((k) => `${supportLabel(k, false).toLowerCase()} for ${num(n[k])}`).join(', ')}.`);
       keyedFull(body, lanes, {
         key: (l) => l.key,
         create: () => h('tr', null, h('th', { scope: 'row' }), h('td'), h('td'), h('td'), h('td')),
@@ -120,6 +131,7 @@ interface Body {
   el: HTMLElement;
   matrix: Matrix;
   verdict: Verdict;
+  beyond: Beyond;
   method: Method;
   testers: ReturnType<typeof testerBlock>;
   marks: Map<string, TesterMark>;
@@ -143,7 +155,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const tools = h('div', { class: 'vs-tools' }, stageLink, compareLink, maintainBtn, releaseBadge(), h('span', { class: 'vs-tags' }, tagCat, tagStatus));
   const tray: Tray = maintainTray();
 
-  const state: State = { view: 'grade', sort: { ...DEFAULT_SORT }, f: { section: '', category: '', grade: '', differ: false, behind: false, tested: false, probes: false, q: '' } };
+  const state: State = { view: 'grade', sort: { ...DEFAULT_SORT }, f: { section: '', category: '', grade: '', differ: false, behind: false, tested: false, probes: false, star: false, q: '' } };
   const tabBtns = new Map<ViewId, HTMLButtonElement>();
   const tabs = h('div', { class: 'fb-db-tabs', role: 'tablist', 'aria-label': 'Order of the features' });
   for (const v of VIEWS) {
@@ -160,13 +172,14 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const linkBtn = h('button', { class: 'fb-db-tool', type: 'button', 'aria-label': 'Copy a link to this view', title: 'Copy a link to this view' }, icon('link', 's'));
   const toolbar = h('div', { class: 'fb-db-bar' }, tabs, h('div', { class: 'fb-db-tools' }, count, filterBtn, searchBox, linkBtn));
 
-  const fSection = select([{ value: '', label: 'Every section' }, ...SECTIONS.map((s) => ({ value: s.id, label: s.title }))], '');
+  const fSection = select([{ value: '', label: 'Every section' }, ...SECTIONS.filter((s) => s.id !== 'beyond').map((s) => ({ value: s.id, label: s.title }))], '');
   const fCategory = select([{ value: '', label: 'Every category' }], '');
   const fGrade = select([{ value: '', label: 'Any grade' }, ...GRADE_ORDER.map((g) => ({ value: g, label: GRADE_LABEL[g] }))], '');
   const fDiffer = checkbox('The apps differ', false);
   const fBehind = checkbox('An open rival does better', false);
   const fTested = checkbox('People have tested it', false);
   const fProbes = checkbox('Can be tested here', false);
+  const fStar = checkbox('Its grade has an asterisk', false);
   const fGradeLabel = h('span', { class: 'fb-db-flabel', text: 'Form app grade' });
   const fClear = h('button', { class: 'btn btn-small btn-ghost', type: 'button', text: 'Clear filters' });
   const filterPanel = h('div', { class: 'fb-db-pop' },
@@ -174,7 +187,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     h('label', { class: 'fb-db-field' }, h('span', { class: 'fb-db-flabel', text: 'Section' }), fSection),
     h('label', { class: 'fb-db-field' }, h('span', { class: 'fb-db-flabel', text: 'Category' }), fCategory),
     h('label', { class: 'fb-db-field' }, fGradeLabel, fGrade),
-    fBehind.el, fDiffer.el, fTested.el, fProbes.el,
+    fStar.el, fBehind.el, fDiffer.el, fTested.el, fProbes.el,
     h('div', { class: 'actions' }, fClear));
   show(fTested.el, false);
 
@@ -183,13 +196,14 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const tailHost = h('div', { class: 'vs-host' });
   const tableTitle = h('h2', { class: 'vs-h', id: 'vs-rows', text: 'Every feature' });
   const tableSub = h('p', { class: 'vs-sub', text: 'Press a feature for the evidence and sources behind each grade. Press a name at the top to sort by it.' });
-  const tableBlock = h('section', { class: 'vs-block', 'aria-labelledby': 'vs-rows' }, h('header', { class: 'vs-head' }, tableTitle, tableSub), toolbar, gradeLegend(), matrixHost);
+  const tableBlock = h('section', { class: 'vs-block', 'aria-labelledby': 'vs-rows' }, h('header', { class: 'vs-head' }, tableTitle, tableSub), toolbar, gradeLegend(), matrixHost, starNote());
+  const beyondHost = h('div', { class: 'vs-host' });
   const wait = h('div', { class: 'fb-wait', role: 'status', hidden: true }, h('span', { class: 'fb-wait-bar', 'aria-hidden': 'true' }), h('span', { text: 'Loading the comparison' }));
   const failed = h('p', { class: 'fb-fail', hidden: true });
   const peek = createPeek({ onClose: () => closePeek(), onStep: (d) => step(d) });
   const page = h('div', { class: 'page page-wide fb-app vs-page', 'data-fb-await': '' }, wait, failed,
     h('header', { class: 'vs-top' }, crumbs, h('div', { class: 'fb-app-titlerow' }, titleIcon, title), verLine, also, tools),
-    tray.el, verdictHost, tableBlock, tailHost, peek.el);
+    tray.el, verdictHost, tableBlock, beyondHost, tailHost, peek.el);
   root.appendChild(page);
 
   const bodies = new Map<string, Body>();
@@ -208,7 +222,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
       b.tabIndex = id === state.view ? 0 : -1;
     }
     const f = state.f;
-    const n = [f.section, f.category, f.grade].filter(Boolean).length + [f.differ, f.behind, f.tested, f.probes].filter(Boolean).length;
+    const n = [f.section, f.category, f.grade].filter(Boolean).length + [f.differ, f.behind, f.tested, f.probes, f.star].filter(Boolean).length;
     show(filterBadge, n > 0);
     setText(filterBadge, String(n));
     setAttr(filterBtn, 'data-active', n ? '' : null);
@@ -217,7 +231,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     if (!b || !c) return;
     const got = b.matrix.apply({ group: VIEWS.find((v) => v.id === state.view)?.group ?? '', sort: state.sort, section: f.section, hit: (r) => matches(c, r, f, b.marks) });
     order = got.order;
-    const all = inForce(c).length;
+    const all = mainRows(c).length;
     setText(count, got.shown === all ? `${num(all)} rows` : `${num(got.shown)} of ${num(all)} rows`);
   };
 
@@ -246,10 +260,10 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   });
 
   const readFilters = () => {
-    state.f = { ...state.f, section: fSection.value, category: fCategory.value, grade: fGrade.value, differ: fDiffer.input.checked, behind: fBehind.input.checked, tested: fTested.input.checked, probes: fProbes.input.checked };
+    state.f = { ...state.f, section: fSection.value, category: fCategory.value, grade: fGrade.value, differ: fDiffer.input.checked, behind: fBehind.input.checked, tested: fTested.input.checked, probes: fProbes.input.checked, star: fStar.input.checked };
     refresh();
   };
-  const boxes = [fDiffer, fBehind, fTested, fProbes];
+  const boxes = [fDiffer, fBehind, fTested, fProbes, fStar];
   for (const ctl of [fSection, fCategory, fGrade, ...boxes.map((b) => b.input)]) ctl.addEventListener('change', readFilters);
   const setFilters = (to: { section?: string; category?: string; grade?: string }) => {
     fSection.value = to.section ?? '';
@@ -259,7 +273,17 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     readFilters();
   };
   fClear.addEventListener('click', () => setFilters({}));
-  const showRows = () => tableBlock.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const scrollTo = (el: HTMLElement | undefined) => el?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const showRows = () => scrollTo(tableBlock);
+  const matrixWith = (id: string): Matrix | undefined => {
+    const b = bodies.get(current);
+    return b?.beyond.matrix.rowEl(id) ? b.beyond.matrix : b?.matrix;
+  };
+  const markRow = (id: string) => {
+    const b = bodies.get(current);
+    b?.matrix.mark(id);
+    b?.beyond.matrix.mark(id);
+  };
 
   let searchTimer = 0;
   search.addEventListener('input', () => {
@@ -294,25 +318,27 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     const b = bodies.get(current);
     if (!c || !r || !b) return;
     peek.open(c, r, b.marks.get(id));
-    b.matrix.mark(id);
+    markRow(id);
     setQuery({ row: id });
-    if (scroll) b.matrix.rowEl(id)?.scrollIntoView({ block: 'center' });
+    if (scroll) matrixWith(id)?.rowEl(id)?.scrollIntoView({ block: 'center' });
   };
 
   const closePeek = () => {
     const was = peek.rowId();
     peek.close();
-    bodies.get(current)?.matrix.mark('');
+    markRow('');
     setQuery({ row: null });
-    if (was) bodies.get(current)?.matrix.rowEl(was)?.querySelector<HTMLElement>('.vm-open')?.focus({ preventScroll: true });
+    if (was) matrixWith(was)?.rowEl(was)?.querySelector<HTMLElement>('.vm-open')?.focus({ preventScroll: true });
   };
 
   const step = (d: 1 | -1) => {
-    if (!order.length) return;
-    const i = order.indexOf(peek.rowId());
-    const next = order[(i + d + order.length) % order.length];
+    const extra = bodies.get(current)?.beyond.order() ?? [];
+    const list = extra.includes(peek.rowId()) ? extra : order;
+    if (!list.length) return;
+    const i = list.indexOf(peek.rowId());
+    const next = list[(i + d + list.length) % list.length];
     openRow(next);
-    bodies.get(current)?.matrix.rowEl(next)?.scrollIntoView({ block: 'nearest' });
+    matrixWith(next)?.rowEl(next)?.scrollIntoView({ block: 'nearest' });
   };
 
   document.addEventListener('keydown', (e) => {
@@ -359,7 +385,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     setText(also, more.length ? `Also used instead of ${joinAnd(more)}.` : '');
     show(also, more.length > 0);
     setAttr(stageLink, 'href', `/test?product=${encodeURIComponent(c.product)}`);
-    setText(tableSub, `${c.rivals_only ? '' : `Every row is a feature of ${replacedName(c)} until the extras at the end. `}Press a feature for the evidence behind each grade, or a name at the top to sort by it.`);
+    setText(tableSub, `${c.rivals_only ? '' : `Every row is a feature of ${replacedName(c)}${mainRows(c).some((r) => r.section === 'reference') ? ', until the ones for reference at the end' : ''}. `}Press a feature for the evidence behind each grade, or a name at the top to sort by it.`);
     fillCategories(c);
   };
 
@@ -387,6 +413,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
       b.marks = marksOf(list ?? []);
       b.testers.set(laneName(c, c.product), data.get(c.product) ?? c, list);
       b.matrix.marks(b.marks);
+      b.beyond.matrix.marks(b.marks);
       if (c.product !== current) return;
       show(fTested.el, b.marks.size > 0);
       const id = peek.rowId();
@@ -403,39 +430,42 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
         setFilters({ category: id });
         showRows();
       },
-      section: (id) => {
-        setFilters({ section: id });
-        showRows();
-      },
+      beyond: () => scrollTo(bodies.get(current)?.beyond.el),
       grade: () => {
         setView('grade');
         setFilters({ section: 'parity' });
         showRows();
       },
     });
+    const beyond = createBeyond(c, lanes, (id) => openRow(id));
+    beyondHost.appendChild(beyond.el);
     const method = methodBlock(c);
     const testers = testerBlock((id) => openRow(id));
     const tail = h('div', { class: 'vs-tail' }, method.el, testers.el);
     verdictHost.appendChild(verdict.el);
     matrixHost.appendChild(matrix.el);
     tailHost.appendChild(tail);
-    return { el: tail, matrix, verdict, method, testers, marks: new Map(), subs: null, asked: false };
+    return { el: tail, matrix, verdict, beyond, method, testers, marks: new Map(), subs: null, asked: false };
   };
 
   const fillBody = (c: ComparisonDTO) => {
     const lanes = lanesOf(c);
+    setAttr(page, 'data-nostars', anyStars(c) ? null : '');
     let b = bodies.get(c.product);
     if (!b) {
       b = build(c, lanes);
       bodies.set(c.product, b);
-    } else b.verdict.update(c, lanes);
-    b.matrix.setData(c, lanes, inForce(c));
+    } else {
+      b.verdict.update(c, lanes);
+      b.beyond.update(c, lanes);
+    }
+    b.matrix.setData(c, lanes, mainRows(c));
     b.method.update(c, lanes);
     return b;
   };
 
   const showBodies = () => {
-    for (const [id, b] of bodies) for (const el of [b.el, b.verdict.el, b.matrix.el]) show(el, id === current);
+    for (const [id, b] of bodies) for (const el of [b.el, b.verdict.el, b.matrix.el, b.beyond.el]) show(el, id === current);
   };
 
   const showData = (c: ComparisonDTO) => {
@@ -514,7 +544,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
         fGrade.value = '';
         for (const b of boxes) b.input.checked = false;
         search.value = '';
-        state.f = { section: '', category: '', grade: '', differ: false, behind: false, tested: false, probes: false, q: '' };
+        state.f = { section: '', category: '', grade: '', differ: false, behind: false, tested: false, probes: false, star: false, q: '' };
       }
       const v = ctx.query.get('view') as ViewId | null;
       const next = v && VIEWS.some((x) => x.id === v) ? v : 'grade';
@@ -524,7 +554,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
       wantRow = ctx.query.get('row') ?? '';
       if (!wantRow && peek.rowId()) {
         peek.close();
-        bodies.get(current)?.matrix.mark('');
+        markRow('');
       }
       if (data.has(product)) {
         refresh();

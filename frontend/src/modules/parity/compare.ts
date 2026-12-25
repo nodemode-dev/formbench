@@ -3,7 +3,7 @@ import './versus.css';
 import './compare.css';
 import { registerView, type RouteContext } from '../../app/registry';
 import { setQuery } from '../../app/router';
-import type { BoardItemDTO, ComparisonDTO } from '../../engine/types';
+import type { BoardItemDTO, ComparisonDTO, ParityRowDTO } from '../../engine/types';
 import { barGrid, type BarGridOpts } from '../../ui/charts/bargrid';
 import type { Chart } from '../../ui/charts/core';
 import { gradeLegend, laneBars, type LaneBarsOpts } from '../../ui/charts/lanebars';
@@ -12,25 +12,26 @@ import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom
 import { checkbox, select } from '../../ui/fields';
 import { joinAnd, num } from '../../ui/format';
 import { icon } from '../../ui/icons';
-import { BY_DEFINITION, gradeAt, inForce, laneKeys, lanesOf, nameOf, pctFrom, replacedName, tallyAt, type Lane } from './lanes';
+import { BY_DEFINITION, counted, coverWords, gradeAt, inForce, laneKeys, lanesOf, markOf, nameOf, RANK_COVERAGE, rankedFirst, replacedName, shares, type Lane, type Mark } from './lanes';
 import { createMatrix, type Matrix, type MatrixSort } from './matrix';
+import { anyStars, starNote } from './stars';
 import { ALL, keyedFull, laneRole, loadComparison, loadOverview, onComparison, onOverview, pctText } from './store';
-import { categoryGrid, laneBarOpts } from './verdict';
+import { categoryGrid, laneBarOpts, laneRows } from './verdict';
+
+const PAIR_NOTE = 'The small line under a score says how many of its grades have an asterisk, which means fewer than three sources, and what the score is once each has three. Until then they count half.';
 
 export function pairOf(b: BoardItemDTO): PairBar {
-  const g = b.grades ?? { full: 0, partial: 0, none: 0, untested: 0 };
-  const n = g.full + g.partial + g.none || 1;
   const against = b.rivals_only ? 'Open rivals only' : b.baseline?.name ?? 'Open rivals only';
   return {
     key: b.product,
     name: b.name,
     against,
     href: `/compare/${b.product}`,
-    full: (100 * g.full) / n,
-    part: (50 * g.partial) / n,
+    ...shares(b),
     value: pctText(b.parity),
+    sub: b.unranked ? 'Not ranked' : b.starred ? `${num(b.starred)}*, ${pctText(b.read)}` : '',
     tick: b.best_rival?.parity ?? null,
-    tip: `${b.name}: ${pctText(b.parity)}${b.rivals_only ? '' : ` of ${against}`}. ${g.none} missing, ${g.partial} in part.${b.best_rival ? ` Closest open rival: ${b.best_rival.name}, ${pctText(b.best_rival.parity)}.` : ''}`,
+    tip: coverWords(b),
   };
 }
 
@@ -43,14 +44,14 @@ function finder(): { el: HTMLElement; set: (items: BoardItemDTO[]) => void } {
   const solo = h('section', { class: 'vs-block', hidden: true, 'aria-labelledby': 'cx-solo' }, h('header', { class: 'vs-head' }, h('h2', { class: 'vs-h', id: 'cx-solo', text: 'No single product to replace' }), h('p', { class: 'vs-sub', text: 'No paid product is a fair match for these, so they are measured against open apps of the same kind.' })), soloHost);
   const chart = pairBars(host, { rows: [], label: 'Every paid product with the Form app used instead of it' });
   const soloChart = pairBars(soloHost, { rows: [], label: 'Form apps measured against open rivals only' });
-  const el = h('div', { class: 'cx-index' }, h('label', { class: 'cx-findbox' }, icon('search'), input), pairLegend(), host, none, solo);
+  const el = h('div', { class: 'cx-index' }, h('label', { class: 'cx-findbox' }, icon('search'), input), pairLegend(), starNote(PAIR_NOTE), host, none, solo);
   const paint = () => {
     const q = input.value.trim().toLowerCase();
     const hidden = new Set(items.filter((b) => q && !`${b.name} ${b.product} ${b.baseline?.name ?? ''} ${b.best_rival?.name ?? ''} ${b.wave ?? ''}`.toLowerCase().includes(q)).map((b) => b.product));
-    const paired = items.filter((b) => !b.rivals_only && b.baseline);
-    const alone = items.filter((b) => b.rivals_only || !b.baseline);
-    chart.update({ rows: paired.map(pairOf).sort((a, b) => a.against.localeCompare(b.against)), label: 'Every paid product with the Form app used instead of it', hidden });
-    soloChart.update({ rows: alone.map(pairOf).sort((a, b) => a.name.localeCompare(b.name)), label: 'Form apps measured against open rivals only', hidden });
+    const paired = items.filter((b) => !b.rivals_only && b.baseline).sort((a, b) => rankedFirst(a, b) || (a.baseline?.name ?? '').localeCompare(b.baseline?.name ?? ''));
+    const alone = items.filter((b) => b.rivals_only || !b.baseline).sort((a, b) => rankedFirst(a, b) || a.name.localeCompare(b.name));
+    chart.update({ rows: paired.map(pairOf), label: 'Every paid product with the Form app used instead of it', hidden });
+    soloChart.update({ rows: alone.map(pairOf), label: 'Form apps measured against open rivals only', hidden });
     show(solo, alone.some((b) => !hidden.has(b.product)));
     const empty = items.length > 0 && hidden.size === items.length;
     show(none, empty);
@@ -80,10 +81,16 @@ function buildTool(c0: ComparisonDTO, onOpen: (id: string) => void): Tool {
   const rowsTitle = h('p', { class: 'vs-sub' });
   const rowsHost = h('div', { class: 'vs-host' });
   const none = h('p', { class: 'vs-quiet', hidden: true, text: 'These apps share no graded feature. Pick others.' });
+  const extraTitle = h('h2', { class: 'vs-h' });
+  const extraSay = h('p', { class: 'vs-sub' });
+  const extraHost = h('div', { class: 'vd-chart' });
+  const extraBlock = h('section', { class: 'vs-block' }, h('header', { class: 'vs-head' }, extraTitle, extraSay), extraHost);
+  let extras: Chart<LaneBarsOpts> | null = null;
   const main = h('div', { class: 'cx-main' },
     h('section', { class: 'vs-block' }, gradeLegend(), barsHost, say),
     h('section', { class: 'vs-block' }, h('h2', { class: 'vs-h', text: 'By category' }), catsHost),
-    h('section', { class: 'vs-block' }, h('header', { class: 'vs-head' }, h('h2', { class: 'vs-h', text: 'Row by row' }), rowsTitle), rowsHost));
+    h('section', { class: 'vs-block' }, h('header', { class: 'vs-head' }, h('h2', { class: 'vs-h', text: 'Row by row' }), rowsTitle), rowsHost, starNote()),
+    extraBlock);
   const el = h('div', { class: 'cx-tool' }, none, main);
   let bars: Chart<LaneBarsOpts> | null = null;
   let cats: Chart<BarGridOpts> | null = null;
@@ -97,12 +104,17 @@ function buildTool(c0: ComparisonDTO, onOpen: (id: string) => void): Tool {
     const on = shared.length > 0 && keys.length > 0;
     show(none, !on);
     show(main, on);
+    setAttr(main, 'data-nostars', anyStars(c) ? null : '');
     if (!on) return;
     const cc: ComparisonDTO = { ...c, rows: shared };
-    const lanes: Lane[] = lanesOf(c).filter((l) => keys.includes(l.key)).map((l) => {
-      const tally = tallyAt(cc, shared, l.key);
-      return { ...l, tally, pct: pctFrom(tally), beyond: shared.filter((r) => r.section === 'beyond' && ['full', 'partial'].includes(gradeAt(c, r, l.key))).length };
-    });
+    const enough = (list: ParityRowDTO[], every: ParityRowDTO[]) => list.length > 0 && (100 * list.length) / every.length >= RANK_COVERAGE;
+    const inExtra = (r: ParityRowDTO) => r.section === 'beyond';
+    const wide = enough(shared.filter(counted), inForce(c).filter(counted));
+    const bare = (m: Mark, fit: boolean): Mark => ({ ...m, fit, rank: null, of: null, unranked: null });
+    const extraRows = shared.filter(inExtra);
+    const lanes: Lane[] = lanesOf(c).filter((l) => keys.includes(l.key)).map((l) => ({
+      ...l, ...bare(markOf(cc, shared, l.key), wide), beyond: bare(markOf(cc, shared, l.key, 'beyond'), enough(extraRows, inForce(c).filter(inExtra))),
+    }));
     const label = `${joinAnd(lanes.map((l) => l.name))} on the same rows`;
     if (bars) bars.update(laneBarOpts(cc, lanes, label));
     else bars = laneBars(barsHost, laneBarOpts(cc, lanes, label));
@@ -115,9 +127,19 @@ function buildTool(c0: ComparisonDTO, onOpen: (id: string) => void): Tool {
     if (!matrix.el.isConnected) rowsHost.appendChild(matrix.el);
     matrix.setData(cc, lanes, shared);
     const got = matrix.apply({ group: sort.key === 'category' ? 'category' : '', sort, section: '', hit: (r) => !differ || new Set(keys.map((k) => gradeAt(c, r, k))).size > 1 });
-    const all = inForce(c).length;
     const derived = lanes.some((l) => l.derived);
-    setText(say, `Counted over the ${num(shared.length)} rows all of them have a grade for${shared.length === all ? '' : `, out of ${num(all)}`}, so a number here can differ from the app's page.${derived ? ` ${replacedName(c)} is full ${BY_DEFINITION}.` : ''}`);
+    const both = shared.filter(counted).length;
+    const all = inForce(c).filter(counted).length;
+    setText(say, `Counted over the ${num(both)} parity rows all of them have a grade for${both === all ? '' : `, out of ${num(all)}`}, so a number here can differ from the app's page.${wide ? '' : ' That is less than 90 percent of the rows, too few to say who does better.'}${derived ? ` ${replacedName(c)} is full ${BY_DEFINITION}.` : ''}`);
+    const old = replacedName(c);
+    const extraLanes = lanes.filter((l) => l.role !== 'baseline');
+    show(extraBlock, extraRows.length > 0 && extraLanes.length > 0);
+    setText(extraTitle, old ? `Beyond ${old}` : 'Beyond the shared features');
+    setText(extraSay, `${num(extraRows.length)} ${extraRows.length === 1 ? 'feature' : 'features'} ${old ? `${old} does not have` : 'outside the shared list'}, a grade of its own that is never added to parity.`);
+    const extraBars = laneRows(cc, extraLanes, (l) => l.beyond);
+    const extraOpts: LaneBarsOpts = { rows: extraBars, label: `Beyond, ${joinAnd(extraLanes.map((l) => l.name))}`, heads: ['Extra features', 'Beyond', '', extraBars.some((r) => r.diff) ? `Points from ${nameOf(c, c.product)}` : ''] };
+    if (extras) extras.update(extraOpts);
+    else extras = laneBars(extraHost, extraOpts);
     setText(rowsTitle, differ ? `${num(got.shown)} rows where the grades differ.` : `${num(got.shown)} rows. Press a feature to open it with its evidence.`);
   };
   return {

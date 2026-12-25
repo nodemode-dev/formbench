@@ -10,7 +10,7 @@ import { num, plural, shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { dataTable, searchField, type TableColumn } from '../../ui/table';
 import { againstOf, appIcon, patchIcon } from '../parity/board';
-import { shortVersion } from '../parity/lanes';
+import { coverWords, shortVersion } from '../parity/lanes';
 import { loadOverview, pctText } from '../parity/store';
 import { sessionRow } from './shared';
 import { openStart } from './test';
@@ -52,8 +52,11 @@ function columns(): TableColumn<PickRow>[] {
         setText(td.firstElementChild, r.board ? againstOf(r.board) : '');
         setAttr(td.firstElementChild, 'class', r.board && !r.board.rivals_only ? null : 'fb-muted');
       } },
-    { key: 'parity', label: 'Parity', width: '6rem', sort: (r) => r.board?.parity ?? null, first: 'desc', create: () => h('span', { class: 'ts-num' }),
-      update: (td, r) => setText(td.firstElementChild, pctText(r.board?.parity ?? null)) },
+    { key: 'parity', label: 'Parity', width: '6rem', sort: (r) => (r.board && !r.board.unranked ? r.board.parity : null), first: 'desc', create: () => h('span', { class: 'ts-num' }),
+      update: (td, r) => {
+        setText(td.firstElementChild, pctText(r.board?.parity ?? null));
+        setAttr(td, 'title', r.board ? coverWords(r.board) : null);
+      } },
     { key: 'release', label: 'Release', width: '6rem', sort: (r) => r.release, first: 'desc', create: () => h('span', { class: 'ts-num' }),
       update: (td, r) => setText(td.firstElementChild, shortVersion(r.release) || r.release || 'Not known') },
     { key: 'checks', label: 'Checks', width: '5.5rem', sort: (r) => r.checks, first: 'desc', create: () => h('span', { class: 'ts-num' }),

@@ -2,9 +2,10 @@ import type { ComparisonDTO, ParityGrade, ParityRowDTO } from '../../engine/type
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { num } from '../../ui/format';
 import { icon } from '../../ui/icons';
-import { BY_DEFINITION, derivedLane, gradeAt, replacedName, shortVersion, SUPPORT_LABEL, type Lane } from './lanes';
+import { BY_DEFINITION, derivedLane, gradeAt, gradeWord, replacedName, shortVersion, starAt, supportLabel, type Lane } from './lanes';
 import { pendingCell } from './maintain';
 import { gradeChip, setGrade } from './peek';
+import { scoreWords, sourcesWords, starWords, unrankedWords } from './stars';
 import { GRADE_LABEL, keyedFull, pctText, rowCategory, SECTIONS } from './store';
 import type { TesterMark } from './testers';
 
@@ -56,7 +57,7 @@ interface Item {
   head?: { name: string; note: string; count: string; level: 'section' | 'category'; on: boolean };
 }
 
-export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key: string) => void; label: string }): Matrix {
+export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key: string) => void; label: string; flat?: boolean }): Matrix {
   let c: ComparisonDTO | null = null;
   let lanes: Lane[] = [];
   let all: ParityRowDTO[] = [];
@@ -91,7 +92,7 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
       create: (l) => {
         const btn = h('button', { type: 'button', class: 'vm-sort' }, h('span', { class: 'vm-lname' }), h('i', { 'aria-hidden': 'true' }));
         btn.addEventListener('click', () => opts.onSort(l.key));
-        return h('th', { scope: 'col', class: 'vm-lane' }, btn, h('span', { class: 'vm-lpct' }), h('small', { class: 'vm-lver' }));
+        return h('th', { scope: 'col', class: 'vm-lane' }, btn, h('span', { class: 'vm-lpct' }), h('small', { class: 'vm-lrank', hidden: true }), h('small', { class: 'vm-lver' }));
       },
       update: (th, l) => {
         if (!l.key) return;
@@ -104,7 +105,12 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
         const old = Boolean(l.standing?.behind && now);
         setText(ver, l.derived ? 'by definition' : old ? `${v}, now ${now}` : v);
         setAttr(ver, 'data-warn', old ? '' : null);
-        setAttr(th, 'title', l.derived ? `${l.name}: full on every parity row ${BY_DEFINITION}.` : old ? `${l.name} was graded at ${v}. The current release is ${now}.` : null);
+        const thin = l.derived ? '' : l.unranked === 'coverage' ? 'Not ranked' : '';
+        const rank = th.querySelector<HTMLElement>('.vm-lrank');
+        setText(rank, thin);
+        show(rank, Boolean(thin));
+        const says = [scoreWords(l), unrankedWords(l), old ? `Graded at ${v}, the current release is ${now}` : ''].filter(Boolean).map((t) => `${t}.`).join(' ');
+        setAttr(th, 'title', l.derived ? `${l.name}: full on every parity row ${BY_DEFINITION}.` : says ? `${l.name}. ${says}` : null);
       },
     });
   };
@@ -144,9 +150,11 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
         const g = gradeAt(cc, r, l.key);
         setAttr(td, 'data-kind', l.role);
         setAttr(td, 'data-derived', own ? '' : null);
-        setGrade(td.firstElementChild, draft ? String(draft.to) : g, Boolean(draft));
-        const support = !draft && cell?.support ? ` (${SUPPORT_LABEL[cell.support] ?? cell.support})` : '';
-        setAttr(td, 'title', own ? `${l.name}: ${GRADE_LABEL[g]} ${BY_DEFINITION}.` : `${l.name}: ${cell?.evidence || GRADE_LABEL[g]}${support}`);
+        const star = !draft && starAt(cc, r, l.key);
+        setGrade(td.firstElementChild, draft ? String(draft.to) : g, Boolean(draft), star);
+        const counts = cell?.source_count !== undefined;
+        const support = draft ? '' : star ? ` ${starWords(cell)}` : cell?.support && cell.support !== 'single' ? ` (${supportLabel(cell.support, counts)}${counts ? `, ${sourcesWords(cell)}` : ''})` : cell?.support && !counts ? ` (${supportLabel(cell.support, false)})` : '';
+        setAttr(td, 'title', own ? `${l.name}: ${GRADE_LABEL[g]} ${BY_DEFINITION}.` : `${l.name}: ${gradeWord(cc, r, l.key)}. ${cell?.evidence ?? ''}${support}`);
       },
     });
   };
@@ -205,8 +213,8 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
         for (const r of hits) on.set(r.id, true);
         shown += hits.length;
         const old = replacedName(cc);
-        const name = sec.id === 'parity' ? (cc.rivals_only || !old ? 'Shared features' : `Features of ${old}`) : sec.id === 'beyond' ? 'Extras' : 'For reference';
-        items.push({ key: `s:${sec.id}`, head: { name, note: sec.lede, count: hits.length === list.length ? num(list.length) : `${num(hits.length)} of ${num(list.length)}`, level: 'section', on: hits.length > 0 } });
+        const name = sec.id === 'parity' ? (cc.rivals_only || !old ? 'Shared features' : `Features of ${old}`) : sec.id === 'beyond' ? 'Beyond' : 'For reference';
+        if (!opts.flat) items.push({ key: `s:${sec.id}`, head: { name, note: sec.lede, count: hits.length === list.length ? num(list.length) : `${num(hits.length)} of ${num(list.length)}`, level: 'section', on: hits.length > 0 } });
         const push = (r: ParityRowDTO) => {
           items.push({ key: `r:${r.id}`, row: r });
           if (on.get(r.id)) order.push(r.id);

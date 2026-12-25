@@ -81,6 +81,7 @@ export interface GradedResult {
   observed: Observed;
   feature: string;
   official: string;
+  starred?: boolean;
   implied: string;
   lane: string;
   gap: ParityGapDTO | null;

@@ -11,7 +11,9 @@ export interface PairBar {
   href: string;
   full: number;
   part: number;
+  more: number;
   value: string;
+  sub: string;
   tick: number | null;
   tip: string;
 }
@@ -26,6 +28,7 @@ export function pairLegend(): HTMLElement {
   return h('ul', { class: 'vs-legend', 'aria-label': 'How to read the bars' },
     h('li', null, h('i', { class: 'pb-key', 'data-k': 'full', 'aria-hidden': 'true' }), 'Met in full'),
     h('li', null, h('i', { class: 'pb-key', 'data-k': 'part', 'aria-hidden': 'true' }), 'Met in part, counted half'),
+    h('li', null, h('i', { class: 'pb-key', 'data-k': 'more', 'aria-hidden': 'true' }), 'Would be added once every grade has three sources'),
     h('li', null, h('i', { class: 'pb-key', 'data-k': 'tick', 'aria-hidden': 'true' }), 'Closest open rival'),
     h('li', null, h('i', { class: 'pb-key', 'data-k': 'end', 'aria-hidden': 'true' }), 'The product it is used instead of'));
 }
@@ -37,12 +40,15 @@ function fill(a: HTMLElement, r: PairBar): void {
   setText(a.querySelector('.pb-old'), r.against);
   setAppIcon(a.querySelector('.pb-ico'), r.key, r.name);
   setText(a.querySelector('.pb-name'), r.name);
-  setText(a.querySelector('.pb-val'), r.value);
+  const val = a.querySelector('.pb-val');
+  setText(val?.firstElementChild, r.value);
+  setText(val?.lastElementChild, r.sub);
   const parts = a.querySelectorAll<HTMLElement>('.pb-bar i');
   parts[0].style.inlineSize = `${r.full}%`;
   parts[1].style.inlineSize = `${r.part}%`;
-  show(parts[2], r.tick !== null);
-  if (r.tick !== null) parts[2].style.insetInlineStart = `${r.tick}%`;
+  parts[2].style.inlineSize = `${r.more}%`;
+  show(parts[3], r.tick !== null);
+  if (r.tick !== null) parts[3].style.insetInlineStart = `${r.tick}%`;
 }
 
 export function pairBars(host: HTMLElement, opts: PairBarsOpts): Chart<PairBarsOpts> {
@@ -56,8 +62,8 @@ export function pairBars(host: HTMLElement, opts: PairBarsOpts): Chart<PairBarsO
         const a = h('a', { class: 'pb-row', role: 'listitem' },
           h('span', { class: 'pb-old' }),
           h('span', { class: 'pb-new' }, appIcon('', '', 20, { cls: 'pb-ico' }), h('span', { class: 'pb-name' })),
-          h('span', { class: 'pb-bar', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-          h('span', { class: 'pb-val' }));
+          h('span', { class: 'pb-bar', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')),
+          h('span', { class: 'pb-val' }, h('b'), h('small')));
         fill(a, r);
         return a;
       },

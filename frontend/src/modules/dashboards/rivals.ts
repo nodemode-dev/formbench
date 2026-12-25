@@ -9,7 +9,9 @@ import { icon } from '../../ui/icons';
 import { appIcon } from '../../ui/appicon';
 import { card, cardGrid, kpiCard, legendChips } from '../../ui/dashkit';
 import { PAIR_LABEL, PAIR_NAMES, pairRow, shortVersion } from '../parity/lanes';
+import { scoreWords, starNote, unrankedWords } from '../parity/stars';
 import { loadComparisons, pctOf } from '../parity/store';
+import { plural } from '../../ui/format';
 import { bars, donut, dumbbell, seriesColor } from '../../ui/charts';
 
 const series = (i: number) => seriesColor(undefined, i);
@@ -97,8 +99,8 @@ function csv(rows: RivalStat[], appName: (id: string) => string): string {
     const s = v === null ? '' : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const head = ['Product', 'Kind', 'Licence', 'Latest version', 'Appears in', 'Rival', 'Reference', 'Baseline', 'Average parity', 'Full', 'Partial', 'None', 'Untested', 'Comparisons'];
-  return [head.join(','), ...rows.map((r) => [r.name, kindLabel(r.kind), r.licence, r.latest_version, r.appears_in.length, r.role_counts.rival, r.role_counts.reference, r.role_counts.baseline, r.avg_parity, r.grades.full, r.grades.partial, r.grades.none, r.grades.untested, r.appears_in.map(appName).join('; ')].map(q).join(','))].join('\n');
+  const head = ['Product', 'Kind', 'Licence', 'Latest version', 'Appears in', 'Rival', 'Reference', 'Baseline', 'Average parity where ranked', 'Average parity with three sources for every grade', 'Comparisons without a rank', 'Grades with an asterisk', 'Full', 'Partial', 'None', 'Untested', 'Comparisons'];
+  return [head.join(','), ...rows.map((r) => [r.name, kindLabel(r.kind), r.licence, r.latest_version, r.appears_in.length, r.role_counts.rival, r.role_counts.reference, r.role_counts.baseline, r.avg_parity, r.avg_read ?? null, r.thin ?? null, r.starred ?? null, r.grades.full, r.grades.partial, r.grades.none, r.grades.untested, r.appears_in.map(appName).join('; ')].map(q).join(','))].join('\n');
 }
 
 export function mount(root: HTMLElement): () => void {
@@ -234,7 +236,13 @@ export function mount(root: HTMLElement): () => void {
   const tbody = h('tbody');
   const empty = h('div', { class: 'rv-empty', hidden: true, text: 'No rivals match.' });
   const tableWrap = h('div', { class: 'rv-table-wrap' }, h('table', { class: 'rv-table' }, h('thead', null, headRow), tbody), empty);
-  lbBody.appendChild(tableWrap);
+  lbBody.append(tableWrap, starNote('An average is taken over the comparisons where at least 90 percent of the rows are graded. Grades with an asterisk, which have fewer than three separate sources, count half in it.'));
+
+  const parityTip = (r: RivalStat): string => {
+    const n = r.grades.full + r.grades.partial + r.grades.none;
+    const bits = [scoreWords({ n, starred: r.starred, read: r.avg_read }), r.thin ? `Left out of the average: ${plural(r.thin, 'comparison')} where less than 90 percent of the rows are graded` : ''];
+    return bits.filter(Boolean).map((t) => `${t}.`).join(' ');
+  };
 
   const value = (r: RivalStat, k: SortKey): string | number => {
     switch (k) {
@@ -251,6 +259,8 @@ export function mount(root: HTMLElement): () => void {
     if (!data) return [];
     const rows = data.rivals.filter((r) => (kindFilter === 'all' || r.kind === kindFilter) && (!query || `${r.name} ${r.product} ${r.licence} ${kindLabel(r.kind)}`.toLowerCase().includes(query)));
     return rows.sort((a, b) => {
+      const last = sortKey === 'parity' ? Number(a.avg_parity === null) - Number(b.avg_parity === null) : 0;
+      if (last) return last;
       const va = value(a, sortKey);
       const vb = value(b, sortKey);
       const d = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), undefined, { numeric: true });
@@ -292,8 +302,9 @@ export function mount(root: HTMLElement): () => void {
     const times = (n: number) => (n > 1 ? ` in ${n}` : '');
     setText(cells[5].firstElementChild, [baseline ? `Used until now${times(baseline)}` : '', rival ? `Open rival${times(rival)}` : '', reference ? `Reference${times(reference)}` : ''].filter(Boolean).join(', '));
     const rule = Boolean(r.by_definition) && r.avg_parity === null;
-    setText(cells[6].children[0], rule ? 'Full by definition' : pctLabel(r.avg_parity));
-    setAttr(cells[6], 'data-rule', rule ? '' : null);
+    setText(cells[6].children[0], rule ? 'Full by definition' : r.avg_parity === null && r.thin ? 'Not ranked' : pctLabel(r.avg_parity));
+    setAttr(cells[6], 'title', rule ? null : parityTip(r) || null);
+    setAttr(cells[6], 'data-rule', rule || r.avg_parity === null ? '' : null);
     setAttr(cells[7], 'data-rule', rule ? '' : null);
     const bar = cells[6].children[1].firstElementChild as HTMLElement;
     const w = `${r.avg_parity ?? 0}%`;
@@ -384,7 +395,7 @@ export function mount(root: HTMLElement): () => void {
     peekMeta.replaceChildren(...meta.filter((x): x is HTMLElement => x !== null));
     peekStats.replaceChildren(
       stat('Appears in', String(r.appears_in.length)),
-      stat('Average parity', pctLabel(r.avg_parity)),
+      stat('Average parity', r.avg_parity === null && r.thin ? 'Not ranked' : `${pctLabel(r.avg_parity)}${r.starred && r.avg_read !== undefined ? `, ${pctLabel(r.avg_read)} if confirmed` : ''}`),
       stat('Latest version', r.latest_version || 'n/a'),
       stat('Verified', p?.verified ? 'Yes' : 'No'));
     const token = ++peekToken;
@@ -415,8 +426,12 @@ export function mount(root: HTMLElement): () => void {
         setText(li.children[2], pct === null ? (role === 'baseline' ? '100% by definition' : 'Not graded') : `${round1(pct)}%`);
         patchGradeBar(li.children[3].firstElementChild as HTMLElement, t ? { full: t.full, partial: t.partial, none: t.none, untested: t.untested } : zero());
         const tested = c.tested?.[id]?.version;
-        const vs = form !== null && pct !== null ? `${appName(app)} ${round1(form)}%, ${form >= pct ? 'ahead by' : 'behind by'} ${round1(Math.abs(form - pct))}` : role === 'baseline' ? 'The product this Form app replaces' : '';
-        setText(li.children[4], [vs, tested ? `tested ${tested}` : ''].filter(Boolean).join('; '));
+        const raced = Boolean(s?.rank && c.scores?.[c.product]?.rank);
+        const gap = form !== null && pct !== null ? form - pct : 0;
+        const thin = role === 'rival' && s && !s.rank ? unrankedWords({ unranked: s.unranked, n: t?.n, total: t?.total }) : '';
+        const vs = role === 'baseline' ? 'The product this Form app replaces' : raced && form !== null ? `${appName(app)} ${round1(form)}%, ${Math.abs(gap) < 0.05 ? 'level' : `${gap > 0 ? 'ahead by' : 'behind by'} ${round1(Math.abs(gap))}`}` : thin;
+        const stars = scoreWords({ n: t?.n, starred: t?.starred, read: t?.pct_read });
+        setText(li.children[4], [vs, stars, tested ? `tested ${tested}` : ''].filter(Boolean).join('; '));
       } else setText(li.children[2], 'n/a');
       toggle(li, 'rv-loading', false);
     });

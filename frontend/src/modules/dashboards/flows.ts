@@ -8,6 +8,7 @@ import { appIcon, setAppIcon } from '../../ui/appicon';
 import { sankey, seriesColour, type SankeyChart } from '../../ui/charts/sankey';
 import { card, cardGrid, kpiCard, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
+import { scoreWords, unrankedWords } from '../parity/stars';
 import { GRADE_ORDER, gradeOf, laneName, loadComparison, pctOf, pctText } from '../parity/store';
 import './flows.css';
 
@@ -48,8 +49,9 @@ const STAGE_WORD: Record<Stage, string> = { category: 'Category', form: 'Form ap
 export function bestRival(c: ComparisonDTO): string | null {
   let best: string | null = null;
   let bp = -1;
+  if (!c.scores?.[c.product]?.rank) return null;
   for (const r of c.rivals) {
-    if (!c.lanes.includes(r)) continue;
+    if (!c.lanes.includes(r) || !c.scores?.[r]?.rank) continue;
     const p = pctOf(c.scores?.[r]?.parity) ?? -1;
     if (best === null || p > bp) {
       best = r;
@@ -244,7 +246,7 @@ export function mount(root: HTMLElement): () => void {
   ], (n) => n.id, 'total');
   const paneFlows = h('div', { class: 'fl-pane fl-pane-table', id: 'fl-pane-flows', role: 'tabpanel', 'aria-labelledby': 'fl-tab-flows', hidden: true, style: { blockSize: `${height + 30}px` } }, flowsTable.el);
   const paneNodes = h('div', { class: 'fl-pane fl-pane-table', id: 'fl-pane-nodes', role: 'tabpanel', 'aria-labelledby': 'fl-tab-nodes', hidden: true, style: { blockSize: `${height + 30}px` } }, nodesTable.el);
-  const familyBody = card(cardGrid(page, { columns: 1 }), { title: 'Every feature: the kind of app, the Form app\u2019s grade, its closest open rival\u2019s grade', subtitle: 'A thicker ribbon is more features. The product each app is used instead of has them all, by definition: the rows are its own features.' });
+  const familyBody = card(cardGrid(page, { columns: 1 }), { title: 'Every feature: the kind of app, the Form app\u2019s grade, its closest open rival\u2019s grade', subtitle: 'A thicker ribbon is more features. The product each app is used instead of has them all, by definition: the rows are its own features. Grades with an asterisk are here as they were read; only the score counts them half.' });
   familyBody.classList.add('fl-body');
   familyBody.append(bar, paneDiagram, paneFlows, paneNodes);
   const stageTotal = new Map<Stage, number>();
@@ -282,13 +284,14 @@ export function mount(root: HTMLElement): () => void {
     const info = a?.apps.find((x) => x.product === product);
     setAppIcon(appIco, product, info?.name ?? product);
     const used = info?.instead_of ? ` ${info.instead_of.name}, which it is used instead of, has ${pctText(info.instead_of.parity ?? null)}${info.instead_of.derived ? ' by definition' : ''}.` : '';
-    setText(appNote, info?.best_rival ? `${info.name} has ${pctText(info.parity)} and its closest open rival, ${info.best_rival.name}, ${pctText(info.best_rival.parity)}.${used}` : 'Loading');
+    const stars = info?.starred ? ` ${scoreWords(info)}.` : '';
+    setText(appNote, info?.best_rival ? `${info.name} has ${pctText(info.parity)} and its closest open rival, ${info.best_rival.name}, ${pctText(info.best_rival.parity)}.${used}${stars}` : 'Loading');
     void loadComparison(product).then((c) => {
       if (!alive || token !== appToken) return;
       const flows = comparisonFlows(c);
       const r = bestRival(c);
-      if (!info) setText(appNote, r ? `Its closest open rival is ${laneName(c, r)}.` : 'No open rival is graded beside this app.');
-      if (!r && info) setText(appNote, 'No open rival is graded beside this app, so only its own grades are shown.');
+      if (!info) setText(appNote, r ? `Its closest open rival is ${laneName(c, r)}.` : 'No open rival is ranked beside this app.');
+      if (!r && info) setText(appNote, `${info.unranked ? `${unrankedWords(info)}, so nobody is measured against it` : 'No open rival is ranked beside this app'}. Only its own grades are shown.${stars}`);
       appChart.update({ flows, empty: c.lanes.includes(c.product) ? 'No parity rows on this comparison.' : 'This comparison grades rivals only.' });
     }, () => {
       if (alive && token === appToken) setText(appNote, 'This comparison could not be loaded.');

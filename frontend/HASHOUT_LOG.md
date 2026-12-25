@@ -5,6 +5,18 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Three sources, an asterisk, two grades · _unreleased (src/modules/parity/stars.ts, beyond.ts, lanes.ts, verdict.ts, matrix.ts, peek.ts, compare.ts, board.ts, dashboard.ts; src/ui/charts/lanebars.ts, bargrid.ts, bands.ts, pairbars.ts, stacked.ts; src/ui/badges.ts; src/modules/testing/rankings.ts; src/modules/dashboards/; src/modules/home/) {#stars}
+
+- A grade with fewer than three separate sources keeps its grade, has an asterisk and counts half. Every sentence about that comes from `stars.ts`, so a table, a tooltip, the row panel, an export and Home cannot say it in different words.
+- Solid means counted, dotted means what the asterisked grades hold back. A bar of grades also has an outline and "35*" in it, so the starred part does not rest on colour. A None with an asterisk adds nothing to hold back, so its part of the bar is drawn once and the line under the bar gives the number of asterisks.
+- Parity and Beyond stand side by side with a rank each and are never added. Beyond has its own section after Parity with its own bars and table (`beyond.ts`); the Extras column of the first chart is gone. An app without Beyond rows gets one line.
+- `fit` (90 percent of the rows graded) decides everything that compares: rank, points from the app, the word "ahead", the closest rival, the tick in Compare, the first place on the board. An unranked product stands after the ranked ones, by coverage, and its share is drawn softer. A reference product is never called ahead either: the sentence over the category chart speaks of open rivals only.
+- Ranked alone reads "The only one ranked so far" on the app's page and "1 of 1" in a table cell, where the sentence was cut; the tooltip has the sentence.
+- An older release has no source counts. It then shows no asterisk, no dotted part and the older words for how a grade is supported (`supportLabel`). The asterisk's place in the legend and its line under a table are hidden while a comparison has no such grade (`anyStars`, `data-nostars`).
+- The board's chart keeps the height it reserved when the bands turn out shorter, and reserves by the width at which they become a list: the table under it moved by 0.006 at 1440 px. The Sources page and Rankings start with the words and the column widths they end with, for the same reason.
+- The board keeps the columns a person chose under `board-3`: the stored set of `board-2` named columns that no longer exist. "Graded" is there but hidden at first, since the table would cut names at 1280 px with it.
+- On a phone the matrix gives a lane 7.5rem and Compare gives the app 8.25rem, because FormVis's Photoshop and FormSubstrate broke inside the word. The bar chart gives its names up to 160 px there for the same reason (`src/ui/charts/bars.ts`).
+
 ## The sidebar can be lent · _unreleased (src/app/shell.ts lendSidebar, setupFold) {#lend-sidebar}
 
 - `lendSidebar(true)` shows the rail without writing the person's choice to storage, and `lendSidebar(false)` gives the sidebar back unless they folded it themselves meanwhile. The Stage uses it while a guided benchmark runs (`src/modules/stage/HASHOUT_LOG.md#walked`). The fold button's label follows the attribute through an observer, since it can now change without a press.

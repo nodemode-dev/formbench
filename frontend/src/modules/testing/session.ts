@@ -5,6 +5,7 @@ import { productSync, products } from '../../engine/catalog';
 import { me } from '../../engine/session';
 import type { CategoryDTO, Observed, ResultDTO, RowVerificationDTO, SessionDetailDTO, SessionDTO, SessionRowDTO, VerificationStatusDTO } from '../../engine/types';
 import { gradePill, observedLabel } from '../../ui/badges';
+import { starNote } from '../parity/stars';
 import { h, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { confirmDialog, openDialog, toast } from '../../ui/overlay';
@@ -181,7 +182,7 @@ registerView({
         'div',
         { class: 'ts-row', 'data-observed': '' },
         h('div', { class: 'ts-row-main' }, h('span', { class: 'ts-feature', text: data.feature }), data.baseline_note ? h('span', { class: 'ts-baseline', text: data.baseline_note }) : null),
-        h('div', { class: 'ts-row-tools' }, gradePill(data.official), seg, noteBtn, agreed, badge),
+        h('div', { class: 'ts-row-tools' }, gradePill(data.official, data.starred), seg, noteBtn, agreed, badge),
         noteBox,
       );
       el.addEventListener('focusin', () => setActive(rows.indexOf(view), false));
@@ -211,6 +212,7 @@ registerView({
         const done = list.length;
         body.appendChild(h('section', { class: 'ts-group' }, h('h2', { class: 'ts-group-title' }, names[cat]?.name ?? 'Capabilities', h('small', { text: plural(done, 'row') })), group));
       }
+      if (d.rows.some((r) => r.starred)) body.appendChild(starNote());
       body.classList.remove('reserve');
       rows.forEach(patchRow);
       patchProgress();
@@ -254,7 +256,7 @@ registerView({
       go.addEventListener('click', async () => {
         go.disabled = true;
         try {
-          const out = await cmd<{ session: SessionDTO; agreed_rows: string[]; mismatches: { row: string; feature: string; observed: Observed; official: string }[] }>('sessions.finish', { session: sessionId, summary: summary.value.trim() || undefined });
+          const out = await cmd<{ session: SessionDTO; agreed_rows: string[]; mismatches: { row: string; feature: string; observed: Observed; official: string; starred?: boolean }[] }>('sessions.finish', { session: sessionId, summary: summary.value.trim() || undefined });
           d.session = out.session;
           rows.forEach(patchRow);
           showBanner();
@@ -288,7 +290,7 @@ registerView({
               return h(
                 'div',
                 { class: 'ts-mism-row' },
-                h('div', { class: 'ts-mism-head' }, h('strong', { text: m.feature }), h('span', { class: 'ts-mism-vs' }, 'Official ', gradePill(m.official), ' You saw ', h('span', { class: 'pill', 'data-observed': m.observed, text: observedLabel(m.observed) }))),
+                h('div', { class: 'ts-mism-head' }, h('strong', { text: m.feature }), h('span', { class: 'ts-mism-vs' }, 'Official ', gradePill(m.official, m.starred), ' You saw ', h('span', { class: 'pill', 'data-observed': m.observed, text: observedLabel(m.observed) }))),
                 ev,
                 h('div', { class: 'actions' }, grade ? propose : null, render('reportButton', { product: d.session.product, row: m.row, kind: 'bug', label: 'Report a bug' })),
               );

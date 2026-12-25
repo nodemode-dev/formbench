@@ -6,7 +6,8 @@ import { appIcon as formIcon, setAppIcon } from '../../ui/appicon';
 import { plural } from '../../ui/format';
 import { cmd } from '../../engine/client';
 import { ALL, GRADE_LABEL, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
-import { shortVersion } from '../parity/lanes';
+import { coverWords, shortVersion } from '../parity/lanes';
+import { placeText, starNote, starred } from '../parity/stars';
 import { createIntro } from './intro';
 import { merge, mostUntested, summarize, type Gap, type Probe, type Summary } from './data';
 import { forgetAnalytics, loadAnalytics } from '../../engine/analytics';
@@ -22,7 +23,7 @@ const GAPS = 8;
 const FAMILY = 47;
 const PARALLEL = 2;
 const PARTIAL_MS = 1500;
-const CACHE_KEY = 'formbench-home-2';
+const CACHE_KEY = 'formbench-home-3';
 
 interface Snapshot {
   version: string;
@@ -129,7 +130,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   const stripNote = h('small', { class: 'hm-section-note', text: '\u00a0' });
   const family = h('section', { class: 'hm-section', 'aria-labelledby': 'hm-family-title' },
     h('div', { class: 'section-head' },
-      h('h2', { class: 'section-title', id: 'hm-family-title' }, 'Every app and what it is used instead of ', stripNote)),
+      h('h2', { class: 'section-title', id: 'hm-family-title' }, 'Every app and what it is used instead of', stripNote)),
     strip);
 
   const recent = h('div', { class: 'hm-list', style: `--hm-rows: ${RECENT}` });
@@ -151,14 +152,14 @@ function mountHome(root: HTMLElement): { enter: () => void } {
       group('Most checks ready to run', probe, probeEmpty)));
 
   const gapBody = h('div', { class: 'hm-gaps', style: `--hm-rows: ${GAPS}` });
-  const gapEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'No Form app trails a rival on any parity row.' });
+  const gapEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'No Form app trails a ranked rival on any parity row.' });
   const gapNote = h('small', { class: 'hm-section-note', text: '\u00a0' });
   const gapSection = h('section', { class: 'hm-card hm-gap-card', 'aria-labelledby': 'hm-gap-title' },
     h('div', { class: 'hm-card-head' },
       h('h2', { class: 'hm-card-title', id: 'hm-gap-title' }, 'Where open rivals are ahead ', gapNote),
       h('a', { class: 'hm-more', href: '/board?sort=rank&dir=desc', text: 'Ranks on the board' })),
     h('div', { class: 'hm-gap-cols', 'aria-hidden': 'true' }, h('span', { text: 'Feature' }), h('span', { text: 'Form app' }), h('span', { class: 'hm-gap-usedcell', text: 'Used instead of' }), h('span', { text: 'Open rival' })),
-    h('div', { class: 'hm-list-wrap' }, gapBody, gapEmpty));
+    h('div', { class: 'hm-list-wrap' }, gapBody, gapEmpty), starNote());
 
   const failed = h('p', { class: 'fb-fail', hidden: true, text: 'The overview could not be loaded. It will try again when the engine answers.' });
   root.appendChild(h('div', { class: 'page page-wide hm' }, intro.el, failed, family, gapSection, tests, intro.facts));
@@ -181,7 +182,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
           appName(b.name),
           h('span', { class: 'hm-tile-score' }),
           h('small', { class: 'hm-tile-ver' }),
-          h('span', { class: 'hm-tile-bar', 'aria-hidden': 'true' }, h('i')));
+          h('span', { class: 'hm-tile-bar', 'aria-hidden': 'true' }, h('i'), h('i')));
         fillTile(el, b);
         return el;
       },
@@ -195,22 +196,24 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     paintName(el.querySelector<HTMLElement>('.hm-name')!, b.name);
     setText(el.querySelector('.hm-tile-score'), pctText(b.parity));
     const alone = b.rivals_only || !b.baseline;
-    const against = alone ? 'features its open rivals share' : b.baseline!.name;
-    setText(el.querySelector('.hm-tile-ver'), alone ? 'Open rivals only' : against);
-    setAttr(el, 'title', `${b.name}: ${pctText(b.parity)} of ${against}${b.rank !== null && b.of !== null ? `, rank ${b.rank} of ${b.of}` : ''}`);
-    const bar = el.querySelector<HTMLElement>('.hm-tile-bar i');
-    const w = `${Math.max(0, Math.min(100, b.parity ?? 0)).toFixed(1)}%`;
-    if (bar && bar.style.inlineSize !== w) bar.style.inlineSize = w;
+    setText(el.querySelector('.hm-tile-ver'), alone ? 'Open rivals only' : b.baseline!.name);
+    const extra = b.beyond_score;
+    setAttr(el, 'title', `${coverWords(b)}${b.rank ? ` Parity rank ${placeText(b)}.` : ''}${extra?.total ? ` Beyond ${pctText(extra.pct)}${extra.rank ? `, rank ${placeText(extra)}` : ''}.` : ''}`);
+    const parts = el.querySelectorAll<HTMLElement>('.hm-tile-bar i');
+    [b.parity ?? 0, Math.max(0, (b.read ?? b.parity ?? 0) - (b.parity ?? 0))].forEach((n, i) => {
+      const w = `${Math.max(0, Math.min(100, n)).toFixed(1)}%`;
+      if (parts[i] && parts[i].style.inlineSize !== w) parts[i].style.inlineSize = w;
+    });
   }
 
   function paintOverview(o: Overview): void {
     overview = o;
     for (const b of o.board) names.set(b.product, b.name);
     intro.overview(o);
-    setText(stripNote, 'and how much of it the app covers');
+    setText(stripNote, `The bar is how much of it the app covers.${o.board.some((b) => b.starred) ? ' Its dotted part would be added with three sources for every grade.' : ''}`);
     paintStrip(o.board);
     const changed = changedMost(o.board, RECENT);
-    const far = o.board.filter((b) => b.parity !== null && b.baseline && !b.rivals_only).sort((a, b) => (a.parity ?? 0) - (b.parity ?? 0)).slice(0, RECENT);
+    const far = o.board.filter((b) => b.parity !== null && !b.unranked && b.baseline && !b.rivals_only).sort((a, b) => (a.parity ?? 0) - (b.parity ?? 0)).slice(0, RECENT);
     setText(recentTitle, changed.length ? 'Changed most since they were graded' : 'Furthest from what they are used instead of');
     setAttr(recentMore, 'href', withBase(changed.length ? '/board?sort=graded&dir=asc' : '/board?sort=parity&dir=asc'));
     list<BoardItemDTO>(recent, recentEmpty, changed.length ? changed : far, RECENT, {
@@ -220,14 +223,14 @@ function mountHome(root: HTMLElement): { enter: () => void } {
       prefetch: true,
       fill: (el, b) => (changed.length
         ? fillRow(el, b.product, b.name, `Graded at ${shortVersion(b.graded?.graded ?? '')}`, `now ${shortVersion(b.graded?.current ?? '')}`, true)
-        : fillRow(el, b.product, b.name, `Used instead of ${b.baseline?.name ?? ''}`, `${plural(b.grades?.none ?? 0, 'feature')} missing`)),
+        : fillRow(el, b.product, b.name, b.baseline?.name ?? '', `${b.grades?.none ?? 0} missing`)),
     });
     list<BoardItemDTO>(untested, untestedEmpty, mostUntested(o.board, NEED), NEED, {
       key: (b) => b.product,
       href: (b) => `/compare/${b.product}`,
       id: (b) => b.product,
       prefetch: true,
-      fill: (el, b) => fillRow(el, b.product, b.name, b.rivals_only ? 'Open rivals only' : `Used instead of ${b.baseline?.name ?? 'open rivals'}`, plural(b.untested, 'row'), true),
+      fill: (el, b) => fillRow(el, b.product, b.name, b.rivals_only ? 'Open rivals only' : b.baseline?.name ?? 'Open rivals only', plural(b.untested, 'row'), true),
     });
   }
 
@@ -306,7 +309,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     setText(el.querySelector('.hm-gap-feature'), g.feature);
     setText(el.querySelector('.hm-row-meta'), `${g.app} \u00b7 ${g.category}${g.ahead > 1 ? ` \u00b7 ${g.ahead} rivals ahead` : ''}`);
     const mine = el.querySelector('.hm-gap-mine');
-    setText(mine, GRADE_LABEL[g.mine]);
+    setText(mine, starred(GRADE_LABEL[g.mine], g.stars[0]));
     setAttr(mine, 'data-grade', g.mine);
     const used = el.querySelector<HTMLElement>('.hm-gap-used');
     show(used, Boolean(g.used));
@@ -316,7 +319,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     setText(usedText?.firstElementChild, g.used || 'Open rivals only');
     show(usedText?.lastElementChild as HTMLElement | null, g.byRule);
     const rival = el.querySelector('.hm-gap-rival');
-    setText(rival, GRADE_LABEL[g.rivalGrade]);
+    setText(rival, starred(GRADE_LABEL[g.rivalGrade], g.stars[1]));
     setAttr(rival, 'data-grade', g.rivalGrade);
     setText(el.lastElementChild?.lastElementChild, g.rival);
   }

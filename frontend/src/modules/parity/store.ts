@@ -1,15 +1,15 @@
 import { cmd, events } from '../../engine/client';
 import { keyed } from '../../ui/dom';
-import type { ComparisonDTO, OverviewDTO, ParityCellDTO, ParityGrade, ParityLaneScoreDTO, ParityRowDTO, ParityTallyDTO, ReleaseStatusDTO } from '../../engine/types';
+import type { ComparisonDTO, OverviewDTO, ParityCellDTO, ParityGrade, ParityRowDTO, ParityTallyDTO, ReleaseStatusDTO } from '../../engine/types';
 
 export const STALE_DAYS = 30;
 export const GRADE_ORDER: ParityGrade[] = ['full', 'partial', 'none', 'untested'];
 export const GRADE_LABEL: Record<ParityGrade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
 export const STATUS_LABEL: Record<string, string> = { migrated: 'Migrated', research: 'Research', reviewed: 'Reviewed' };
 export const SECTIONS = [
-  { id: 'parity', title: 'Parity', lede: 'These rows make the parity score.' },
-  { id: 'reference', title: 'Reference', lede: 'What another paid product it replaces has and this one lacks. Shown, never counted in the score.' },
-  { id: 'beyond', title: 'Beyond', lede: 'What the Form app or an open rival has that no paid product here offers. Never counted in the score.' },
+  { id: 'parity', title: 'Parity', lede: 'These rows make the parity grade.' },
+  { id: 'reference', title: 'Reference', lede: 'What another paid product it replaces has and this one lacks. Shown, never counted in a grade.' },
+  { id: 'beyond', title: 'Beyond', lede: 'What the Form app or an open rival has that no paid product here offers. These rows make the Beyond grade.' },
 ] as const;
 
 export function debounce(fn: () => void, ms: number): () => void {
@@ -24,12 +24,6 @@ export function pctOf(v: ParityTallyDTO | number | null | undefined): number | n
   if (v === null || v === undefined) return null;
   if (typeof v === 'number') return v;
   return typeof v.pct === 'number' ? v.pct : null;
-}
-
-export function beyondOf(s: ParityLaneScoreDTO | undefined): number | null {
-  const b = s?.beyond;
-  if (b === null || b === undefined) return null;
-  return typeof b === 'number' ? b : b.rows;
 }
 
 export function pctText(v: number | null | undefined): string {
@@ -262,44 +256,6 @@ export function keyedFull<T>(container: HTMLElement, items: T[], opts: { key: (i
     },
     update: opts.update,
   });
-}
-
-export const GRADE_POINTS: Record<ParityGrade, number> = { full: 1, partial: 0.5, none: 0, untested: 0 };
-
-export interface CategoryScore {
-  id: string;
-  name: string;
-  short: string;
-  pct: number | null;
-  graded: number;
-  rows: number;
-}
-
-export function categoryScores(c: ComparisonDTO, lane: string, rows?: ParityRowDTO[]): CategoryScore[] {
-  const list = (rows ?? c.rows).filter((r) => r.section === 'parity' && r.scored && !r.retired_in);
-  return c.categories
-    .map((cat) => {
-      const mine = list.filter((r) => r.category === cat.id);
-      let pts = 0;
-      let graded = 0;
-      for (const r of mine) {
-        const g = gradeOf(r.grades[lane]);
-        if (g === 'untested') continue;
-        graded += 1;
-        pts += GRADE_POINTS[g];
-      }
-      return { id: cat.id, name: cat.name, short: cat.short ?? cat.name, pct: graded ? (100 * pts) / graded : null, graded, rows: mine.length };
-    })
-    .filter((s) => s.rows > 0);
-}
-
-export function tallyOf(c: ComparisonDTO, lane: string, rows?: ParityRowDTO[]): Record<ParityGrade, number> {
-  const t: Record<ParityGrade, number> = { full: 0, partial: 0, none: 0, untested: 0 };
-  for (const r of rows ?? c.rows) {
-    if (r.section !== 'parity' || !r.scored || r.retired_in) continue;
-    t[gradeOf(r.grades[lane])] += 1;
-  }
-  return t;
 }
 
 export function changesByDay(c: ComparisonDTO, days: number, lane?: string): number[] {

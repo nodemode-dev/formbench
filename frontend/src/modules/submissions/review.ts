@@ -66,7 +66,7 @@ function openProposal(b: Bench): void {
     const fit = (): void => show(shortField, grade.value !== 'full');
     grade.addEventListener('change', fit);
     fit();
-    return { r, take, grade, evidence, short, el: h('div', { class: 'sb-prop' }, take.el, h('p', { class: 'sb-hint' }, 'Now ', gradePill(r.official), ' The tester saw ', observedPill(r.observed)), field('New grade', grade), field('Evidence', evidence), shortField) };
+    return { r, take, grade, evidence, short, el: h('div', { class: 'sb-prop' }, take.el, h('p', { class: 'sb-hint' }, 'Now ', gradePill(r.official, r.starred), ' The tester saw ', observedPill(r.observed)), field('New grade', grade), field('Evidence', evidence), shortField) };
   });
   type Part = (typeof parts)[number];
   const gapChange = (p: Part): ProposalChangeDTO[] => {
@@ -131,7 +131,7 @@ function resultRow(r: GradedResult, full: boolean): HTMLElement {
     h('div', { class: 'sb-rmain', role: 'cell' }, h('span', { class: 'sb-feature', text: r.feature || 'This row is not in the parity data loaded here' }),
       h('span', { class: 'sb-row-meta' }, h('code', { text: r.row }), full ? seenTags(Boolean(r.guided), Boolean(r.command_seen)) : null)),
     h('div', { class: 'sb-rcell', role: 'cell' }, h('span', { class: 'sb-rlabel', text: 'Tester saw' }), observedPill(r.observed)),
-    h('div', { class: 'sb-rcell', role: 'cell' }, h('span', { class: 'sb-rlabel', text: 'Official grade' }), r.official ? gradePill(r.official) : h('span', { class: 'sb-hint', text: 'None on file' })),
+    h('div', { class: 'sb-rcell', role: 'cell' }, h('span', { class: 'sb-rlabel', text: 'Official grade' }), r.official ? gradePill(r.official, r.starred) : h('span', { class: 'sb-hint', text: 'None on file' })),
     h('div', { class: 'sb-rcell', role: 'cell' }, r.differs ? h('span', { class: 'sb-differs' }, icon('alert', 's'), 'Differs') : null),
     r.note || pic ? h('div', { class: 'sb-rmore', role: 'cell' }, pic, r.note ? h('p', { class: 'sb-note', text: r.note }) : null) : null);
 }

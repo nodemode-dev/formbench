@@ -1,5 +1,5 @@
 import type { BoardItemDTO, ComparisonDTO, ParityGrade } from '../../engine/types';
-import { gradeAt } from '../parity/lanes';
+import { gradeAt, starAt } from '../parity/lanes';
 import { gradeOf, laneName } from '../parity/store';
 
 export interface Probe {
@@ -21,11 +21,14 @@ export interface Gap {
   byRule: boolean;
   rival: string;
   rivalGrade: ParityGrade;
+  stars: [boolean, boolean];
   ahead: number;
   size: number;
 }
 
 const POINTS: Record<ParityGrade, number> = { full: 2, partial: 1, none: 0, untested: -1 };
+
+const worth = (g: ParityGrade, star: boolean): number => POINTS[g] * (star ? 0.5 : 1);
 
 export function median(values: number[]): number | null {
   const v = values.slice().sort((a, b) => a - b);
@@ -50,7 +53,8 @@ export function probes(list: ComparisonDTO[], names: Map<string, string>, limit:
 export function gaps(list: ComparisonDTO[], names: Map<string, string>): Gap[] {
   const out: Gap[] = [];
   for (const c of list) {
-    if (c.rivals_only && !c.rivals.length) continue;
+    const rivals = c.scores[c.product]?.rank ? c.rivals.filter((l) => c.scores[l]?.rank) : [];
+    if (!rivals.length) continue;
     for (const r of c.rows) {
       if (r.section !== 'parity' || r.scored === false || r.retired_in) continue;
       const mine = gradeOf(r.grades[c.product]);
@@ -58,7 +62,7 @@ export function gaps(list: ComparisonDTO[], names: Map<string, string>): Gap[] {
       let best = '';
       let bestGrade: ParityGrade = 'untested';
       let ahead = 0;
-      for (const lane of c.rivals) {
+      for (const lane of rivals) {
         const g = gradeOf(r.grades[lane]);
         if (POINTS[g] > POINTS[mine]) {
           ahead += 1;
@@ -82,8 +86,9 @@ export function gaps(list: ComparisonDTO[], names: Map<string, string>): Gap[] {
         byRule: c.baseline_lane?.derived ?? false,
         rival: laneName(c, best),
         rivalGrade: bestGrade,
+        stars: [starAt(c, r, c.product), starAt(c, r, best)],
         ahead,
-        size: POINTS[bestGrade] - POINTS[mine],
+        size: worth(bestGrade, starAt(c, r, best)) - worth(mine, starAt(c, r, c.product)),
       });
     }
   }

@@ -22,9 +22,9 @@ export function gradeLabel(grade: string): string {
   return GRADE_LABEL[grade] ?? grade;
 }
 
-export function gradePill(grade: string): HTMLElement {
+export function gradePill(grade: string, star = false): HTMLElement {
   const known = grade in GRADE_LABEL ? grade : 'other';
-  return h('span', { class: 'pill', 'data-grade': known, text: gradeLabel(grade) });
+  return h('span', { class: 'pill', 'data-grade': known, title: star ? 'Fewer than three separate sources so far. It counts half until there are three.' : null, text: `${gradeLabel(grade)}${star ? '*' : ''}` });
 }
 
 export function observedLabel(observed: Observed): string {

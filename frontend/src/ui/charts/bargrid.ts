@@ -8,6 +8,7 @@ export interface GridCol {
   note?: string;
   kind: 'form' | 'base' | 'other';
   derived?: boolean;
+  thin?: boolean;
 }
 
 export interface GridRow {
@@ -15,6 +16,7 @@ export interface GridRow {
   label: string;
   note?: string;
   values: Record<string, number | null>;
+  reads?: Record<string, number | null>;
   tips?: Record<string, string>;
 }
 
@@ -41,15 +43,18 @@ export function barGrid(host: HTMLElement, opts: BarGridOpts): Chart<BarGridOpts
   const fillCell = (td: HTMLElement, r: GridRow, c: GridCol) => {
     const v = r.values[c.key] ?? null;
     const lead = o.lead ? r.values[o.lead] ?? null : null;
-    const ahead = Boolean(o.lead && c.key !== o.lead && c.kind === 'other' && v !== null && lead !== null && v > lead);
+    const ahead = Boolean(o.lead && c.key !== o.lead && c.kind === 'other' && !c.thin && v !== null && lead !== null && v > lead);
     setAttr(td, 'data-kind', c.kind);
     setAttr(td, 'data-derived', c.derived ? '' : null);
     setAttr(td, 'data-ahead', ahead ? '' : null);
     setAttr(td, 'data-empty', v === null ? '' : null);
     setAttr(td, 'title', r.tips?.[c.key] ?? null);
-    const fill = td.querySelector<HTMLElement>('.bg-fill');
-    const w = `${Math.max(0, Math.min(100, v ?? 0)).toFixed(1)}%`;
-    if (fill && fill.style.inlineSize !== w) fill.style.inlineSize = w;
+    const size = (el: HTMLElement | null, n: number) => {
+      const w = `${Math.max(0, Math.min(100, n)).toFixed(1)}%`;
+      if (el && el.style.inlineSize !== w) el.style.inlineSize = w;
+    };
+    size(td.querySelector('.bg-fill'), v ?? 0);
+    size(td.querySelector('.bg-more'), Math.max(0, (r.reads?.[c.key] ?? v ?? 0) - (v ?? 0)));
     setText(td.querySelector('.bg-num'), v === null ? 'n/a' : String(Math.round(v)));
     setText(td.querySelector('.bg-word'), ahead ? o.leadWord ?? 'ahead' : '');
   };
@@ -62,7 +67,7 @@ export function barGrid(host: HTMLElement, opts: BarGridOpts): Chart<BarGridOpts
     keyed(tr, list, {
       key: (c) => c.key,
       create: (c) => {
-        const td = h('td', { class: 'bg-cell' }, h('span', { class: 'bg-track', 'aria-hidden': 'true' }, h('i', { class: 'bg-fill' })), h('span', { class: 'bg-read' }, h('b', { class: 'bg-num' }), h('span', { class: 'bg-word' })));
+        const td = h('td', { class: 'bg-cell' }, h('span', { class: 'bg-track', 'aria-hidden': 'true' }, h('i', { class: 'bg-fill' }), h('i', { class: 'bg-more' })), h('span', { class: 'bg-read' }, h('b', { class: 'bg-num' }), h('span', { class: 'bg-word' })));
         fillCell(td, r, c);
         return td;
       },

@@ -2,7 +2,8 @@ import { cmd, EngineError } from '../../engine/client';
 import type { ComparisonDTO, ParityGrade, ParityRowDTO } from '../../engine/types';
 import { shortDate } from '../../ui/format';
 import { h, keyed, setAttr, setText, show } from '../../ui/dom';
-import { gradeAt } from './lanes';
+import { gradeAt, starAt } from './lanes';
+import { starNote, starred } from './stars';
 import { GRADE_LABEL, keyedFull } from './store';
 
 export interface SubmissionResult {
@@ -109,6 +110,7 @@ interface SeenRow {
   key: string;
   row: ParityRowDTO;
   grade: ParityGrade;
+  star: boolean;
   sub: Submission;
   observed: string;
 }
@@ -123,7 +125,7 @@ function seenTable(open: (id: string) => void): { el: HTMLElement; set: (c: Comp
   const more = h('button', { type: 'button', class: 'vd-more', hidden: true });
   const wrap = h('div', { class: 'vs-scroll' }, h('table', { class: 'vs-plain tr-table' },
     h('thead', null, h('tr', null, ['Feature', 'A tester saw', 'Graded', 'Tested on', 'Status'].map((t) => h('th', { scope: 'col', text: t })))), body));
-  const el = h('div', { class: 'tr-seen', hidden: true }, wrap, more);
+  const el = h('div', { class: 'tr-seen', hidden: true }, wrap, starNote(), more);
   const paint = () => {
     keyedFull(body, every ? all : all.slice(0, FEW), {
       key: (x) => x.key,
@@ -139,7 +141,8 @@ function seenTable(open: (id: string) => void): { el: HTMLElement; set: (c: Comp
         setAttr(saw.firstElementChild, 'data-grade', means);
         setText(saw.lastElementChild, OUTCOME[x.observed] ?? x.observed);
         setAttr(graded.firstElementChild, 'data-grade', x.grade);
-        setText(graded.lastElementChild, means !== x.grade && x.grade !== 'untested' ? `${GRADE_LABEL[x.grade]}, not the same` : GRADE_LABEL[x.grade]);
+        const word = starred(GRADE_LABEL[x.grade], x.star);
+        setText(graded.lastElementChild, means !== x.grade && x.grade !== 'untested' ? `${word}, not the same` : word);
         setAttr(graded, 'data-warn', means !== x.grade && x.grade !== 'untested' ? '' : null);
         setText(on, [x.sub.version, systemText(x.sub)].filter(Boolean).join(', '));
         setText(status.firstElementChild, statusWords(x.sub));
@@ -160,7 +163,7 @@ function seenTable(open: (id: string) => void): { el: HTMLElement; set: (c: Comp
       const at = new Map((c?.rows ?? []).map((r, i) => [r.id, { r, i }]));
       all = list.flatMap((sub) => (sub.results ?? []).filter((x) => x.observed !== 'skip' && at.has(x.row)).map((x) => {
         const { r } = at.get(x.row)!;
-        return { key: `${sub.id}:${x.row}`, row: r, grade: gradeAt(c!, r, c!.product), sub, observed: x.observed };
+        return { key: `${sub.id}:${x.row}`, row: r, grade: gradeAt(c!, r, c!.product), star: starAt(c!, r, c!.product), sub, observed: x.observed };
       })).sort((a, b) => at.get(a.row.id)!.i - at.get(b.row.id)!.i);
       paint();
     },

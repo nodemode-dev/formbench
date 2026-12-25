@@ -31,10 +31,11 @@ const last = (days: { date: string }[]): string => (days.length ? shortDate(days
 export function createIntro(): Intro {
   const cover = big();
   const lead = big();
+  const beyond = big();
   const old = big();
   const el = h('header', { class: 'in' },
     h('h1', { class: 'page-title in-title', text: 'How close are the Form apps to what people use now?' }),
-    h('div', { class: 'in-figs' }, cover.el, lead.el, old.el),
+    h('div', { class: 'in-figs' }, cover.el, lead.el, beyond.el, old.el),
     h('div', { class: 'in-acts' },
       h('a', { class: 'btn btn-primary', href: '/compare' }, icon('search', 's'), h('span', { text: 'Find what you use' })),
       h('a', { class: 'btn', href: '/test' }, icon('test', 's'), h('span', { text: 'Test an app' })),
@@ -50,14 +51,21 @@ export function createIntro(): Intro {
     el,
     facts,
     overview(o) {
-      const paired = o.board.filter((b) => b.baseline && !b.rivals_only && b.parity !== null);
+      const paired = o.board.filter((b) => b.baseline && !b.rivals_only && b.parity !== null && !b.unranked);
       const mid = median(paired.map((b) => b.parity as number));
-      setText(cover.value, pctText(mid));
-      setText(cover.text, `of the features of the product it is used instead of. This is the median of ${plural(paired.length, 'app')}`);
-      const ranked = o.board.filter((b) => b.rank !== null);
-      const ahead = ranked.filter((b) => b.rank === 1).length;
-      setText(lead.value, `${num(ahead)} of ${num(ranked.length)}`);
-      setText(lead.text, 'cover at least as much as every open rival, on the same features');
+      const read3 = median(paired.map((b) => b.read ?? (b.parity as number)));
+      const starred = paired.some((b) => b.starred);
+      setText(cover.value, paired.length ? pctText(mid) : 'None yet');
+      setText(cover.text, paired.length
+        ? `parity: the share of the replaced product's features an app covers, the median of ${plural(paired.length, 'app')}.${starred ? ` It would be ${pctText(read3)} with three sources for every grade.` : ''}`
+        : 'No app is graded on 90 percent of its rows yet, which a rank needs.');
+      const raced = o.board.filter((b) => b.rank !== null && (b.of ?? 0) > 1);
+      setText(lead.value, raced.length ? `${num(raced.filter((b) => b.rank === 1).length)} of ${num(raced.length)}` : 'None yet');
+      setText(lead.text, raced.length ? 'cover at least as much as every open rival that is ranked, on the same features' : 'No app is ranked beside an open rival yet.');
+      const extras = o.board.filter((b) => b.beyond_score?.rank && b.beyond_score.pct !== null);
+      const extraFirst = extras.filter((b) => b.beyond_score?.rank === 1 && (b.beyond_score.of ?? 0) > 1).length;
+      setText(beyond.value, extras.length ? pctText(median(extras.map((b) => b.beyond_score?.pct ?? 0))) : 'None yet');
+      setText(beyond.text, extras.length ? `Beyond: the share of the features the replaced product lacks, the median of ${plural(extras.length, 'app')}. ${num(extraFirst)} of them have at least as much as every ranked rival.` : 'No app has a Beyond grade yet.');
       const behind = o.board.filter((b) => b.graded?.behind).length;
       setText(old.value, `${num(behind)} of ${num(o.board.length)}`);
       const read = o.board.map((b) => b.graded?.read ?? '').filter(Boolean).sort()[0];

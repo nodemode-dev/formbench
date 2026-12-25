@@ -64,6 +64,11 @@ export interface ScoreDTO {
   partial: number;
   none: number;
   pct: number;
+  pct_read?: number | null;
+  starred?: number;
+  stars?: StarCounts;
+  total?: number;
+  coverage?: number | null;
 }
 
 export interface ReleaseRef {
@@ -144,6 +149,7 @@ export interface SectionDTO {
 export interface GradeCell {
   grade: string;
   evidence: string;
+  starred?: boolean;
 }
 
 export interface RowDTO {
@@ -209,7 +215,15 @@ export interface BoardItemDTO {
   status: ParityStatus;
   rivals_only: boolean;
   baseline: { id: string; name: string; derived?: boolean; parity?: number | null } | null;
-  best_rival?: { product: string; name: string; parity: number } | null;
+  best_rival?: { product: string; name: string; parity: number; read?: number | null } | null;
+  unranked?: Unranked;
+  read?: number | null;
+  starred?: number;
+  stars?: StarCounts;
+  n?: number;
+  total?: number;
+  coverage?: number | null;
+  beyond_score?: BeyondBriefDTO;
   grades?: Record<ParityGrade, number>;
   missing?: number;
   graded?: VersionStandingDTO;
@@ -234,6 +248,8 @@ export interface ParityCellDTO {
   evidence: string;
   sources?: string[];
   support?: 'run' | 'independent' | 'single' | string;
+  source_count?: number;
+  starred?: boolean;
   verified?: 'research' | 'owner-tested' | 'community-verified' | string | boolean;
 }
 
@@ -288,6 +304,14 @@ export interface ParitySourceDTO {
   note?: string;
 }
 
+export type Unranked = 'coverage' | 'no rows' | null;
+
+export interface PlaceDTO {
+  rank?: number | null;
+  of?: number | null;
+  unranked?: Unranked;
+}
+
 export interface ParityTallyDTO {
   full: number;
   partial: number;
@@ -296,14 +320,34 @@ export interface ParityTallyDTO {
   pct: number | null;
   pts: number;
   untested: number;
+  pct_read?: number | null;
+  starred?: number;
+  total?: number;
+  coverage?: number | null;
 }
 
-export interface ParityLaneScoreDTO {
+export type BeyondScoreDTO = ParityTallyDTO & PlaceDTO & { rows: number };
+
+export interface BeyondBriefDTO extends PlaceDTO {
+  pct: number | null;
+  pct_read: number | null;
+  rows: number;
+  full: number;
+  partial: number;
+  none: number;
+  n: number;
+  total: number;
+  coverage: number | null;
+  starred: number;
+  stars?: StarCounts;
+}
+
+export type StarCounts = { full: number; partial: number; none: number };
+
+export interface ParityLaneScoreDTO extends PlaceDTO {
   parity: ParityTallyDTO | number | null;
   reference: ParityTallyDTO | number | null;
-  beyond: { pts: number; rows: number; untested: number } | number | null;
-  rank: number | null;
-  of: number | null;
+  beyond: BeyondScoreDTO | number | null;
 }
 
 export interface ComparisonDTO {
@@ -656,6 +700,7 @@ export interface SessionRowDTO {
   feature: string;
   baseline_note: string;
   official: string;
+  starred?: boolean;
   result: ResultDTO | null;
 }
 
@@ -689,9 +734,10 @@ export interface RowResultsDTO {
 }
 
 export interface RankingDTO {
-  rank: number;
+  rank: number | null;
   product: ProductSummaryDTO;
   official: ScoreDTO | null;
+  beyond?: BeyondBriefDTO | null;
   community: CommunityScoreDTO;
   satisfaction: { avg: number | null; count: number; bayes: number | null };
   bugs: { open: number; verified: number };
