@@ -229,6 +229,8 @@ def show(line: dict, quiet: bool) -> None:
         tail = s["reason"] if s["state"] != "resolved" else s["found"] + (" -> opened " + s["opened"] if s.get("opened") else "")
         if s.get("own"):
             tail += " [the app's own bridge: %s]" % s["own"]
+        if s.get("ms", 0) > 3000 and s["state"] == "resolved":
+            tail += " [slow: %.1f s]" % (s["ms"] / 1000)
         if "done" in s:
             tail += " [done: %s]" % (s["done"] or "not seen")
         print("           %d %-4s %-8s %s" % (s["n"], s["do"], s["state"], tail))

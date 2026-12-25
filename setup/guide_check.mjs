@@ -127,9 +127,11 @@ async function run(row) {
       own = await call('ui.highlight', { target: step.find.target, label: row.title }, 6000);
       await call('ui.highlight', { clear: true }, 3000);
     }
+    const from = Date.now();
     const got = await call('guide.step', { step, n: i + 1, of: steps.length, title: row.title, wait: acted ? job.wait : 1500 });
+    const ms = Date.now() - from;
     const r = got.result ?? { shown: false, reason: got.error?.message ?? 'no answer', kind: 'error' };
-    const line = { n: i + 1, do: step.do, state: r.shown ? 'resolved' : r.kind !== 'error' && !acted ? 'waits' : 'lost', found: r.found ?? '', opened: r.opened ?? '', reason: r.shown ? '' : r.reason };
+    const line = { n: i + 1, do: step.do, state: r.shown ? 'resolved' : r.kind !== 'error' && !acted ? 'waits' : 'lost', found: r.found ?? '', opened: r.opened ?? '', reason: r.shown ? '' : r.reason, ms };
     if (own?.error) line.own = own.error.message;
     if (job.shots) {
       await pause(150);
