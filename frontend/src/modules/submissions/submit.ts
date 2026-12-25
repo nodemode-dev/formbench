@@ -1,5 +1,5 @@
 import { provide } from '../../app/registry';
-import { cmd } from '../../engine/client';
+import { cmd, EngineError } from '../../engine/client';
 import { observedPill } from '../../ui/badges';
 import { busy, h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { checkbox, field, textInput } from '../../ui/fields';
@@ -278,7 +278,8 @@ function submitBenchmark(sessionId: number): HTMLElement {
       await busy(button, () => work(w));
     } catch (err) {
       tell(status, said(err), 'fault');
-      if (button === send && preview) note(preview.drop_page, said(err).includes('Save the file') ? 'The page is ' : 'You can also press Save the file and drop it on ', preview.drop_page.replace(/^https?:\/\//, ''));
+      const refused = err instanceof EngineError && (err.status === 422 || err.status === 403);
+      if (button === send && preview && !refused) note(preview.drop_page, said(err).includes('Save the file') ? 'The page is ' : 'You can also press Save the file and drop it on ', preview.drop_page.replace(/^https?:\/\//, ''));
     } finally {
       working = false;
       other.disabled = !preview?.ready;

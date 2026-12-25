@@ -17,6 +17,7 @@ Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list a
 - The rows sit in a box of fixed height, so the form under them does not move when they arrive. The session page waits for the card's `fb:ready` (at most 800 ms) and puts the card and the rows on screen in one frame, because a sent benchmark's card is much shorter than the form.
 - Pictures in the queue are `data:` addresses in the queue's answer; they open in a dialog because a page may not navigate to one.
 - The queue loads only on a press: it signs with the reviewer's key, which may blink for a touch.
+- When the site refuses a benchmark (422, 403) the card does not suggest dropping the file on the page, which would refuse it for the same reason. It still does when the site cannot be reached.
 - After a decision the card keeps Take it back, for a rejection too: a rejected benchmark leaves the queue and the public list, so the open card is the only place left to undo a wrong press.
 - `parts.ts` puts the base path on a picture's address itself: `new Image()` is not in the document, so `base.ts` never sees it, and a thumbnail whose address `base.ts` had rewritten was loaded again on every patch under `/bench`.
 - The session bar fills and appears in the same frame as the rows (`is-waiting`), because its columns moved when the app's name arrived (layout shift 0.004 on a reload). On a closed session it scrolls away (`is-closed`): it has nothing left to press and it covered the Submit card.
