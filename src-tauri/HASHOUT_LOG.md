@@ -7,6 +7,16 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ---
 
+## Camera, microphone and screen on the Stage: read, not changed · _unreleased {#stage-capture}
+
+The Stage now lets a framed app ask for these (`frontend/src/modules/stage/HASHOUT_LOG.md#capture`). What the shell does with the question, read from this crate and from wry 0.57.1, the version in `Cargo.lock`; none of it was run:
+
+- **macOS.** `entitlements.plist` has neither `com.apple.security.device.camera` nor `com.apple.security.device.audio-input`, and there is no `Info.plist` with `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`, so macOS refuses the packaged app the camera and the microphone. FormREC's own shell has all four.
+- Adding them alone would be wrong. With no permission handler set, wry answers WebKit's question with Grant (`request_media_capture_permission`), so after macOS had asked once for FormBench, every framed app would get the camera without a question. The four entries and a handler that answers Default for camera and microphone (WebKit then asks for each page) belong together, tried on a Mac.
+- **Windows.** Without a handler wry leaves WebView2's own question in place, which asks the person.
+- **Linux.** Without a handler wry leaves WebKitGTK's default, which refuses.
+- `on_navigation`, `capabilities/` and the CSP in `tauri.conf.json` (which is for the start-up page) do not touch this.
+
 ## blob: addresses and frames inside a framed app need nothing here · _unreleased {#stage-blob}
 
 - FormDirector 0.16.0's `stays_home` guard cancelled every `blob:` navigation, so a framed app's downloads and blob previews did nothing until it passed a `blob:` address whose inner address it would pass. FormBench's shell has no `on_navigation` guard (see the next entry), so a `blob:` address is never cancelled here and nothing was changed in `src/main.rs`. The Stage's iframe already carries `allow-downloads` in its sandbox. Frames inside a framed app load through the relay, which `backend/app/stage/` now uses for FormAT, FormLedger and FormREC. If a guard is added, it must pass `blob:` when the address inside it would pass.

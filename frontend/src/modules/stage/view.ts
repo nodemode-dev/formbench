@@ -20,6 +20,8 @@ import './live.css';
 const KEY = 'formbench.stage';
 const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads';
 const ALLOW = 'clipboard-read; clipboard-write; fullscreen; autoplay';
+const CAPTURE = ['camera', 'microphone', 'display-capture'];
+const LOOPBACK = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/;
 const POLL = 3000;
 const CLAIM_WAIT = 12000;
 const STAYED = 2500;
@@ -105,7 +107,11 @@ const isBlank = (frame: HTMLIFrameElement): boolean => {
     return false;
   }
 };
-const plainOf = (a: StageApp): string =>(SECRET.test(a.outside) ? (originOf(a.outside) ? `${originOf(a.outside)}/` : '') : baseOf(a.outside));
+const allowOf = (base: string): string => {
+  const own = originOf(base);
+  return LOOPBACK.test(own) ? `${ALLOW}; ${CAPTURE.map((name) => `${name} ${own}`).join('; ')}` : ALLOW;
+};
+const plainOf = (a: StageApp): string => (SECRET.test(a.outside) ? (originOf(a.outside) ? `${originOf(a.outside)}/` : '') : baseOf(a.outside));
 const sameWindow = (x: string, y: string): boolean => {
   if (x === y) return true;
   try {
@@ -379,7 +385,7 @@ registerView({
         held = undefined;
       }
       if (held) return held;
-      const frame = h('iframe', { class: 'fb-stage-frame', title: `${a.name} window`, sandbox: SANDBOX, allow: ALLOW, referrerpolicy: 'origin', 'data-app': a.product });
+      const frame = h('iframe', { class: 'fb-stage-frame', title: `${a.name} window`, sandbox: SANDBOX, allow: allowOf(base), referrerpolicy: 'origin', 'data-app': a.product });
       followTheme(frame);
       const nonce = newNonce();
       const claim = claims.get(a.product);

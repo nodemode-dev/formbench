@@ -2,6 +2,11 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## Camera, microphone and screen for the framed app · _unreleased (view.ts allowOf, CAPTURE, LOOPBACK) {#capture}
+
+- A frame may not even ask for the camera, the microphone or the screen unless its page passes the right on, so FormREC's checks could not be done on the Stage. `allowOf` passes the three on to one origin, the app's own address on this computer, and to nothing else: a page the frame moves to elsewhere has none of them, and an address that is not loopback `http` gets the old list.
+- Nothing is granted here. The browser asks the person, and names FormBench's address, because it asks for the page on top. What the desktop shell does is in `src-tauri/HASHOUT_LOG.md` (`#stage-capture`).
+
 ## Faults found by walking FormTxt and FormLit from start to end · _unreleased (view.ts reload, isBlank, STAYED, fitFrames, lendSidebar; ../stage-bench/fit.ts, walk.ts, walk.css, stage.css; ../../app/shell.ts lendSidebar) {#walked}
 
 - **The app was too narrow.** Guides are checked at 1180 by 820. The Stage gave the app 740 px in a 1440 px window and under 600 in FormBench's own first size of 1280, so FormTxt folded into its narrow layout and the controls the guides point at were not there. `fitFrames` lays the app out at 1180 px and scales it down to the room there is, to 0.72 at the least; under that the layout width shrinks instead, so the text stays readable. A Stage that is wide enough scales nothing.
