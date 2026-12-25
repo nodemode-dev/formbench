@@ -192,7 +192,7 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
     const useAlone = beyond.length < 3;
     const wins = useAlone ? [...beyond, ...alone] : beyond;
     setText(ahead.title, `Where ${me.name} is ahead`);
-    setText(ahead.sub, [beyond.length && old ? `${plural(beyond.length, 'feature')} ${old} does not have` : '', alone.length ? `${beyond.length && old ? num(alone.length) : plural(alone.length, 'feature')} that no open rival has at all` : ''].filter(Boolean).join(', and ') + (beyond.length || alone.length ? '.' : ''));
+    setText(ahead.sub, [beyond.length ? `${plural(beyond.length, 'feature')} ${old ? `${old} does not have` : 'beyond the shared rows'}` : '', alone.length ? `${beyond.length ? num(alone.length) : plural(alone.length, 'feature')} that no open rival has at all` : ''].filter(Boolean).join(', and ') + (beyond.length || alone.length ? '.' : ''));
     aheadList.set(wins, act.open);
     show(aheadNone, !wins.length);
 
