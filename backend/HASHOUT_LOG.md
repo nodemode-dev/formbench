@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.13.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## The engine stops when it is asked, also after a window was open · _unreleased (app/routers/events.py stream, _until_closed, _forward) {#events-stop}
+
+- `/api/events` sent to a signed-in window and never listened to it. A closed window, or uvicorn closing the socket on SIGTERM, reaches the handler only as a message to receive, so the handler waited on its queue for ever, uvicorn waited for the handler, and the engine had to be killed. The stream now listens and sends side by side, and the first to see the close ends both.
+- The desktop shell was not affected: it closes the engine's stdin, and `desktop_engine.leave` ends the process itself. `./formbench serve`, a service manager and the window tests send SIGTERM.
+- Seen: before, still running 15 s after SIGTERM, with the window open and with it closed; after, stopped in 0.2 s both ways, with the application's own shutdown run (the stage's apps are stopped there).
+
 ## Submitting and reviewing benchmarks · _unreleased (app/engine/cmd_submissions.py; app/submissions/draft.py, site.py, signing.py; app/models/submission.py; app/core/config.py SITE_URL; app/engine/settings.py review_key, review_login; app/engine/cmd_system.py settings_set; app/core/agent_keys.py OWNER_ONLY; app/mcp_stdio.py OWNER_ONLY_REPLY; tests/test_submissions.py, test_submission_file.py) {#submissions}
 
 - `submissions.export`, `submissions.send` and `reviews.*` ask for the owner as `parity.propose` does (`require_owner`) and for the window or the command line as `tokens.create` does. They are role and scope admin, which the MCP gate refuses before its parameters are read, and they are in `OWNER_ONLY`, so an agent never sees them. `export` is among them because the file with the person's name on it is the other way to submit.

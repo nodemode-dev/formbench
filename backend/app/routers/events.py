@@ -22,6 +22,19 @@ def _account_of(cookie: str | None) -> int | None:
         db.close()
 
 
+async def _until_closed(ws: WebSocket) -> None:
+    while (await ws.receive())["type"] != "websocket.disconnect":
+        pass
+
+
+async def _forward(ws: WebSocket, sub: events.Subscriber, scope: anyio.CancelScope) -> None:
+    try:
+        while True:
+            await ws.send_text(await sub.queue.get())
+    except WebSocketDisconnect:
+        scope.cancel()
+
+
 @router.websocket("/api/events")
 async def stream(ws: WebSocket) -> None:
     await ws.accept()
@@ -37,8 +50,10 @@ async def stream(ws: WebSocket) -> None:
     sub = events.subscribe(account_id)
     try:
         await ws.send_text(hello)
-        while True:
-            await ws.send_text(await sub.queue.get())
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(_forward, ws, sub, tasks.cancel_scope)
+            await _until_closed(ws)
+            tasks.cancel_scope.cancel()
     except WebSocketDisconnect:
         pass
     finally:
