@@ -181,7 +181,25 @@ export interface ReleaseStatusDTO {
   loaded_at: string;
   counts: { comparisons: number; rows: number; products: number };
   newest: { version: string; checked_at: string } | null;
+  versions_read_at?: string | null;
+  versions_error?: string;
   error?: string;
+}
+
+export interface VersionStandingDTO {
+  graded: string | null;
+  current: string | null;
+  read: string | null;
+  behind: boolean | null;
+}
+
+export interface BaselineLaneDTO {
+  product: string;
+  label: string;
+  derived: boolean;
+  parity: ParityTallyDTO;
+  reference: ParityTallyDTO;
+  beyond: { rows: number; pts: number; untested: number; n?: number };
 }
 
 export interface BoardItemDTO {
@@ -190,7 +208,11 @@ export interface BoardItemDTO {
   wave: string;
   status: ParityStatus;
   rivals_only: boolean;
-  baseline: { id: string; name: string } | null;
+  baseline: { id: string; name: string; derived?: boolean; parity?: number | null } | null;
+  best_rival?: { product: string; name: string; parity: number } | null;
+  grades?: Record<ParityGrade, number>;
+  missing?: number;
+  graded?: VersionStandingDTO;
   parity: number | null;
   reference: number | null;
   rank: number | null;
@@ -211,6 +233,7 @@ export interface ParityCellDTO {
   grade: ParityGrade;
   evidence: string;
   sources?: string[];
+  support?: 'run' | 'independent' | 'single' | string;
   verified?: 'research' | 'owner-tested' | 'community-verified' | string | boolean;
 }
 
@@ -302,6 +325,10 @@ export interface ComparisonDTO {
   scores: Record<string, ParityLaneScoreDTO>;
   release: { version: string };
   lane_names: Record<string, string>;
+  baseline_lane?: BaselineLaneDTO | null;
+  current?: Record<string, { version: string; date: string | null; read: string | null; from: string }>;
+  standing?: Record<string, VersionStandingDTO>;
+  support_counts?: { run: number; independent: number; single: number };
   freshness: Record<string, { days: number | null; stale: boolean }>;
   proposals: { id?: number | string; row?: string; lane?: string; status?: string }[];
 }

@@ -7,6 +7,9 @@ export interface AppStat {
   reference: number | null; beyond: number; grades: GradeCounts; untested: number;
   sources: number; gaps: number; probes: number; tested_oldest: string | null;
   best_rival: { product: string; name: string; parity: number | null } | null;
+  missing?: number;
+  instead_of?: { product: string; name: string } | null;
+  graded?: { graded: string | null; current: string | null; read: string | null; behind: boolean | null };
 }
 export interface RivalStat {
   product: string; name: string; kind: string; licence: string; latest_version: string;
