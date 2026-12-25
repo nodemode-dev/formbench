@@ -1,20 +1,13 @@
 .rv-page {
   --rv-row-h: 40px;
   --rv-table-h: 34rem;
-  --rv-db-h: 30rem;
 }
 
 .dk-grid.rv-kpis {
   grid-template-columns: repeat(auto-fill, minmax(max(10rem, calc((100% - 5 * var(--fb-dash-gap, var(--sp-4))) / 6)), 1fr));
 }
 
-.rv-kpis .dk-kpi-main,
-.rv-kpis .dk-kpi-value,
-.rv-kpis .dk-kpi-caption {
-  justify-self: stretch;
-  inline-size: 100%;
-  text-align: center;
-}
+.rv-kpis .dk-kpi { padding: var(--sp-4); }
 
 .rv-kpis .dk-kpi-value {
   font-variant-numeric: tabular-nums;
@@ -25,18 +18,6 @@
   color: transparent;
   border-radius: var(--radius-s);
   background: var(--control);
-}
-
-.rv-db {
-  block-size: var(--rv-db-h);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding-inline-end: var(--sp-2);
-}
-
-.rv-db::-webkit-scrollbar {
-  display: block;
-  inline-size: 6px;
 }
 
 .rv-lb-tools {
@@ -207,21 +188,28 @@ th[aria-sort="ascending"] .rv-sort-ic {
   text-align: end;
 }
 
-.rv-c-name {
-  inline-size: 12rem;
-}
-
 .rv-c-kind {
   inline-size: 9.5rem;
 }
 
+.rv-c-lic {
+  inline-size: 10rem;
+}
+
 .rv-c-ver {
-  inline-size: 8.5rem;
+  inline-size: 7.75rem;
   color: var(--ink-soft);
 }
 
 .rv-c-app {
-  inline-size: 8.5rem;
+  inline-size: 9rem;
+}
+
+.rv-table td.rv-c-name,
+.rv-table td.rv-c-app,
+.rv-table td.rv-c-par[data-rule] {
+  line-height: 1.25;
+  white-space: normal;
 }
 
 .rv-c-par {
@@ -229,7 +217,17 @@ th[aria-sort="ascending"] .rv-sort-ic {
 }
 
 .rv-c-grade {
-  inline-size: 8rem;
+  inline-size: 7rem;
+}
+
+.rv-c-par[data-rule] .rv-par-bar,
+.rv-c-grade[data-rule] .rv-grades {
+  display: none;
+}
+
+.rv-c-par[data-rule] .rv-par-n {
+  color: var(--ink-soft);
+  font: 400 var(--fs-xs) / 1.3 var(--font-ui);
 }
 
 .rv-row {

@@ -22,6 +22,11 @@
   --fb-series-5: var(--fb-testing-skip);
 }
 
+.fb-tt-none { display: grid; justify-items: start; gap: var(--sp-3); max-inline-size: 60ch; padding-block: var(--sp-6); }
+.fb-tt-none[hidden] { display: none; }
+.fb-tt-none h2 { margin: 0; font: var(--weight-display) var(--fs-xl)/1.2 var(--font-display); }
+.fb-tt-none p { margin: 0; color: var(--ink-soft); line-height: 1.55; }
+.fb-tt-none-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .fb-tt-panel { position: relative; }
 .fb-tt-legend { min-block-size: 1.25rem; }
 .fb-tt-legend .dk-legend { margin: 0; }

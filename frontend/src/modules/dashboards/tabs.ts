@@ -29,10 +29,6 @@ export function dashScaffold(root: HTMLElement, active: string, opts: { title?: 
     tabs: DASH_TABS,
     active,
     toolbar: opts.toolbar ?? {
-      filter: true,
-      dateRange: true,
-      search: true,
-      more: true,
       primary: {
         label: 'New',
         onClick: () => navigate('/test'),

@@ -8,6 +8,7 @@ import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { appIcon } from '../../ui/appicon';
 import { card, cardGrid, kpiCard, legendChips } from '../../ui/dashkit';
+import { PAIR_LABEL, PAIR_NAMES, pairRow, shortVersion } from '../parity/lanes';
 import { loadComparisons, pctOf } from '../parity/store';
 import { bars, donut, dumbbell, seriesColor } from '../../ui/charts';
 
@@ -51,6 +52,14 @@ function tally(v: ParityTallyDTO | number | null | undefined): ParityTallyDTO | 
 
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
+}
+
+function shortLicence(text: string): string {
+  const t = text.trim();
+  if (!t) return 'Not read';
+  if (/^(LicenseRef-)?(proprietary|commercial|closed)/i.test(t)) return 'Proprietary';
+  const first = t.split(/[\s;,:(]/)[0];
+  return t.length <= 18 ? t : /\d|^(MIT|ISC|Unlicense)$/.test(first) ? first : 'Its own licence';
 }
 
 function pctLabel(n: number | null): string {
@@ -149,12 +158,12 @@ export function mount(root: HTMLElement): () => void {
   const kpiGrid = cardGrid(page, { columns: 6 });
   kpiGrid.classList.add('rv-kpis');
   const kpi = (label: string, caption: string) => kpiCard(kpiGrid, { label, value: '000', caption });
-  const kProducts = kpi('Products', 'Sum of products');
-  const kRivals = kpi('Rivals', 'Graded as rivals');
-  const kRefs = kpi('References', 'As references');
-  const kBase = kpi('Baselines', 'Baselines replaced');
-  const kOpen = kpi('Open source', 'Of non-Form products');
-  const kVerified = kpi('Verified', 'Of registry entries');
+  const kBase = kpi('Used instead of', 'Products a Form app is used instead of');
+  const kRivals = kpi('Open rivals', 'Graded beside a Form app');
+  const kRefs = kpi('For reference', 'Graded, never ranked');
+  const kProducts = kpi('Products', 'In the data, Form apps included');
+  const kOpen = kpi('Open source', '\u00a0');
+  const kVerified = kpi('Checked', '\u00a0');
   toggle(kpiGrid, 'rv-loading', true);
 
   const charts = cardGrid(page, { columns: 3 });
@@ -165,23 +174,24 @@ export function mount(root: HTMLElement): () => void {
   legendChips(donutLegend, { items: KINDS.map((k) => ({ key: k, label: kindLabel(k), color: kindColor(k) })) });
   const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '', height: 260, legend: false });
 
-  const barsBody = card(charts, { title: `Rivals in the most comparisons, top ${TOP_N}`, span: 2 });
+  const barsBody = card(charts, { title: 'Products graded beside the most Form apps', span: 2 });
   const barsHost = h('div');
   barsBody.appendChild(barsHost);
   let topIds: string[] = [];
   const topBars = bars(barsHost, { data: [], height: TOP_N * 26 + 18, orientation: 'h', valueLabels: true, onSelect: (i) => topIds[i] && openPeek(topIds[i]) });
 
   const dbGrid = cardGrid(page, { columns: 1 });
-  const dbBody = card(dbGrid, { title: 'Each Form app against its best rival, parity %' });
+  const dbBody = card(dbGrid, { title: 'Where an open rival is ahead of the Form app, or closest behind it', subtitle: 'Parity in percent, the twenty tightest races. The product used until now is at 100% by definition: the rows are its own features. The overview has every app.' });
   const dbLegendHost = h('div');
   const dbHost = h('div');
-  dbBody.append(dbLegendHost, h('div', { class: 'rv-db' }, dbHost));
-  legendChips(dbLegendHost, { items: [{ key: 'form', label: 'Form app', color: series(0) }, { key: 'rival', label: 'Best rival', color: series(1) }] });
-  const DB_ROW = 22;
-  const dbChart = dumbbell(dbHost, { rows: [], height: 40 * DB_ROW + 20, domain: [0, 100], legend: false, aName: 'Form app', bName: 'Best rival' });
+  dbBody.append(dbLegendHost, dbHost);
+  legendChips(dbLegendHost, { items: [{ key: 'form', label: PAIR_NAMES.aName, color: series(0) }, { key: 'rival', label: PAIR_NAMES.bName, color: series(1) }, { key: 'target', label: PAIR_NAMES.cName, color: 'var(--ink)' }] });
+  const DB_ROW = 24;
+  const DB_N = 20;
+  const dbChart = dumbbell(dbHost, { rows: [], height: DB_N * DB_ROW + 20, domain: [0, 100], legend: false, format: pctLabel, ...PAIR_NAMES, label: PAIR_LABEL });
 
   const lbGrid = cardGrid(page, { columns: 1 });
-  const lbBody = card(lbGrid, { title: 'Rival leaderboard' });
+  const lbBody = card(lbGrid, { title: 'Every other product' });
   const leaderboard = lbBody.parentElement as HTMLElement;
   filterRow = h('div', { class: 'rv-seg', role: 'group', 'aria-label': 'Filter by kind' });
   searchInput = h('input', { class: 'rv-search-input', type: 'search', placeholder: 'Search rivals', 'aria-label': 'Search rivals' });
@@ -198,8 +208,8 @@ export function mount(root: HTMLElement): () => void {
     { key: 'kind', label: 'Kind', cls: 'rv-c-kind' },
     { key: 'licence', label: 'Licence', cls: 'rv-c-lic' },
     { key: 'version', label: 'Latest version', cls: 'rv-c-ver' },
-    { key: 'appears', label: 'Appears in', cls: 'rv-c-app' },
-    { key: 'parity', label: 'Avg parity', cls: 'rv-c-par' },
+    { key: 'appears', label: 'Role', cls: 'rv-c-app' },
+    { key: 'parity', label: 'Average parity', cls: 'rv-c-par' },
     { key: null, label: 'Grades', cls: 'rv-c-grade' },
   ];
   const headRow = h('tr');
@@ -255,7 +265,7 @@ export function mount(root: HTMLElement): () => void {
       h('td', { class: 'rv-c-kind' }),
       h('td', { class: 'rv-c-lic' }, h('span', { class: 'rv-lic' })),
       h('td', { class: 'rv-c-ver mono' }),
-      h('td', { class: 'rv-c-app' }, h('span', { class: 'rv-app-n num' }), h('span', { class: 'rv-roles' })),
+      h('td', { class: 'rv-c-app' }, h('span', { class: 'rv-roles' })),
       h('td', { class: 'rv-c-par' }, h('span', { class: 'rv-par-n num' }), h('span', { class: 'rv-par-bar' }, h('i'))),
       h('td', { class: 'rv-c-grade' }, gradeBar(r.grades)));
     tr.addEventListener('click', () => openPeek(tr.dataset.key ?? ''));
@@ -274,13 +284,17 @@ export function mount(root: HTMLElement): () => void {
     setText(cells[0], i + 1);
     setText(cells[1].firstElementChild, r.name);
     if ((cells[2].firstElementChild as HTMLElement | null)?.dataset.kind !== r.kind) cells[2].replaceChildren(kindChip(r.kind));
-    setText(cells[3].firstElementChild, r.licence || 'Not read');
+    setText(cells[3].firstElementChild, shortLicence(r.licence));
     setAttr(cells[3].firstElementChild, 'title', r.licence || null);
-    setText(cells[4], r.latest_version || 'n/a');
-    setText(cells[5].children[0], r.appears_in.length);
-    const roles = [r.role_counts.rival ? `${r.role_counts.rival} rival` : '', r.role_counts.reference ? `${r.role_counts.reference} ref` : '', r.role_counts.baseline ? `${r.role_counts.baseline} baseline` : ''].filter(Boolean).join(', ');
-    setText(cells[5].children[1], roles);
-    setText(cells[6].children[0], pctLabel(r.avg_parity));
+    setText(cells[4], shortVersion(r.latest_version) || 'No number');
+    setAttr(cells[4], 'title', r.latest_version || null);
+    const { rival, reference, baseline } = r.role_counts;
+    const times = (n: number) => (n > 1 ? ` in ${n}` : '');
+    setText(cells[5].firstElementChild, [baseline ? `Used until now${times(baseline)}` : '', rival ? `Open rival${times(rival)}` : '', reference ? `Reference${times(reference)}` : ''].filter(Boolean).join(', '));
+    const rule = Boolean(r.by_definition) && r.avg_parity === null;
+    setText(cells[6].children[0], rule ? 'Full by definition' : pctLabel(r.avg_parity));
+    setAttr(cells[6], 'data-rule', rule ? '' : null);
+    setAttr(cells[7], 'data-rule', rule ? '' : null);
     const bar = cells[6].children[1].firstElementChild as HTMLElement;
     const w = `${r.avg_parity ?? 0}%`;
     if (bar.style.inlineSize !== w) bar.style.inlineSize = w;
@@ -396,9 +410,9 @@ export function mount(root: HTMLElement): () => void {
         const pct = role === 'baseline' && !s ? null : pctOf(raw);
         const t = tally(raw);
         const form = pctOf(c.scores?.[c.product]?.parity);
-        setText(li.children[1], role === 'reference' ? 'Reference' : role === 'baseline' ? 'Baseline' : 'Rival');
+        setText(li.children[1], role === 'reference' ? 'For reference' : role === 'baseline' ? 'Used instead of' : 'Open rival');
         (li.children[1] as HTMLElement).dataset.role = role;
-        setText(li.children[2], pct === null ? 'Not graded' : `${round1(pct)}%`);
+        setText(li.children[2], pct === null ? (role === 'baseline' ? '100% by definition' : 'Not graded') : `${round1(pct)}%`);
         patchGradeBar(li.children[3].firstElementChild as HTMLElement, t ? { full: t.full, partial: t.partial, none: t.none, untested: t.untested } : zero());
         const tested = c.tested?.[id]?.version;
         const vs = form !== null && pct !== null ? `${appName(app)} ${round1(form)}%, ${form >= pct ? 'ahead by' : 'behind by'} ${round1(Math.abs(form - pct))}` : role === 'baseline' ? 'The product this Form app replaces' : '';
@@ -417,16 +431,12 @@ export function mount(root: HTMLElement): () => void {
     const ids = (role: 'rival' | 'reference' | 'baseline') => a.rivals.filter((r) => r.role_counts[role] > 0).length;
     const outside = list.filter((p) => p.kind !== 'form');
     const share = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : 'n/a');
-    const d = (k: string) => {
-      const v = a.deltas[k];
-      return v === null || v === undefined ? null : { value: v, suffix: ' vs the last release' };
-    };
-    kProducts.update({ value: list.length, delta: d('products') });
+    kProducts.update({ value: list.length });
     kRivals.update({ value: ids('rival') });
     kRefs.update({ value: ids('reference') });
     kBase.update({ value: ids('baseline') });
-    kOpen.update({ value: share(outside.filter((p) => p.kind === 'open-source').length, outside.length), caption: `${outside.filter((p) => p.kind === 'open-source').length} of ${outside.length}` });
-    kVerified.update({ value: share(list.filter((p) => p.verified).length, list.length), caption: `${list.filter((p) => p.verified).length} of ${list.length}` });
+    kOpen.update({ value: share(outside.filter((p) => p.kind === 'open-source').length, outside.length), caption: `${outside.filter((p) => p.kind === 'open-source').length} of the ${outside.length} products that are not Form apps` });
+    kVerified.update({ value: share(list.filter((p) => p.verified).length, list.length), caption: `${list.filter((p) => p.verified).length} of ${list.length} product records checked against their source` });
     toggle(kpiGrid, 'rv-loading', false);
 
     const kinds = [...KINDS.map((k) => k as string), ...new Set(list.map((p) => p.kind).filter((k) => !(KINDS as readonly string[]).includes(k)))];
@@ -437,8 +447,9 @@ export function mount(root: HTMLElement): () => void {
     topIds = top.map((r) => r.product);
     topBars.update({ data: top.map((r) => ({ label: r.name, value: r.appears_in.length })), height: TOP_N * 26 + 18, orientation: 'h', valueLabels: true, onSelect: (i) => topIds[i] && openPeek(topIds[i]) });
 
-    const rows = a.apps.filter((x) => x.best_rival).sort((x, y) => ((y.parity ?? 0) - (y.best_rival?.parity ?? 0)) - ((x.parity ?? 0) - (x.best_rival?.parity ?? 0)));
-    dbChart.update({ rows: rows.map((x) => ({ label: x.name, a: x.parity, b: x.best_rival?.parity ?? null, aLabel: pctLabel(x.parity), bLabel: `${x.best_rival?.name ?? 'Best rival'}, ${pctLabel(x.best_rival?.parity ?? null)}` })), height: Math.max(1, rows.length) * DB_ROW + 20, domain: [0, 100], legend: false, aName: 'Form app', bName: 'Best rival' });
+    const lead = (x: Analytics['apps'][number]) => (x.parity ?? 0) - (x.best_rival?.parity ?? 0);
+    const rows = a.apps.filter((x) => x.best_rival).sort((x, y) => lead(x) - lead(y)).slice(0, DB_N);
+    dbChart.update({ rows: rows.map(pairRow), height: DB_N * DB_ROW + 20, domain: [0, 100], legend: false, format: pctLabel, ...PAIR_NAMES, label: PAIR_LABEL });
 
     renderFilters();
     renderTable();

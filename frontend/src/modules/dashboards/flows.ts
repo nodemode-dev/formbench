@@ -29,7 +29,7 @@ function gradeNode(id: string): { stage: Stage; grade: Grade | null } {
 function nodeLabel(id: string): string {
   const n = gradeNode(id);
   if (n.stage === 'form') return `Form app ${GRADE_WORD[n.grade as Grade]?.toLowerCase() ?? n.grade}`;
-  if (n.stage === 'rival') return `Best rival ${GRADE_WORD[n.grade as Grade]?.toLowerCase() ?? n.grade}`;
+  if (n.stage === 'rival') return `Open rival ${GRADE_WORD[n.grade as Grade]?.toLowerCase() ?? n.grade}`;
   return id;
 }
 
@@ -43,7 +43,7 @@ function nodeColour(id: string, i: number): string {
   return n.grade ? GRADE_TOKEN[n.grade] ?? GRADE_TOKEN.untested : seriesColour(i);
 }
 
-const STAGE_WORD: Record<Stage, string> = { category: 'Category', form: 'Form app grade', rival: 'Best rival grade' };
+const STAGE_WORD: Record<Stage, string> = { category: 'Category', form: 'Form app\u2019s grade', rival: 'Closest open rival\u2019s grade' };
 
 export function bestRival(c: ComparisonDTO): string | null {
   let best: string | null = null;
@@ -205,14 +205,14 @@ export function mount(root: HTMLElement): () => void {
   const height = big ? 600 : 440;
 
   const { page } = dashScaffold(root, 'flows', {
-    title: 'How the family\u2019s rows grade',
-    subtitle: 'Every parity row in the release, from its category to the Form app\u2019s grade, then to the best rival\u2019s grade on the same row.',
+    title: 'Same features, two answers',
+    subtitle: 'What becomes of the features a rival has and the Form app lacks, and the other way round.',
   });
   const kpis = cardGrid(page, { columns: 4 });
-  const kRows = kpiCard(kpis, { label: 'Parity rows', value: '0', caption: 'Sum of parity rows', spark: [] });
-  const kForm = kpiCard(kpis, { label: 'Form app full', value: '0%', caption: 'Share of rows graded full', spark: [] });
-  const kRival = kpiCard(kpis, { label: 'Best rival full', value: '0%', caption: 'Share of rows with a rival', spark: [] });
-  const kLead = kpiCard(kpis, { label: 'Rows the Form app leads', value: '0', caption: 'Both lanes graded', spark: [] });
+  const kRows = kpiCard(kpis, { label: 'Features compared', value: '\u00a0', caption: '\u00a0' });
+  const kForm = kpiCard(kpis, { label: 'The Form app has in full', value: '\u00a0', caption: '\u00a0' });
+  const kRival = kpiCard(kpis, { label: 'The closest open rival has in full', value: '\u00a0', caption: '\u00a0' });
+  const kLead = kpiCard(kpis, { label: 'The Form app does better on', value: '\u00a0', caption: '\u00a0' });
 
   const viewIds = ['diagram', 'flows', 'nodes'] as const;
   type ViewId = (typeof viewIds)[number];
@@ -229,7 +229,7 @@ export function mount(root: HTMLElement): () => void {
   const toolbar = h('div', { class: 'fl-tools' });
   const bar = h('div', { class: 'fl-bar' }, viewSeg, toolbar);
   const paneDiagram = h('div', { class: 'fl-pane', id: 'fl-pane-diagram', role: 'tabpanel', 'aria-labelledby': 'fl-tab-diagram' });
-  const flowsTable = sortTable<Flow>('Every flow, from category to Form app grade and from Form app grade to best rival grade', [
+  const flowsTable = sortTable<Flow>('Every flow, from the kind of app to the Form app\u2019s grade and from there to the closest open rival\u2019s grade', [
     { id: 'from', label: 'From', value: (f) => nodeLabel(f.from) },
     { id: 'to', label: 'To', value: (f) => nodeLabel(f.to) },
     { id: 'value', label: 'Rows', num: true, value: (f) => f.value, show: (f) => fmt(f.value) },
@@ -244,7 +244,7 @@ export function mount(root: HTMLElement): () => void {
   ], (n) => n.id, 'total');
   const paneFlows = h('div', { class: 'fl-pane fl-pane-table', id: 'fl-pane-flows', role: 'tabpanel', 'aria-labelledby': 'fl-tab-flows', hidden: true, style: { blockSize: `${height + 30}px` } }, flowsTable.el);
   const paneNodes = h('div', { class: 'fl-pane fl-pane-table', id: 'fl-pane-nodes', role: 'tabpanel', 'aria-labelledby': 'fl-tab-nodes', hidden: true, style: { blockSize: `${height + 30}px` } }, nodesTable.el);
-  const familyBody = card(cardGrid(page, { columns: 1 }), { title: 'Grade flows', subtitle: 'Category, then the Form app\u2019s grade, then the best rival\u2019s grade, one ribbon per pair.' });
+  const familyBody = card(cardGrid(page, { columns: 1 }), { title: 'Every feature: the kind of app, the Form app\u2019s grade, its closest open rival\u2019s grade', subtitle: 'A thicker ribbon is more features. The product each app is used instead of has them all, by definition: the rows are its own features.' });
   familyBody.classList.add('fl-body');
   familyBody.append(bar, paneDiagram, paneFlows, paneNodes);
   const stageTotal = new Map<Stage, number>();
@@ -255,7 +255,7 @@ export function mount(root: HTMLElement): () => void {
   const appIco = appIcon('', '', 24, { cls: 'fl-pick-ico' });
   const appBar = h('div', { class: 'fl-bar' }, h('label', { class: 'fl-pick' }, h('span', { class: 'fl-pick-label', text: 'App' }), appIco, appSelect), appTools);
   const appHost = h('div', { class: 'fl-pane' });
-  const appSection = section(page, { title: 'One app, row by row', subtitle: 'Pick a Form app to follow its own rows: category, then its grade, then the grade of its strongest rival.' });
+  const appSection = section(page, { title: 'One app at a time', subtitle: 'The same picture for one Form app, by the parts of the product it is used instead of.' });
   const appBody = card(cardGrid(appSection, { columns: 1 }), { title: 'App flows' });
   appBody.classList.add('fl-body');
   appBody.append(appBar, appNote, appHost);
@@ -281,13 +281,14 @@ export function mount(root: HTMLElement): () => void {
     const token = ++appToken;
     const info = a?.apps.find((x) => x.product === product);
     setAppIcon(appIco, product, info?.name ?? product);
-    setText(appNote, info?.best_rival ? `Best rival: ${info.best_rival.name}, parity ${pctText(info.best_rival.parity)}. ${info.name} parity ${pctText(info.parity)}.` : 'Loading');
+    const used = info?.instead_of ? ` ${info.instead_of.name}, which it is used instead of, has ${pctText(info.instead_of.parity ?? null)}${info.instead_of.derived ? ' by definition' : ''}.` : '';
+    setText(appNote, info?.best_rival ? `${info.name} has ${pctText(info.parity)} and its closest open rival, ${info.best_rival.name}, ${pctText(info.best_rival.parity)}.${used}` : 'Loading');
     void loadComparison(product).then((c) => {
       if (!alive || token !== appToken) return;
       const flows = comparisonFlows(c);
       const r = bestRival(c);
-      if (!info) setText(appNote, r ? `Best rival: ${laneName(c, r)}.` : 'No rival lane on this comparison.');
-      if (!r && info) setText(appNote, 'No rival lane on this comparison, so only the Form app grades are shown.');
+      if (!info) setText(appNote, r ? `Its closest open rival is ${laneName(c, r)}.` : 'No open rival is graded beside this app.');
+      if (!r && info) setText(appNote, 'No open rival is graded beside this app, so only its own grades are shown.');
       appChart.update({ flows, empty: c.lanes.includes(c.product) ? 'No parity rows on this comparison.' : 'This comparison grades rivals only.' });
     }, () => {
       if (alive && token === appToken) setText(appNote, 'This comparison could not be loaded.');
@@ -306,17 +307,10 @@ export function mount(root: HTMLElement): () => void {
     flowsTable.set(flows);
     nodesTable.set(nodeRows(flows));
     const s = summarise(flows);
-    const ranked = a.apps.filter((x) => x.rows > 0);
-    const appRows = ranked.map((x) => x.grades.full + x.grades.partial + x.grades.none + x.grades.untested).sort((p, q) => q - p);
-    const appFull = ranked.map((x) => {
-      const n = x.grades.full + x.grades.partial + x.grades.none + x.grades.untested;
-      return n ? (x.grades.full / n) * 100 : 0;
-    }).sort((p, q) => q - p);
-    const rivalPct = ranked.map((x) => x.best_rival?.parity ?? 0).sort((p, q) => q - p);
-    kRows.update({ value: s.rows, caption: `Sum of parity rows, ${fmt(a.totals.comparisons)} comparisons`, spark: appRows });
-    kForm.update({ value: pct(s.formFull, s.rows), caption: `Sum of ${fmt(s.formFull)} rows graded full`, spark: appFull });
-    kRival.update({ value: pct(s.rivalFull, s.rivalRows), caption: `Sum of ${fmt(s.rivalFull)} of ${fmt(s.rivalRows)} rows with a rival`, spark: rivalPct });
-    kLead.update({ value: s.leads, caption: `Trails on ${fmt(s.trails)}, both lanes graded`, spark: [s.trails, s.leads] });
+    kRows.update({ value: s.rows, caption: `Across ${fmt(a.totals.comparisons)} apps. The product each is used instead of has them all, by definition` });
+    kForm.update({ value: pct(s.formFull, s.rows), caption: `${fmt(s.formFull)} of ${fmt(s.rows)} features` });
+    kRival.update({ value: pct(s.rivalFull, s.rivalRows), caption: `${fmt(s.rivalFull)} of ${fmt(s.rivalRows)} features, one rival per app` });
+    kLead.update({ value: s.leads, caption: `Its closest rival does better on ${fmt(s.trails)}` });
 
     const apps = a.apps.filter((x) => x.rows > 0);
     const wanted = new URLSearchParams(location.search).get('app');

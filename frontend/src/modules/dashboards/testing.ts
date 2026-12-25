@@ -149,7 +149,7 @@ export function mount(root: HTMLElement): () => void {
 
   const { page } = dashScaffold(root, 'testing', {
     title: 'Testing',
-    subtitle: 'Guided tests and community results recorded in FormBench, from the stage, /test and agents.',
+    subtitle: 'What people and agents saw when they ran the apps on this computer.',
     toolbar: {
       filter: (anchor) => popMenu(anchor, [{ id: 'all', label: 'All outcomes' }, ...OUTCOMES.map((o) => ({ id: o.key, label: o.label }))].map((o) => ({
         label: o.label,
@@ -246,6 +246,14 @@ export function mount(root: HTMLElement): () => void {
   const tEmpty = overlayEmpty(tWrap, 'No results to show', 'Results recorded on the stage, in /test or by an agent are listed here, newest first.');
   const tFoot = h('p', { class: 'fb-tt-note' });
   tBody.appendChild(tFoot);
+
+  const nothing = h('section', { class: 'fb-tt-none', hidden: true, 'aria-labelledby': 'fb-tt-none' },
+    h('h2', { id: 'fb-tt-none', text: 'Nobody has tested an app here yet' }),
+    h('p', { text: 'Open an app in FormBench, follow the steps and say what you saw. Your results, the outcomes per app and how many checks have been run show up on this page.' }),
+    h('div', { class: 'fb-tt-none-acts' }, h('a', { class: 'btn btn-primary', href: '/test', text: 'Test an app' }), h('a', { class: 'btn', href: '/stage', text: 'Open the stage' })));
+  page.appendChild(nothing);
+  show(kpiGrid, false);
+  show(grid, false);
 
   const loaded = (on: boolean): void => {
     for (const p of [pApps, pDonut, pDays, pCover]) show(p.sk, !on);
@@ -364,8 +372,15 @@ export function mount(root: HTMLElement): () => void {
       : rows.length ? `${rows.length.toLocaleString('en-US')} ${rows.length === 1 ? 'result' : 'results'} in this range.` : '');
   }
 
+  function reveal(any: boolean): void {
+    show(kpiGrid, any);
+    show(grid, any);
+    show(nothing, !any);
+  }
+
   function paint(): void {
     if (!data) return;
+    reveal(data.recs.length > 0 || data.sessions.length > 0);
     paintKpis(data);
     paintCharts(data);
     paintTable();
@@ -381,6 +396,7 @@ export function mount(root: HTMLElement): () => void {
     }).catch(() => {
       if (mine !== seq) return;
       loaded(true);
+      reveal(true);
       for (const p of [pApps, pDonut, pDays, pCover]) show(p.empty, true);
       show(tEmpty, true);
     });

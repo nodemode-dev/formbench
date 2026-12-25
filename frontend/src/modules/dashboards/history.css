@@ -184,10 +184,10 @@
 }
 
 .hist-feat {
-  overflow: hidden;
+  display: block;
+  min-inline-size: 13rem;
   max-inline-size: 22rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 .hist-id {
@@ -212,19 +212,16 @@
   color: var(--fb-series-2, var(--fault));
 }
 
-.hist-reason,
-.hist-proposal {
+.hist-reason p {
+  display: -webkit-box;
+  max-inline-size: 30rem;
+  margin: 0;
   overflow: hidden;
-  max-inline-size: 20rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--ink-soft);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hist-proposal {
-  max-inline-size: 14rem;
-  font-family: var(--font-mono);
   font-size: var(--fs-xs);
+  line-height: 1.45;
 }
 
 .hist-table.is-empty tbody::after {

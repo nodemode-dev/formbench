@@ -39,7 +39,9 @@
 .src-table th[aria-sort="ascending"], .src-table th[aria-sort="descending"] { color: var(--ink); }
 .src-table th[aria-sort="ascending"] .src-sort::after { content: "\2191"; }
 .src-table th[aria-sort="descending"] .src-sort::after { content: "\2193"; }
-.src-table td { block-size: var(--fb-src-row-h); padding: 0 var(--sp-2); border-block-end: 1px solid var(--edge); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-table td { block-size: var(--fb-src-row-h); padding: 0 var(--sp-2); border-block-end: 1px solid var(--edge); line-height: 1.25; overflow-wrap: anywhere; }
+.src-app-stage { position: relative; }
+.src-none { position: absolute; inset: var(--sp-4) 0 auto; margin: 0; color: var(--ink-soft); font-size: var(--fs-s); }
 .src-table tbody tr:hover { background: var(--fb-hover, var(--control)); }
 .src-table .c-title { inline-size: 32%; font-weight: var(--weight-strong); }
 .src-table .c-pub { inline-size: 19%; color: var(--ink-soft); }
