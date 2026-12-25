@@ -1,74 +1,46 @@
 import { registerView } from '../../app/registry';
 import { withBase } from '../../app/base';
-import { products } from '../../engine/catalog';
-import type { BoardItemDTO, ComparisonDTO, OverviewDTO, ProductDTO } from '../../engine/types';
+import type { BoardItemDTO, ComparisonDTO, OverviewDTO } from '../../engine/types';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
-import { icon } from '../../ui/icons';
 import { appIcon as formIcon, setAppIcon } from '../../ui/appicon';
-import { num, plural } from '../../ui/format';
+import { plural } from '../../ui/format';
 import { cmd } from '../../engine/client';
 import { ALL, GRADE_LABEL, loadOverview, onComparison, onOverview, pctText } from '../parity/store';
-import { cumulativeDays, median, merge, mostUntested, summarize, versionOf, type AppTested, type Gap, type LaneFresh, type Probe, type Series, type Summary } from './data';
+import { shortVersion } from '../parity/lanes';
+import { createIntro } from './intro';
+import { merge, mostUntested, summarize, type Gap, type Probe, type Summary } from './data';
 import { forgetAnalytics, loadAnalytics } from '../../engine/analytics';
 import type { Analytics } from '../../engine/analytics-types';
-import { kpiCard, type KpiCard, type KpiDelta } from '../../ui/dashkit';
-
 type Overview = OverviewDTO & {
   behind?: { product: string; rival: string }[];
   lowest?: { product: string; pct: number | null; baseline: string } | null;
 };
 
 const RECENT = 10;
-const NEED = 3;
+const NEED = 4;
 const GAPS = 8;
 const FAMILY = 47;
-const BINS = 10;
 const PARALLEL = 2;
 const PARTIAL_MS = 1500;
-const CACHE_KEY = 'formbench-home-snapshot';
+const CACHE_KEY = 'formbench-home-2';
 
 interface Snapshot {
   version: string;
   read: number;
   of: number;
-  src: Series;
-  changes: Series;
-  lanes: Series;
-  recent: AppTested[];
-  stale: LaneFresh[];
   probes: Probe[];
   gaps: Gap[];
   gapCount: number;
-  sourceCount?: number;
 }
 
 function cachedSnapshot(): Snapshot | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     const s = raw ? (JSON.parse(raw) as Snapshot) : null;
-    return s && typeof s.version === 'string' && Array.isArray(s.gaps) && Array.isArray(s.recent) && s.src?.points ? s : null;
+    return s && typeof s.version === 'string' && Array.isArray(s.gaps) && Array.isArray(s.probes) ? s : null;
   } catch {
     return null;
   }
-}
-
-const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const full = new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-function dayText(date: string | null, long = false): string {
-  if (!date) return '';
-  const t = Date.parse(`${date.slice(0, 10)}T00:00:00Z`);
-  return Number.isNaN(t) ? '' : (long ? full : day).format(t);
-}
-
-function greeting(): string {
-  const hr = new Date().getHours();
-  return hr < 5 ? 'Good night' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-}
-
-function ageText(days: number | null): string {
-  if (days === null) return 'No test date';
-  return days === 0 ? 'Today' : days === 1 ? '1 day' : `${num(days)} days`;
 }
 
 function appName(name: string): HTMLElement {
@@ -92,23 +64,14 @@ function setIcon(tile: HTMLElement | null, id: string, name = ''): void {
   setAppIcon(tile, id, name);
 }
 
-function kpi(host: HTMLElement, label: string, caption: string, describe: string): KpiCard {
-  const card = kpiCard(host, { label, value: '\u00a0', caption, delta: null, spark: [] });
-  setAttr(card.el, 'data-state', 'loading');
-  setAttr(card.spark, 'role', 'img');
-  setAttr(card.spark, 'aria-label', describe);
-  return card;
-}
-
-function paintKpi(k: KpiCard, value: string, caption: string, delta: KpiDelta | null, series: number[]): void {
-  setAttr(k.el, 'data-state', 'ready');
-  k.update({ value, caption, delta, spark: series.length === 1 ? [0, series[0]] : series });
-}
-
-function seriesDelta(s: Series): KpiDelta | null {
-  if (!s.last) return null;
-  if (s.delta === null) return { value: s.added, suffix: `on ${dayText(s.last)}` };
-  return { value: s.delta >= 10 ? Math.round(s.delta) : s.delta, suffix: `% vs ${dayText(s.prev)}` };
+function changedMost(board: BoardItemDTO[], limit: number): BoardItemDTO[] {
+  const parts = (v: string | null | undefined) => shortVersion(v ?? '').split('.').map(Number);
+  const far = (b: BoardItemDTO): number => {
+    const from = parts(b.graded?.graded);
+    const to = parts(b.graded?.current);
+    return ((to[0] ?? 0) - (from[0] ?? 0)) * 1e6 + (to[0] === from[0] ? ((to[1] ?? 0) - (from[1] ?? 0)) * 1e3 : 0) + (to[0] === from[0] && to[1] === from[1] ? (to[2] ?? 0) - (from[2] ?? 0) : 0);
+  };
+  return board.filter((b) => b.graded?.behind).sort((a, b) => far(b) - far(a) || a.name.localeCompare(b.name)).slice(0, limit);
 }
 
 function row(href: string, id: string, prefetch: boolean): HTMLElement {
@@ -161,50 +124,18 @@ function list<T>(container: HTMLElement, empty: HTMLElement, items: T[] | null, 
 }
 
 function mountHome(root: HTMLElement): { enter: () => void } {
-  const greet = h('h1', { class: 'page-title hm-greet', text: greeting() });
-  const head = h('header', { class: 'page-head hm-head' },
-    greet,
-    h('p', { class: 'lede', text: 'Every Form app, graded row by row against the paid product it replaces and the open rivals in its lane.' }));
-
-  const meta = h('span', { class: 'hm-hero-meta', text: '\u00a0' });
-  const method = h('span', { class: 'hm-chip', text: 'Methodology' });
-  const released = h('span', { class: 'hm-chip hm-chip-quiet', text: '\u00a0' });
-  const medianValue = h('b', { class: 'hm-hero-big hm-skel', text: '\u00a0' });
-  const medianNote = h('small', { class: 'hm-hero-note', text: 'Median parity across the family' });
-  const bars = Array.from({ length: BINS }, () => h('i', { class: 'hm-bin' }));
-  const hist = h('div', { class: 'hm-hist', role: 'img', 'aria-label': 'How the Form apps spread across parity, in tens of percent' }, ...bars);
-  const histAxis = h('div', { class: 'hm-hist-axis', 'aria-hidden': 'true' }, h('span', { text: '0%' }), h('span', { text: '50%' }), h('span', { text: '100%' }));
-  const hero = h('section', { class: 'hm-hero', 'aria-label': 'The Form family measured' },
-    h('div', { class: 'hm-hero-main' },
-      h('div', { class: 'hm-hero-top' }, h('h2', { class: 'hm-hero-title', text: 'The Form family measured' }), meta),
-      h('p', { class: 'hm-hero-lede', text: 'Each comparison grades the Form app, the product it replaces and its open rivals on the same rows, with the evidence and the sources for every cell.' }),
-      h('div', { class: 'hm-hero-figs' },
-        h('div', { class: 'hm-hero-fig' }, medianValue, medianNote),
-        h('div', { class: 'hm-hero-fig hm-hero-spread' }, hist, histAxis)),
-      h('div', { class: 'hm-chips' }, method, released)),
-    h('div', { class: 'hm-hero-acts' },
-      h('a', { class: 'hm-act hm-act-primary', href: '/board' }, icon('chart', 's'), h('span', { text: 'Open the board' })),
-      h('a', { class: 'hm-act', href: '/test' }, icon('test', 's'), h('span', { text: 'Start a guided test' })),
-      h('a', { class: 'hm-act-link', href: '/about' }, h('span', { text: 'Read how scoring works' }), icon('link', 's'))));
-
-  const kpis = h('section', { class: 'hm-kpis', 'aria-label': 'Key figures' });
-  const kSources = kpi(kpis, 'Sources read', 'Sum of sources', 'Sources read over time, cumulative by the date each was read');
-  const kChanges = kpi(kpis, 'Grade changes', 'Sum of row history', 'Grade changes over time, cumulative by row history date');
-  const kLanes = kpi(kpis, 'Lanes tested', 'Sum of tested lanes', 'Lanes tested over time, cumulative by test date');
-  const kParity = kpi(kpis, 'Median parity', 'Every app, highest to lowest', 'Parity of every Form app, highest to lowest');
-
-  const strip = h('div', { class: 'hm-strip' });
+  const intro = createIntro();
+  const strip = h('div', { class: 'hm-strip hm-pairs' });
   const stripNote = h('small', { class: 'hm-section-note', text: '\u00a0' });
   const family = h('section', { class: 'hm-section', 'aria-labelledby': 'hm-family-title' },
     h('div', { class: 'section-head' },
-      h('h2', { class: 'section-title', id: 'hm-family-title' }, 'The family ', stripNote),
-      h('a', { class: 'btn btn-small', href: '/board', text: 'Open the board' })),
+      h('h2', { class: 'section-title', id: 'hm-family-title' }, 'Every app and what it is used instead of ', stripNote)),
     strip);
 
   const recent = h('div', { class: 'hm-list', style: `--hm-rows: ${RECENT}` });
-  const recentEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'No lane has a test date yet.' });
-  const stale = h('div', { class: 'hm-list', style: `--hm-rows: ${NEED}` });
-  const staleEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'Every lane has a test date.' });
+  const recentEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'No app is graded yet.' });
+  const recentTitle = h('h2', { class: 'hm-card-title', id: 'hm-recent-title', text: '\u00a0' });
+  const recentMore = h('a', { class: 'hm-more', href: '/board', text: 'All on the board' });
   const untested = h('div', { class: 'hm-list', style: `--hm-rows: ${NEED}` });
   const untestedEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'Every cell is graded.' });
   const probe = h('div', { class: 'hm-list', style: `--hm-rows: ${NEED}` });
@@ -212,35 +143,32 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   const group = (title: string, body: HTMLElement, empty: HTMLElement) => h('div', { class: 'hm-group' }, h('h3', { class: 'hm-group-title', text: title }), h('div', { class: 'hm-list-wrap' }, body, empty));
   const tests = h('div', { class: 'hm-pair' },
     h('section', { class: 'hm-card', 'aria-labelledby': 'hm-recent-title' },
-      h('div', { class: 'hm-card-head' }, h('h2', { class: 'hm-card-title', id: 'hm-recent-title', text: 'Recently tested' }), h('a', { class: 'hm-more', href: '/board?sort=freshness&dir=asc', text: 'By date' })),
+      h('div', { class: 'hm-card-head' }, recentTitle, recentMore),
       h('div', { class: 'hm-list-wrap' }, recent, recentEmpty)),
     h('section', { class: 'hm-card', 'aria-labelledby': 'hm-need-title' },
       h('div', { class: 'hm-card-head' }, h('h2', { class: 'hm-card-title', id: 'hm-need-title', text: 'Needs a test' }), h('a', { class: 'hm-more', href: '/stage', text: 'Open the stage' })),
-      group('Stalest lanes', stale, staleEmpty),
-      group('Most untested cells', untested, untestedEmpty),
-      group('Ready to probe on the stage', probe, probeEmpty)));
+      group('Rows nobody could grade', untested, untestedEmpty),
+      group('Most checks ready to run', probe, probeEmpty)));
 
   const gapBody = h('div', { class: 'hm-gaps', style: `--hm-rows: ${GAPS}` });
   const gapEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'No Form app trails a rival on any parity row.' });
   const gapNote = h('small', { class: 'hm-section-note', text: '\u00a0' });
   const gapSection = h('section', { class: 'hm-card hm-gap-card', 'aria-labelledby': 'hm-gap-title' },
     h('div', { class: 'hm-card-head' },
-      h('h2', { class: 'hm-card-title', id: 'hm-gap-title' }, 'Biggest gaps ', gapNote),
+      h('h2', { class: 'hm-card-title', id: 'hm-gap-title' }, 'Where open rivals are ahead ', gapNote),
       h('a', { class: 'hm-more', href: '/board?sort=rank&dir=desc', text: 'Ranks on the board' })),
-    h('div', { class: 'hm-gap-cols', 'aria-hidden': 'true' }, h('span', { text: 'Form app and row' }), h('span', { text: 'Form app' }), h('span', { text: 'Best rival' })),
+    h('div', { class: 'hm-gap-cols', 'aria-hidden': 'true' }, h('span', { text: 'Feature' }), h('span', { text: 'Form app' }), h('span', { class: 'hm-gap-usedcell', text: 'Used instead of' }), h('span', { text: 'Open rival' })),
     h('div', { class: 'hm-list-wrap' }, gapBody, gapEmpty));
 
   const failed = h('p', { class: 'fb-fail', hidden: true, text: 'The overview could not be loaded. It will try again when the engine answers.' });
-  root.appendChild(h('div', { class: 'page page-wide hm' }, head, hero, failed, kpis, family, tests, gapSection));
+  root.appendChild(h('div', { class: 'page page-wide hm' }, intro.el, failed, family, gapSection, tests, intro.facts));
 
   let overview: Overview | null = null;
-  let catalog = new Map<string, ProductDTO>();
   const names = new Map<string, string>();
   const loaded = new Map<string, Summary>();
   let pending = new Set<string>();
   let finished = false;
   let snap: Snapshot | null = null;
-  let figures: Analytics | null = null;
 
   function paintStrip(board: BoardItemDTO[] | null): void {
     const items = board ?? Array.from({ length: FAMILY }, (_, i) => ({ product: `skel-${i}` }) as BoardItemDTO);
@@ -251,7 +179,8 @@ function mountHome(root: HTMLElement): { enter: () => void } {
         const el = h('a', { class: 'hm-tile', href: `/compare/${b.product}`, 'data-fb-prefetch': b.product, 'data-app': b.product },
           appIcon(b.product, 40, b.name, true),
           appName(b.name),
-          h('span', { class: 'hm-tile-foot' }, h('span', { class: 'hm-tile-score' }), h('small', { class: 'hm-tile-ver' })),
+          h('span', { class: 'hm-tile-score' }),
+          h('small', { class: 'hm-tile-ver' }),
           h('span', { class: 'hm-tile-bar', 'aria-hidden': 'true' }, h('i')));
         fillTile(el, b);
         return el;
@@ -265,9 +194,10 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   function fillTile(el: HTMLElement, b: BoardItemDTO): void {
     paintName(el.querySelector<HTMLElement>('.hm-name')!, b.name);
     setText(el.querySelector('.hm-tile-score'), pctText(b.parity));
-    setText(el.querySelector('.hm-tile-ver'), versionOf(catalog.get(b.product)));
-    const against = b.rivals_only ? 'its rivals' : b.baseline?.name ?? 'its rivals';
-    setAttr(el, 'title', `${b.name}: ${pctText(b.parity)} parity against ${against}${b.rank !== null && b.of !== null ? `, rank ${b.rank} of ${b.of}` : ''}`);
+    const alone = b.rivals_only || !b.baseline;
+    const against = alone ? 'features its open rivals share' : b.baseline!.name;
+    setText(el.querySelector('.hm-tile-ver'), alone ? 'Open rivals only' : against);
+    setAttr(el, 'title', `${b.name}: ${pctText(b.parity)} of ${against}${b.rank !== null && b.of !== null ? `, rank ${b.rank} of ${b.of}` : ''}`);
     const bar = el.querySelector<HTMLElement>('.hm-tile-bar i');
     const w = `${Math.max(0, Math.min(100, b.parity ?? 0)).toFixed(1)}%`;
     if (bar && bar.style.inlineSize !== w) bar.style.inlineSize = w;
@@ -276,55 +206,33 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   function paintOverview(o: Overview): void {
     overview = o;
     for (const b of o.board) names.set(b.product, b.name);
-    const r = o.release;
-    const parities = o.board.map((b) => b.parity).filter((p): p is number => p !== null);
-    const med = median(parities);
-    const sourceCount = figures ? figures.totals.sources : snap && snap.read >= snap.of ? snap.sourceCount ?? snap.src.total : null;
-    setText(meta, [`Release ${r.version}`, plural(o.board.length, 'app'), plural(r.counts.rows, 'row'), sourceCount === null ? 'Counting sources' : plural(sourceCount, 'source')].join(' \u00b7 '));
-    setText(method, `Methodology ${r.methodology_version}`);
-    setText(released, `Released ${dayText(r.released, true)}`);
-    toggle(medianValue, 'hm-skel', false);
-    setText(medianValue, pctText(med));
-    setText(medianNote, `Median parity across ${plural(parities.length, 'app')}`);
-    const counts = new Array<number>(BINS).fill(0);
-    for (const p of parities) counts[Math.min(BINS - 1, Math.floor(p / (100 / BINS)))] += 1;
-    const top = Math.max(1, ...counts);
-    bars.forEach((bar, i) => {
-      const scale = `scaleY(${Math.max(0.04, counts[i] / top).toFixed(3)})`;
-      if (bar.style.transform !== scale) bar.style.transform = scale;
-      setAttr(bar, 'title', `${i * 10}% to ${i === BINS - 1 ? 100 : i * 10 + 9.9}%: ${plural(counts[i], 'app')}`);
-    });
-    setText(stripNote, `${plural(o.board.length, 'app')}, each with its parity`);
+    intro.overview(o);
+    setText(stripNote, 'and how much of it the app covers');
     paintStrip(o.board);
-    const sortedDesc = parities.slice().sort((a, b) => b - a);
-    const behind = o.behind?.length ?? 0;
-    const lowest = o.lowest ? `lowest ${names.get(o.lowest.product) ?? o.lowest.product} ${pctText(o.lowest.pct)}` : '';
-    paintKpi(kParity, pctText(med), [behind ? `${behind} trail a rival` : 'Ahead of every rival', lowest].filter(Boolean).join(', '), null, sortedDesc);
+    const changed = changedMost(o.board, RECENT);
+    const far = o.board.filter((b) => b.parity !== null && b.baseline && !b.rivals_only).sort((a, b) => (a.parity ?? 0) - (b.parity ?? 0)).slice(0, RECENT);
+    setText(recentTitle, changed.length ? 'Changed most since they were graded' : 'Furthest from what they are used instead of');
+    setAttr(recentMore, 'href', withBase(changed.length ? '/board?sort=graded&dir=asc' : '/board?sort=parity&dir=asc'));
+    list<BoardItemDTO>(recent, recentEmpty, changed.length ? changed : far, RECENT, {
+      key: (b) => b.product,
+      href: (b) => `/compare/${b.product}`,
+      id: (b) => b.product,
+      prefetch: true,
+      fill: (el, b) => (changed.length
+        ? fillRow(el, b.product, b.name, `Graded at ${shortVersion(b.graded?.graded ?? '')}`, `now ${shortVersion(b.graded?.current ?? '')}`, true)
+        : fillRow(el, b.product, b.name, `Used instead of ${b.baseline?.name ?? ''}`, `${plural(b.grades?.none ?? 0, 'feature')} missing`)),
+    });
     list<BoardItemDTO>(untested, untestedEmpty, mostUntested(o.board, NEED), NEED, {
       key: (b) => b.product,
       href: (b) => `/compare/${b.product}`,
       id: (b) => b.product,
       prefetch: true,
-      fill: (el, b) => fillRow(el, b.product, b.name, b.rivals_only ? 'Against its rivals' : `Against ${b.baseline?.name ?? 'its rivals'}`, plural(b.untested, 'cell'), true),
+      fill: (el, b) => fillRow(el, b.product, b.name, b.rivals_only ? 'Open rivals only' : `Used instead of ${b.baseline?.name ?? 'open rivals'}`, plural(b.untested, 'row'), true),
     });
   }
 
   function derive(): Snapshot {
-    const m = merge(Array.from(loaded.values()), { recent: RECENT, need: NEED, gaps: GAPS });
-    return {
-      version: overview?.release.version ?? '',
-      read: loaded.size,
-      of: overview?.board.length ?? FAMILY,
-      src: m.sources,
-      changes: m.history,
-      lanes: m.tested,
-      recent: m.recent,
-      stale: m.stale,
-      probes: m.probes,
-      gaps: m.gaps,
-      gapCount: m.gapCount,
-      sourceCount: m.sourceCount,
-    };
+    return { version: overview?.release.version ?? '', read: loaded.size, of: overview?.board.length ?? FAMILY, ...merge(Array.from(loaded.values()), { need: NEED, gaps: GAPS }) };
   }
 
   let paintedAt = 0;
@@ -354,47 +262,19 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   }
 
   function paintFigures(a: Analytics): void {
-    figures = a;
-    const src = cumulativeDays(a.series.sources_read);
-    const changes = cumulativeDays(a.series.grade_changes);
-    const lanes = cumulativeDays(a.series.lanes_tested);
-    paintKpi(kSources, num(src.total), `Sum of sources, last read ${dayText(src.last) || 'never'}`, seriesDelta(src), src.points.map((p) => p.value));
-    paintKpi(kChanges, num(changes.total), `Sum of grade changes, last on ${dayText(changes.last) || 'no date'}`, seriesDelta(changes), changes.points.map((p) => p.value));
-    paintKpi(kLanes, num(lanes.total), `Sum of tested lanes in ${plural(a.totals.comparisons, 'comparison')}`, seriesDelta(lanes), lanes.points.map((p) => p.value));
-    if (overview) paintOverview(overview);
+    intro.figures(a);
   }
 
   function paintSnapshot(s: Snapshot): void {
     const partial = s.read < s.of ? `Read ${s.read} of ${s.of} comparisons` : '';
-    if (!figures) {
-      paintKpi(kSources, num(s.src.total), partial || `Sum of sources, last read ${dayText(s.src.last) || 'never'}`, seriesDelta(s.src), s.src.points.map((p) => p.value));
-      paintKpi(kChanges, num(s.changes.total), partial || `Sum of row history, last on ${dayText(s.changes.last) || 'no date'}`, seriesDelta(s.changes), s.changes.points.map((p) => p.value));
-      paintKpi(kLanes, num(s.lanes.total), partial || `Sum of tested lanes in ${plural(s.read, 'comparison')}`, seriesDelta(s.lanes), s.lanes.points.map((p) => p.value));
-    }
-    if (overview) paintOverview(overview);
-
-    list<AppTested>(recent, recentEmpty, s.recent, RECENT, {
-      key: (a) => a.product,
-      href: (a) => `/compare/${a.product}`,
-      id: (a) => a.product,
-      prefetch: true,
-      fill: (el, a) => fillRow(el, a.product, a.app, `${plural(a.lanes, 'lane')} tested${a.version ? `, Form app ${a.version}` : ''}`, dayText(a.date)),
-    });
-    list<LaneFresh>(stale, staleEmpty, s.stale, NEED, {
-      key: (l) => l.key,
-      href: (l) => `/compare/${l.product}`,
-      id: (l) => l.product,
-      prefetch: true,
-      fill: (el, l) => fillRow(el, l.product, l.app, l.lane, ageText(l.days), l.days === null || l.days > 30),
-    });
     list<Probe>(probe, probeEmpty, s.probes, NEED, {
       key: (p) => p.product,
       href: (p) => `/stage?app=${encodeURIComponent(p.product)}`,
       id: (p) => p.product,
       prefetch: false,
-      fill: (el, p) => fillRow(el, p.product, p.app, 'Open it on the stage', plural(p.rows, 'probe')),
+      fill: (el, p) => fillRow(el, p.product, p.app, 'Open it on the stage', plural(p.rows, 'check')),
     });
-    setText(gapNote, `${plural(s.gapCount, 'row')} where a rival is ahead${partial ? `, ${partial.toLowerCase()}` : ''}`);
+    setText(gapNote, `${plural(s.gapCount, 'feature')} in all, the widest gaps first${partial ? `, ${partial.toLowerCase()}` : ''}`);
     paintGaps(s.gaps);
   }
 
@@ -408,6 +288,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
           appIcon(g.product, 28),
           h('span', { class: 'hm-row-main' }, h('b', { class: 'hm-gap-feature' }), h('small', { class: 'hm-row-meta' })),
           h('span', { class: 'hm-gap-cell' }, h('span', { class: 'pill hm-gap-mine' })),
+          h('span', { class: 'hm-gap-cell hm-gap-usedcell' }, h('span', { class: 'pill hm-gap-used' }), h('span', { class: 'hm-gap-usedtext' }, h('small', { class: 'hm-gap-rival-name' }), h('small', { class: 'hm-gap-rule', text: 'by definition' }))),
           h('span', { class: 'hm-gap-cell' }, h('span', { class: 'pill hm-gap-rival' }), h('small', { class: 'hm-gap-rival-name' })));
         fillGap(el, g);
         return el;
@@ -427,10 +308,17 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     const mine = el.querySelector('.hm-gap-mine');
     setText(mine, GRADE_LABEL[g.mine]);
     setAttr(mine, 'data-grade', g.mine);
+    const used = el.querySelector<HTMLElement>('.hm-gap-used');
+    show(used, Boolean(g.used));
+    setText(used, GRADE_LABEL[g.usedGrade]);
+    setAttr(used, 'data-grade', g.usedGrade);
+    const usedText = el.querySelector('.hm-gap-usedtext');
+    setText(usedText?.firstElementChild, g.used || 'Open rivals only');
+    show(usedText?.lastElementChild as HTMLElement | null, g.byRule);
     const rival = el.querySelector('.hm-gap-rival');
     setText(rival, GRADE_LABEL[g.rivalGrade]);
     setAttr(rival, 'data-grade', g.rivalGrade);
-    setText(el.querySelector('.hm-gap-rival-name'), g.rival);
+    setText(el.lastElementChild?.lastElementChild, g.rival);
   }
 
   let timer = 0;
@@ -472,10 +360,9 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   }
 
   paintStrip(null);
-  list<LaneFresh>(stale, staleEmpty, null, NEED, { key: (l) => l.key, href: () => '/', id: () => '', prefetch: false, fill: () => undefined });
   list<BoardItemDTO>(untested, untestedEmpty, null, NEED, { key: (b) => b.product, href: () => '/', id: () => '', prefetch: false, fill: () => undefined });
   list<Probe>(probe, probeEmpty, null, NEED, { key: (p) => p.product, href: () => '/', id: () => '', prefetch: false, fill: () => undefined });
-  list<AppTested>(recent, recentEmpty, null, RECENT, { key: (a) => a.product, href: () => '/', id: () => '', prefetch: false, fill: () => undefined });
+  list<BoardItemDTO>(recent, recentEmpty, null, RECENT, { key: (a) => a.product, href: () => '/', id: () => '', prefetch: false, fill: () => undefined });
   paintGaps(null);
   const cached = cachedSnapshot();
   if (cached) {
@@ -511,9 +398,8 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   let begun = false;
   const load = (): void => {
     refreshFigures(false);
-    Promise.all([loadOverview(), products().catch(() => [] as ProductDTO[])])
-      .then(([o, list]) => {
-        catalog = new Map(list.map((p) => [p.id, p]));
+    loadOverview()
+      .then((o) => {
         show(failed, false);
         paintOverview(o);
         if (!begun) {
@@ -526,7 +412,6 @@ function mountHome(root: HTMLElement): { enter: () => void } {
 
   return {
     enter() {
-      setText(greet, greeting());
       if (!begun) load();
     },
   };
