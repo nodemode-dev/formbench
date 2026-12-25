@@ -139,7 +139,9 @@ async function run(row) {
     }
     const ms = Date.now() - from;
     const r = got.result ?? { shown: false, reason: got.error?.message ?? 'no answer', kind: 'error' };
-    const line = { n: i + 1, do: step.do, state: r.shown ? 'resolved' : r.kind !== 'error' && !acted ? 'waits' : 'lost', found: r.found ?? '', opened: r.opened ?? '', reason: r.shown ? '' : `${r.reason}${r.at ? ` [${r.at}]` : ''}`, ms };
+    const dead = r.kind === 'disabled' && !step.find?.menu;
+    if (dead) r.found = `${r.found} (switched off now)`;
+    const line = { n: i + 1, do: step.do, state: r.shown || dead ? 'resolved' :r.kind !== 'error' && !acted ? 'waits' : 'lost', found: r.found ?? '', opened: r.opened ?? '', reason: r.shown ? '' : `${r.reason}${r.at ? ` [${r.at}]` : ''}`, ms };
     if (own?.error) line.own = own.error.message;
     if (page.viewportSize().width > job.width) line.found += ` (the window was made ${page.viewportSize().width} wide for it)`;
     if (job.shots) {

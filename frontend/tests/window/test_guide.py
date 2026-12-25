@@ -46,6 +46,7 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <section class="ap-home" style="position:absolute;inset:0;z-index:5;background:#ddd" hidden><h1>Good morning</h1><button id="new" style="position:absolute;right:20px;bottom:20px;width:300px;height:200px">New</button><button style="position:absolute;left:20px;bottom:20px;width:300px;height:200px">Open</button><div role="dialog" hidden>Not shown</div></section>
 <div id="left" role="dialog" aria-label="Left open" style="position:fixed;left:340px;top:160px;width:500px;height:420px;z-index:6;background:#eee" hidden><button>Use</button></div>
 <div style="position:absolute;left:700px;top:60px"><button id="unfiled" class="is-active" aria-current="page">Unfiled</button><button id="build" disabled>Build</button></div>
+<div style="position:absolute;left:920px;top:560px;width:240px;height:200px;overflow:auto"><div style="height:185px"></div><div id="sizes" style="height:120px">Sizes</div><div style="height:300px"></div></div>
 <button id="image" style="position:absolute;left:700px;top:120px">Image</button>
 <div id="tours"><div id="tour" role="dialog" aria-label="Tip" style="position:fixed;left:690px;top:110px;width:240px;height:90px;z-index:7;background:#eee" hidden><p>Pick what to make</p><button>Skip</button></div></div>
 <div id="whole"class="home" style="position:absolute;inset:0;z-index:4;background:#fff" hidden><button aria-haspopup="dialog" onclick="$('left').hidden = false">Preferences</button><div hidden><button id="deep">Deep</button></div></div>
@@ -260,6 +261,29 @@ def test_a_step_ends_when_the_person_acted_and_the_thing_is_new_and_does_not_war
     assert page.evaluate(ended) == 0 and not page.evaluate("events.some((e) => e.event === 'guide.lost')")
     app.evaluate("$('rule').hidden = true; $('lists').hidden = false")
     page.wait_for_function(ended + " === 1", timeout=5000)
+
+
+def test_a_step_ends_at_once_when_what_it_waits_for_lay_behind_the_start_page(stage):
+    page, app = stage("/home")
+    assert page.evaluate("step({ do: 'act', find: { css: '#new' }, done: { appears: { css: '#tools' } } })")["shown"]
+    app.locator("#new").click()
+    page.wait_for_function("events.some((e) => e.event === 'guide.done')", timeout=3000)
+
+
+def test_a_control_of_which_a_sliver_shows_is_brought_in_whole(stage):
+    page, app = stage("/")
+    assert page.evaluate("step({ do: 'look', find: { css: '#sizes' } })")["shown"]
+    assert app.evaluate("$('sizes').getBoundingClientRect().bottom") <= 761
+
+
+def test_the_card_leaves_the_menu_a_step_opened(stage):
+    page, app = stage("/")
+    assert page.evaluate("step({ do: 'open', find: { css: '#more' } }, 1)")["shown"]
+    page.wait_for_timeout(500)
+    assert app.evaluate("""() => {
+      const a = document.querySelector('formbench-guide').shadowRoot.querySelector('.card').getBoundingClientRect(), b = $('menus').getBoundingClientRect();
+      return [b.width > 0, a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom];
+    }""") == [True, False]
 
 
 def test_a_step_that_was_left_behind_presses_nothing(stage):

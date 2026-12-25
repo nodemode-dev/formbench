@@ -638,6 +638,13 @@
     }
   }
 
+  function sliver(el) {
+    const whole = box(el);
+    const r = seenBox(el, clips(el));
+    const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    return (whole.height < innerHeight * 0.8 && h < whole.height * 0.5) || (whole.width < innerWidth * 0.8 && w < whole.width * 0.5);
+  }
+
   function reveal(el, tries) {
     if (tries > 8 || (inView(el) && !covered(el))) return;
     const r = seenBox(el, clips(el));
@@ -719,6 +726,7 @@
       el = got.el;
       why = got.why ?? '';
       name = el ? describe(el) : '';
+      if (el && !why && sliver(el)) bring(el, 'nearest');
       if (el && !why && s.do === 'open' && !again) {
         const at = pressable(el);
         if (at && off(at)) why = 'disabled';
@@ -740,7 +748,7 @@
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
       free: s.do === 'open', asked: p, front: cause.over, stuck: Boolean(why) && (s.do === 'open' || menu) && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc, el) : '',
-      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, shownAt: performance.now(), last: n >= (Number(p.of) || n), dialog: topDialog(),
+      acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, shownAt: performance.now(), popups: popups(), last: n >= (Number(p.of) || n), dialog: topDialog(),
     };
     raise();
     host.style.setProperty('display', 'block', 'important');
@@ -910,6 +918,7 @@
     unprompted();
     step.clipsOf = null;
     step.dialog = topDialog();
+    step.popups = popups();
     const want = step.done.appears;
     if (step.do === 'act' && want && !step.over && step.acted) {
       const got = resolve(want);
@@ -978,7 +987,14 @@
     if (h > 0 && node.style.height !== `${Math.round(h)}px`) node.style.height = `${Math.round(h)}px`;
   }
 
-  const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  function popups() {
+    return all('[role="menu"], [role="listbox"], [popover]').filter((n) => {
+      if (!visible(n) || !inView(n) || !/^(fixed|absolute)$/.test(getComputedStyle(n).position)) return false;
+      const b = box(n);
+      return b.width * b.height < innerWidth * innerHeight * 0.4;
+    }).slice(0, 4).map((n) => box(n));
+  }
+  const overlap = (a, b) =>Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
   const controlsIn = (dialog) => Array.from(dialog.querySelectorAll(`${PRESSABLE}, ${FIELDS}`)).slice(0, 400).filter((n) => visible(n) && inView(n)).map(box);
 
@@ -1010,7 +1026,7 @@
     const wide = ahead && box(ahead).width * box(ahead).height > vw * vh * 0.8;
     const over = wide && dialog && dialog !== ahead ? null : ahead;
     const block = over ? (wide ? null : box(over)) : dialog && !(el && within(dialog, el)) ? box(dialog) : null;
-    const whole = `${key}|${block ? [block.left, block.top, block.right, block.bottom].map(Math.round).join() : ''}`;
+    const whole = `${key}|${[...(block ? [block] : []), ...step.popups].map((q) => [q.left, q.top, q.right, q.bottom].map(Math.round).join()).join('|')}`;
     if (whole === ui.at) return;
     ui.at = whole;
     const spots = [];
@@ -1023,8 +1039,9 @@
     }
     const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
     const form = dialog || !el ? null : formOf(el);
-    const crowd = over ? controlsIn(over) : dialog ? controlsIn(dialog) : form ? controlsIn(form) : [];
-    if (crowd.length && (!over || wide)) corners[over ? 'push' : 'unshift']([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
+    const near = over ? controlsIn(over) : dialog ? controlsIn(dialog) : form ? controlsIn(form) : [];
+    const crowd = [...near, ...step.popups];
+    if (near.length && (!over || wide)) corners[over ? 'push' : 'unshift']([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
     const cost = ([x, y]) => {
       const at = { left: x, top: y, right: x + cw, bottom: y + ch };
       return crowd.reduce((sum, c) => sum + overlap(at, c), (block ? overlap(at, block) : 0) + (b && el !== dialog ? overlap(at, b) * 4 : 0));
@@ -1079,7 +1096,11 @@
       if (!step.acted) {
         step.acted = true;
         step.actedAt = performance.now();
-        if (step.done.appears) { step.before = resolve(step.done.appears).el; step.many = shownOf(step.done.appears); }
+        if (step.done.appears) {
+          const was = resolve(step.done.appears);
+          step.before = was.el && !was.why ? was.el : null;
+          step.many = shownOf(step.done.appears);
+        }
         tell('guide.acted', { n: step.n });
       }
       if (e.type === 'pointerdown') pressed = on;
