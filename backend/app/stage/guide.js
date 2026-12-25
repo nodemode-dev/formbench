@@ -350,7 +350,7 @@
     const hit = topAt((Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2);
     if (el && visible(el)) {
       let over = hit && !within(hit, el) ? hit : null;
-      for (let at = over; at && at !== document.body && !within(at, el); at = at.parentElement ?? at.getRootNode().host) over = at;
+      for (let at = over; at && at !== document.body && !within(at, el); at = at.parentElement ?? at.getRootNode().host) if (visible(at) && inView(at)) over = at;
       return over;
     }
     for (let at = hit; at && at !== document.body; at = at.parentElement ?? at.getRootNode().host) {
@@ -393,7 +393,7 @@
     const page = homePage();
     if (page && !(over && box(over).width < innerWidth * 0.5)) return { why: 'start', over: page };
     if (!over || why !== 'covered') return { why, over: null };
-    return{ why: asks(over) || box(over).width < innerWidth * 0.5 ? 'covered' : 'page', over };
+    return { why: asks(over) || box(over).width < innerWidth * 0.5 ? 'covered' : 'page', over };
   }
 
   function say(loc) {
@@ -483,13 +483,14 @@
     }
   }
 
+  const isTour = (d) => Array.from(d.querySelectorAll('button, [role="button"]')).some((n) => visible(n) && ['skip', 'skip tour', 'skip the tour', 'got it'].some((name) => called(n, name)));
   async function settle(before) {
     let quiet = performance.now();
     const watch = new MutationObserver(() => { quiet = performance.now(); });
     watch.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open', 'aria-expanded', 'aria-selected'] });
     const start = quiet;
     const found = await until(() => {
-      const fresh = dialogs().find((d) => !before.includes(d));
+      const fresh = dialogs().find((d) => !before.includes(d) && !isTour(d));
       if (fresh) return fresh;
       const now = performance.now();
       return now - start > 200 && now - quiet > 250 ? 'quiet' : null;
@@ -679,7 +680,7 @@
     ui.wrap.style.setProperty('--k', String(Math.min(Math.max(Number(p.enlarge) || 1, 1), 1.6)));
     const loc = s.find;
     const other = !same(loc, step?.find);
-    if (step) looking(p, s, n);
+    if (step && step.asked !== p) looking(p, s, n);
     step = null;
     if (other) await closeMenu();
     const menu = Array.isArray(loc.menu);

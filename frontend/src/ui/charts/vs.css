@@ -9,7 +9,7 @@
 
 .vs-lanes { display: grid; }
 .vs-lanebody { display: grid; }
-.vs-lane { display: grid; grid-template-columns: minmax(9rem, 12.5rem) minmax(8rem, 1fr) 4rem 4.75rem 3.25rem; align-items: center; column-gap: var(--sp-3); min-block-size: 58px; padding-block: var(--sp-2); border-block-start: 1px solid var(--edge); }
+.vs-lane { display: grid; grid-template-columns: minmax(9rem, 12.5rem) minmax(8rem, 1fr) 4rem 4.75rem 4rem; align-items: center; column-gap: var(--sp-3); min-block-size: 58px; padding-block: var(--sp-2); border-block-start: 1px solid var(--edge); }
 .vs-lanehead { min-block-size: 0; padding-block: 0 var(--sp-2); border: 0; color: var(--ink-faint); font-size: var(--fs-xs); }
 .vs-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); min-inline-size: 0; }
 .vs-name { color: var(--ink); font-weight: var(--weight-strong); overflow-wrap: anywhere; }
@@ -29,7 +29,7 @@
 .vs-val { color: var(--ink); font: var(--weight-strong) var(--fs-l)/1 var(--font-ui); font-variant-numeric: tabular-nums; text-align: end; }
 .vs-lanehead .vs-val, .vs-lanehead .vs-diff, .vs-lanehead .vs-beyond { color: inherit; font: inherit; }
 .vs-diff { color: var(--ink-soft); font-size: var(--fs-s); font-variant-numeric: tabular-nums; text-align: end; }
-.vs-beyond { color: var(--ink-soft); font-size: var(--fs-s); font-variant-numeric: tabular-nums; text-align: end; }
+.vs-beyond { color: var(--ink-soft); font-size: var(--fs-s); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
 
 .bg-wrap { position: relative; overflow-x: auto; overscroll-behavior-x: contain; }
 .bg-wrap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

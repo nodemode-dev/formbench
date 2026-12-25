@@ -12,6 +12,7 @@ Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list a
 ## Nothing cut off at 1280 px · _unreleased (src/ui/table.ts cols; src/modules/testing/pick.css, rankings.css, rankings.ts; src/modules/parity/dashboard.css, dashboard.ts; src/styles/fb-shell.css .fb-topbar; src/app/router.ts) {#narrow}
 
 - FormBench's own first size is 1280 px. There the last column of three tables hung out of the window: On the stage and Checklist on the Test page, the version in Rankings, the date on the board. A column's width is now `var(--col-<key>, <its width>)`, and each page gives a narrow window its own set, chosen so the sum fits the 948 px beside the sidebar. The Test page drops Release there, which the Stage shows; the version's note stands under the number.
+- In a comparison's first chart "15 of 15" broke over two lines under Extras (`src/ui/charts/vs.css`). The column is 4rem wide and does not wrap.
 - The top bar gave the search box 560 px and cut the page's name after two words. At most 400 px below 1360 px.
 - Home said the median app covers 80.7% and the overview 80.3%, because one left out the apps that replace no single product and the other did not. Both now take the apps that have one, and say how many.
 - "0 of 47 apps, a newer release is known" read as its opposite. With none it now says so in words.

@@ -46,7 +46,9 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <section class="ap-home" style="position:absolute;inset:0;z-index:5;background:#ddd" hidden><h1>Good morning</h1><button id="new" style="position:absolute;right:20px;bottom:20px;width:300px;height:200px">New</button><button style="position:absolute;left:20px;bottom:20px;width:300px;height:200px">Open</button><div role="dialog" hidden>Not shown</div></section>
 <div id="left" role="dialog" aria-label="Left open" style="position:fixed;left:340px;top:160px;width:500px;height:420px;z-index:6;background:#eee" hidden><button>Use</button></div>
 <div style="position:absolute;left:700px;top:60px"><button id="unfiled" class="is-active" aria-current="page">Unfiled</button><button id="build" disabled>Build</button></div>
-<div id="whole" class="home" style="position:absolute;inset:0;z-index:4;background:#fff" hidden><button aria-haspopup="dialog" onclick="$('left').hidden = false">Preferences</button><div hidden><button id="deep">Deep</button></div></div>
+<button id="image" style="position:absolute;left:700px;top:120px">Image</button>
+<div id="tours"><div id="tour" role="dialog" aria-label="Tip" style="position:fixed;left:690px;top:110px;width:240px;height:90px;z-index:7;background:#eee" hidden><p>Pick what to make</p><button>Skip</button></div></div>
+<div id="whole"class="home" style="position:absolute;inset:0;z-index:4;background:#fff" hidden><button aria-haspopup="dialog" onclick="$('left').hidden = false">Preferences</button><div hidden><button id="deep">Deep</button></div></div>
 <div class="desk" style="position:absolute;inset:0;background:#fff" hidden><canvas id="view" style="position:absolute;inset:0;width:100%;height:100%"></canvas><i style="left:0;top:0;width:25%;height:100%"></i><i style="right:0;top:0;width:25%;height:100%"></i><i style="left:0;bottom:0;width:100%;height:25%"></i><i id="page" style="left:5%;top:5%;width:90%;height:90%" hidden></i></div>
 <div id="shell" style="position:absolute;left:0;top:300px;width:100%;height:300px;overflow:hidden" hidden><div style="position:relative;width:1800px;height:900px"><button id="right" style="position:absolute;left:1600px;top:20px">Right</button><button id="low" style="position:absolute;left:20px;top:700px">Low</button></div></div>
 <div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
@@ -59,6 +61,7 @@ $('open').addEventListener('click', () => window.ran.push('open'));
 $('lists').addEventListener('click', () => flip($('lists'), $('body')));
 $('tools').addEventListener('click', () => { const on = $('tools').getAttribute('aria-expanded') === 'true'; $('tools').setAttribute('aria-expanded', String(!on)); if (on) $('made').remove(); else document.body.insertAdjacentHTML('beforeend', '<div class="pop" role="menu" id="made"><button data-cmd="tool.rare">Rare</button></div>'); });
 $('easy').addEventListener('click', () => { document.querySelector('.ask').hidden = true; });
+$('image').addEventListener('click', () => { $('tour').hidden = false; });
 $('unfiled').addEventListener('click', () => window.ran.push('unfiled'));
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('left').hidden = true;$('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } });
 if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
@@ -162,6 +165,17 @@ def test_a_button_of_the_whole_window_is_not_taken_for_a_folded_group(stage):
     page, app = stage("/whole")
     assert page.evaluate("step({ do: 'look', find: { css: '#deep' } })")["kind"] == "start"
     assert app.evaluate("$('left').hidden") is True
+
+
+def test_a_tour_bubble_of_the_app_is_neither_ringed_nor_a_reason_to_start_over(stage):
+    page, app = stage("/")
+    app.locator("#unfiled").click()
+    got = page.evaluate("step({ do: 'open', find: { css: '#image' } }, 1)")
+    assert got["shown"] and got["opened"] == ""
+    assert page.evaluate("step({ do: 'look', find: { css: '#image' } })")["kind"] == "covered"
+    app.evaluate("() => { window.notes = []; const n = document.querySelector('formbench-guide').shadowRoot.querySelector('.note'); new MutationObserver(() => window.notes.push(n.textContent)).observe(n, { childList: true, characterData: true, subtree: true }); }")
+    page.wait_for_timeout(2500)
+    assert app.evaluate("window.notes") == []
 
 
 def test_a_question_at_the_start_is_named_and_the_guide_goes_on_when_it_is_answered(stage):
