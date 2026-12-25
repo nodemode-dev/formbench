@@ -69,6 +69,15 @@ def best_rival(c: dict[str, Any], s: dict[str, dict], names: dict[str, str]) -> 
     return best
 
 
+def replaced(c: dict[str, Any], s: dict[str, dict], names: dict[str, str]) -> dict[str, Any] | None:
+    baseline = c.get("baseline")
+    if not baseline or c.get("rivals_only"):
+        return None
+    derived = baseline not in (c.get("lanes") or [])
+    pct = 100.0 if derived else ((s.get(baseline) or {}).get("parity") or {}).get("pct")
+    return {"product": baseline, "name": names.get(baseline, baseline), "derived": derived, "parity": pct}
+
+
 def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues: dict[str, str | None],
              live: dict[str, dict[str, Any]]) -> dict[str, Any]:
     pid = c["product"]
@@ -86,7 +95,7 @@ def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues
         "sources": len(c.get("sources") or []), "gaps": sum(1 for r in rows if r.get("gap")), "probes": sum(1 for r in rows if r.get("probe")),
         "tested_oldest": min(tested) if tested else None, "best_rival": best_rival(c, s, names),
         "missing": int(parity.get("none", 0)) + int(parity.get("partial", 0)),
-        "instead_of": {"product": c["baseline"], "name": names.get(c["baseline"], c["baseline"])} if c.get("baseline") else None,
+        "instead_of": replaced(c, s, names),
         "graded": versions.standing((c.get("tested") or {}).get(form_lane(c)), live.get(pid)),
     }
 
@@ -202,18 +211,29 @@ def flows(comps: list[dict[str, Any]], apps: dict[str, dict[str, Any]]) -> list[
 
 def rivals(comps: list[dict[str, Any]], scores: dict[str, dict], by_id: dict[str, dict]) -> list[dict[str, Any]]:
     stats: dict[str, dict[str, Any]] = {}
+
+    def entry(lane: str) -> dict[str, Any]:
+        record = by_id.get(lane) or {}
+        return stats.setdefault(lane, {"product": lane, "name": record.get("name") or lane, "kind": str(record.get("kind") or ""),
+                                       "licence": str(record.get("licence") or ""),
+                                       "latest_version": str((record.get("latest") or {}).get("version") or ""), "appears_in": [],
+                                       "role_counts": {"rival": 0, "reference": 0, "baseline": 0}, "by_definition": 0, "pcts": [],
+                                       "grades": tally()})
+
     for c in comps:
         pid = c["product"]
         s = scores[pid]
+        replaced = c.get("baseline")
+        if replaced and not c.get("rivals_only") and replaced not in (c.get("lanes") or []):
+            st = entry(replaced)
+            st["appears_in"].append(pid)
+            st["role_counts"]["baseline"] += 1
+            st["by_definition"] += 1
         for lane in c.get("lanes") or []:
             if lane == form_lane(c) or lane == pid:
                 continue
             role = release.lane_kind(c, lane)
-            record = by_id.get(lane) or {}
-            st = stats.setdefault(lane, {"product": lane, "name": record.get("name") or lane, "kind": str(record.get("kind") or ""),
-                                         "licence": str(record.get("licence") or ""),
-                                         "latest_version": str((record.get("latest") or {}).get("version") or ""), "appears_in": [],
-                                         "role_counts": {"rival": 0, "reference": 0, "baseline": 0}, "pcts": [], "grades": tally()})
+            st = entry(lane)
             if pid not in st["appears_in"]:
                 st["appears_in"].append(pid)
             st["role_counts"][role] += 1

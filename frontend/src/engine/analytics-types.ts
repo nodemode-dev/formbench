@@ -8,13 +8,14 @@ export interface AppStat {
   sources: number; gaps: number; probes: number; tested_oldest: string | null;
   best_rival: { product: string; name: string; parity: number | null } | null;
   missing?: number;
-  instead_of?: { product: string; name: string } | null;
+  instead_of?: { product: string; name: string; derived?: boolean; parity?: number | null } | null;
   graded?: { graded: string | null; current: string | null; read: string | null; behind: boolean | null };
 }
 export interface RivalStat {
   product: string; name: string; kind: string; licence: string; latest_version: string;
   appears_in: string[]; role_counts: { rival: number; reference: number; baseline: number };
   avg_parity: number | null; grades: GradeCounts;
+  by_definition?: number;
 }
 export interface Flow { from: string; to: string; value: number }
 export interface Analytics {
@@ -23,7 +24,7 @@ export interface Analytics {
   deltas: { [k: string]: number | null };
   apps: AppStat[];
   categories: { category: string; apps: number; median_parity: number | null; grades: GradeCounts }[];
-  series: { grade_changes: (DayCount & { up: number; down: number })[]; sources_read: DayCount[]; lanes_tested: DayCount[] };
+  series: { first_grades?: DayCount[]; grade_changes: (DayCount & { up: number; down: number })[]; sources_read: DayCount[]; lanes_tested: DayCount[] };
   sources: { by_kind: { kind: string; count: number }[]; by_publisher: { publisher: string; count: number }[]; age_days: { bucket: string; count: number }[] };
   flows: Flow[];
   rivals: RivalStat[];
