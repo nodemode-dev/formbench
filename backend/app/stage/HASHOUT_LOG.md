@@ -2,6 +2,13 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## Found by opening the released apps · _unreleased (guide.js place, formOf, pause, until, LEFT, perform; family.py _packed_as, _has_window, start; portal.py _open_target; family_engines.json folder; ../engine/cmd_stage.py stage_open; ../../../frontend/tests/window/test_guide.py) {#released-apps}
+
+- With the ring on a whole window of the app every corner cost the same, so the card took the lower right one, where Save and Cancel are. The controls of the window now count there too. On a page they count for the form the ringed field belongs to; FormLedger's Type and Currency lay under the card.
+- A step that another step had replaced still pressed its menu item, because only the end of `show` looked at `turn`. Every wait now ends such a step where it stands, before anything is pressed.
+- FormSubstrate's package calls itself Substrate, Form.md's and Form.ext's carry a dot: `folder` in the recipe names them.
+- FormSlot has no window, yet Start was on and ran the first program in its folder, `Install formslot.command`, which sets FormSlot up in the person's agents. An app without a port is never started, and the program with the app's own name comes before any other.
+
 ## Folded menus and groups, a question in the way, a control past the edge · _unreleased (guide.js walkMenu, follow, moreButtons, shut, foldOf, unfold, tryMore, front, asks, reason, asking, touched, resolve, check, place; ../../../frontend/src/modules/stage-bench/walk.ts, fit.ts widen; ../../../setup/guide_check.mjs; ../../../frontend/tests/window/test_guide.py) {#guide-folds}
 
 - At 1180 px the family's apps fold what does not fit, in two ways only. A menu bar moves its last menus under a button named More or More menus (FormChem, FormPath, FormDepth, FormMark, FormCAD): `walkMenu` opens that button and walks the same path from there. A ribbon turns a group into one button with a popup (FormTxt, FormCel, FormDeck): the control is in the page but hidden, and `foldOf` climbs from it to the first visible ancestor and presses the one popup button there. With two or more it does not guess. A hidden part whose own tab or header names it (`aria-controls`) is opened by that.

@@ -218,6 +218,19 @@ def test_an_install_unpacked_from_a_deb_is_found_beside_its_record(tmp_path):
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="FormPortal's Linux installs")
+def test_a_tool_without_a_window_is_never_started_and_an_app_packed_under_another_name_is_found(tmp_path, monkeypatch):
+    program(tmp_path / "slot" / "Install formslot.command")
+    slot = program(tmp_path / "slot" / "formslot")
+    assert portal.executable({"product": "formslot", "path": str(tmp_path / "slot")}) == slot
+    monkeypatch.setattr(family, "_spawn", lambda *_: pytest.fail("a program was started"))
+    with pytest.raises(family.FamilyError, match="command line tool"):
+        family.start("formslot")
+    window = program(tmp_path / "usr" / "bin" / "formsubstrate")
+    engine = program(tmp_path / "usr" / "lib" / "Substrate" / "engine" / "formsubstrate-engine")
+    assert family.bundled_engine(window, family.app("formsubstrate")) == engine
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="FormPortal's Linux installs")
 @pytest.mark.parametrize("mounts", [True, False])
 def test_an_appimage_is_opened_for_its_engine_and_let_go(tmp_path, monkeypatch, mounts):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path / "data")

@@ -40,6 +40,8 @@ body{margin:0;font:14px sans-serif;height:100vh;overflow:hidden}[hidden]{display
 <div class="group" role="toolbar" aria-label="Lists"><button id="lists" aria-haspopup="true" aria-expanded="false">Lists</button><div id="body" hidden><button data-cmd="list.bullets">Bullets</button></div></div>
 <div class="toolbar"><button id="tools" aria-haspopup="menu" aria-expanded="false">More tools</button></div>
 <div class="sel-bar" hidden><button id="first">First</button><button id="clear">Clear</button></div>
+<form id="entry" style="position:absolute;left:60px;top:260px;display:grid;gap:4px;width:420px" hidden><input id="code"><input><input><input><input><input><button type="button">Save</button></form>
+<div id="rule" role="dialog" aria-label="Rule" style="position:fixed;left:200px;top:100px;width:780px;height:640px;background:#eee" hidden><button style="position:absolute;right:20px;bottom:20px;width:200px;height:120px">Save</button><button style="position:absolute;right:20px;top:20px;width:200px;height:120px">Add</button></div>
 <div class="ask" hidden><div><p>Easy or Advanced?</p><button id="easy">Easy</button><button>Advanced</button></div></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -52,6 +54,8 @@ $('tools').addEventListener('click', () => { const on = $('tools').getAttribute(
 $('easy').addEventListener('click', () => { document.querySelector('.ask').hidden = true; });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } });
 if (location.pathname === '/wide') document.querySelector('.sel-bar').hidden = false;
+if (location.pathname === '/rule') $('rule').hidden = false;
+if (location.pathname === '/entry') $('entry').hidden = false;
 if (location.pathname === '/asks') document.querySelector('.ask').hidden = false;
 </script></body></html>"""
 
@@ -148,6 +152,24 @@ def test_a_question_at_the_start_is_named_and_the_guide_goes_on_when_it_is_answe
     app.locator("#easy").click()
     page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
     assert app.evaluate("window.ran") == ["open"]
+
+
+@pytest.mark.parametrize(("path", "ring", "clear"), [("/rule", "#rule", "#rule button"), ("/entry", "#code", "#entry input, #entry button")])
+def test_the_card_covers_no_control_the_step_needs(stage, path, ring, clear):
+    page, app = stage(path)
+    assert page.evaluate("(css) => step({ do: 'act', find: { css }, done: { manual: true } })", ring)["shown"]
+    assert app.evaluate("""(css) => {
+      const a = document.querySelector('formbench-guide').shadowRoot.querySelector('.card').getBoundingClientRect();
+      return [...document.querySelectorAll(css)].filter((n) => { const b = n.getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }).length;
+    }""", clear) == 0
+
+
+def test_a_step_that_was_left_behind_presses_nothing(stage):
+    page, app = stage("/")
+    got = page.evaluate("Promise.all([step({ do: 'open', find: { menu: ['Database', 'Open Database'] } }), step({ do: 'look', find: { css: '#lists' } })])")
+    assert not got[0]["shown"] and got[1]["shown"]
+    page.wait_for_timeout(900)
+    assert app.evaluate("window.ran") == []
 
 
 def test_a_control_past_the_edge_says_how_much_wider_the_window_has_to_be(stage):

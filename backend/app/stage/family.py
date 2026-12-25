@@ -188,7 +188,7 @@ def installed(a: dict, records: list[dict]) -> tuple[dict | None, Path | None]:
         exe = portal.executable(record)
         if exe is not None:
             return record, exe
-    exe = _guess_installed(a["id"], a["name"])
+    exe = next((p for p in (_guess_installed(a["id"], n) for n in _packed_as(a)) if p is not None), None)
     if exe is not None:
         return record or {"product": a["id"], "channel": "", "version": "", "path": str(exe)}, exe
     return record, None
@@ -205,12 +205,16 @@ def _recipes() -> dict:
 
 def recipe(pid: str) -> dict:
     data = _recipes()
-    out = {"programs": ["{id}-engine"], "args": [], "port_env": "{prefix}_PORT", "env": {}, "cwd": "{home}", "prefix": "", "none": "",
+    out = {"programs": ["{id}-engine"], "args": [], "port_env": "{prefix}_PORT", "env": {}, "cwd": "{home}", "prefix": "", "folder": "", "none": "",
            "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False, "own_bridge": False, "studio": True}
     out.update(data.get("default") or {})
     out.update((data.get("apps") or {}).get(pid) or {})
     out["prefix"] = out["prefix"] or re.sub(r"[^A-Z0-9]", "_", pid.upper())
     return out
+
+
+def _packed_as(a: dict) -> list[str]:
+    return list(dict.fromkeys(n for n in (recipe(a["id"])["folder"], a["name"], a["id"]) if n))
 
 
 def frame_ports() -> range:
@@ -252,7 +256,7 @@ def _exe(name: str) -> str:
 
 def _resources(exe: Path, a: dict) -> Path:
     here = exe.parent
-    for folder in [here / "../Resources"] + [here / "../lib" / n for n in dict.fromkeys((a["name"], a["id"]))]:
+    for folder in [here / "../Resources"] + [here / "../lib" / n for n in _packed_as(a)]:
         if folder.is_dir():
             return folder.resolve()
     return here
@@ -264,7 +268,7 @@ def bundled_engine(exe: Path, a: dict) -> Path | None:
         return None
     here = exe.parent
     folders = [here, here / "../Resources/engine", here / "../Resources", here / "engine", here / "resources/engine", here / "resources"]
-    folders += [here / "../lib" / n / sub for n in dict.fromkeys((a["name"], a["id"])) for sub in ("engine", "")]
+    folders += [here / "../lib" / n / sub for n in _packed_as(a) for sub in ("engine", "")]
     for name in (p.replace("{id}", a["id"]) for p in r["programs"]):
         program = _exe(name)
         for folder in folders:
@@ -423,6 +427,10 @@ def _probe(a: dict) -> tuple[bool, bool]:
     return engine, window
 
 
+def _has_window(a: dict) -> bool:
+    return bool(a["enginePort"] or a["windowPort"] or a["shared"])
+
+
 def strangers(a: dict) -> list[int]:
     a = _live(a)
     held = []
@@ -573,7 +581,7 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
         "ports": {"engine": live["enginePort"], "window": live["windowPort"], "shared_with_formbench": a["shared"]},
         "installed": {"version": record["version"], "channel": record["channel"], "path": record["path"]} if record and exe else None,
         "checkout": str(repo) if repo else "",
-        "can_start": bool(repo or exe),
+        "can_start": bool(repo or exe) and _has_window(a),
         "opens_here": bool(repo) or (exe is not None and not why),
         "why": why,
         "strangers": strangers(a),
@@ -837,6 +845,8 @@ def start(pid: str) -> dict:
     engine, window = _probe(a)
     if engine or window:
         return {"started": False, "where": "already running"}
+    if not _has_window(a):
+        raise FamilyError(recipe(pid)["none"] or "%s has no window to start." % a["name"])
     held = strangers(a)
     repo = checkout(pid)
     exe = None

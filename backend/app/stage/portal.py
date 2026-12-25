@@ -173,7 +173,8 @@ def _open_target(folder: Path, product: str) -> Path | None:
     image = next((p for p in entries if p.suffix.lower() == ".appimage"), None)
     if image:
         return image
-    return next((p for p in entries if p.is_file() and os.access(p, os.X_OK)), None) or program_in(folder / "usr" / "bin", product.lower()) or program_in(folder / "bin", product.lower())
+    files = [p for p in entries if p.is_file() and os.access(p, os.X_OK)]
+    return next((p for p in files if p.name.lower() == product.lower()), next(iter(files), None)) or program_in(folder / "usr" / "bin", product.lower()) or program_in(folder / "bin", product.lower())
 
 
 def executable(install: dict) -> Path | None:

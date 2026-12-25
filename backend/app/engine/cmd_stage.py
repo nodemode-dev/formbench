@@ -53,6 +53,8 @@ def stage_open(ctx: Ctx, product: str) -> dict:
     started = False
     note = ""
     if not before["running"]:
+        if not before["can_start"] and (before["installed"] or before["checkout"]):
+            return {**_with_link(before), "started": False, "next": before["why"] or "%s has no window to start." % before["name"]}
         if not before["can_start"]:
             return {**_with_link(before), "started": False,
                     "next": "%s is not installed. Install it with FormPortal (%s), then open it again." % (before["name"], link_for(pid))}

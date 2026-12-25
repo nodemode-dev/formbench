@@ -444,13 +444,19 @@
     return list.find((n) => { const r = box(n); const hit = topAt((Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, (Math.max(0, r.top) + Math.min(innerHeight, r.bottom)) / 2); return hit && within(n, hit); }) ?? list[list.length - 1] ?? null;
   }
 
+  const LEFT = new Error('Another step was asked for.');
+  async function pause(ms) {
+    const mine = turn;
+    await sleep(ms);
+    if (turn !== mine) throw LEFT;
+  }
   async function until(test, wait) {
     const end = performance.now() + wait;
     for (;;) {
       const got = test();
       if (got) return got;
       if (performance.now() >= end) return null;
-      await sleep(50);
+      await pause(50);
     }
   }
 
@@ -464,8 +470,7 @@
       if (fresh) return fresh;
       const now = performance.now();
       return now - start > 200 && now - quiet > 250 ? 'quiet' : null;
-    }, OPEN_WAIT);
-    watch.disconnect();
+    }, OPEN_WAIT).finally(() => watch.disconnect());
     return found instanceof Element ? found : null;
   }
 
@@ -530,7 +535,7 @@
     shownMenu = null;
     for (let i = 0; at && i < 4 && visible(at); i++) {
       escape(at);
-      await sleep(60);
+      await pause(60);
     }
   }
   function escape(at) {
@@ -549,8 +554,8 @@
   async function shut(opener) {
     const pop = all(POPUP).filter((n) => visible(n) && !within(n, opener)).pop();
     escape(pop ?? opener);
-    await sleep(80);
-    if (opener.getAttribute('aria-expanded') === 'true') { press(opener); await sleep(80); }
+    await pause(80);
+    if (opener.getAttribute('aria-expanded') === 'true') { press(opener); await pause(80); }
   }
 
   const opens = (n) => visible(n) && !off(n) && inView(n) && !covered(n) && n.getAttribute('aria-expanded') !== 'true' && n.getAttribute('aria-selected') !== 'true';
@@ -604,10 +609,14 @@
     return !r.el || Boolean(r.why);
   }
 
-  async function show(p) {
+  const show = (p) => perform(p).catch((err) => {
+    if (err === LEFT) return { shown: false, reason: err.message };
+    throw err;
+  });
+  async function perform(p) {
     const s = p.step;
     if (!s || typeof s !== 'object' || !s.find || typeof s.find !== 'object' || !['open', 'act', 'look'].includes(s.do)) throw fault(-32602, 'guide.step takes step {do, find, say}, n, of and title.');
-    const mine = ++turn;
+    turn++;
     FIND_WAIT = Math.min(Math.max(Number(p.wait) || 2500, 200), 15000);
     MENU_WAIT = Math.min(FIND_WAIT, 5000);
     const n = Number(p.n) || 1;
@@ -625,7 +634,6 @@
     if (n === 1 && !again) {
       const stale = dialogs().filter((d) => !present.includes(d) && !asking.has(d));
       if (stale.length && blocked(loc)) await putAway(stale);
-      if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
       present = dialogs();
     }
     let el = null;
@@ -636,7 +644,6 @@
     if (menu && !again && (s.do === 'open' || !resolve(loc, true).el)) {
       const before = dialogs();
       const got = await walkMenu(loc.menu, s.do === 'open');
-      if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
       el = got.el;
       why = got.why ?? '';
       whyLoc = got.loc ?? loc;
@@ -647,11 +654,10 @@
       const look = (ms) => until(() => { const r = resolve(loc); if (r.el && !r.why) return r; if (r.el) reveal(r.el, ++tries); return null; }, ms);
       const soon = Math.min(FIND_WAIT, FOLD_AFTER);
       let got = await look(again ? 400 : soon);
-      if (!got && !again && mine === turn && resolve(loc).why === 'hidden' && !front(null) && await unfold(loc)) got = resolve(loc);
-      if (!got && !again && mine === turn) got = await look(FIND_WAIT - soon);
-      if (!got && !again && mine === turn && !resolve(loc).el && !front(null) && await tryMore(loc)) got = resolve(loc);
+      if (!got && !again && resolve(loc).why === 'hidden' && !front(null) && await unfold(loc)) got = resolve(loc);
+      if (!got && !again) got = await look(FIND_WAIT - soon);
+      if (!got && !again && !resolve(loc).el && !front(null) && await tryMore(loc)) got = resolve(loc);
       got ??= resolve(loc);
-      if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
       el = got.el;
       why = got.why ?? '';
       name = el ? describe(el) : '';
@@ -665,7 +671,6 @@
         }
       }
     }
-    if (mine !== turn) return { shown: false, reason: 'Another step was asked for.' };
     if (why === 'disabled' && s.do === 'look') why = '';
     if (again && s.do === 'open' && why) { why = ''; el = topDialog(); }
     const cause = reason(el, why);
@@ -915,6 +920,15 @@
 
   const controlsIn = (dialog) => Array.from(dialog.querySelectorAll(`${PRESSABLE}, ${FIELDS}`)).slice(0, 400).filter((n) => visible(n) && inView(n)).map(box);
 
+  function formOf(el) {
+    const own = el.closest('form, fieldset, [role="form"], [role="group"]');
+    if (own || !el.matches(FIELDS)) return own;
+    for (let at = el.parentElement, up = 0; at && at !== document.body && up < 6; at = at.parentElement, up++) {
+      if (Array.from(at.querySelectorAll(FIELDS)).filter(visible).length > 2) return at;
+    }
+    return null;
+  }
+
   function place() {
     const vw = innerWidth, vh = innerHeight;
     const el = step.el && step.el.isConnected ? step.el : null;
@@ -945,11 +959,12 @@
       if (b.right + GAP + cw <= vw - EDGE) spots.push([b.right + GAP, midY]);
     }
     const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
-    const crowd = over ? controlsIn(over) : dialog && el && el !== dialog && !block ? controlsIn(dialog) : [];
+    const form = dialog || !el ? null : formOf(el);
+    const crowd = over ? controlsIn(over) : dialog && el && !block ? controlsIn(dialog) : form ? controlsIn(form) : [];
     if (crowd.length && !over) corners.unshift([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
     const cost = ([x, y]) => {
       const at = { left: x, top: y, right: x + cw, bottom: y + ch };
-      return crowd.reduce((sum, c) => sum + overlap(at, c), block ? overlap(at, block) : 0);
+      return crowd.reduce((sum, c) => sum + overlap(at, c), (block ? overlap(at, block) : 0) + (b && el !== dialog ? overlap(at, b) * 4 : 0));
     };
     let best = spots.find((s) => cost(s) === 0);
     if (!best) best = [...spots, ...corners].reduce((low, s) => (cost(s) < cost(low) ? s : low), spots[0] ?? corners[0]);
