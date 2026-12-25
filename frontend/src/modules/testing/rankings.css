@@ -2,7 +2,7 @@
 .rk-wait { inset-block-start: var(--fb-tbl-head-h, 44px); }
 .rk-page .ts-sort-note { min-block-size: 1.5em; }
 @media (max-width: 1360px) {
-  .rk-page { --fb-tbl-min: 59rem; --col-rank: 3.5rem; --col-app: 10.75rem; --col-official: 10.5rem; --col-gaps: 9.75rem; --col-rivals: 5.5rem; --col-version: 7rem; }
+  .rk-page { --fb-tbl-min: 59rem; --col-rank: 3.5rem; --col-app: 10.75rem; --col-official: 9.5rem; --col-gaps: 10.75rem; --col-rivals: 5.5rem; --col-version: 7rem; }
 }
 .fb-tbl[data-hot="official"] :is([data-col="community"], [data-col="satisfaction"], [data-col="bugs"], [data-col="momentum"]),
 .fb-tbl:not([data-hot]) :is([data-col="community"], [data-col="satisfaction"], [data-col="bugs"], [data-col="momentum"]),

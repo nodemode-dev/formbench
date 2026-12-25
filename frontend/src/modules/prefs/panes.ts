@@ -434,7 +434,7 @@ function about(): HTMLElement {
       h('span', { class: 'pf-row-hint', text: 'Licensed under the Apache License 2.0' })))),
     group('Links',
       link('https://formai.tools/formbench/', 'FormBench', 'formai.tools/formbench'),
-      link('https://formai.wiki/', 'formai.wiki', 'Parity data and methodology'),
+      link('https://formai.tools/benchmarks/', 'Benchmarks', 'Parity data and methodology'),
       link('https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true', 'Releases', 'Downloads for macOS, Windows and Linux')),
     group('Licences', h('p', { class: 'pf-note', text: 'The software FormBench ships with keeps its own licences, listed here in full.' }), notices));
 }

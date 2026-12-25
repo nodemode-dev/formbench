@@ -65,7 +65,7 @@ function setIcon(tile: HTMLElement | null, id: string, name = ''): void {
 }
 
 function changedMost(board: BoardItemDTO[], limit: number): BoardItemDTO[] {
-  const parts = (v: string | null | undefined) => shortVersion(v ?? '').split('.').map(Number);
+  const parts = (v: string | null | undefined) => shortVersion(v ?? '').split('.').map((n) => parseInt(n, 10));
   const far = (b: BoardItemDTO): number => {
     const from = parts(b.graded?.graded);
     const to = parts(b.graded?.current);
@@ -137,7 +137,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
   const recentTitle = h('h2', { class: 'hm-card-title', id: 'hm-recent-title', text: '\u00a0' });
   const recentMore = h('a', { class: 'hm-more', href: '/board', text: 'All on the board' });
   const untested = h('div', { class: 'hm-list', style: `--hm-rows: ${NEED}` });
-  const untestedEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'Every cell is graded.' });
+  const untestedEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'Every feature of every Form app is graded.' });
   const probe = h('div', { class: 'hm-list', style: `--hm-rows: ${NEED}` });
   const probeEmpty = h('p', { class: 'hm-empty', hidden: true, text: 'No row carries a probe yet.' });
   const group = (title: string, body: HTMLElement, empty: HTMLElement) => h('div', { class: 'hm-group' }, h('h3', { class: 'hm-group-title', text: title }), h('div', { class: 'hm-list-wrap' }, body, empty));

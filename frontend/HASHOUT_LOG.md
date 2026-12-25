@@ -16,6 +16,10 @@ Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list a
 - The top bar gave the search box 560 px and cut the page's name after two words. At most 400 px below 1360 px.
 - Home said the median app covers 80.7% and the overview 80.3%, because one left out the apps that replace no single product and the other did not. Both now take the apps that have one, and say how many.
 - "0 of 47 apps, a newer release is known" read as its opposite. With none it now says so in words.
+- The board's eight columns cut FormMorpheus and FormPublisher at 1440 px, so the list layout holds up to a container of 76rem (`src/ui/charts/vs.css`).
+- A comparison without Beyond rows said "0 features Photoshop does not have", which was never asked. It now leaves that line, the Extras column and their sentence out (`src/modules/parity/verdict.ts` hasExtras).
+- A short version keeps what sets it apart (1.0.0-beta4, 17.1v3), and "ACE-Step-1.5 v0.1.8" gives 0.1.8 (`src/modules/parity/lanes.ts` shortVersion).
+- Links and texts name formai.tools/benchmarks. formai.wiki is off and stays only as the engine's second address for data.
 - On an app's page "2nd" ran into the words beside it, since only 1st had been seen. The figure's column is 3.5rem wide (`src/modules/parity/versus.css`).
 - An app with open rivals only had a lone full stop under "Where it is ahead" (`src/modules/parity/verdict.ts`): its extras were counted only against a replaced product. They are now called features beyond the shared rows.
 - Home said 31 apps "cover more than every open rival", though a shared first place counts among them. It says at least as much.

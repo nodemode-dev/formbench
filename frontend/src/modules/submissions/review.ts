@@ -166,6 +166,17 @@ function reviewPanel(): HTMLElement {
   const lists = h('div', { class: 'section', hidden: true }, waitingTitle, waitingEmpty, waiting, h('div', { class: 'actions' }, more), h('div', { class: 'section', hidden: true }, verifiedTitle, verifiedEmpty, verified));
   const verifiedPart = lists.lastElementChild as HTMLElement;
 
+  let left = 0;
+  const countWaiting = (n: number): void => {
+    left = Math.max(0, n);
+    setText(waitingTitle, `Waiting for review (${num(left)})`);
+  };
+  const decidedOne = (by: number): void => {
+    countWaiting(left + by);
+    setText(verifiedTitle, 'Verified');
+    setText(verifiedEmpty, 'Load the queue again to see what you just decided.');
+  };
+
   const tell = (node: HTMLElement, text: string, tone: '' | 'ok' | 'fault' = ''): void => {
     setText(node, text);
     setAttr(node, 'data-tone', tone || null);
@@ -239,6 +250,7 @@ function reviewPanel(): HTMLElement {
         if (propose) show(propose, as === 'verified');
         show(foot, false);
         show(after, true);
+        decidedOne(-1);
       };
       verify.addEventListener('click', async () => {
         if (!(await decide(item, 'verified', reason.value.trim(), verify, line))) return;
@@ -261,6 +273,7 @@ function reviewPanel(): HTMLElement {
         tell(line, 'Taken back. It is awaiting review again.', 'ok');
         show(after, false);
         show(foot, true);
+        decidedOne(1);
       });
       if (b && s) {
         box.append(
@@ -298,7 +311,7 @@ function reviewPanel(): HTMLElement {
   let next: string | null = null;
   const paintWaiting = (q: QueueDTO): void => {
     next = q.next;
-    setText(waitingTitle, `Waiting for review (${num(Math.max(q.waiting, loaded.length))})`);
+    countWaiting(Math.max(q.waiting, loaded.length));
     setText(waitingEmpty, 'Nothing is waiting for review.');
     show(waitingEmpty, !loaded.length);
     keyed(waiting, loaded, { key: (x) => x.id, create: makeWaiting });
@@ -328,6 +341,7 @@ function reviewPanel(): HTMLElement {
       paintWaiting(q);
       setText(verifiedTitle, `Verified (${num(q.verified.length)})`);
       show(verifiedPart, true);
+      setText(verifiedEmpty, 'Nothing is verified yet.');
       show(verifiedEmpty, !q.verified.length);
       keyed(verified, q.verified, { key: (x) => x.id, create: makeVerified });
     } catch (err) {

@@ -77,9 +77,9 @@ function versionOf(c: ComparisonDTO, lane: string, derived: boolean): string {
 
 export function shortVersion(v: string): string {
   const text = v.trim();
-  const m = /^v?(\d+(?:\.\d+)+)/i.exec(text);
+  const m = /^v?(\d+(?:\.\d+)+(?:v\d+|[- ](?:alpha|beta|rc)[\w.]*(?: \d\w*)?)?)/i.exec(text);
   if (m) return m[1];
-  return text.length <= 16 && /\d/.test(text) ? text : '';
+  return text.length <= 24 && /\d/.test(text) ? / v(\d+(?:\.\d+)+)$/i.exec(text)?.[1] ?? text : '';
 }
 
 function build(c: ComparisonDTO, key: string): Lane {

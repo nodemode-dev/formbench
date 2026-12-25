@@ -34,7 +34,11 @@ export function laneRows(c: ComparisonDTO, lanes: Lane[]): LaneBar[] {
 }
 
 export function laneBarOpts(c: ComparisonDTO, lanes: Lane[], label: string): LaneBarsOpts {
-  return { rows: laneRows(c, lanes), label, heads: ['Features', 'Parity', `Points from ${nameOf(c, c.product)}`, 'Extras'] };
+  return { rows: laneRows(c, lanes), label, heads: ['Features', 'Parity', `Points from ${nameOf(c, c.product)}`, hasExtras(c) ? 'Extras' : ''] };
+}
+
+function hasExtras(c: ComparisonDTO): boolean {
+  return inForce(c).some((r) => r.section === 'beyond');
 }
 
 export function categoryGrid(c: ComparisonDTO, rows: ParityRowDTO[], lanes: Lane[], onPick?: (id: string) => void): BarGridOpts {
@@ -165,6 +169,7 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
     const fallN = me.tally.none + me.tally.partial;
     setText(short.querySelector('.vd-factn'), num(fallN));
     setText(short.querySelector('.vd-factt'), fallN ? `${old ? `short of ${old}` : 'not there in full'}: ${num(me.tally.none)} missing, ${num(me.tally.partial)} only in part` : 'features missing');
+    show(extra, hasExtras(c));
     setText(extra.querySelector('.vd-factn'), num(me.beyond));
     setText(extra.querySelector('.vd-factt'), old ? `${me.beyond === 1 ? 'feature' : 'features'} ${old} does not have` : `extra ${me.beyond === 1 ? 'feature' : 'features'} beyond the shared rows`);
     const rivals = lanes.filter((l) => l.role === 'rival' && l.pct !== null);
@@ -175,7 +180,8 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
     setText(rank.querySelector('.vd-factt'), `of ${me.of ?? 0} open apps${gap === null ? '' : Math.abs(gap) < 0.05 ? `, level with ${best.name}` : `, ${Math.abs(gap).toFixed(1)} points ${gap > 0 ? 'ahead of' : 'behind'} ${best.name}`}`);
     bars.update(laneBarOpts(c, lanes, `${me.name}, ${old ? `${old} and ` : ''}its open rivals on the same rows`));
     const derived = lanes.some((l) => l.derived);
-    setText(rule, derived ? `${old} is 100% ${BY_DEFINITION}. Extras are features it does not have.` : old ? `${old} is graded on the same rows as everyone else. Extras are features it does not have.` : 'No single paid product is a fair match, so the rows are the features open apps of this kind share.');
+    const extras = hasExtras(c) ? ' Extras are features it does not have.' : '';
+    setText(rule, derived ? `${old} is 100% ${BY_DEFINITION}.${extras}` : old ? `${old} is graded on the same rows as everyone else.${extras}` :'No single paid product is a fair match, so the rows are the features open apps of this kind share.');
 
     const rows = inForce(c);
     const gaps: Gap[] = rows.filter((r) => counted(r)).map((row) => ({ row, grade: gradeAt(c, row, c.product), who: rivalsWith(c, row, lanes), why: row.gap?.reason || row.grades[c.product]?.evidence || '' }))

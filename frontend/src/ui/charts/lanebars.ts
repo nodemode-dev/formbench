@@ -61,7 +61,9 @@ function fillRow(el: HTMLElement, r: LaneBar): void {
     setAttr(seg, 'title', `${r.name}: ${n} ${BAR_GRADE_WORD[g].toLowerCase()} of ${total}`);
   });
   setText(el.querySelector('.vs-val'), r.value);
-  setText(el.querySelector('.vs-diff'), r.diff);
+  const diff = el.querySelector('.vs-diff');
+  setText(diff, r.diff);
+  setAttr(diff, 'data-level', r.diff === 'level' ? '' : null);
   setText(el.querySelector('.vs-beyond'), r.beyond);
 }
 
