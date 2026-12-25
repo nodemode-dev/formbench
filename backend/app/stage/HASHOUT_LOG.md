@@ -2,6 +2,12 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## Words for a person, and a card that keeps out of the way · _unreleased (guide.js say, exact, show, controlsIn, place, CSS_TEXT; ../../../setup/guide_check.mjs) {#guide-plain}
+
+- A step whose control was not there showed its selector: "The part of the window at .ft-home-nav [data-v="templates"] is in the app but not on screen now". More than half of the family's checks begin with a selector. `say` now names a control only by words a person can see (a menu path, a name, a text) and otherwise says "What this step points at". The answer to `guide.step` carries the selector in `at`, and `guide_check` prints it in brackets for whoever writes the guide.
+- In a window of the app the card took the first free side of the ring, which in FormLit's import window was the folder list the step tells the person to use. For a control inside a dialog, `place` now also tries the middles of the window and takes the spot that covers the least of the dialog's own controls. It looks once a step, so the card does not wander while the dialog changes. `step.dialog` is known before the first placement; it came 250 ms later before, and the card then stayed where it was.
+- `enlarge` in `guide.step` grows the card (1 to 1.6) by as much as the Stage makes the app smaller, so its words stay their size.
+
 ## The guide in the app's window · _unreleased (guide.js, frame_proxy.py, family.py; ../engine/stage_page.py, ../engine/cmd_stage.py; ../../tests/test_stage_relay.py; ../../../setup/guide_check.py, guide_check.mjs; ../../../build_app, build_app.bat) {#guide}
 
 The owner opens an app inside FormBench and a guide opens the things to test in the real app, as FormDirector's tour does in its own dock. FormDirector draws its ring in its own page; here the page is another app's, so the relay brings the script.

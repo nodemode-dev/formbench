@@ -326,13 +326,12 @@
   }
 
   function say(loc) {
-    if (loc.target) return `the control ${loc.target}`;
-    if (loc.cmd) return `the control for ${loc.cmd}`;
-    if (loc.role) return loc.name ? `the ${loc.role} ${loc.name}` : `a ${loc.role}`;
+    if (loc.role && loc.name) return loc.name;
     if (loc.text) return `the text ${loc.text}`;
     if (loc.menu) return loc.menu.join(', ');
-    return `the part of the window at ${loc.css}`;
+    return 'what this step points at';
   }
+  const exact = (loc) => (loc.menu || loc.text || (loc.role && loc.name) ? '' : String(loc.target ?? loc.cmd ?? loc.css ?? loc.role ?? ''));
   const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const REASONS = {
     missing: (loc) => `${cap(say(loc))} is not in the window now. It may not exist in this version.`,
@@ -487,6 +486,7 @@
     const n = Number(p.n) || 1;
     stop();
     build();
+    ui.wrap.style.setProperty('--k', String(Math.min(Math.max(Number(p.enlarge) || 1, 1), 1.6)));
     const loc = s.find;
     const other = !same(loc, step?.find);
     if (step) looking(p, s, n);
@@ -539,14 +539,14 @@
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
       free: s.do === 'open', asked: p, stuck: Boolean(why) && s.do === 'open' && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc) : '',
-      acted: false, over: false, before: done.appears ? Boolean(resolve(done.appears).el) : false, lookAt: 0, last: n >= (Number(p.of) || n),
+      acted: false, over: false, before: done.appears ? Boolean(resolve(done.appears).el) : false, lookAt: 0, last: n >= (Number(p.of) || n), dialog: topDialog(),
     };
     raise();
     host.style.setProperty('display', 'block', 'important');
     fill();
     place();
     start();
-    return why ? { shown: false, reason: step.why, kind: why, found: name } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
+    return why ? { shown: false, reason: step.why, kind: why, at: exact(whyLoc), found: name } : { shown: true, found: name, opened: opened ? describe(opened) : '' };
   }
 
   function clear() {
@@ -565,24 +565,24 @@
     .ring[hidden] { display: none; }
     .ring.fresh { animation: fresh 900ms ease-out 1; }
     @keyframes fresh { 0% { outline: 2px solid var(--acc); outline-offset: 22px; } 100% { outline: 2px solid transparent; outline-offset: 2px; } }
-    .card { position: fixed; left: 0; top: 0; box-sizing: border-box; width: min(320px, calc(100vw - 16px)); padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38); pointer-events: auto; cursor: default; user-select: none; }
-    .top { display: flex; align-items: center; gap: 8px; min-height: 24px; }
-    .count { flex: 1; color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
-    .title { margin: 2px 0 0; font-size: 13px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .say { margin: 6px 0 0; font-size: 14px; }
-    .note { margin: 6px 0 0; color: var(--soft); font-size: 12px; min-height: 1.45em; }
+    .card { position: fixed; left: 0; top: 0; box-sizing: border-box; width: min(calc(320px * var(--k, 1)), calc(100vw - 16px)); padding: calc(10px * var(--k, 1)) calc(12px * var(--k, 1)) calc(12px * var(--k, 1)); border: 1px solid var(--line); border-radius: calc(10px * var(--k, 1)); background: var(--bg); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38); pointer-events: auto; cursor: default; user-select: none; }
+    .top { display: flex; align-items: center; gap: calc(8px * var(--k, 1)); min-height: calc(24px * var(--k, 1)); }
+    .count { flex: 1; color: var(--soft); font-size: calc(12px * var(--k, 1)); font-variant-numeric: tabular-nums; }
+    .title { margin: 2px 0 0; font-size: calc(13px * var(--k, 1)); font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .say { margin: calc(6px * var(--k, 1)) 0 0; font-size: calc(14px * var(--k, 1)); }
+    .note { margin: calc(6px * var(--k, 1)) 0 0; color: var(--soft); font-size: calc(12px * var(--k, 1)); min-height: 1.45em; }
     .note[data-tone="warn"] { color: var(--warn); }
     .note[data-tone="good"] { color: var(--good); }
-    .nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
-    button { all: unset; box-sizing: border-box; min-height: 28px; padding: 4px 12px; border-radius: 7px; background: var(--btn); color: var(--ink); font-size: 13px; font-weight: 550; text-align: center; cursor: pointer; }
+    .nav { display: flex; gap: calc(8px * var(--k, 1)); justify-content: flex-end; margin-top: calc(10px * var(--k, 1)); }
+    button { all: unset; box-sizing: border-box; min-height: calc(28px * var(--k, 1)); padding: calc(4px * var(--k, 1)) calc(12px * var(--k, 1)); border-radius: calc(7px * var(--k, 1)); background: var(--btn); color: var(--ink); font-size: calc(13px * var(--k, 1));font-weight: 550; text-align: center; cursor: pointer; }
     button:hover { background: color-mix(in srgb, var(--btn) 82%, var(--ink)); }
     button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
     button[hidden] { display: inline-block; visibility: hidden; }
     .x { margin-inline-end: auto; }
     .go { background: var(--acc); color: var(--on); }
     .go:hover { background: color-mix(in srgb, var(--acc) 86%, var(--ink)); }
-    .move { min-height: 24px; padding: 3px 5px; background: transparent; color: var(--soft); cursor: grab; touch-action: none; }
-    .move svg { display: block; width: 14px; height: 14px; }
+    .move { min-height: calc(24px * var(--k, 1)); padding: calc(3px * var(--k, 1)) calc(5px * var(--k, 1)); background: transparent; color: var(--soft); cursor: grab; touch-action: none; }
+    .move svg { display: block; width: calc(14px * var(--k, 1)); height: calc(14px * var(--k, 1)); }
     @media (prefers-reduced-motion: reduce) { .ring.fresh { animation: none; } }
     @media (forced-colors: active) { .ring { border-color: Highlight; } .card, button { border: 1px solid CanvasText; } }
   `;
@@ -768,6 +768,8 @@
 
   const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
+  const controlsIn = (dialog) => Array.from(dialog.querySelectorAll(`${PRESSABLE}, ${FIELDS}`)).slice(0, 400).filter((n) => visible(n) && inView(n)).map(box);
+
   function place() {
     const vw = innerWidth, vh = innerHeight;
     const el = step.el && step.el.isConnected ? step.el : null;
@@ -796,7 +798,12 @@
       if (b.right + GAP + cw <= vw - EDGE) spots.push([b.right + GAP, midY]);
     }
     const corners = [[vw - cw - EDGE, vh - ch - EDGE], [EDGE, vh - ch - EDGE], [vw - cw - EDGE, EDGE], [EDGE, EDGE]].map(([x, y]) => [clampX(x), clampY(y)]);
-    const cost = ([x, y]) => (block ? overlap({ left: x, top: y, right: x + cw, bottom: y + ch }, block) : 0);
+    const crowd = dialog && el && el !== dialog && !block ? controlsIn(dialog) : [];
+    if (crowd.length) corners.unshift([(vw - cw) / 2, (vh - ch) / 2], [(vw - cw) / 2, vh - ch - EDGE], [EDGE, (vh - ch) / 2], [vw - cw - EDGE, (vh - ch) / 2]);
+    const cost = ([x, y]) => {
+      const at = { left: x, top: y, right: x + cw, bottom: y + ch };
+      return crowd.reduce((sum, c) => sum + overlap(at, c), block ? overlap(at, block) : 0);
+    };
     let best = spots.find((s) => cost(s) === 0);
     if (!best) best = [...spots, ...corners].reduce((low, s) => (cost(s) < cost(low) ? s : low), spots[0] ?? corners[0]);
     move(ui.card, best[0], best[1], 0, 0);
