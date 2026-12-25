@@ -48,7 +48,7 @@ Reviewers are `nodemode-ai` and `gbarnai`. In **Moderation, Benchmarks**, choose
 | `submissions.preview` | tester, read | `session`, `leave_out?`, `copies?` | everything that would go, row by row, with `ready`, `problem` and `sent`; it sends nothing |
 | `submissions.export` | the local owner | `session`, `name`, `github?`, `leave_out?`, `copies?` | `{file, path, folder, bytes, id, sha256, drop_page}` |
 | `submissions.send` | the local owner | the same and `confirm: true` | `{id, status, url, sent_at, checked_at, already}` |
-| `submissions.list` | tester, read | `product?` | `{items, site, page}`, the site's public list; updates what is known about sent sessions and verified rows |
+| `submissions.list` | tester, read | `product?` | `{items, site, page}`, the site's public list, a verified one with `review: {by, at}`; updates what is known about sent sessions and verified rows |
 | `reviews.queue` | the local owner | `after?` (the `next` of the part before) | `{reviewer, site, items, waiting, next, verified, note}` |
 | `reviews.decide` | the local owner | `submission`, `decision` (verified, rejected, pending), `reason?` | `{id, decision, reviewer, url}` |
 

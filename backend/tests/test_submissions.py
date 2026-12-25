@@ -245,9 +245,11 @@ def test_two_testers_who_agree_are_information_and_only_a_review_verifies(owner,
 
         site[1]["/submissions"] = (201, {"status": "pending"}, None)
         sent = go("submissions.send", owner, session=session, name="Sam", confirm=True)
-        view = {"id": sent["id"], "product": PRODUCT, "version": VERSION, "status": "verified", "results": [{"row": "formlit.r001", "observed": "works"}]}
-        site[1]["/submissions"] = (200, {"items": [view]}, None)
-        go("submissions.list", owner, product=PRODUCT)
+        view = {"id": sent["id"], "product": PRODUCT, "version": VERSION, "status": "verified", "results": [{"row": "formlit.r001", "observed": "works"}],
+                "review": {"by": "nodemode-ai", "at": "2026-12-25T01:00:00-05:00", "reason": "for the reviewers only"}}
+        site[1]["/submissions"] = (200, {"items": [view, {**view, "review": {"by": "somebody"}, "id": "00000000-0000-4000-8000-000000000009"}]}, None)
+        shown = go("submissions.list", owner, product=PRODUCT)["items"]
+        assert [item["review"] for item in shown] == [{"by": "nodemode-ai", "at": "2026-12-25T01:00:00-05:00"}, None]
         mark = go("results.for_row", owner, row="formlit.r001", release=VERSION)["verification"]
         assert mark["verified"] is True and mark["via"] == "review"
         assert go("submissions.preview", owner, session=session)["sent"]["status"] == "verified"
@@ -288,7 +290,7 @@ def test_every_part_of_the_public_list_and_of_the_queue_is_read(owner, monkeypat
     monkeypatch.setattr(signing, "sign", lambda key, text: signed.append(text) or "signature")
     listed = go("submissions.list", owner, product=PRODUCT)["items"]
     assert [item["id"] for item in listed] == ids and asked == [None, ids[0], ids[1]]
-    assert all(item["results"][0]["note"] == "" for item in listed)
+    assert all(item["results"][0]["note"] == "" and item["review"] is None for item in listed)
     go("settings.set", owner, key="review_login", value="nodemode-ai")
     go("settings.set", owner, key="review_key", value=__file__)
     try:

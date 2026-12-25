@@ -188,8 +188,11 @@ def public_dto(item: dict[str, Any]) -> dict[str, Any] | None:
             and submission_file.ROW.fullmatch(r["row"]) and r.get("observed") in submission_file.OBSERVED]
     system = item.get("system") if isinstance(item.get("system"), dict) else {}
     tester = item.get("tester") if isinstance(item.get("tester"), dict) else {}
+    review = item.get("review") if status == "verified" and isinstance(item.get("review"), dict) else {}
     return {
-        "id": sid, "product": product, "status": status, "version": text(item.get("version"), 40), "parity_release": text(item.get("parity_release"), 20),
+        "id": sid, "product": product, "status": status,
+        "review": {"by": review["by"], "at": text(review.get("at"), 40)} if review.get("by") in REVIEWERS else None,
+        "version":text(item.get("version"), 40), "parity_release": text(item.get("parity_release"), 20),
         "system": {key: text(system.get(key), 40) for key in submission_file.SYSTEM_KEYS}, "tester": {"name": text(tester.get("name"), 40)},
         "mode": "agent" if item.get("mode") == "agent" else "manual", "finished_at": text(item.get("finished_at"), 40),
         "received_at": text(item.get("received_at"), 40), "sha256": text(item.get("sha256"), 64), "results": rows,
