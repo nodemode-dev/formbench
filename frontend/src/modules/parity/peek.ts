@@ -62,24 +62,24 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
   const props = h('div', { class: 'fb-pk-props' }, prop('Section', secChip), prop('Category', catChip), prop('Scored', scored), prop('Added in', added), prop('Row id', idText));
 
   const seen = rowTesters();
-  const seenWrap = block('What testers saw', 'verified', seen.el);
+  const seenWrap = block('What testers saw', 'eye', seen.el);
   const lanesEl = h('div', { class: 'fb-pk-lanes' });
   const drafts = h('ul', { class: 'fb-pk-drafts' });
   const draftWrap = h('div', { class: 'fb-pk-draftwrap fb-mt-only' }, h('p', { class: 'fb-pk-sub', text: 'Pending on this row' }), drafts);
   const gapReason = h('p', { class: 'fb-gap-reason' });
   const gapMeta = h('p', { class: 'fb-gap-meta' });
-  const gapNone = h('p', { class: 'fb-muted fb-pk-none', text: 'No gap recorded.' });
+  const gapNone = h('p', { class: 'fb-muted fb-pk-none', text: 'No reason is recorded.' });
   const gapBtn = h('button', { class: 'btn btn-small', type: 'button' }, icon('alert', 's'), h('span', { text: 'Edit gap' }));
   const gapBox = h('div', { class: 'fb-gap' }, gapReason, gapMeta);
-  const gap = block('Gap', 'alert', gapBox, gapNone, h('div', { class: 'actions fb-mt-only' }, gapBtn));
+  const gap = block('Why it falls short', 'alert', gapBox, gapNone, h('div', { class: 'actions fb-mt-only' }, gapBtn));
   const probeSteps = h('p');
   const probeExpect = h('p', { class: 'fb-gap-meta' });
   const probeCmds = h('p', { class: 'fb-gap-meta' });
   const stageLink = h('a', { class: 'btn btn-small btn-primary fb-pk-stage', href: '/stage' }, icon('test', 's'), h('span', { text: 'Test this in the Stage' }));
   const probeBtn = h('button', { class: 'btn btn-small fb-mt-only', type: 'button' }, icon('test', 's'), h('span', { text: 'Edit probe' }));
   const probeBox = h('div', { class: 'fb-probe' }, probeSteps, probeExpect, probeCmds);
-  const probeNone = h('p', { class: 'fb-muted fb-pk-none', text: 'No probe for this row yet.' });
-  const probe = block('Probe', 'test', probeBox, probeNone, h('div', { class: 'actions' }, stageLink, probeBtn));
+  const probeNone = h('p', { class: 'fb-muted fb-pk-none', text: 'Nobody has written a check for this row yet.' });
+  const probe = block('How to check it', 'test', probeBox, probeNone, h('div', { class: 'actions' }, stageLink, probeBtn));
   const rowSrc = h('ul', { class: 'fb-srcs' });
   const rowSrcWrap = block('Row sources', 'link', rowSrc);
   const hist = h('ul', { class: 'fb-hist' });
@@ -88,8 +88,8 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
   const panels = h('div', { class: 'fb-row-panels' });
 
   const body = h('div', { class: 'fb-pk-body' },
-    title, note, props,
-    block('Every app on this feature', 'compare', lanesEl), draftWrap, seenWrap, gap, probe, rowSrcWrap, history, panels);
+    title, note,
+    block('Every app on this feature', 'compare', lanesEl), draftWrap, seenWrap, probe, gap, rowSrcWrap, history, block('About this row', 'info', props), panels);
   const el = h('aside', { class: 'fb-pk', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'fb-pk-title', 'aria-hidden': 'true', inert: true },
     h('div', { class: 'fb-pk-bar' }, crumb, editing, h('span', { class: 'fb-pk-tools' }, prev, next, closeBtn)),
     body);
@@ -178,6 +178,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
     show(draftWrap, mine.length > 0);
     show(gapBox, Boolean(r.gap));
     show(gapNone, !r.gap);
+    setAttr(gap, 'data-empty', r.gap ? null : '');
     setText(gapReason, r.gap?.reason ?? '');
     setText(gapMeta, r.gap ? [r.gap.plan ? `Plan: ${r.gap.plan}` : 'No plan yet', r.gap.target_version ? `Target v${r.gap.target_version}` : '', r.gap.tracking ? `Tracking ${r.gap.tracking}` : ''].filter(Boolean).join(' · ') : '');
     setText(gapBtn.lastElementChild, r.gap ? 'Edit gap' : 'Add a gap');

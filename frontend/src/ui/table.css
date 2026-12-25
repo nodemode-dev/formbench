@@ -110,7 +110,7 @@ th[aria-sort="ascending"] .fb-th-arrow::before { content: "\2191"; }
 .fb-appcell-name { min-inline-size: 0; overflow: hidden; color: var(--ink); font-weight: var(--weight-strong); text-overflow: ellipsis; text-decoration: none; }
 a.fb-appcell-name:hover { color: var(--accent); }
 .fb-pbar { display: flex; align-items: center; gap: var(--sp-2); }
-.fb-pbar-num { min-inline-size: 3.4rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.fb-pbar-num { min-inline-size: 3.4rem; font-variant-numeric: tabular-nums; }
 .fb-pbar-tick { position: absolute; inset-block: -4px; inline-size: 2px; margin-inline-start: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--ground); }
 .fb-pbar-track:has(.fb-pbar-tick) { position: relative; overflow: visible; }
 .fb-pbar-track { flex: 1; min-inline-size: 3rem; block-size: 6px; border-radius: var(--radius-pill); background: var(--fb-track); overflow: hidden; }

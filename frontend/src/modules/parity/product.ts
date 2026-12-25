@@ -1,4 +1,4 @@
-import './apppage.css';
+import './page.css';
 import './versus.css';
 import { contributed, registerView, type RouteContext } from '../../app/registry';
 import { setQuery } from '../../app/router';
@@ -385,7 +385,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     void submissionsOf(c.product).then((list) => {
       b.subs = list;
       b.marks = marksOf(list ?? []);
-      b.testers.set(laneName(c, c.product), list);
+      b.testers.set(laneName(c, c.product), data.get(c.product) ?? c, list);
       b.matrix.marks(b.marks);
       if (c.product !== current) return;
       show(fTested.el, b.marks.size > 0);
@@ -414,7 +414,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
       },
     });
     const method = methodBlock(c);
-    const testers = testerBlock();
+    const testers = testerBlock((id) => openRow(id));
     const tail = h('div', { class: 'vs-tail' }, testers.el, method.el);
     verdictHost.appendChild(verdict.el);
     matrixHost.appendChild(matrix.el);

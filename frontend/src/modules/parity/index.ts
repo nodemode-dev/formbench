@@ -1,4 +1,4 @@
-import './browse.css';
+import './page.css';
 import { registerAbout } from './about';
 import { registerBoard } from './board';
 import { registerCompare } from './compare';

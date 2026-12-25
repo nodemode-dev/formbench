@@ -1,4 +1,4 @@
-import './apppage.css';
+import './page.css';
 import './versus.css';
 import './compare.css';
 import { registerView, type RouteContext } from '../../app/registry';

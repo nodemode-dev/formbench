@@ -113,30 +113,31 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
     h('th', { scope: 'row', class: 'vm-first', 'data-key': '' },
       h('span', { class: 'vm-cellhead' },
         h('button', { type: 'button', class: 'vm-open' }),
-        h('span', { class: 'vm-test', role: 'img', hidden: true }, icon('verified', 's')),
         h('span', { class: 'vm-cat' }))));
+
+  const fillMark = (badge: HTMLElement | null, mark: TesterMark | undefined) => {
+    show(badge, Boolean(mark));
+    if (!mark) return;
+    setAttr(badge, 'data-state', mark.verified ? 'verified' : 'pending');
+    setAttr(badge, 'title', mark.text);
+    setAttr(badge, 'aria-label', `Testers: ${mark.text}`);
+  };
 
   const fillRow = (tr: HTMLElement, r: ParityRowDTO) => {
     if (!c) return;
     const cc = c;
     setText(tr.querySelector('.vm-open'), r.feature);
-    const cat = cc.categories.find((x) => x.id === r.category)?.short ?? rowCategory(cc, r);
+    const known = cc.categories.find((x) => x.id === r.category);
+    const cat = r.section === 'parity' ? known?.short ?? rowCategory(cc, r) : '';
     setText(tr.querySelector('.vm-cat'), r.section === 'parity' && !r.scored ? `${cat}, not scored` : cat);
-    const mark = testers.get(r.id);
-    const badge = tr.querySelector<HTMLElement>('.vm-test');
-    show(badge, Boolean(mark));
-    if (mark) {
-      setAttr(badge, 'data-state', mark.verified ? 'verified' : 'pending');
-      setAttr(badge, 'title', mark.text);
-      setAttr(badge, 'aria-label', mark.text);
-    }
     setAttr(tr, 'data-active', r.id === active ? '' : null);
     const derived = derivedLane(cc);
     keyedFull(tr, [{ key: '' } as Lane, ...lanes], {
       key: (l) => l.key,
-      create: () => h('td', null, gradeChip()),
+      create: (l) => h('td', null, gradeChip(), l.role === 'form' ? h('span', { class: 'vm-test', role: 'img', hidden: true }, icon('test', 's'), icon('verified', 's')) : null),
       update: (td, l) => {
         if (!l.key) return;
+        if (l.role === 'form') fillMark(td.querySelector('.vm-test'), testers.get(r.id));
         const cell = r.grades[l.key];
         const own = l.key === derived;
         const draft = own ? undefined : pendingCell(cc.product, r.id, l.key);

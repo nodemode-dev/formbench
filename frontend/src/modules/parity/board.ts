@@ -202,7 +202,7 @@ function mountBoard(root: HTMLElement): { load: () => void } {
         const now = shortVersion(b.graded?.current ?? '') || b.graded?.current || '';
         setText(td.querySelector('span span'), at);
         const note = td.querySelector('small');
-        setText(note, b.graded?.behind ? `now ${now}` : b.graded?.behind === false ? 'newest' : '');
+        setText(note, b.graded?.behind ? `now ${now}` : b.graded?.behind === false ? 'newest known' : '');
         setAttr(note, 'data-warn', b.graded?.behind ? '' : null);
         setAttr(td, 'title', currentLine(b.name, b.graded).text);
       } },
