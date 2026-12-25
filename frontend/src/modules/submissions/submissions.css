@@ -78,6 +78,10 @@
   .sb-who { grid-template-columns: 1fr; }
   .sb .actions .btn { flex: 1 1 100%; }
   .sb-row { padding: var(--sp-3) var(--sp-2); gap: var(--sp-2); }
+  .sb-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sb-row-meta { display: grid; }
+  .sb-row-meta > * { grid-area: 1 / 1; }
+  .sb-row-meta > code, .sb-row.is-out .sb-tags { visibility: hidden; }
 }
 
 @media (max-width: 40rem) {
