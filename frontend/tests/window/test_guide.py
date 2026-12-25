@@ -214,6 +214,21 @@ def test_a_start_page_is_no_question_and_its_buttons_stay_free(stage):
     page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
 
 
+@pytest.mark.parametrize("leaves", ["$('left').hidden = true", "$('left').style.top = '600px'"])
+def test_a_menu_item_is_tried_again_when_what_covered_it_has_left(stage, leaves):
+    page, app = stage("/")
+    app.locator("#unfiled").click()
+    app.evaluate("$('left').style.cssText += ';left:280px;top:20px'; addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); $('menus').hidden = $('sub').hidden = true; $('more').setAttribute('aria-expanded', 'false'); } }, true); $('left').hidden = false")
+    page.evaluate("call('guide.step', { step: { do: 'look', say: 'Look.', find: { css: '#unfiled' } }, n: 1, of: 3, title: 'Check', wait: 800 })")
+    got = page.evaluate("step({ do: 'act', find: { menu: ['Database', 'Open Database'] } })")
+    assert got["kind"] == "covered"
+    page.wait_for_timeout(2500)
+    assert app.evaluate("$('sub').hidden") is True, "no menu is opened again while it is covered"
+    app.evaluate(leaves)
+    page.wait_for_function("events.some((e) => e.event === 'guide.found')", timeout=8000)
+    assert app.evaluate("window.ran") == ["unfiled"]
+
+
 def test_a_menu_that_opens_behind_the_start_page_is_not_the_person_s_turn(stage):
     page, app = stage("/home")
     app.evaluate("document.querySelector('.menubar').style.cssText = 'position:relative;z-index:8'")

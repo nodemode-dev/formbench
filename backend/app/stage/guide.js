@@ -381,10 +381,10 @@
   function unprompted() {
     if (!touched) for (const d of dialogs()) asking.add(d);
   }
-  function reason(el, why) {
+  function reason(el, why, held = null) {
     if (why !== 'covered' && why !== 'missing' && why !== 'hidden') return { why, over: null };
     const middle = front(null);
-    const over = why === 'covered' ? front(el) : middle;
+    const over = held ?? (why === 'covered' ? front(el) : middle);
     for (const at of [middle, over]) {
       if (!at || !asks(at) || (touched && !asking.has(at) && !Array.from(at.querySelectorAll(DIALOGS)).some((d) => asking.has(d)))) continue;
       asking.add(at);
@@ -555,8 +555,10 @@
     else {
       shownMenu = at;
       if (covered(at)) {
+        const over = front(at);
+        const spot = box(at);
         await closeMenu();
-        return { el: at, why: 'covered', loc };
+        return { el: at, why: 'covered', loc, over, spot };
       }
     }
     return { el: at };
@@ -695,6 +697,8 @@
     const loc = s.find;
     const other = !same(loc, step?.find);
     if (step && step.asked !== p) looking(p, s, n);
+    const tried = step?.asked === p ? step.tried + 1 : 0;
+    let held = null;
     step = null;
     if (other) await closeMenu();
     const menu = Array.isArray(loc.menu);
@@ -719,6 +723,7 @@
       el = got.el;
       why = got.why ?? '';
       whyLoc = got.loc ?? loc;
+      if (got.spot) held = got;
       name = el ? describe(el) : '';
       if (s.do === 'open' && !why) opened = await settle(before);
     } else {
@@ -747,14 +752,14 @@
     if (el && !why && s.do === 'act' && dead(el)) why = 'disabled';
     if (why === 'disabled' && s.do === 'look') why = '';
     if (again && s.do === 'open' && why) { why = ''; el = topDialog(); }
-    const cause = reason(el, why);
+    const cause = reason(el, why, held?.over);
     const need = cause.why === 'outside' ? beyond(el) : 0;
     why = cause.why;
     const done = s.done ?? { used: true };
     step = {
       n, of: Number(p.of) || n, title: String(p.title ?? ''), say: String(s.say ?? ''), do: s.do, find: loc, done,
       el: why && why !== 'disabled' ? null : opened ?? (el && visible(el) ? el : null),
-      free: s.do === 'open', asked: p, front: cause.over, stuck: Boolean(why) && (s.do === 'open' || menu) && blocked(loc), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc, el) : '',
+      free: s.do === 'open', asked: p, front: cause.over, spot: held?.spot ?? null, tried, stuck: Boolean(why) && (s.do === 'open' || menu) && (blocked(loc) || (menu && why === 'covered' && !cause.over && tried < 3)), lostAt: 0, lost: false, why: why ? REASONS[why](whyLoc, el) : '',
       acted: false, over: false, before: null, many: 0, actedAt: 0, used: false, lookAt: 0, shownAt: performance.now(), popups: popups(), last: n >= (Number(p.of) || n), dialog: topDialog(),
     };
     raise();
@@ -947,7 +952,8 @@
         return;
       }
     }
-    if (step.why && step.front && !(visible(step.front) && inView(step.front)) || step.why && step.stuck && now - step.shownAt > AGAIN_AFTER && !blocked(step.find)) {
+    const past = step.front && (!(visible(step.front) && inView(step.front)) || (step.spot && now - step.shownAt > AGAIN_AFTER && overlap(box(step.front), step.spot) === 0));
+    if (step.why && past || step.why && step.stuck && now - step.shownAt > AGAIN_AFTER && !blocked(step.find)) {
       const { n, asked } = step;
       step.stuck = false;
       step.front = null;
@@ -1001,7 +1007,7 @@
       return b.width * b.height < innerWidth * innerHeight * 0.4;
     }).slice(0, 4).map((n) => box(n));
   }
-  const overlap = (a, b) =>Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
   const controlsIn = (dialog) => Array.from(dialog.querySelectorAll(`${PRESSABLE}, ${FIELDS}`)).slice(0, 400).filter((n) => visible(n) && inView(n)).map(box);
 
