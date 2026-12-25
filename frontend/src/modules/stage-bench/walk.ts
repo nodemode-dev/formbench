@@ -183,6 +183,8 @@ export function makeWalk(host: WalkHost): Walk {
       update: (o, x) => setText(o, words(x.r, x.i)),
     });
     if (row && jump.value !== row.id) jump.value = row.id;
+    jump.disabled = finished;
+    wrap.disabled = !end.hidden;
     const index = rows.findIndex((r) => r.id === row?.id);
     const done = rows.filter((r) => rec.has(r.id)).length;
     setText(place, !end.hidden ? `${done} of ${rows.length} recorded` : `Check ${index + 1} of ${rows.length}`);
@@ -372,6 +374,11 @@ export function makeWalk(host: WalkHost): Walk {
 
   function stop(): void {
     if (!on) return;
+    if (finished) {
+      finished = false;
+      ended = 0;
+      host.fresh();
+    }
     on = false;
     turn++;
     window.clearTimeout(timer);
