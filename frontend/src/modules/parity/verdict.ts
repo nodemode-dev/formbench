@@ -230,7 +230,7 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
       value: b.total ? pctText(b.pct) : '',
       place: standingLine(b, rivals.map((l) => ({ name: l.name, mark: l.beyond }))),
       note: b.total
-        ? `Counted over ${num(b.total)} ${b.total === 1 ? 'feature' : 'features'} ${old ? `${old} does not have` : 'outside the shared list'} and ${me.name} or an open rival does. Never added to parity.`
+        ? `Counted over ${num(b.total)} ${b.total === 1 ? 'feature' : 'features'} ${old ? `${old} does not have and ${me.name} or an open rival does` : `outside the shared list that ${me.name} or an open rival has`}. Never added to parity.`
         : `No feature ${old ? `that ${old} lacks` : 'outside the shared list'} is recorded yet, so there is no Beyond grade.`,
       stars: scoreWords(b) ? `${scoreWords(b)}.` : '',
       press: b.total ? `See ${b.total === 1 ? 'the feature' : `all ${num(b.total)} features`}` : '',
