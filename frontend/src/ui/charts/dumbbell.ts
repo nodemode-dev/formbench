@@ -48,15 +48,15 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
   const ax = axes(f.svg);
   const links = svg('g', 'fb-chart-marks', f.svg);
   const cTicks = svg('g', 'fb-chart-marks', f.svg);
-  const aDots = svg('g', 'fb-chart-marks', f.svg);
   const bDots = svg('g', 'fb-chart-marks', f.svg);
+  const aDots = svg('g', 'fb-chart-marks', f.svg);
   const ca = () => o.aColor ?? seriesColor(undefined, 0);
   const cb = () => o.bColor ?? seriesColor(undefined, 1);
 
   function legendItems() {
     return o.legend === false ? null : [
-      { key: 'a', label: o.aName ?? 'A', color: ca() },
-      { key: 'b', label: o.bName ?? 'B', color: cb() },
+      { key: 'dot', label: o.aName ?? 'A', color: ca() },
+      { key: 'ring', label: o.bName ?? 'B', color: cb() },
       ...(o.cName ? [{ key: 'target', label: o.cName, color: 'var(--ink)' }] : []),
     ];
   }
@@ -83,10 +83,10 @@ export function dumbbell(host: HTMLElement, opts: DumbbellOpts): Chart<DumbbellO
     catLabels(ax.y, rows.map((r) => r.label), centres, left - 8, band, true, gutter - 12);
     const ls = pool(links, 'line', rows.length, 'fb-chart-link');
     const as = pool(aDots, 'circle', rows.length, 'fb-chart-dot');
-    const bs = pool(bDots, 'circle', rows.length, 'fb-chart-dot');
+    const bs = pool(bDots, 'circle', rows.length, 'fb-chart-ring');
     const cs = pool(cTicks, 'line', rows.length, 'fb-chart-target');
     if (aDots.style.fill !== ca()) aDots.style.fill = ca();
-    if (bDots.style.fill !== cb()) bDots.style.fill = cb();
+    if (bDots.style.stroke !== cb()) bDots.style.stroke = cb();
     const r = Math.max(2.5, Math.min(6, band * 0.3));
     pos = [];
     rows.forEach((row, i) => {

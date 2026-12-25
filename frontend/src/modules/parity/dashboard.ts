@@ -5,14 +5,14 @@ import type { Analytics, AppStat, DayCount, Grade, GradeCounts } from '../../eng
 import { loadAnalytics } from '../../engine/analytics';
 import type { OverviewDTO } from '../../engine/types';
 import { h, setAttr, setText, show } from '../../ui/dom';
-import { card, cardGrid, kpiCard, type KpiOpts } from '../../ui/dashkit';
+import { card, cardGrid, kpiCard, section, type KpiOpts } from '../../ui/dashkit';
 import { openPopover } from '../../ui/overlay';
 import { checkGroup } from '../../ui/table';
 import { dashScaffold } from '../dashboards/tabs';
 import { PAIR_LABEL, PAIR_NAMES, pairRow } from './lanes';
 import { noteRelease } from './release';
 import { daysSince, onOverview } from './store';
-import { bars, donut, dumbbell, formatCompact, histogram, stackedBars } from '../../ui/charts';
+import { bars, dumbbell, stackedBars } from '../../ui/charts';
 
 const ROWS_KEY = 'formbench-board-rows';
 const ROW_H = 20;
@@ -132,26 +132,27 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     first: kpiCard(kpis, blank('First among open rivals')),
     missing: kpiCard(kpis, blank('Features still missing')),
     old: kpiCard(kpis, blank('Graded at an older version')),
-    changes: kpiCard(kpis, blank('Grades changed')),
-    fresh: kpiCard(kpis, blank('First grades')),
-    sources: kpiCard(kpis, blank('Sources read')),
-    lanes: kpiCard(kpis, blank('Product versions graded')),
   };
 
   const grid = cardGrid(page, { columns: 4 });
+  const work = section(page, { title: 'What the grades rest on', subtitle: 'The days on which sources were read and grades were given or changed. The date range above applies here only.' });
+  const workKpis = cardGrid(work, { columns: 4 });
+  const w = {
+    changes: kpiCard(workKpis, blank('Grades changed')),
+    fresh: kpiCard(workKpis, blank('First grades')),
+    sources: kpiCard(workKpis, blank('Sources read')),
+    lanes: kpiCard(workKpis, blank('Versions graded')),
+  };
+  const workGrid = cardGrid(work, { columns: 4 });
   const tall = reserve * ROW_H;
-  const pctFmt = (v: number) => `${v.toFixed(1)}%`;
+  const pctFmt = (v: number) => `${Number(v.toFixed(1))}%`;
   const c = {
-    donut: donut(card(grid, { title: 'Every feature by the Form app\'s grade', span: 2 }), { data: [], centreLabel: 'features', centreValue: '\u00a0', height: 260 + LEGEND, label: 'Grade' }),
-    hist: histogram(card(grid, { title: 'Parity distribution', subtitle: 'Form apps per 10 points', span: 2 }), { values: [], bins: 10, height: 260, domain: [0, 100], valueLabels: true, label: 'Parity range' }),
     rival: dumbbell(card(grid, { title: 'Each Form app, its closest open rival and the product it is used instead of', subtitle: 'Parity in percent, the widest lead over an open rival on top. The product used until now is at 100% by definition: the rows are its own features.', span: 4 }), { rows: [], height: tall + LEGEND + AXIS, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL }),
     stacked: stackedBars(card(grid, { title: 'How many features each app has in full, in part and missing', subtitle: 'The whole bar is the product it is used instead of, which has every feature by definition. Bars differ in length because each product has its own list.', span: 4 }), { categories: [], series: [], height: tall + LEGEND + AXIS, orientation: 'h', label: 'Form app' }),
-    read: bars(card(grid, { title: 'Sources read per day', span: 2 }), { data: [], height: 240, orientation: 'v', label: 'Day', unit: 'sources' }),
-    changes: stackedBars(card(grid, { title: 'Grades changed per day, first grades left out', span: 2 }), { categories: [], series: [], height: 240 + LEGEND, orientation: 'v', label: 'Day' }),
-    category: bars(card(grid, { title: 'Median parity by category', span: 2 }), { data: [], height: 240, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Category' }),
-    age: bars(card(grid, { title: 'Products by days since they were graded', span: 2 }), { data: [], height: 240, orientation: 'v', valueLabels: true, label: 'Age', unit: 'products', format: (v) => String(Math.round(v)) }),
-    perComp: bars(card(grid, { title: 'The twelve apps with the fewest sources', span: 2 }), { data: [], height: 260 + LEGEND,orientation: 'h', valueLabels: true, label: 'Form app', unit: 'sources' }),
-    kinds: donut(card(grid, { title: 'Sources by kind', span: 2 }), { data: [], centreLabel: 'Sum of sources', centreValue: '\u00a0', height: 260 + LEGEND, label: 'Kind' }),
+    category: bars(card(grid, { title: 'The middle app of each kind', subtitle: 'Median parity of the Form apps in that kind', span: 2 }), { data: [], height: 220, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Kind of app' }),
+    age: bars(card(grid, { title: 'How many days ago the products were graded', subtitle: 'Form apps and rivals. A grade is stale after 30 days.', span: 2 }), { data: [], height: 220, orientation: 'v', valueLabels: true, label: 'Age', unit: 'products', format: (v) => String(Math.round(v)) }),
+    changes: stackedBars(card(workGrid, { title: 'Grades changed per day', subtitle: 'First grades are left out', span: 2 }), { categories: [], series: [], height: 220 + LEGEND, orientation: 'v', label: 'Day' }),
+    read: bars(card(workGrid, { title: 'Sources read per day', subtitle: 'By the day each was read', span: 2 }), { data: [], height: 220 + LEGEND, orientation: 'v', label: 'Day', unit: 'sources' }),
   };
 
   function render(): void {
@@ -182,40 +183,32 @@ function mountDashboard(root: HTMLElement): { load: () => void } {
     k.median.update({ value: med === null ? 'n/a' : `${med.toFixed(1)}%`, caption: 'Half of these apps cover more, half cover less' });
     k.first.update({ value: ranked.filter((x) => x.rank === 1).length, caption: `Of ${ranked.length} apps ranked with their open rivals` });
     k.missing.update({ value: appGrades.none, caption: `Another ${all(appGrades.partial)} are there only in part` });
-    k.old.update({ value: old, caption: `Of ${apps.length} apps, a newer release is out` });
-    k.changes.update({ label: `Grades changed, ${when}`, value: sum(changes), caption: `${all(changes.reduce((n, d) => n + d.up, 0))} raised, ${all(changes.reduce((n, d) => n + d.down, 0))} lowered, all apps and rivals` });
-    k.fresh.update({ label: `First grades, ${when}`, value: sum(fresh), caption: 'Given where there was no grade before' });
-    k.sources.update({ label: `Sources read, ${when}`, value: sum(read), caption: 'By the day each was read' });
-    k.lanes.update({ label: `Versions graded, ${when}`, value: sum(lanes), caption: 'Form apps and rivals, by the day of the grade' });
+    k.old.update({ value: old, caption: `Of ${apps.length} apps, a newer release is ${old ? 'out' : 'known'}` });
+    w.changes.update({ label: `Grades changed, ${when}`, value: sum(changes), caption: `${all(changes.reduce((n, d) => n + d.up, 0))} raised, ${all(changes.reduce((n, d) => n + d.down, 0))} lowered, all apps and rivals` });
+    w.fresh.update({ label: `First grades, ${when}`, value: sum(fresh), caption: 'Given where there was no grade before' });
+    w.sources.update({ label: `Sources read, ${when}`, value: sum(read), caption: 'By the day each was read' });
+    w.lanes.update({ label: `Versions graded, ${when}`, value: sum(lanes), caption: 'Form apps and rivals, by the day of the grade' });
 
-    const appCells = GRADES.reduce((n, g) => n + appGrades[g], 0);
-    c.donut.update({ data: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], value: appGrades[g] })), centreLabel: 'features', centreValue: appCells.toLocaleString('en-US'), height: 260 + LEGEND, label: 'Grade' });
-    c.hist.update({ values: parities, bins: 10, height: 260, domain: [0, 100], valueLabels: true, label: 'Parity range' });
     const byParity = apps.slice().sort((x, y) => (y.parity ?? -1) - (x.parity ?? -1) || x.name.localeCompare(y.name));
     const tallH = Math.max(1, byParity.length) * ROW_H + LEGEND + AXIS;
     c.stacked.update({ categories: byParity.map((x) => x.name), series: GRADES.map((g) => ({ key: g, label: GRADE_NAME[g], values: byParity.map((x) => x.grades[g]) })), height: tallH, orientation: 'h', label: 'Form app' });
     const gap = (x: AppStat) => (x.parity ?? 0) - (x.best_rival?.parity ?? 0);
     const byGap = apps.slice().sort((x, y) => gap(y) - gap(x) || x.name.localeCompare(y.name));
     c.rival.update({ rows: byGap.map(pairRow), height: tallH, domain: [0, 100], format: pctFmt, ...PAIR_NAMES, label: PAIR_LABEL });
-    c.read.update({ data: read.map((d) => ({ key: d.date, label: dayLabel(d.date), value: d.count })), height: 240, orientation: 'v', label: 'Day', unit: 'sources' });
+    c.read.update({ data: read.map((d) => ({ key: d.date, label: dayLabel(d.date), value: d.count })), height: 220 + LEGEND, orientation: 'v', label: 'Day', unit: 'sources' });
     c.changes.update({ categories: changes.map((d) => dayLabel(d.date)), series: [
       { key: 'up', label: 'Raised', values: changes.map((d) => d.up), color: 'var(--fb-grade-full)' },
       { key: 'down', label: 'Lowered', values: changes.map((d) => d.down), color: 'var(--fb-grade-none)' },
-    ], height: 240 + LEGEND, orientation: 'v', label: 'Day' });
+    ], height: 220 + LEGEND, orientation: 'v', label: 'Day' });
     const shownCats = a.categories.filter((x) => !cats.size || cats.has(x.category)).sort((x, y) => (y.median_parity ?? 0) - (x.median_parity ?? 0));
-    c.category.update({ data: shownCats.map((x) => ({ key: x.category, label: x.category, value: x.median_parity ?? 0, note: `${x.apps} Form apps` })), height: 240, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Category' });
-    const ages = new Map<string, number>([['Today', 0], ['1-7 d', 0], ['8-30 d', 0], ['31-90 d', 0], ['91 d+', 0]]);
+    c.category.update({ data: shownCats.map((x) => ({ key: x.category, label: x.category, value: x.median_parity ?? 0, note: `${x.apps} Form apps` })), height: 220, orientation: 'h', valueLabels: true, max: 100, format: pctFmt, label: 'Kind of app' });
+    const ages = new Map<string, number>([['Today', 0], ['1 to 7', 0], ['8 to 30', 0], ['31 to 90', 0], ['Longer', 0]]);
     for (const d of a.series.lanes_tested) {
       const age = daysSince(d.date) ?? 0;
-      tally(ages, age === 0 ? 'Today' : age <= 7 ? '1-7 d' : age <= 30 ? '8-30 d' : age <= 90 ? '31-90 d' : '91 d+', d.count);
+      tally(ages, age === 0 ? 'Today' : age <= 7 ? '1 to 7' : age <= 30 ? '8 to 30' : age <= 90 ? '31 to 90' : 'Longer', d.count);
     }
-    const stale = (b: string) => b === '31-90 d' || b === '91 d+';
-    c.age.update({ data: Array.from(ages.entries()).map(([bucket, n]) => ({ key: bucket, label: bucket, value: n, color: stale(bucket) ? 'var(--fb-grade-partial)' : undefined, note: stale(bucket) ? 'Stale: older than 30 days' : undefined })), height: 240, orientation: 'v', valueLabels: true, label: 'Age', unit: 'products', format: (v) => String(Math.round(v)) });
-    const bySources = apps.slice().sort((x, y) => x.sources - y.sources || x.name.localeCompare(y.name)).slice(0, 12);
-    c.perComp.update({ data: bySources.map((x) => ({ key: x.product, label: x.name, value: x.sources })), height: 260 + LEGEND,orientation: 'h', valueLabels: true, label: 'Form app', unit: 'sources' });
-    const kinds = a.sources.by_kind.slice(0, 7);
-    const rest = a.sources.by_kind.slice(7).reduce((n, x) => n + x.count, 0);
-    c.kinds.update({ data: [...kinds.map((x) => ({ key: x.kind, label: x.kind === 'unknown' ? 'Kind not recorded' : x.kind.charAt(0).toUpperCase() + x.kind.slice(1).replace(/-/g, ' '), value: x.count })), ...(rest ? [{ key: 'other-kinds', label: 'Other', value: rest }] : [])], centreLabel: 'Sum of sources', centreValue: formatCompact(a.totals.sources), height: 260 + LEGEND, label: 'Kind' });
+    const stale = (b: string) => b === '31 to 90' || b === 'Longer';
+    c.age.update({ data: Array.from(ages.entries()).map(([bucket, n]) => ({ key: bucket, label: bucket, value: n, color: stale(bucket) ? 'var(--fb-grade-partial)' : undefined, note: stale(bucket) ? 'Stale: older than 30 days' : undefined })), height: 220, orientation: 'v', valueLabels: true, label: 'Age', unit: 'products', format: (v) => String(Math.round(v)) });
   }
 
   let pending: Promise<void> | null = null;

@@ -14,7 +14,6 @@
 .fb-dash { gap: var(--sp-4); }
 .fb-dash-meta { margin: 0; min-block-size: 1.45em; color: var(--ink-soft); font-size: var(--fs-s); line-height: 1.45; font-variant-numeric: tabular-nums; }
 .fb-dash-fail { margin: 0; color: var(--fault); font-size: var(--fs-s); }
-.fb-dash-ghosts { display: flex; gap: var(--sp-2); }
 .fb-dash-filter { padding: var(--sp-2); }
 .fb-dash .dk-card-body { min-inline-size: 0; }
 

@@ -287,10 +287,11 @@ export function mount(root: HTMLElement): () => void {
 
   const charts: Chart<unknown>[] = [];
   const grid = cardGrid(activity, { columns: 2 });
-  const gcBody = card(grid, { title: 'Grade changes, up and down', span: 2 });
+  const gcBody = card(grid, { title: 'Grades raised and lowered', span: 2 });
   const gcMeta = h('div', { class: 'hist-chart-meta' }, h('span', { class: 'hist-chart-note', text: '\u00a0' }));
   gcBody.appendChild(gcMeta);
-  const emptyStack: StackOpts = { categories: [], series: [{ key: 'up', label: 'Moved up', values: [] }, { key: 'down', label: 'Moved down', values: [] }], height: 260 };
+  const moved = (up: number[], down: number[]) => [{ key: 'up', label: 'Raised', values: up, color: 'var(--fb-grade-full)' }, { key: 'down', label: 'Lowered', values: down, color: 'var(--fb-grade-none)' }];
+  const emptyStack: StackOpts = { categories: [], series: moved([], []), height: 260 };
   const gcHost = h('div', { class: 'hist-chart' });
   gcBody.appendChild(gcHost);
   const changesChart = stackedBars(gcHost, emptyStack);
@@ -406,7 +407,7 @@ export function mount(root: HTMLElement): () => void {
     setText(gcMeta.querySelector('.hist-chart-note'), `Per ${unit}. First grades are left out.`);
     setText(srcNote, `Per ${unit}, by the date each source was read`);
     setText(laneNote, `Per ${unit}, by the date each version was graded`);
-    changesChart.update({ categories: labels, series: [{ key: 'up', label: 'Moved up', values: ups }, { key: 'down', label: 'Moved down', values: downs }], height: 260 });
+    changesChart.update({ categories: labels, series: moved(ups, downs), height: 260 });
     srcChart.update({ data: labels.map((label, i) => ({ label, value: src[i] })), height: 200, orientation: 'v' });
     laneChart.update({ data: labels.map((label, i) => ({ label, value: lanes[i] })), height: 200, orientation: 'v' });
     const perApp = new Map<string, number>();

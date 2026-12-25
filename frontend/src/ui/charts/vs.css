@@ -61,13 +61,13 @@ button.bg-label:hover { color: var(--accent); text-decoration: underline; text-u
 .bn-band { display: grid; grid-template-rows: 1fr auto; min-inline-size: 0; }
 .bn-list { display: grid; align-content: end; gap: 2px; }
 .bn-item { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 4px; block-size: 24px; padding-inline: 3px; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--ground)); color: var(--ink); font: 500 var(--fs-xs)/1 var(--font-ui); text-decoration: none; }
-.bn-item span:nth-child(2) { overflow: hidden; white-space: nowrap; }
+.bn-item span:nth-child(2) { overflow: hidden; line-height: 1.4; white-space: nowrap; }
 .bn-item b { color: var(--ink-soft); font-weight: 400; font-variant-numeric: tabular-nums; }
 .bn-item[data-trails] { border-color: var(--fb-rival); background: color-mix(in srgb, var(--fb-rival) 13%, var(--ground)); }
 .bn-item:hover, .bn-item:focus-visible { background: color-mix(in srgb, var(--accent) 30%, var(--ground)); }
 .bn-item[data-trails]:hover, .bn-item[data-trails]:focus-visible { background: color-mix(in srgb, var(--fb-rival) 30%, var(--ground)); }
 .bn-item[data-faded] { opacity: 0.22; }
-.bn-foot { display: flex; justify-content: space-between; gap: var(--sp-2); margin: 4px 0 0; padding-block-start: 6px; border-block-start: 1px solid var(--edge-strong); color: var(--ink-soft); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bn-foot { display: grid; gap: 2px; margin: 4px 0 0; padding-block-start: 6px; border-block-start: 1px solid var(--edge-strong); color: var(--ink-soft); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bn-n { color: var(--ink-faint); }
 .bn-key { display: inline-block; inline-size: 14px; block-size: 12px; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--ground)); }
 .bn-key[data-trails] { border-color: var(--fb-rival); background: color-mix(in srgb, var(--fb-rival) 22%, var(--ground)); }
@@ -84,7 +84,7 @@ button.bg-label:hover { color: var(--accent); text-decoration: underline; text-u
   .bn-band:nth-child(8) { order: 2; }
   .bn-list { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-content: start; gap: 4px; min-block-size: 24px; }
   .bn-item { grid-template-columns: 16px auto auto; }
-  .bn-foot { grid-column: 1; grid-row: 1; flex-direction: column; justify-content: start; gap: 2px; margin: 0; padding: 4px 0 0; border: 0; }}
+  .bn-foot { grid-column: 1; grid-row: 1; align-content: start; margin: 0; padding: 4px 0 0; border: 0; }}
 
 @container (max-width: 44rem) {
   .vs-lanehead { display: none; }

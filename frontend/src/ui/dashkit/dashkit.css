@@ -312,8 +312,12 @@
   position: relative;
   grid-template-rows: auto 1fr auto;
   gap: var(--sp-2);
-  min-block-size: var(--fb-dash-kpi-h);
-  overflow: hidden;
+  min-block-size: 7rem;
+  padding: var(--sp-3) 0 0;
+  border: 0;
+  border-block-start: 2px solid var(--ink);
+  border-radius: 0;
+  background: none;
 }
 
 .dk-kpi-label {
@@ -330,8 +334,6 @@
   gap: var(--sp-2);
   min-inline-size: 0;
 }
-
-.dk-kpi[data-layout="centre"] { min-block-size: 9rem; }
 
 .dk-kpi-value {
   color: var(--ink);
@@ -474,6 +476,16 @@
 .dk-legend-item[data-key="target"] .dk-legend-sw {
   inline-size: 3px;
   border-radius: 0;
+}
+
+.dk-legend-item[data-key="dot"] .dk-legend-sw,
+.dk-legend-item[data-key="ring"] .dk-legend-sw {
+  border-radius: 50%;
+}
+
+.dk-legend-item[data-key="ring"] .dk-legend-sw {
+  -webkit-mask: radial-gradient(circle, transparent 2.5px, var(--ink) 3px);
+  mask: radial-gradient(circle, transparent 2.5px, var(--ink) 3px);
 }
 
 .dk-skel {

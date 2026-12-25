@@ -7,8 +7,6 @@
   grid-template-columns: repeat(auto-fill, minmax(max(10rem, calc((100% - 5 * var(--fb-dash-gap, var(--sp-4))) / 6)), 1fr));
 }
 
-.rv-kpis .dk-kpi { padding: var(--sp-4); }
-
 .rv-kpis .dk-kpi-value {
   font-variant-numeric: tabular-nums;
 }
@@ -197,7 +195,7 @@ th[aria-sort="ascending"] .rv-sort-ic {
 }
 
 .rv-c-ver {
-  inline-size: 7.75rem;
+  inline-size: 8.75rem;
   color: var(--ink-soft);
 }
 

@@ -53,14 +53,15 @@ export function createIntro(): Intro {
       const paired = o.board.filter((b) => b.baseline && !b.rivals_only && b.parity !== null);
       const mid = median(paired.map((b) => b.parity as number));
       setText(cover.value, pctText(mid));
-      setText(cover.text, `is how much the middle one of ${plural(paired.length, 'app')} covers of the product it is used instead of`);
+      setText(cover.text, `of the features of the product it is used instead of. This is the median of ${plural(paired.length, 'app')}`);
       const ranked = o.board.filter((b) => b.rank !== null);
       const ahead = ranked.filter((b) => b.rank === 1).length;
       setText(lead.value, `${num(ahead)} of ${num(ranked.length)}`);
       setText(lead.text, 'cover more than every open rival graded on the same features');
       const behind = o.board.filter((b) => b.graded?.behind).length;
       setText(old.value, `${num(behind)} of ${num(o.board.length)}`);
-      setText(old.text, behind ? 'have a newer release than the one that was graded, so what is new there is not counted' : 'have a newer release than the one that was graded');
+      const read = o.board.map((b) => b.graded?.read ?? '').filter(Boolean).sort()[0];
+      setText(old.text, behind ? 'have a newer release than the one that was graded, so what is new there is not counted' : `have a newer release than the graded one${read ? `, by the releases known on ${shortDate(read)}` : ''}`);
       toggle(old.el, 'is-warn', behind > 0);
       setText(rows.value, num(o.board.reduce((n, b) => n + b.rows, 0)));
       setText(rows.note, `${plural(o.board.length, 'app')}, data ${o.release?.version ?? ''}`);

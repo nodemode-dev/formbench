@@ -174,18 +174,18 @@ export function mount(root: HTMLElement): () => void {
   legendChips(donutLegend, { items: KINDS.map((k) => ({ key: k, label: kindLabel(k), color: kindColor(k) })) });
   const kindDonut = donut(donutHost, { data: [], centreLabel: 'Products', centreValue: '', height: 260, legend: false });
 
-  const barsBody = card(charts, { title: 'Products graded beside the most Form apps', span: 2 });
+  const barsBody = card(charts, { title: 'Products graded beside more than one Form app', span: 2 });
   const barsHost = h('div');
   barsBody.appendChild(barsHost);
   let topIds: string[] = [];
   const topBars = bars(barsHost, { data: [], height: TOP_N * 26 + 18, orientation: 'h', valueLabels: true, onSelect: (i) => topIds[i] && openPeek(topIds[i]) });
 
   const dbGrid = cardGrid(page, { columns: 1 });
-  const dbBody = card(dbGrid, { title: 'Where an open rival is ahead of the Form app, or closest behind it', subtitle: 'Parity in percent, the twenty tightest races. The product used until now is at 100% by definition: the rows are its own features. The overview has every app.' });
+  const dbBody = card(dbGrid, { title: 'Where an open rival is ahead of the Form app, or closest behind it', subtitle: 'Parity in percent, the twenty apps where a rival does best against them. The product used until now is at 100% by definition: the rows are its own features. The overview has every app.' });
   const dbLegendHost = h('div');
   const dbHost = h('div');
   dbBody.append(dbLegendHost, dbHost);
-  legendChips(dbLegendHost, { items: [{ key: 'form', label: PAIR_NAMES.aName, color: series(0) }, { key: 'rival', label: PAIR_NAMES.bName, color: series(1) }, { key: 'target', label: PAIR_NAMES.cName, color: 'var(--ink)' }] });
+  legendChips(dbLegendHost, { items: [{ key: 'dot', label: PAIR_NAMES.aName, color: series(0) }, { key: 'ring', label: PAIR_NAMES.bName, color: series(1) }, { key: 'target', label: PAIR_NAMES.cName, color: 'var(--ink)' }] });
   const DB_ROW = 24;
   const DB_N = 20;
   const dbChart = dumbbell(dbHost, { rows: [], height: DB_N * DB_ROW + 20, domain: [0, 100], legend: false, format: pctLabel, ...PAIR_NAMES, label: PAIR_LABEL });
@@ -443,7 +443,7 @@ export function mount(root: HTMLElement): () => void {
     const kindData = kinds.map((k) => ({ key: k, label: kindLabel(k), value: list.filter((p) => p.kind === k).length, color: kindColor(k) })).filter((x) => x.value > 0);
     kindDonut.update({ data: kindData, centreLabel: 'Products', centreValue: list.length.toLocaleString(), height: 260, legend: false });
 
-    const top = [...a.rivals].sort((x, y) => y.appears_in.length - x.appears_in.length || (y.avg_parity ?? -1) - (x.avg_parity ?? -1) || x.name.localeCompare(y.name)).slice(0, TOP_N);
+    const top = a.rivals.filter((r) => r.appears_in.length > 1).sort((x, y) => y.appears_in.length - x.appears_in.length || (y.avg_parity ?? -1) - (x.avg_parity ?? -1) || x.name.localeCompare(y.name)).slice(0, TOP_N);
     topIds = top.map((r) => r.product);
     topBars.update({ data: top.map((r) => ({ label: r.name, value: r.appears_in.length })), height: TOP_N * 26 + 18, orientation: 'h', valueLabels: true, onSelect: (i) => topIds[i] && openPeek(topIds[i]) });
 
