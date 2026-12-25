@@ -1,6 +1,6 @@
 # The FormBench test stage
 
-The Stage page (`/stage` in the window, Stage in the navigation) tests a Form app inside FormBench. It shows the app's own window in a frame, points at the control each parity row is about, notices when the person runs the command that row checks, and records what the person saw as a test result for that row. The grades in the parity release never change from here; results feed community verification as every other test session does.
+The Stage page (`/stage` in the window, Stage in the navigation) tests a Form app inside FormBench. It shows the app's own window in a frame, points at the control each parity row is about, notices when the person runs the command that row checks, and records what the person saw as a test result for that row. The grades in the parity release never change from here; results stay on this computer as every other test session's do, until the person submits the finished session (`.docs/wiki/Benchmarks.md`).
 
 ## How a test goes
 

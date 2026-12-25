@@ -5,6 +5,10 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## "Verified" only after a review · _unreleased (src/modules/testing/, src/modules/system/index.ts, src/modules/accounts/profile.ts, src/engine/types.ts) {#review-verifies}
+
+- A row two testers saw the same way shows "2 testers saw the same" as a plain pill; the shield and "Verified" appear only when the engine says `verified`. The shield icon left the places that meant "tested": the rankings' tester column, the finished sessions and the community panel. The rule is in `backend/HASHOUT_LOG.md` (`#review-verifies`).
+
 ## The replaced product in every chart and table · _unreleased (src/modules/parity/product.ts, verdict.ts, matrix.ts, compare.ts, board.ts, lanes.ts, testers.ts, peek.ts, page.css, versus.css, compare.css; src/ui/charts/lanebars.ts, bargrid.ts, pairbars.ts, bands.ts, dumbbell.ts, vs.css; src/ui/format.ts) {#versus}
 
 - The app page is `product.ts`; `apppage.ts`, `appcharts.ts`, `comparemode.ts`, `apppage.css` and `browse.css` are gone, and the sections below that name them describe what they replaced. Its order is the order of a reader's questions: how close (one number and a bar of grades per product), where it falls short, where it is ahead, which parts are weak, then every row. The old Dashboard and By grade views are folded into that order; `?view=dashboard` and any other unknown view open the page as it is, so old links still work.

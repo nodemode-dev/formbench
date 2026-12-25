@@ -642,9 +642,12 @@ export interface RowVerificationDTO {
   row: string;
   release: string;
   observed: Observed;
-  via: 'consensus' | 'maintainer' | 'agent';
+  via: 'consensus' | 'maintainer' | 'agent' | 'review';
+  verified: boolean;
+  testers: number;
   supporting: number[];
-  verified_at: string;
+  agreed_at: string;
+  verified_at: string | null;
 }
 
 export interface SessionRowDTO {
@@ -665,6 +668,7 @@ export interface SessionDetailDTO {
 export interface CommunityScoreDTO {
   pct: number | null;
   pts: number;
+  agreed_rows: number;
   verified_rows: number;
   scored_rows: number;
   coverage_pct: number;

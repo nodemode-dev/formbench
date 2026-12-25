@@ -99,7 +99,7 @@ export function sessionRow(s: SessionDTO, withWho: boolean): HTMLElement {
   return h(
     'a',
     { class: 'list-row ts-srow', href: `/test/${s.id}`, 'data-status': s.status },
-    icon(s.status === 'open' ? 'clock' : 'verified'),
+    icon(s.status === 'open' ? 'clock' : 'test'),
     h('span', { class: 'list-main' }, h('span', { class: 'list-title', text: `${productSync(s.product)?.name ?? s.product} ${s.release}` }), h('span', { class: 'list-meta' }, withWho ? s.account.display_name || s.account.handle : status, ' ', when, s.mode === 'agent' ? ' (agent)' : '')),
     h('span', { class: 'ts-count', text: `${num(s.rows_done)} / ${num(s.rows_total)}` }),
   );

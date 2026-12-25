@@ -25,7 +25,7 @@ SCHEME = "formbench://"
 KEEP = ("type", "description", "enum", "items", "properties", "maxLength", "minLength", "minimum", "maximum", "maxItems", "minItems", "default")
 REVERSIBLE = frozenset({"follows.set", "votes.cast", "notifications.read"})
 IDEMPOTENT = ("set", "update", "edit", "rename", "cast", "read", "mark", "sync", "refresh", "verify", "import", "export")
-OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh"})
+OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh", "submissions.list", "submissions.send", "reviews.queue", "reviews.decide"})
 NAMES = {
     "products.list": "list_products", "products.get": "get_product", "comparisons.get": "get_comparison",
     "sessions.start": "start_test_session", "sessions.record": "record_result", "sessions.finish": "finish_test_session",
@@ -38,7 +38,7 @@ _ID = re.compile(r"\b[a-z][a-z_]*\.[a-z][a-z_]*\b")
 _TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 PROMPTS = (
-    ("run_parity_check", "Test a Form app against its FormBench comparison and record verified results",
+    ("run_parity_check", "Test a Form app against its FormBench comparison and record what you saw",
      (("product", "The app's id, for example formvis (list_products gives them)", True),
       ("release", "The release to test; the product's current release when empty", False))),
     ("file_bug_from_failure", "Turn something that broke in a Form app into a FormBench bug report, without duplicates",
@@ -262,6 +262,15 @@ def _section(out: list[str], title: str, text: Any) -> None:
         out += ["", f"## {title}", "", str(text).strip()]
 
 
+def _seen(found: Any) -> str | None:
+    if not isinstance(found, dict) or not found.get("observed"):
+        return None
+    if found.get("verified"):
+        return f"{found['observed']} (verified)"
+    testers = int(found.get("testers") or 0)
+    return f"{found['observed']} ({testers} testers saw the same)" if testers > 1 else str(found["observed"])
+
+
 def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
     pid = str(c.get("product") or "")
     names = c.get("lane_names") or {}
@@ -299,9 +308,10 @@ def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
     community = (status or {}).get("community")
     if isinstance(community, dict):
         pct = community.get("pct")
-        out += ["", f"Community verified on release {(status or {}).get('release') or '-'}: "
-                    f"{'-' if pct is None else f'{float(pct):g}%'} over {community.get('verified_rows', 0)} of {community.get('scored_rows', 0)} scored rows "
-                    f"(coverage {float(community.get('coverage_pct') or 0):g}%). It is shown beside the official score and never changes it."]
+        out += ["", f"What testers saw on release {(status or {}).get('release') or '-'}: "
+                    f"{'-' if pct is None else f'{float(pct):g}%'} over the {community.get('agreed_rows', 0)} of {community.get('scored_rows', 0)} scored rows "
+                    f"with a settled outcome (coverage {float(community.get('coverage_pct') or 0):g}%), {community.get('verified_rows', 0)} of them verified by "
+                    "nodemode-ai or gbarnai. It is shown beside the official score and never changes it."]
     head = "| Row | Category | Feature | " + " | ".join(_cell(names.get(lane) or lane) for lane in lanes) + " | Community | Scored |"
     rule = "| --- | --- | --- | " + " | ".join("---" for _ in lanes) + " | --- | --- |"
     for section in ("parity", "reference", "beyond"):
@@ -315,7 +325,7 @@ def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
             cat = cats.get(str(row.get("category"))) or {}
             out.append(f"| {_cell(row.get('id'))} | {_cell(cat.get('name') or row.get('category'))} | {_cell(row.get('feature'))} | "
                        + " | ".join(_grade(grades.get(lane)) for lane in lanes)
-                       + f" | {_cell(seen.get('observed') if isinstance(seen, dict) else None)} | {'yes' if row.get('scored', True) else 'no'} |")
+                       + f" | {_cell(_seen(seen))} | {'yes' if row.get('scored', True) else 'no'} |")
     out += ["", "Evidence, sources, gaps and probes for one row: get the row by its id."]
     return "\n".join(out) + "\n"
 
@@ -409,6 +419,8 @@ def _instructions(site: str, names: Mapping[str, str]) -> str:
         f"Reporting: search for similar reports first ({t('reports.similar')}, or {t('reports.list')} with q). If one matches, "
         f"{t('reports.reproduce')} with your release and environment instead of filing a duplicate; otherwise {t('reports.submit')} with steps, "
         "expected and actual.\n\n"
+        "Benchmarks: a finished session can go to formai.tools/benchmarks/, but only the person sends it, from the FormBench window, after looking at "
+        "every row, note and picture. An agent cannot send, save or review one. A result is verified only when nodemode-ai or gbarnai has reviewed it.\n\n"
         "Rules: never record an outcome you did not observe. Never verify, close, triage or change the status of anything for the person unless "
         "they asked for it. Show the person what you are about to file, post or vote and confirm before calling the tool. Pass ids from results "
         "(products such as formvis, rows such as formvis.r001, targets such as report:12) instead of guessing them.\n\n"
@@ -482,7 +494,7 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
     async def list_templates(ctx: Any, params: Any) -> types.ListResourceTemplatesResult:
         return types.ListResourceTemplatesResult(resource_templates=[
             types.ResourceTemplate(uri_template=f"{SCHEME}comparison/{{product}}", name="comparison", title="Comparison of one Form app",
-                                   description="Capability table with lane grades, the official scores and community verification", mime_type="text/markdown"),
+                                   description="Capability table with lane grades, the official scores and what testers saw", mime_type="text/markdown"),
             types.ResourceTemplate(uri_template=f"{SCHEME}report/{{id}}", name="report", title="Report",
                                    description="A bug, feature request, idea or feedback with its fields, reproductions and status history", mime_type="text/markdown"),
             types.ResourceTemplate(uri_template=f"{SCHEME}session/{{id}}", name="session", title="Test session",
@@ -568,7 +580,8 @@ def _prompt(name: str, a: dict[str, str], product: dict, view: View) -> str:
             "(works, partial, broken or missing) and a note with concrete evidence: what you did, what you saw, versions and file names. Use skip "
             "for a row you could not test. Never record an outcome you did not observe.\n"
             f"4. Finish with {t('sessions.finish')}, passing a transcript of your actions and observations and a short summary. The result lists the "
-            "rows that now count as verified and the mismatches against the official grades.\n"
+            "rows another tester saw the same way and the mismatches against the official grades. Agreement is information, not verification: only "
+            "nodemode-ai or gbarnai verifies a result, after the person sends the session to formai.tools from the FormBench window.\n"
             "5. Tell the person which rows disagree with the official grade. For anything broken, search similar reports first and confirm with the "
             "person before filing a bug (the file_bug_from_failure prompt walks through it)."
         )

@@ -301,12 +301,16 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
     rows = {row.id: row for row in ctx.db.scalars(select(Row).where(Row.id.in_([r.row_id for r in results])))} if results else {}
     results.sort(key=lambda r: (rows[r.row_id].position if r.row_id in rows else 0, r.row_id))
     key = scores.form_key(scores.comparison_of(ctx.db, item.product_id))
+    agreed: list[str] = []
     verified: list[str] = []
     mismatches: list[dict[str, str]] = []
     for result in results:
         found = verify.refresh(ctx, result.row_id, item.release)
         if found is not None and result.id in (found.supporting or []):
-            verified.append(result.row_id)
+            if found.via == verify.REVIEW:
+                verified.append(result.row_id)
+            if len(found.supporting) > 1:
+                agreed.append(result.row_id)
         row = rows.get(result.row_id)
         if row is None or result.observed not in scores.GRADE_FOR:
             continue
@@ -315,10 +319,11 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
             mismatches.append({"row": row.id, "feature": row.feature, "observed": result.observed, "official": official})
     item.rows_done = _rows_done(ctx, item.id)
     activity.record(relay(ctx), "session.finished", target=f"session:{item.id}", product=item.product_id,
-                    data={"rows": item.rows_done, "verified": len(verified), "release": item.release, "mode": item.mode})
+                    data={"rows": item.rows_done, "agreed": len(agreed), "release": item.release, "mode": item.mode})
     hooks.fire("session.finished", ctx, session=item)
     ctx.emit("session", id=item.id, product=item.product_id, action="finished", rows_done=item.rows_done)
-    return {"session": dto.session_dto(item, accounts_by_ids(ctx.db, {account.id})), "verified_rows": verified, "mismatches": mismatches}
+    return {"session": dto.session_dto(item, accounts_by_ids(ctx.db, {account.id})), "agreed_rows": agreed, "verified_rows": verified,
+            "mismatches": mismatches}
 
 
 @command("sessions.abandon", "Abandon a test session", {"session": {"type": "integer", "required": True, "description": "Session id"}},
@@ -336,7 +341,7 @@ def sessions_abandon(ctx: Ctx, session: int) -> dict:
          {"row": {"type": "string", "required": True, "maxLength": 60, "description": "Capability row id"},
           "release": {"type": "string", "maxLength": 40, "description": "Defaults to the app's current release"}},
          mutates=False, tool="get_row_results",
-         when="Use to see what testers observed for one capability on a release and whether its outcome is verified.")
+         when="Use to see what testers observed for one capability on a release, how many saw the same, and whether a reviewer verified it.")
 def results_for_row(ctx: Ctx, row: str, release: str | None = None) -> dict:
     target = _row(ctx, row)
     owner = ctx.db.get(Product, target.product_id)
@@ -357,11 +362,11 @@ def results_for_row(ctx: Ctx, row: str, release: str | None = None) -> dict:
     return {"release": version, "results": [dto.result_dto(item, accounts) for item in shown], "verification": dto.verification_dto(found), "tally": tally}
 
 
-@command("verification.status", "Show community verification for an app",
+@command("verification.status", "Show where testers agree about an app and what a reviewer verified",
          {"product": {"type": "string", "required": True, "maxLength": 40, "description": "App id"},
           "release": {"type": "string", "maxLength": 40, "description": "Defaults to the app's current release"}},
          mutates=False, tool="get_verification_status",
-         when="Use to read which capabilities of an app are community-verified on a release and the resulting community parity score.")
+         when="Use to read which capabilities of an app testers saw the same way on a release, which of them nodemode-ai or gbarnai verified, and the resulting community parity score. Agreement alone is not verification.")
 def verification_status(ctx: Ctx, product: str, release: str | None = None) -> dict:
     item = _product(ctx, product)
     version = _release(release) or _release(item.release_version)
@@ -371,26 +376,26 @@ def verification_status(ctx: Ctx, product: str, release: str | None = None) -> d
             "community": scores.community(rows, found)}
 
 
-@command("verification.set", "Set the verified outcome for a capability",
+@command("verification.set", "Settle what testers saw for a capability",
          {"row": {"type": "string", "required": True, "maxLength": 60, "description": "Capability row id"},
           "observed": {"type": "string", "required": True, "enum": OUTCOMES + ["clear"],
-                       "description": "The outcome to record as verified, or clear to remove a maintainer override"},
+                       "description": "The outcome to settle on, or clear to go back to what testers recorded"},
           "release": {"type": "string", "maxLength": 40, "description": "Defaults to the app's current release"}},
          role="maintainer", scope="maintain", tool="set_row_verification",
-         when="Use only as a maintainer to settle a capability's verified outcome for a release over community results, or pass clear to undo that.")
+         when="Use only as a maintainer to settle which outcome the community score counts for a capability on a release, or pass clear to undo that. It gives no Verified badge; only a review on formai.tools does.")
 def verification_set(ctx: Ctx, row: str, observed: str, release: str | None = None) -> dict | None:
     ctx.require("maintainer")
     target = _row(ctx, row)
     owner = ctx.db.get(Product, target.product_id)
     version = _release(release) or _release(owner.release_version if owner is not None else None)
     if version is None:
-        raise CommandError("This app has no current release; pass the release to verify", 422)
+        raise CommandError("This app has no current release; pass the release", 422)
     return dto.verification_dto(verify.override(ctx, target, version, observed))
 
 
 @command("rankings.get", "Rank the Form apps", {"by": {"type": "string", "enum": list(scores.SORTS), "description": "Sort order, official by default"}},
          mutates=False, tool="get_rankings",
-         when="Use to compare every Form app by official parity, community-verified parity, satisfaction, momentum or open bugs.")
+         when="Use to compare every Form app by official parity, parity on the capabilities testers agree about, satisfaction, momentum or open bugs.")
 def rankings_get(ctx: Ctx, by: str | None = None) -> dict:
     order = by or "official"
     return {"by": order, "items": scores.rankings(ctx.db, order)}

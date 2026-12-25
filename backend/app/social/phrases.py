@@ -238,16 +238,21 @@ class Phrases:
                 text = f"{subject} tested {count(rows, 'capability', 'capabilities')} of {where}" + (f" {release}" if release else "")
             else:
                 text = f"{subject} finished a test session on {where}" + (f" {release}" if release else "")
-            verified = data.get("verified")
-            return text + (f", {verified:,} now verified" if isinstance(verified, int) and verified > 0 else "")
+            agreed = data.get("agreed", data.get("verified"))
+            return text + (f", {agreed:,} seen the same by other testers" if isinstance(agreed, int) and agreed > 0 else "")
+        if kind == "row.agreed" or (kind == "row.verified" and data.get("via") != "review"):
+            where = self.product(product) or "an app"
+            observed = OBSERVED.get(str(data.get("observed")))
+            tail = (f" {observed}" if observed else "") + (f" on {data['release']}" if data.get("release") else "")
+            if who and data.get("via") == "maintainer":
+                return f"{who} noted a {where} capability as{tail or ' tested'}"
+            return f"Testers agree on a {where} capability{':' + tail if tail else ''}"
         if kind == "row.verified":
             where = self.product(product) or "an app"
             observed = OBSERVED.get(str(data.get("observed")))
             release = data.get("release")
             tail = (f" as {observed}" if observed else "") + (f" on {release}" if release else "")
-            if who and data.get("via") == "maintainer":
-                return f"{who} verified a {where} capability{tail}"
-            return f"A {where} capability was verified{tail}"
+            return f"A reviewer verified a {where} capability{tail}"
         if kind == "grade.changed":
             where = self.product(product) or "an app"
             lane = self.lane(product, data.get("lane"))

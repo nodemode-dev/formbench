@@ -35,8 +35,11 @@ def result_dto(item: Result, accounts: dict[int, dict[str, Any]]) -> dict[str, A
 def verification_dto(item: RowVerification | None) -> dict[str, Any] | None:
     if item is None:
         return None
-    return {"row": item.row_id, "release": item.release, "observed": item.observed, "via": item.via,
-            "supporting": list(item.supporting or []), "verified_at": iso(item.verified_at)}
+    supporting = list(item.supporting or [])
+    verified = item.via == "review"
+    return {"row": item.row_id, "release": item.release, "observed": item.observed, "via": item.via, "verified": verified,
+            "testers": len(supporting), "supporting": supporting, "agreed_at": iso(item.verified_at),
+            "verified_at": iso(item.verified_at) if verified else None}
 
 
 def session_detail(db: Session, item: TestSession) -> dict[str, Any]:

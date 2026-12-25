@@ -138,6 +138,6 @@ def notifications_read(ctx: Ctx, ids: list | None = None, all: bool | None = Non
 @command("leaderboards.people", "Rank the community's top testers or reporters",
          {"kind": {"type": "string", "required": True, "enum": ["testers", "reporters"]}},
          mutates=False, tool="get_people_leaderboard",
-         when="Use to see who contributed most: testers by reputation and verified results, reporters by verified reports.")
+         when="Use to see who contributed most: testers by reputation and results a reviewer verified, reporters by verified reports.")
 def leaderboards_people(ctx: Ctx, kind: str) -> list:
     return leaders.people(ctx, kind)

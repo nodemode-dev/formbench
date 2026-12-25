@@ -105,14 +105,16 @@ def community(rows: list[Row], verified: dict[str, RowVerification]) -> dict[str
     scored = [row for row in rows if counted(row)]
     pts = 0.0
     count = 0
+    reviewed = 0
     for row in scored:
         item = verified.get(row.id)
         if item is None or item.observed not in OBSERVED_POINTS:
             continue
         count += 1
+        reviewed += item.via == "review"
         pts += OBSERVED_POINTS[item.observed]
     n = len(scored)
-    return {"pct": round(pts / count * 100, 1) if count else None, "pts": pts, "verified_rows": count, "scored_rows": n,
+    return {"pct": round(pts / count * 100, 1) if count else None, "pts": pts, "agreed_rows": count, "verified_rows": reviewed, "scored_rows": n,
             "coverage_pct": round(count / n * 100, 1) if n else 0.0}
 
 
@@ -184,7 +186,7 @@ def sort_key(item: dict[str, Any], by: str) -> tuple:
     bugs = item["bugs"]
     mom = item["momentum"]
     if by == "community":
-        return (_num(com["pct"]), com["coverage_pct"], com["verified_rows"], off)
+        return (_num(com["pct"]), com["coverage_pct"], com["agreed_rows"], off)
     if by == "satisfaction":
         return (_num(sat["bayes"]), sat["count"], _num(sat["avg"]), off)
     if by == "momentum":

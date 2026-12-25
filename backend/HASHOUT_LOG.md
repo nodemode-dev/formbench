@@ -5,6 +5,15 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.13.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## Agreement is information, only a review verifies · _unreleased (app/testing/verify.py REVIEW, reviewed, unreviewed, _announce; app/testing/dto.py verification_dto; app/testing/scores.py community; app/engine/cmd_testing.py; app/auth/dtos.py stats; app/social/leaders.py; app/social/phrases.py; app/mcp_server.py) {#review-verifies}
+
+- Methodology 1.2 reserves "verified" for a review by nodemode-ai or gbarnai. The `row_verifications` table stays and now holds four kinds of settled outcome by `via`: `consensus`, `agent`, `maintainer` and the new `review`. Only `review` reads as `verified: true`, so rows an older version called verified lose the badge with no migration.
+- `verification.set` can no longer give a badge, and it cannot change a reviewed row; the review has to be taken back on the site.
+- The community score still counts every settled outcome, now as `agreed_rows`; `verified_rows` counts the reviewed ones. `sessions.finish` returns both lists.
+- Reputation (`result_verified`), the profile's and the leaderboard's verified results count reviewed rows only. Points given before stay.
+- Activity kind `row.agreed` is new; stored `row.verified` entries that did not come from a review are worded as agreement. Bug reports keep their own rule: two accounts that reproduce a bug still verify the bug.
+- No existing test encoded the two-tester rule, so none was changed; `test_two_testers_who_agree_are_information_and_only_a_review_verifies` pins the new one.
+
 ## A result says whether it was guided and whether its command was seen · _unreleased (app/models/testing.py Result.guided, Result.command_seen; app/engine/cmd_testing.py sessions_record; app/testing/dto.py result_dto) {#result-guided}
 
 - A submission file carries `guided` and `command_seen` for each row, so a result has to hold them. Both columns are additive with a plain default, which `migrate.run` can add to an existing database; older results read as false.
