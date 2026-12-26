@@ -32,7 +32,7 @@ When the site cannot be reached, is not ready, refuses the file or has had too m
 
 Only a review gives the Verified badge. Two testers who saw the same on the same version is information, shown as "2 testers saw the same"; `verify.min_independent` decides how many that takes. A maintainer's `verification.set` settles which outcome the community score counts and gives no badge either. Nothing here ever changes an official grade.
 
-FormBench learns about reviews when someone presses **Check the review**, loads the review queue or runs `submissions.list`. It asks for nothing by itself.
+FormBench learns about reviews when someone presses **Check the review**, loads the review queue or runs `submissions.list`, which also runs when an app's page is opened, at most 60 times an hour. That request names the app and nothing about the person, and without it the page shows its grades as before.
 
 ## Reviewing
 
