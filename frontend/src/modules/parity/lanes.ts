@@ -37,7 +37,7 @@ export interface Lane extends Mark {
 export const BY_DEFINITION = 'by definition: the rows are its own features';
 export const RANK_COVERAGE = 90;
 const SUPPORT_OLD: Record<string, string> = { run: 'Run and read', independent: 'Two independent sources', single: 'One source' };
-const SUPPORT_NEW: Record<string, string> = { run: 'Run and read', independent: 'Independent sources', single: 'Fewer than three sources' };
+const SUPPORT_NEW: Record<string, string> = { run: 'Run and read', independent: 'Independent sources', maker: 'Website, manual and code', single: 'Fewer than three sources' };
 export const ROLE_WORD: Record<LaneRole, string> = { form: 'Form app', baseline: 'Used instead of', rival: 'Open rival', reference: 'Reference', other: 'Graded' };
 
 const zero = (): Tally => ({ full: 0, partial: 0, none: 0, untested: 0 });

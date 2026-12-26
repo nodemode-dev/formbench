@@ -247,7 +247,7 @@ export interface ParityCellDTO {
   grade: ParityGrade;
   evidence: string;
   sources?: string[];
-  support?: 'run' | 'independent' | 'single' | string;
+  support?: 'run' | 'independent' | 'maker' | 'single' | string;
   source_count?: number;
   starred?: boolean;
   verified?: 'research' | 'owner-tested' | 'community-verified' | string | boolean;
@@ -372,7 +372,7 @@ export interface ComparisonDTO {
   baseline_lane?: BaselineLaneDTO | null;
   current?: Record<string, { version: string; date: string | null; read: string | null; from: string }>;
   standing?: Record<string, VersionStandingDTO>;
-  support_counts?: { run: number; independent: number; single: number };
+  support_counts?: { run: number; independent: number; maker?: number; single: number };
   freshness: Record<string, { days: number | null; stale: boolean }>;
   proposals: { id?: number | string; row?: string; lane?: string; status?: string }[];
 }

@@ -8,8 +8,8 @@ export const GRADE_LABEL: Record<ParityGrade, string> = { full: 'Full', partial:
 export const STATUS_LABEL: Record<string, string> = { migrated: 'Migrated', research: 'Research', reviewed: 'Reviewed' };
 export const SECTIONS = [
   { id: 'parity', title: 'Parity', lede: 'These rows make the parity grade.' },
-  { id: 'reference', title: 'Reference', lede: 'What another paid product it replaces has and this one lacks. Shown, never counted in a grade.' },
-  { id: 'beyond', title: 'Beyond', lede: 'What the Form app or an open rival has that no paid product here offers. These rows make the Beyond grade.' },
+  { id: 'reference', title: 'Reference', lede: 'What only another paid product it replaces has. Shown, never counted in a grade.' },
+  { id: 'beyond', title: 'Beyond', lede: 'What the Form app or an open rival has and the replaced product lacks. These rows make the Beyond grade.' },
 ] as const;
 
 export function debounce(fn: () => void, ms: number): () => void {

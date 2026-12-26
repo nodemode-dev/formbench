@@ -12,10 +12,10 @@ from app.engine.commands import CommandError, Ctx, command
 from app.parity import release, versions
 from app.tickets import github
 
-OPS = ("grade", "source", "tested", "gap", "row-add", "row-retire", "probe", "field", "product", "section")
+OPS = ("grade", "source", "tested", "gap", "row-add", "row-retire", "probe", "field", "product", "section", "row-sources", "row-note")
 CHANGE_KEYS = {"op", "row", "lane", "to", "evidence", "sources", "reason", "support", "path"}
 TEXT_KEYS = ("row", "lane", "evidence", "reason", "support", "path")
-SUPPORT = ("run", "independent", "single")
+SUPPORT = ("run", "independent", "maker", "single")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 MAX_CHANGES = 500
 GRADES = ("full", "partial", "none", "untested")
@@ -138,6 +138,8 @@ def rule_of(change: dict[str, Any]) -> str:
             return "support independent needs at least two sources"
     if op == "section" and (to not in SECTIONS or not change.get("row") or not change.get("reason")):
         return "a section change needs row, a section in to (parity, reference or beyond) and a reason"
+    if op in ("row-sources", "row-note") and (not change.get("row") or not to or not isinstance(to, list if op == "row-sources" else str)):
+        return f"{op} needs a row and {'a list of source ids' if op == 'row-sources' else 'the text of the note'} in to"
     if op == "field" and change.get("path") not in FIELD_PATHS:
         return f"field {change.get('path')!r} cannot be changed by a proposal"
     if op == "source":
@@ -164,7 +166,7 @@ def banned(value: Any) -> bool:
     "comparison": {"type": "string", "required": True, "maxLength": 64, "description": "The comparison's product id, such as formlit"},
     "summary": {"type": "string", "required": True, "maxLength": 2000, "description": "What the proposal changes, in plain words"},
     "changes": {"type": "array", "required": True, "items": {"type": "object"},
-                "description": "Changes in formai-parity's proposal shape: op (grade, source, tested, gap, row-add, row-retire, probe, field, product, section), row, lane, to, evidence, sources, support (run, independent or single), reason, path"},
+                "description": "Changes in formai-parity's proposal shape: op (grade, source, tested, gap, row-add, row-retire, probe, field, product, section, row-sources, row-note), row, lane, to, evidence, sources, support (run, independent, maker or single), reason, path"},
     "not_checked": {"type": "array", "items": {"type": "string"}, "description": "What was not checked, one sentence each"}},
     role="admin", scope="admin", tool="propose_parity_change",
     when="Use only when the owner has settled grade or source changes and wants them as a formai-parity proposal; it commits on a branch and never pushes.")

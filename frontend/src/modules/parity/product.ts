@@ -93,7 +93,7 @@ function methodBlock(c0: ComparisonDTO): Method {
     update(c, lanes) {
       setText(note, c.baseline_note);
       show(note, Boolean(c.baseline_note));
-      const n = { run: 0, independent: 0, single: 0 } as Record<string, number>;
+      const n = { run: 0, independent: 0, maker: 0, single: 0 } as Record<string, number>;
       let all = 0;
       for (const r of inForce(c)) for (const l of c.lanes) {
         const s = r.grades[l]?.support;
@@ -105,7 +105,7 @@ function methodBlock(c0: ComparisonDTO): Method {
       show(support, all > 0);
       const counts = countsSources(c);
       setText(support, counts
-        ? `Of ${num(all)} grades, ${num(n.run + n.independent)} rest on three separate sources or more${n.run ? `, ${num(n.run)} of them with a run of our own` : ''}. The other ${num(n.single)} have fewer. The maker's own pages count as one source however many there are, its source code as one, a run of our own as one, and each other publisher as one.`
+        ? `Of ${num(all)} grades, ${num(n.run + n.independent + n.maker)} rest on three separate sources or more${n.run ? `, ${num(n.run)} of them with a run of our own` : ''}. The other ${num(n.single)} have fewer. The maker's website counts as one source, its manual as one, its source code as one, a run of our own as one, and each other publisher as one.`
         : `How well the grades are supported: ${Object.keys(n).filter((k) => n[k]).map((k) => `${supportLabel(k, false).toLowerCase()} for ${num(n[k])}`).join(', ')}.`);
       keyedFull(body, lanes, {
         key: (l) => l.key,

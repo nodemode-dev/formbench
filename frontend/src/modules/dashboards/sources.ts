@@ -22,7 +22,7 @@ interface SourceRec {
   date: string | null; age: number | null; product: string; productName: string;
 }
 
-interface CellTally { product: string; name: string; own: number; row: number; none: number; run: number; independent: number; single: number; starred: number; counts: boolean }
+interface CellTally { product: string; name: string; own: number; row: number; none: number; run: number; independent: number; maker: number; single: number; starred: number; counts: boolean }
 
 interface Loaded {
   records: SourceRec[];
@@ -59,14 +59,14 @@ async function load(): Promise<Loaded> {
         url: src.url || '', date: src.date_read || null, age: src.date_read ? dayDiff(src.date_read, released) : null, product: c.product, productName: name,
       });
     }
-    const t: CellTally = { product: c.product, name, own: 0, row: 0, none: 0, run: 0, independent: 0, single: 0, starred: 0, counts: false };
+    const t: CellTally = { product: c.product, name, own: 0, row: 0, none: 0, run: 0, independent: 0, maker: 0, single: 0, starred: 0, counts: false };
     for (const r of c.rows) {
       if (r.retired_in) continue;
       for (const g of Object.values(r.grades)) {
         if (g.grade === 'untested') continue;
         t.starred += Number(Boolean(g.starred));
         t.counts ||= g.source_count !== undefined;
-        if (g.support === 'run' || g.support === 'independent' || g.support === 'single') t[g.support] += 1;
+        if (g.support === 'run' || g.support === 'independent' || g.support === 'maker' || g.support === 'single') t[g.support] += 1;
         if (g.sources && g.sources.length) t.own += 1;
         else if (r.sources && r.sources.length) t.row += 1;
         else t.none += 1;
@@ -299,10 +299,10 @@ export function mount(root: HTMLElement): () => void {
     const ages = d.records.flatMap((r) => (r.age === null ? [] : [r.age]));
     const fresh = ages.filter((x) => x <= FRESH_DAYS).length;
     const undated = d.records.length - ages.length;
-    const sum = (k: 'own' | 'row' | 'none' | 'run' | 'independent' | 'single') => d.cells.reduce((t, c) => t + c[k], 0);
-    const [own, row, none, run, independent, single] = [sum('own'), sum('row'), sum('none'), sum('run'), sum('independent'), sum('single')];
+    const sum = (k: 'own' | 'row' | 'none' | 'run' | 'independent' | 'maker' | 'single') => d.cells.reduce((t, c) => t + c[k], 0);
+    const [own, row, none, run, independent, maker, single] = [sum('own'), sum('row'), sum('none'), sum('run'), sum('independent'), sum('maker'), sum('single')];
     const graded = own + row + none;
-    const known = run + independent + single > 0;
+    const known = run + independent + maker + single > 0;
     const pubs = new Set(d.records.map((r) => r.publisher)).size;
     kpi.publishers.update({ value: pubs });
     kpi.fresh.update({ value: fresh, caption: `${pct(fresh, d.records.length)} of them${undated ? `. ${fmt(undated)} have no date` : ''}` });
@@ -313,19 +313,22 @@ export function mount(root: HTMLElement): () => void {
       ? { label: 'Grades with an asterisk', value: stars, caption: `${pct(stars, graded)} of the grades have fewer than three separate sources and count half` }
       : { label: 'Grades that rest on one source', value: known ? single : 'Not said', caption: known ? `${pct(single, graded)} of the grades` : 'This release does not say how well a grade is supported' });
     kpi.more.update(counts
-      ? { label: 'Grades with three sources or more', value: run + independent, caption: `${fmt(run)} seen running, ${fmt(independent)} on independent sources` }
+      ? { label: 'Grades with three sources or more', value: run + independent + maker, caption: `${fmt(run)} seen running, ${fmt(independent)} on independent sources${maker ? `, ${fmt(maker)} on the maker's website, manual and code` : ''}` }
       : { label: 'Grades with more behind them', value: known ? run + independent : 'Not said', caption: known ? `${fmt(run)} seen running, ${fmt(independent)} with two independent sources` : 'Refresh the data for a release that does' });
     appLegend.replaceChildren();
     legendChips(appLegend, { items: [
       { key: 'run', label: supportLabel('run', counts), color: series(0) },
       { key: 'independent', label: supportLabel('independent', counts), color: series(1) },
+      ...(maker ? [{ key: 'maker', label: supportLabel('maker', counts), color: series(2) }] : []),
     ] });
     setText(appBody.parentElement?.querySelector('.dk-card-title') ?? null, `Where grades rest on ${counts ? 'three sources or more' : 'more than one source'}, the twelve apps with the most`);
     charts.age.update(AGE_CHART(ages));
-    const apps = d.cells.filter((c) => c.run + c.independent > 0).sort((x, y) => (y.run + y.independent) - (x.run + x.independent) || x.name.localeCompare(y.name)).slice(0, 12);
+    const more = (c: CellTally): number => c.run + c.independent + c.maker;
+    const apps = d.cells.filter((c) => more(c) > 0).sort((x, y) => more(y) - more(x) || x.name.localeCompare(y.name)).slice(0, 12);
     charts.app.update({ categories: apps.map((c) => c.name), series: [
       { key: 'run', label: supportLabel('run', counts), values: apps.map((c) => c.run), color: series(0) },
       { key: 'independent', label: supportLabel('independent', counts), values: apps.map((c) => c.independent), color: series(1) },
+      ...(maker ? [{ key: 'maker', label: supportLabel('maker', counts), values: apps.map((c) => c.maker), color: series(2) }] : []),
     ], height: APP_H, orientation: 'h', legend: false });
     show(appNone, apps.length === 0);
     appChart.style.visibility = apps.length ? '' : 'hidden';
