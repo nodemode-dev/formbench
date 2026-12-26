@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/formbench-hero.png" alt="FormLit against Lightroom Classic: the share of its features FormLit has, with a bar of grades each for FormLit, Lightroom Classic, LightCraft, darktable and RawTherapee" width="100%">
+  <img src="docs/images/formbench-hero.png" alt="FormLit against Lightroom Classic: parity at 84.0% and Beyond at 50.0% side by side, with a bar of grades each for FormLit, Lightroom Classic, LightCraft, darktable and RawTherapee" width="100%">
   <br>
   <sub>FormLit against Lightroom Classic, graded row by row, with the open rivals on the same rows.</sub>
 </p>
@@ -30,7 +30,7 @@
 
 <table>
   <tr>
-    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or None, for the Form app, the product it is used instead of and each open rival.</td>
+    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or None, for the Form app, the product it is used instead of and each open rival. What that product lacks has a grade of its own, Beyond.</td>
     <td width="25%" valign="top"><h3>Official stays official</h3>Tester results show beside the grades and never change them. A grade moves only through an accepted proposal.</td>
     <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer until you send it yourself. The desktop app signs its owner in by itself, so there is no account to make.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The window, the command line and an MCP server call the same engine commands, so an agent can test and report too.</td>
@@ -44,11 +44,11 @@
     <td colspan="2" valign="top"><img src="docs/images/formbench-stage.jpg" alt="FormLit open inside FormBench: a ring around the star rating, a card that says Select a photo and click the third star, and the five steps of the check in the dock on the right" width="100%"><br><sub>FormLit inside FormBench, at step 2 of a check.</sub><h3>Guided benchmark</h3>Open an app on the Stage and press Start guided benchmark. A guide opens the menus and windows each check needs in the real app, rings the control, and goes on when you have used it. Say what you saw, add a note and a picture, and go on to the next check.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings table: each Form app with the product it is used instead of, its parity, its gaps, its rank among open rivals and the version graded" width="100%"><br><sub>Each app against the product it is used instead of, with the version that was graded.</sub><h3>Rankings</h3>Switch the table between official parity, what testers saw, satisfaction, momentum and open bugs.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings table: each Form app with the product it is used instead of, its parity, its Beyond grade, its gaps, its rank among open rivals and the version graded" width="100%"><br><sub>Each app against the product it is used instead of, with the version that was graded.</sub><h3>Rankings</h3>Switch the table between official parity, what testers saw, satisfaction, momentum and open bugs.</td>
     <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. Submit a finished one to <a href="https://formai.tools/benchmarks/">formai.tools/benchmarks</a>, or save it as a file and drop it there: it shows as awaiting review, and it is Verified once nodemode-ai or gbarnai has reviewed it.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 33 of 88 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 33 of 88 capabilities checked.</sub><h3>Walk the list</h3>Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed and a note for the evidence.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 33 of 102 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 33 of 102 capabilities checked.</sub><h3>Walk the list</h3>Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed and a note for the evidence.</td>
     <td width="50%" valign="top"><h3>Reports, proposals and polls</h3>File bugs, features and ideas, vote, comment and confirm what you can reproduce. Propose a grade change with evidence; maintainers accept or reject it, and every change keeps its reason in the row history.</td>
   </tr>
 </table>
@@ -57,7 +57,7 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>272 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
+    <td width="33%" valign="top"><h4>276 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
     <td width="33%" valign="top"><h4>Community</h4>Test sessions · reports · grade proposals · votes · comments · polls · follows · notifications · leaderboards</td>
     <td width="33%" valign="top"><h4>Formats</h4>Opens: formai-parity release JSON, Parity Tracker HTML (v3.1, v5.x, retired) · Saves: formai-parity proposals, Parity Tracker HTML</td>
   </tr>
@@ -82,7 +82,7 @@
 - **Engine:** Python FastAPI with SQLAlchemy; modules register commands, hooks and routes.
 - **Window:** vanilla TypeScript and Vite, with views for parity, testing, reports, social, accounts and system.
 - **Desktop:** a Tauri 2 shell starts the engine, frozen with PyInstaller, on a free loopback port. Nothing listens beyond 127.0.0.1.
-- **Parity data:** the formai-parity release 2026.12.25 (4,021 capability rows over 47 comparisons, 2,857 of their grades seen in the running app) ships in `data/release/`; newer releases come from formai.tools, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
+- **Parity data:** the formai-parity release 2026.12.26 (4,458 capability rows over 47 comparisons, 15,299 of their grades seen in the running app) ships in `data/release/`; newer releases come from formai.tools, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
 - **Tested:** the engine's tests in `backend/tests/` and a browser check of the window, run in CI.
 
 ## Download

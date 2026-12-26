@@ -6,7 +6,7 @@ FormBench's parity data now comes from the formai-parity release file: one JSON 
 
 | Where | What |
 | --- | --- |
-| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.25), loaded when nothing newer is cached |
+| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.26), loaded when nothing newer is cached |
 | `releases/` in the data folder | downloaded releases, each with its `.sha256` |
 | `https://formai.tools/benchmarks/data/latest.json` | names the newest release, its file and its SHA-256. When it does not answer, `https://formai.wiki/data/latest.json` is asked instead; `FB_PARITY_URL` replaces both |
 | `https://formai.tools/catalog/v1/apps.json` | the current version of every Form app (`FB_CATALOGUE_URL` replaces it), kept with the loaded release |
@@ -26,7 +26,7 @@ Scores follow the methodology: full 1, partial 0.5, none 0, untested left out an
 
 Three things come with the numbers:
 
-- **The replaced product is a lane.** Where a comparison has a baseline that is not graded, its lane is worked out from the methodology's rule: full on every parity row, none on reference and beyond rows. It is `derived`, every screen says "by definition" beside it, and it is never ranked. FormMCP, FormWav and FormWeb have a graded baseline, and its real numbers are shown.
+- **The replaced product is a lane.** Where a comparison has a baseline that is not graded, its lane is worked out from the methodology's rule: full on every parity row, none on reference and beyond rows. It is `derived`, every screen says "by definition" beside it, and it is never ranked. Form.ext, FormMCP, FormTray, FormWav and FormWeb have a graded baseline, and its real numbers are shown.
 - **The version a grade belongs to.** `standing` compares the version each lane was graded at with the newest one known: from the release, and for Form apps from the formai.tools catalogue once `parity.release.refresh` has read it. A grade older than the current release says so in words ("Graded at 0.62.0, now 0.64.1") on every screen that shows it.
 - **How well a grade is supported.** `support` on a cell is `run` ("Run and read"), `independent` ("Independent sources"; "Two independent sources" in a release without source counts), `maker` ("Website, manual and code") or `single`. `source_count` is the number of separate sources: the maker's website, its manual, its source code, a run of our own, and each other publisher and `starred` says it is below three. Editing a grade in FormBench drops `support`, because the words no longer describe the new grade, and counts the sources again from what the edit names.
 

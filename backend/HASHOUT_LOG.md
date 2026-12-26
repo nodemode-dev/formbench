@@ -15,6 +15,7 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - A release that only adds or changes the marks asks no question under Data updates (`bare`). A row the person edited takes the new marks when the sources are the same, and otherwise counts as having none.
 - `baseline_lane` by rule is written out and not counted over made-up rows, and a graded replaced product is the measure: it has no asterisk.
 - `rankings.get` gives `rank: null` where an order cannot measure an app. Before, an app nobody rated shared a number with the others nobody rated.
+- A proposal may carry `row-sources` and `row-note` and the support `maker` (`app/engine/cmd_release.py` OPS, SUPPORT, rule_of), because formai-parity's own tool does. Without them the owner could not send a proposal that only mends a row's sources.
 
 ## The engine stops when it is asked, also after a window was open · _unreleased (app/routers/events.py stream, _until_closed, _forward) {#events-stop}
 

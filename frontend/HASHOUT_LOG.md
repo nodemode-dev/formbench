@@ -16,6 +16,8 @@ Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list a
 - The board's chart keeps the height it reserved when the bands turn out shorter, and reserves by the width at which they become a list: the table under it moved by 0.006 at 1440 px. The Sources page and Rankings start with the words and the column widths they end with, for the same reason.
 - The board keeps the columns a person chose under `board-3`: the stored set of `board-2` named columns that no longer exist. "Graded" is there but hidden at first, since the table would cut names at 1280 px with it.
 - On a phone the matrix gives a lane 7.5rem and Compare gives the app 8.25rem, because FormVis's Photoshop and FormSubstrate broke inside the word. The bar chart gives its names up to 160 px there for the same reason (`src/ui/charts/bars.ts`).
+- `maker` is a third way a grade can be settled: the maker's website, manual and code agree and nobody else was asked. The Sources page counts it beside the other two and leaves it out of the legend while a release has none.
+- The About texts no longer speak of comparisons without a replaced product: since release 2026.12.26 every one has it.
 
 ## The sidebar can be lent · _unreleased (src/app/shell.ts lendSidebar, setupFold) {#lend-sidebar}
 
