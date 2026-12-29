@@ -71,7 +71,7 @@ function columns(): TableColumn<PickRow>[] {
         setText(td.firstElementChild, lastText(r.last));
         setAttr(td.firstElementChild, 'class', r.last ? 'ts-num' : 'ts-num fb-muted');
       } },
-    { key: 'go', label: 'Start', width: '16.5rem', hideable: false,
+    { key: 'go', label: 'Start', width: '17.75rem', hideable: false,
       create: () => {
         const list = h('button', { class: 'btn btn-small btn-ghost', type: 'button' });
         list.addEventListener('click', () => {

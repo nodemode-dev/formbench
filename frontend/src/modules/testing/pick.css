@@ -12,13 +12,13 @@
 .pk-go .icon-btn[data-off] { visibility: hidden; }
 .pk-quiet { margin: 0; color: var(--ink-soft); }
 
-@media (max-width: 1360px) {
-  .pk-page { --fb-tbl-min: 59rem; --col-app: 11rem; --col-parity: 5.5rem; --col-checks: 5.5rem; --col-last: 7.75rem; --col-go: 15.5rem; }
+@media (max-width: 1435px) {
+  .pk-page { --fb-tbl-min: 58rem; --col-app: 11rem; --col-parity: 5.5rem; --col-checks: 5.5rem; --col-last: 7.75rem; }
   .pk-page .fb-tbl [data-col="release"] { display: none; }
 }
 
 @media (max-width: 1260px) {
-  .pk-page { --fb-tbl-min: 51rem; --col-go: 17.25rem; }
+  .pk-page { --fb-tbl-min: 51rem; }
   .pk-page .fb-tbl [data-col="parity"] { display: none; }
 }
 
