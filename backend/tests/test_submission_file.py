@@ -65,6 +65,30 @@ def test_the_schema_file_agrees_with_the_builder():
     assert tuple(schema["properties"]["results"]["items"]["required"]) == f.RESULT_KEYS
     for change in ({"verified": True}, {"mode": "agent"}, {"id": "x"}):
         assert not checker.is_valid({**made(), **change})
+    items = schema["properties"]["results"]["items"]["properties"]
+    assert set(schema["properties"]) - set(f.KEYS) == set(f.MORE_KEYS) and set(items) - set(f.RESULT_KEYS) == set(f.MORE_RESULT_KEYS)
+    assert tuple(items["suggestion"]["properties"]["kind"]["enum"]) == f.SUGGESTIONS and tuple(schema["properties"]["scope"]["properties"]["kind"]["enum"]) == f.SCOPES
+    for scope in SCOPES:
+        checker.validate(made(scope=scope, results=SUGGESTED, pictures={}))
+    for scope in ({"kind": "all", "grades": ["full"], "rows": 1, "of": 2}, {"kind": "grades", "rows": 1, "of": 2}, {"kind": "all", "rows": 0, "of": 2}):
+        assert not checker.is_valid({**made(), "scope": scope})
+
+
+SCOPES = ({"kind": "all", "rows": 78, "of": 78}, {"kind": "grades", "grades": ["none", "partial"], "rows": 20, "of": 78},
+          {"kind": "categories", "categories": ["raw-develop"], "rows": 9, "of": 78}, {"kind": "chosen", "rows": 1, "of": 78})
+SUGGESTED = [{"row": "formlit.r001", "observed": "works", "suggestion": {"kind": "setting", "text": "A field for\r\nthe grid size\x07 "}},
+             {"row": "formlit.r002", "observed": "skip", "suggestion": {"kind": "check", "text": "Step 2 names a menu that moved."}},
+             {"row": "formlit.r003", "observed": "broken", "suggestion": {"kind": "improve", "text": "   "}}]
+
+
+@pytest.mark.parametrize("scope", SCOPES)
+def test_a_suggestion_and_a_scope_are_optional_and_go_on_any_outcome(scope):
+    old = made()
+    assert "scope" not in old and "suggestion" not in old["results"][0]
+    doc = made(scope=scope, results=SUGGESTED, pictures={})
+    assert doc["scope"] == scope and f.read(f.dump(doc)) == doc
+    assert [r.get("suggestion") for r in doc["results"]] == [
+        {"kind": "setting", "text": "A field for\nthe grid size"}, {"kind": "check", "text": "Step 2 names a menu that moved."}, None]
 
 
 def _set(path, value):
@@ -108,6 +132,24 @@ def _bytes(raw):
     (_set(["results", 0, "guided"], 1), "result"),
     (_set(["results", 0, "note"], "x" * 1001), "text"),
     (_set(["results", 0, "note"], "a\ud800"), "text"),
+    (_set(["results", 0, "suggestion"], None), "suggestion"),
+    (_set(["results", 0, "suggestion"], {"kind": "improve"}), "suggestion"),
+    (_set(["results", 0, "suggestion"], {"kind": "praise", "text": "x"}), "suggestion"),
+    (_set(["results", 0, "suggestion"], {"kind": ["grade"], "text": "x"}), "suggestion"),
+    (_set(["results", 0, "suggestion"], {"kind": "grade", "text": " \n"}), "suggestion"),
+    (_set(["results", 0, "suggestion"], {"kind": "grade", "text": "x" * 1001}), "suggestion"),
+    (_set(["results", 0, "suggestion"], {"kind": "grade", "text": "a\u202eb"}), "suggestion"),
+    (_set(["scope"], None), "scope"),
+    (_set(["scope"], {"kind": "some", "rows": 1, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "all", "rows": 3, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "all", "rows": True, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "all", "rows": 0, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "all", "grades": ["full"], "rows": 1, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "grades", "rows": 1, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "grades", "grades": [], "rows": 1, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "grades", "grades": ["untested"], "rows": 1, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "grades", "grades": ["none", "none"], "rows": 1, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "categories", "categories": ["../x"], "rows": 1, "of": 2}), "scope"),
     (_set(["results", 0, "shot"], None), "pictures"),
     (_set(["results", 1, "shot"], "r001.png"), "pictures"),
     (_set(["shots"], []), "pictures"),

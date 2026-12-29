@@ -18,18 +18,28 @@ MAX_SHOTS = 20
 MAX_SHOT_BYTES = 1536 * 1024
 MAX_SIDE = 16384
 MAX_NOTE = 1000
+MAX_SUGGESTION = 1000
 MAX_NAME = 40
+MAX_ROWS = 10_000
+MAX_CATEGORIES = 60
 OBSERVED = ("works", "partial", "broken", "missing", "skip")
+SUGGESTIONS = ("improve", "setting", "grade", "check")
+SCOPES = ("all", "grades", "categories", "chosen")
+SCOPE_GRADES = ("full", "partial", "none")
 SYSTEMS = ("macOS", "Windows", "Linux", "Android")
 MODES = ("manual", "agent")
 TYPES = {"image/png": (".png",), "image/jpeg": (".jpg", ".jpeg"), "image/webp": (".webp",)}
 
 KEYS = ("format", "format_version", "id", "product", "version", "parity_release", "formbench_version", "system", "started_at", "finished_at",
         "mode", "agent", "tester", "results", "shots")
+MORE_KEYS = ("scope",)
+SCOPE_KEYS = ("kind", "rows", "of")
 SYSTEM_KEYS = ("os", "os_version", "arch")
 AGENT_KEYS = ("client", "model")
 TESTER_KEYS = ("name", "github")
 RESULT_KEYS = ("row", "observed", "guided", "command_seen", "note", "shot")
+MORE_RESULT_KEYS = ("suggestion",)
+SUGGESTION_KEYS = ("kind", "text")
 SHOT_KEYS = ("name", "type", "sha256", "data")
 
 UUID4 = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
@@ -37,6 +47,7 @@ PRODUCT = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 VERSION = re.compile(r"[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}")
 RELEASE = re.compile(r"\d{4}\.\d{1,2}\.\d{1,2}(?:\.\d{1,3})?")
 ROW = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\.[a-z0-9][a-z0-9-]{0,39}")
+CATEGORY = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 SHOT_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,47}\.(?:png|jpg|jpeg|webp)")
 GITHUB = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -87,12 +98,12 @@ def _text(value: Any, limit: int, what: str, lines: bool = False, empty: bool = 
     _need(not any(_hidden(c, lines) for c in value), "text", f"{what} holds characters that cannot be shown.")
 
 
-def _keys(value: Any, keys: tuple[str, ...], what: str) -> None:
-    _need(isinstance(value, dict), "keys", f"{what} must be an object.")
-    unknown = sorted(_shown(k) for k in value if k not in keys)
-    _need(not unknown, "keys", f"{what} has keys this format does not know: {', '.join(unknown[:5])}.")
+def _keys(value: Any, keys: tuple[str, ...], what: str, more: tuple[str, ...] = (), code: str = "keys") -> None:
+    _need(isinstance(value, dict), code, f"{what} must be an object.")
+    unknown = sorted(_shown(k) for k in value if k not in keys and k not in more)
+    _need(not unknown, code, f"{what} has keys this format does not know: {', '.join(unknown[:5])}.")
     missing = [k for k in keys if k not in value]
-    _need(not missing, "keys", f"{what} is missing {', '.join(missing)}.")
+    _need(not missing, code, f"{what} is missing {', '.join(missing)}.")
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -243,13 +254,48 @@ def _check_people(doc: dict[str, Any]) -> None:
     _need(tester["github"] is None or _match(GITHUB, tester["github"]), "github", "The GitHub name is not a GitHub login.")
 
 
+def _whole(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def check_scope(doc: dict[str, Any]) -> None:
+    if "scope" not in doc:
+        return
+    scope = doc["scope"]
+    kind = scope.get("kind") if isinstance(scope, dict) else None
+    _need(isinstance(kind, str) and kind in SCOPES, "scope", f"The scope must be one of {', '.join(SCOPES)}.")
+    named = (kind,) if kind in ("grades", "categories") else ()
+    _keys(scope, SCOPE_KEYS + named, "The scope", code="scope")
+    for key in named:
+        found = scope[key]
+        _need(isinstance(found, list) and 0 < len(found) <= MAX_CATEGORIES, "scope", f"The scope names no {key}, or too many.")
+        fits = all(isinstance(v, str) and v in SCOPE_GRADES for v in found) if key == "grades" else all(_match(CATEGORY, v) for v in found)
+        _need(fits, "scope", f"The scope names {key} this format does not know.")
+        _need(len(found) == len(set(found)), "scope", f"The scope names {key} twice.")
+    _need(_whole(scope["rows"]) and _whole(scope["of"]) and 1 <= scope["rows"] <= scope["of"] <= MAX_ROWS, "scope",
+          "The scope must count its rows, and no more of them than the app has.")
+
+
+def _check_suggestion(item: dict[str, Any]) -> None:
+    if "suggestion" not in item:
+        return
+    what = f"The suggestion on {item['row']}"
+    found = item["suggestion"]
+    _keys(found, SUGGESTION_KEYS, what, code="suggestion")
+    _need(isinstance(found["kind"], str) and found["kind"] in SUGGESTIONS, "suggestion", f"{what} must be one of {', '.join(SUGGESTIONS)}.")
+    try:
+        _text(found["text"], MAX_SUGGESTION, what, lines=True, empty=False)
+    except Refused as err:
+        raise Refused("suggestion", str(err)) from None
+
+
 def _check_results(doc: dict[str, Any]) -> None:
     results = doc["results"]
     _need(isinstance(results, list) and results, "results", "The benchmark holds no results.")
     _need(len(results) <= MAX_RESULTS, "results", f"A benchmark holds at most {MAX_RESULTS} results.")
     rows: set[str] = set()
     for item in results:
-        _keys(item, RESULT_KEYS, "A result")
+        _keys(item, RESULT_KEYS, "A result", MORE_RESULT_KEYS)
         row = item["row"]
         _need(_match(ROW, row) and row.split(".", 1)[0] == doc["product"], "row", f"{_shown(row)} is not a row of {doc['product']}.")
         _need(row not in rows, "row", f"{row} appears twice.")
@@ -257,6 +303,7 @@ def _check_results(doc: dict[str, Any]) -> None:
         _need(item["observed"] in OBSERVED, "observed", f"{row} needs an outcome: {', '.join(OBSERVED)}.")
         _need(isinstance(item["guided"], bool) and isinstance(item["command_seen"], bool), "result", f"{row}: guided and command_seen are true or false.")
         _text(item["note"], MAX_NOTE, f"The note on {row}", lines=True)
+        _check_suggestion(item)
         _need(item["shot"] is None or _match(SHOT_NAME, item["shot"]), "picture_name", f"{row} names a picture in a way this format does not know.")
     _need(any(item["observed"] != "skip" for item in results), "nothing_tested", "Every result is skipped, so there is nothing to send.")
 
@@ -281,9 +328,10 @@ def _check_shots(doc: dict[str, Any]) -> None:
 
 
 def check(doc: Any) -> dict[str, Any]:
-    _keys(doc, KEYS, "The file")
+    _keys(doc, KEYS, "The file", MORE_KEYS)
     _check_head(doc)
     _check_people(doc)
+    check_scope(doc)
     _check_results(doc)
     _check_shots(doc)
     _need(len(dump(doc)) <= MAX_BYTES, "too_big", "The file is larger than 8 MB.")
@@ -303,9 +351,20 @@ def shot_entry(row: str, data: bytes) -> dict[str, str]:
             "data": base64.b64encode(data).decode("ascii")}
 
 
+def suggestion_of(value: Any) -> dict[str, str] | None:
+    given = value if isinstance(value, dict) else {}
+    text = plain(given.get("text"), MAX_SUGGESTION, lines=True)
+    return {"kind": given.get("kind") or SUGGESTIONS[0], "text": text} if text else None
+
+
+def _more(item: dict[str, Any]) -> dict[str, Any]:
+    found = suggestion_of(item.get("suggestion"))
+    return {"suggestion": found} if found else {}
+
+
 def build(*, sid: str, product: str, version: str, parity_release: str, formbench_version: str, system: dict[str, str], started_at: str,
           finished_at: str, mode: str, agent: dict[str, str] | None, name: str, github: str | None, results: list[dict[str, Any]],
-          pictures: dict[str, bytes] | None = None) -> dict[str, Any]:
+          pictures: dict[str, bytes] | None = None, scope: dict[str, Any] | None = None) -> dict[str, Any]:
     shots = {row: shot_entry(row, data) for row, data in (pictures or {}).items()}
     doc = {
         "format": FORMAT, "format_version": FORMAT_VERSION, "id": sid, "product": product, "version": version, "parity_release": parity_release,
@@ -314,7 +373,8 @@ def build(*, sid: str, product: str, version: str, parity_release: str, formbenc
         "tester": {"name": plain(name, MAX_NAME + 1), "github": plain(github, 80).lstrip("@") or None},
         "results": [{"row": item["row"], "observed": item["observed"], "guided": bool(item.get("guided")),
                      "command_seen": bool(item.get("command_seen")), "note": plain(item.get("note"), MAX_NOTE, lines=True),
-                     "shot": shots[item["row"]]["name"] if item["row"] in shots else None} for item in results],
+                     "shot": shots[item["row"]]["name"] if item["row"] in shots else None, **_more(item)} for item in results],
         "shots": [shots[item["row"]] for item in results if item["row"] in shots],
+        **({"scope": scope} if scope else {}),
     }
     return check(doc)

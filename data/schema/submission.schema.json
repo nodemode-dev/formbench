@@ -65,9 +65,36 @@
           "guided": { "type": "boolean", "description": "The person followed the guide in the app's window for this row." },
           "command_seen": { "type": "boolean", "description": "FormBench saw the app run the row's command and answer ok." },
           "note": { "type": "string", "maxLength": 1000, "description": "Empty when there is none." },
-          "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/shotName" }] }
+          "shot": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/shotName" }] },
+          "suggestion": {
+            "type": "object",
+            "description": "What the tester would change, on any outcome, skip included. Left out when there is none. Hidden until the benchmark is verified, as notes are.",
+            "additionalProperties": false,
+            "required": ["kind", "text"],
+            "properties": {
+              "kind": { "enum": ["improve", "setting", "grade", "check"], "description": "improve: how this should work. setting: a setting or field that should exist. grade: the official grade looks wrong. check: the check itself is unclear or wrong." },
+              "text": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" }
+            }
+          }
         }
       }
+    },
+    "scope": {
+      "type": "object",
+      "description": "Which rows the session set out to test. Left out by versions before 0.15.0. A checker also makes sure that rows is not more than of.",
+      "additionalProperties": false,
+      "required": ["kind", "rows", "of"],
+      "properties": {
+        "kind": { "enum": ["all", "grades", "categories", "chosen"] },
+        "grades": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["full", "partial", "none"] }, "description": "Only with kind grades: the official grades whose rows were in the session." },
+        "categories": { "type": "array", "minItems": 1, "maxItems": 60, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$" }, "description": "Only with kind categories: category ids of the parity release." },
+        "rows": { "type": "integer", "minimum": 1, "maximum": 10000, "description": "The rows in the session." },
+        "of": { "type": "integer", "minimum": 1, "maximum": 10000, "description": "The rows in force for the app: parity rows that count, and Beyond rows, none of them retired." }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "grades" } } }, "then": { "required": ["grades"] }, "else": { "not": { "required": ["grades"] } } },
+        { "if": { "properties": { "kind": { "const": "categories" } } }, "then": { "required": ["categories"] }, "else": { "not": { "required": ["categories"] } } }
+      ]
     },
     "shots": {
       "type": "array",

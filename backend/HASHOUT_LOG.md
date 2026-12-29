@@ -5,6 +5,14 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.14.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## A suggestion on a result and the scope of a file · _unreleased (app/submissions/submission_file.py MORE_KEYS, MORE_RESULT_KEYS, check_scope, _check_suggestion, suggestion_of, build; ../data/schema/submission.schema.json; tests/test_submission_file.py) {#suggestion-and-scope}
+
+- Format version 1 is extended in place, because no site has taken a file yet. `suggestion` on a result and `scope` on the file are the only keys that may be absent; absent means none, and `null` is refused, so there is one way to say it.
+- They have codes of their own, `suggestion` and `scope`, so the site and the window can say which part of a file is wrong.
+- A scope counts whole numbers only (a JSON `true` is an int to Python), and never more rows than the app has. The checker cannot know the real number in force; the site knows category ids and checks those.
+- `build` drops an empty suggestion instead of refusing it: a person who clears the text has no suggestion.
+- formai.tools copies this module byte for byte. Change both together.
+
 ## Three sources, half points, 90 percent for a rank · _unreleased (app/parity/release.py lane_score, beyond_score, fit, place, scores, best_ranked, marks, mismatches, baseline_lane, standing_order; app/parity/merge.py MARKS, pick, with_marks; app/engine/cmd_parity.py marked; app/testing/scores.py; app/parity/analytics.py; app/mcp_server.py; tests/test_scores.py, test_parity_merge.py) {#three-sources}
 
 - `lane_score`, `beyond_score` and `scores` work out what formai-parity's `tools/parity.py` works out: a starred grade is worth half its points, `pct_read` is the score with every point, and a lane is ranked from 90 percent of the rows. The constants have the same meaning there and here; change both or neither.
