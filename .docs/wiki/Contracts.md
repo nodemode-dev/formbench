@@ -39,10 +39,10 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 - `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
 - `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
 - `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.
-- The handler receives `ctx: Ctx` first: `ctx.db` (a SQLAlchemy session, committed by dispatch on success and rolled back on error), `ctx.account` (or None), `ctx.via` (`window`, `api`, `mcp`, `cli`), `ctx.scopes`, `ctx.ip`, `ctx.operator` (True for the local CLI, which acts as admin). `ctx.require(role)` returns the account or raises 401/403. `ctx.at_least(role)` tests. `ctx.emit(type, audience=None, **payload)` queues a live event that is published only after the transaction commits.
+- The handler receives `ctx: Ctx` first: `ctx.db` (a SQLAlchemy session, committed by dispatch on success and rolled back on error), `ctx.account` (or None), `ctx.via` (`window`, `api`, `mcp`, `cli`), `ctx.scopes`, `ctx.ip`, `ctx.operator` (True for the local CLI, which acts as admin), `ctx.confirmed` (the call came with the window key, or the person said yes to it: in the window for an outside agent, in the window or on a terminal for the command line). `ctx.require(role)` returns the account or raises 401/403. `ctx.at_least(role)` tests. `ctx.emit(type, audience=None, **payload)` queues a live event that is published only after the transaction commits.
 - Errors: raise `CommandError(message, status)` with 404 not found, 409 conflict, 422 invalid, 403 forbidden. Messages are plain sentences shown to people.
 - Return plain JSON-able dicts and lists. Times are ISO strings via `app.core.db.iso()`. Account references always use `app.engine.dto.account_ref()`.
-- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formbench cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`).
+- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formbench cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`). An outside agent's change runs in the engine behind the window through `POST /api/agent/run`, after the person's answer there. The commands in `agent_keys.CONFIRMED` (sending and reviewing) need `ctx.confirmed` (`.docs/wiki/Agents.md`).
 
 ### Shared helpers
 
@@ -96,6 +96,7 @@ Published on `WS /api/events` after commit. Payloads carry ids and counts, never
 | `product` | `id, action` |
 | `settings.changed` | `key` |
 | `stage.ran` | `product, command, ok, via, at`: a framed Form app's window sent this command to its engine (never the arguments) |
+| `stage.show` | `product`: an outside agent opened this app after the person allowed it; the window goes to its Stage page |
 
 ### Data model
 
@@ -312,6 +313,7 @@ The account button mounts into `#fb-slot-account-in` and the notification bell i
 | testing | `app/testing/*`, `cmd_testing.py` | `modules/testing/*` |
 | submissions | `app/submissions/*`, `cmd_submissions.py`, `data/schema/submission.schema.json` | `modules/submissions/*` |
 | tickets | `app/tickets/*`, `cmd_ticket.py`, `routers/github_hooks.py` | `modules/tickets/*` |
-| mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py` | none |
+| mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py`, `routers/agents.py` | `src/app/{agent-consent,window-key}.ts` |
+| agent dock | `app/dock/*` (`agent_lookup.py` unchanged from the family), `routers/dock.py` | `src/dock/*` (unchanged from the family), `modules/agent-dock/*` |
 | public | `app/public/*`, `routers/public_api.py`, `routers/embed.py`, `deploy/*` | `src/embed/*`, `vite.embed.config.ts` |
-| skills | `.claude/skills/*`, `.agents/skills/*`, `.cursor/*`, `.codex/*`, `.mcp.json`, `AGENTS.md` | none |
+| skills | `.claude/skills/*`, `.agents/skills/*`, `agents/manifest.json`, `.mcp.json`, `AGENTS.md` | none |

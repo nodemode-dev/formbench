@@ -65,7 +65,9 @@
 
 ## Built for agents
 
-93 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
+Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal with Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity, whichever are on your computer, already connected to FormBench. Ask for "test FormLit, the missing features only": the agent opens the app on the Stage, tries each check, records an outcome, a note and a suggestion, and finishes the session. You look at it and submit it. Nothing in the dock starts by itself, and an agent runs as you.
+
+93 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands. Sending or reviewing from the command line asks in the window too.
 
 ```sh
 ./formbench cli list                                 # every engine command
@@ -74,7 +76,7 @@
 ./formbench mcp                                      # MCP server on stdio for Claude Code, Codex and Cursor
 ```
 
-`.mcp.json` is already wired in this repo and runs `./formbench mcp`. On the installed app the same server starts with `formbench mcp`. See [`CLAUDE.md`](CLAUDE.md).
+`.mcp.json` is already wired in this repo and runs `./formbench mcp`. On the installed app the same server starts with `formbench mcp`. The skill [`formbench-test`](.claude/skills/formbench-test/SKILL.md) teaches an agent the whole run, and [`agents/manifest.json`](agents/manifest.json) lists what FormBench offers. More in [`Agents`](.docs/wiki/Agents.md) and [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 

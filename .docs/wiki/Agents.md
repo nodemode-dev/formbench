@@ -1,0 +1,49 @@
+# Agents
+
+How a coding agent runs a benchmark with FormBench, the agent dock in the window, and what an agent may and may not do.
+
+## The short way
+
+1. Open FormBench and press the robot button in the top bar (`Ctrl+J`, `Cmd+J` on a Mac), or View, Toggle Agent Dock.
+2. Start an agent: Claude Code with the robot button in the dock, another one under More agents. Or type in the line at the bottom, for example "test FormLit, the missing features only"; Claude Code opens and starts on it.
+3. Answer its questions in the window. **Always allow this tool** on the first `record_result` saves an answer per check; it lasts until FormBench closes.
+4. When it has finished, open the session, look at every row, and press **Submit to formai.tools** if you want to send it. The agent cannot.
+
+## The agent dock
+
+A terminal at the bottom or the right of the window, the same one the other Form apps have (`frontend/src/dock/`, dock module 2.4.2). It offers a shell, Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity. FormBench ships none of the agents and installs none: a missing one shows its maker's install line to copy.
+
+- **Nothing starts by itself.** The dock is closed at every start, opening it starts nothing, and a program runs only after a press on its button or a line sent to it. Programs go on when the dock is hidden, and end when their tab or FormBench closes.
+- **It runs as you.** A program in the dock has your files and your sign-ins, like one in any terminal. FormBench does not sandbox it. The agent's own questions (which command, which file) stay the agent's.
+- **Only this window.** Every dock route wants the window key, so another program, a web page or an agent cannot open, read or type into a terminal. A stream needs a ticket that works once, for one terminal, within 30 seconds. A hosted FormBench has no dock.
+- **No secrets.** `FB_SECRET_KEY`, the claim code, GitHub's keys and the window key are not in a tab's environment.
+- **Its folder.** An agent starts in `agent-dock/<agent>/` in FormBench's data folder, with the `formbench-test` skill and the settings that connect it to FormBench's MCP server. Other entries in those settings files are kept.
+- A program somewhere unusual is found with `FB_CLAUDE_BIN`, `FB_CODEX_BIN`, `FB_OPENCODE_BIN`, `FB_GROK_BIN`, `FB_CURSOR_BIN` or `FB_ANTIGRAVITY_BIN`.
+
+In a browser window the dock works when the window was opened from the claim link the engine printed.
+
+## The skill and the manifest
+
+`.claude/skills/formbench-test/SKILL.md` teaches an agent the whole run: pick the scope, open the app, drive it through its own MCP server or commands, record an outcome, a note and a suggestion per check, attach the log, finish, and leave the sending to the person. `.agents/skills/` holds the same text for Codex and others, `AGENTS.md` points to it, and the installed app carries it.
+
+`agents/manifest.json` (`form-agent-manifest`, version 1, as in the other Form apps) lists the MCP tools, which of them only read, how the server starts, the skill and the dock's tabs. `./formbench agents sync` writes the manifest and the mirror from the command registry; `./formbench agents sync --check` fails when one is out of date, when the shared dock module or the shared program finder was changed, or when a skill's head is wrong. The engine's tests run the check.
+
+## What an agent may do
+
+| | |
+| --- | --- |
+| Without a question | read: comparisons, sessions, reports, rankings, which apps are installed and running |
+| After your answer in the window | open an app on the Stage and stop it, start a session, record, finish, file and reproduce reports, vote, comment |
+| Never | submit, export or review a benchmark, make tokens, change passkeys or roles, delete, admin and maintainer commands |
+
+A change that you allowed runs in the engine behind the window (`POST /api/agent/run`), so the window shows it at once, and an app it opened belongs to that engine: `stop_stage_app` and quitting FormBench end it. An app opened for an agent comes up on the Stage page. The agent is not given the app's claim link.
+
+## Sending and reviewing from the command line
+
+`submissions.send`, `reviews.queue` and `reviews.decide` are yours alone. An agent with a terminal can type `./formbench cli` too, so these three ask you first:
+
+- **The window is open:** it shows what would happen (the app and version, the counts by outcome, the name, where it goes) with Deny and one button to go on. The answer covers that one call. Without an answer in 90 seconds nothing happens.
+- **No window:** the command line shows the same and wants a word typed (`send`, `load` or `sign`). It does so only on a real terminal, never in a pipe, a script or the agent dock.
+- A request to the engine that carries only the page's cookie is refused. The window proves itself with its key.
+
+This keeps an agent from sending by habit or by mistake. It is not a wall against a program that means harm: whatever runs as you can read your files and use your network, with or without FormBench.
