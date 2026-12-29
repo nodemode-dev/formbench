@@ -7,6 +7,8 @@ import { checkbox, field, select, textArea, textInput } from '../../ui/fields';
 import { dateTime, joinAnd, num, plural } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { confirmDialog, openDialog, toast } from '../../ui/overlay';
+import { scopeText } from '../testing/scope';
+import { suggestionBox } from '../testing/suggest';
 import { said, seenTags, setThumb, systemText, thumb, webLink } from './parts';
 import type { GradedResult, QueueDTO, QueueItem, VerifiedItem } from './types';
 
@@ -23,6 +25,7 @@ interface Bench {
   system: string;
   tester: string;
   url: string;
+  scope: string;
   results: GradedResult[];
 }
 
@@ -32,6 +35,7 @@ function benchOf(item: QueueItem | VerifiedItem): Bench | null {
   return {
     id: item.id, product: s.product, name: item.name ?? s.product, version: s.version, gradedVersion: item.graded_version ?? '', system: systemText(s.system),
     tester: s.tester.name, url: 'url' in item ? item.url : item.page ?? '', results: item.results ?? [],
+    scope: s.scope ? `${scopeText(s.scope)} (${num(s.scope.rows)} of ${num(s.scope.of)} checks)` : '',
   };
 }
 
@@ -45,6 +49,14 @@ function differing(results: GradedResult[]): GradedResult[] {
   return results.filter((r) => r.differs);
 }
 
+function doubt(r: GradedResult): string {
+  return r.suggestion?.kind === 'grade' ? r.suggestion.text : '';
+}
+
+function proposable(results: GradedResult[]): GradedResult[] {
+  return results.filter((r) => r.differs || (doubt(r) && r.feature && r.lane));
+}
+
 function versionNote(b: Bench): string {
   if (!b.gradedVersion || b.gradedVersion === b.version) return '';
   return `The grades are for ${b.name} ${b.gradedVersion}; this benchmark ran ${b.version}.`;
@@ -55,12 +67,12 @@ function plainDashes(text: string): string {
 }
 
 function openProposal(b: Bench): void {
-  const rows = differing(b.results);
+  const rows = proposable(b.results);
   const source = `bench-${b.id.slice(0, 8)}`;
   const parts = rows.map((r) => {
-    const take = checkbox(r.feature, true);
-    const grade = select(GRADES, r.implied);
-    const evidence = textArea({ rows: 3, maxLength: 2000, value: plainDashes(`A tester ran ${b.name} ${b.version} on ${b.system} and saw: ${observedLabel(r.observed).toLowerCase()}. ${r.note ?? ''}`) });
+    const take = checkbox(r.feature, r.differs);
+    const grade = select(GRADES, r.differs ? r.implied : GRADES.find((g) => g.value !== r.official)?.value);
+    const evidence = textArea({ rows: 3, maxLength: 2000, value: plainDashes(`A tester ran ${b.name} ${b.version} on ${b.system} and saw: ${observedLabel(r.observed).toLowerCase()}. ${r.note ?? ''} ${doubt(r)}`) });
     const short = textArea({ rows: 2, maxLength: 1000, value: plainDashes(r.gap?.reason || evidence.value) });
     const shortField = field('Why it falls short', short, 'The row\u2019s gap in the comparison. formai-parity asks for one where a rival is Full.');
     const fit = (): void => show(shortField, grade.value !== 'full');
@@ -133,7 +145,7 @@ function resultRow(r: GradedResult, full: boolean): HTMLElement {
     h('div', { class: 'sb-rcell', role: 'cell' }, h('span', { class: 'sb-rlabel', text: 'Tester saw' }), observedPill(r.observed)),
     h('div', { class: 'sb-rcell', role: 'cell' }, h('span', { class: 'sb-rlabel', text: 'Official grade' }), r.official ? gradePill(r.official, r.starred) : h('span', { class: 'sb-hint', text: 'None on file' })),
     h('div', { class: 'sb-rcell', role: 'cell' }, r.differs ? h('span', { class: 'sb-differs' }, icon('alert', 's'), 'Differs') : null),
-    r.note || pic ? h('div', { class: 'sb-rmore', role: 'cell' }, pic, r.note ? h('p', { class: 'sb-note', text: r.note }) : null) : null);
+    r.note || pic || r.suggestion ? h('div', { class: 'sb-rmore', role: 'cell' }, pic, r.note ? h('p', { class: 'sb-note', text: r.note }) : null, r.suggestion ? suggestionBox(r.suggestion) : null) : null);
 }
 
 function resultTable(results: GradedResult[], full: boolean): HTMLElement {
@@ -217,12 +229,13 @@ function reviewPanel(): HTMLElement {
 
   const heading = (b: Bench, extra: string): HTMLElement => {
     const n = differing(b.results).length;
-    return h('span', { class: 'sb-item-title' }, h('strong', { text: `${b.name} ${b.version}` }), h('span', { class: 'sb-hint', text: `${b.tester}, ${b.system}, ${extra}` }),
-      h('span', { class: 'sb-hint', text: `${plural(b.results.length, 'result')}: ${counts(b.results)}${n ? `. ${num(n)} ${n === 1 ? 'differs' : 'differ'} from the official grade` : ''}` }));
+    const ideas = b.results.filter((r) => r.suggestion).length;
+    return h('span', { class: 'sb-item-title' }, h('strong', { text: `${b.name} ${b.version}` }), h('span', { class: 'sb-hint', text: [b.tester, b.system, b.scope, extra].filter(Boolean).join(', ') }),
+      h('span', { class: 'sb-hint', text: `${plural(b.results.length, 'result')}: ${counts(b.results)}${ideas ? `. ${plural(ideas, 'suggestion')}` : ''}${n ? `. ${num(n)} ${n === 1 ? 'differs' : 'differ'} from the official grade` : ''}` }));
   };
 
   const proposeButton = (b: Bench): HTMLButtonElement | null => {
-    const n = differing(b.results).length;
+    const n = proposable(b.results).length;
     if (!n) return null;
     const button = h('button', { class: 'btn btn-small', type: 'button', text: `Open a proposal for ${plural(n, 'row')}` }) as HTMLButtonElement;
     button.addEventListener('click', () => openProposal(b));
@@ -254,7 +267,7 @@ function reviewPanel(): HTMLElement {
       };
       verify.addEventListener('click', async () => {
         if (!(await decide(item, 'verified', reason.value.trim(), verify, line))) return;
-        tell(line, 'Verified. The badge, the notes and the pictures show on the page within a minute.', 'ok');
+        tell(line, 'Verified. The badge, the notes, the suggestions and the pictures show on the page within a minute.', 'ok');
         decided('verified');
       });
       reject.addEventListener('click', async () => {
@@ -285,7 +298,7 @@ function reviewPanel(): HTMLElement {
           h('p', { class: 'sb-hint', text: versionNote(b), hidden: !versionNote(b) }), resultTable(b.results, true));
       }
       if (item.problem) box.append(h('p', { class: 'sb-status', 'data-tone': 'fault', text: item.problem }));
-      if (propose) foot.append(h('p', { class: 'sb-hint', text: 'Once it is verified you can open a proposal for the rows that differ.' }));
+      if (propose) foot.append(h('p', { class: 'sb-hint', text: 'Once it is verified you can open a proposal for the rows that differ, or whose grade the tester doubts.' }));
       box.append(foot, after, line);
     });
     return el;
@@ -297,7 +310,7 @@ function reviewPanel(): HTMLElement {
       const line = h('p', { class: 'sb-status', role: 'status' });
       const back = h('button', { class: 'btn btn-small', type: 'button', text: 'Take the verification back' }) as HTMLButtonElement;
       back.addEventListener('click', async () => {
-        if (!(await confirmDialog('Take the verification back?', 'The badge goes, the name, notes and pictures are hidden again, and it waits for review.', 'Take it back', true))) return;
+        if (!(await confirmDialog('Take the verification back?', 'The badge goes, the name, notes, suggestions and pictures are hidden again, and it waits for review.', 'Take it back', true))) return;
         if (!(await decide(item, 'pending', '', back, line))) return;
         tell(line, 'Taken back. Load the queue again to see it among the waiting ones.', 'ok');
         back.disabled = true;
@@ -373,7 +386,7 @@ function reviewPanel(): HTMLElement {
   void cmd<Record<string, unknown>>('settings.get').then((s) => configured(String(s.review_login ?? ''), String(s.review_key ?? ''))).catch((err) => tell(status, said(err), 'fault'));
 
   return h('div', { class: 'section sb-review reserve', style: '--reserve: 24rem' },
-    h('p', { class: 'sb-lede', text: 'Benchmarks people sent to formai.tools. Until you verify one, the page shows it from "A tester". Verified, it gets the badge and shows the tester\'s name, notes and pictures, so read them first. It never changes a grade.' }),
+    h('p', { class: 'sb-lede', text: 'Benchmarks people sent to formai.tools. Until you verify one, the page shows it from "A tester". Verified, it gets the badge and shows the tester\'s name, notes, suggestions and pictures, so read them first. It never changes a grade.' }),
     setup, bar, status, lists);
 }
 

@@ -1,4 +1,4 @@
-import type { Observed, ParityGapDTO } from '../../engine/types';
+import type { Observed, ParityGapDTO, SessionScopeDTO, SuggestionDTO } from '../../engine/types';
 
 export type SentStatus = 'pending' | 'verified' | 'rejected' | 'gone';
 
@@ -35,6 +35,8 @@ export interface PreviewRow {
   note: string;
   note_length: number;
   note_sent: boolean;
+  suggestion: SuggestionDTO | null;
+  suggestion_sent: boolean;
   picture: PreviewPicture | null;
 }
 
@@ -58,6 +60,7 @@ export interface PreviewDTO {
   mode: 'manual' | 'agent';
   agent: { client?: string; model?: string };
   rows: PreviewRow[];
+  scope: SessionScopeDTO | null;
   ready: boolean;
   problem: { code: string; message: string } | null;
   bytes: number;
@@ -89,6 +92,7 @@ export interface GradedResult {
   guided?: boolean;
   command_seen?: boolean;
   note?: string;
+  suggestion?: SuggestionDTO | null;
   picture?: string | null;
 }
 
@@ -111,6 +115,7 @@ export interface QueueItem {
     mode: 'manual' | 'agent';
     agent: { client: string; model: string } | null;
     tester: { name: string; github: string | null };
+    scope?: SessionScopeDTO;
   } | null;
   results?: GradedResult[];
 }
@@ -128,6 +133,7 @@ export interface VerifiedItem {
   finished_at: string;
   received_at: string;
   url: string;
+  scope?: SessionScopeDTO | null;
   results: GradedResult[];
 }
 

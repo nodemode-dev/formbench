@@ -5,6 +5,8 @@ import { busy, h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { checkbox, field, textInput } from '../../ui/fields';
 import { dateTime, num, plural } from '../../ui/format';
 import { icon } from '../../ui/icons';
+import { scopeText } from '../testing/scope';
+import { suggestionBox } from '../testing/suggest';
 import { said, seenTags, setThumb, shownSystem, size, smallerCopy, systemText, thumb, webLink } from './parts';
 import type { ExportDTO, PreviewDTO, PreviewRow, SentDTO } from './types';
 
@@ -12,11 +14,12 @@ const NAME_KEY = 'formbench-submit-name';
 const GITHUB_KEY = 'formbench-submit-github';
 const PICTURE_ROOM = 5.6 * 1048576;
 
-type Part = 'rows' | 'notes' | 'pictures';
+type Part = 'rows' | 'notes' | 'suggestions' | 'pictures';
 
 interface RowNode {
   el: HTMLElement;
   boxes: Record<Part, HTMLInputElement>;
+  ideaWrap: HTMLElement;
   note: HTMLElement;
   noteWrap: HTMLElement;
   noteHint: HTMLElement;
@@ -55,7 +58,7 @@ const TROUBLE: Record<string, string> = {
 };
 
 function submitBenchmark(sessionId: number): HTMLElement {
-  const leave: Record<Part, Set<string>> = { rows: new Set(), notes: new Set(), pictures: new Set() };
+  const leave: Record<Part, Set<string>> = { rows: new Set(), notes: new Set(), suggestions: new Set(), pictures: new Set() };
   const copies: Record<string, number> = {};
   const failed = new Set<string>();
   const nodes = new Map<string, RowNode>();
@@ -65,18 +68,19 @@ function submitBenchmark(sessionId: number): HTMLElement {
   let working = false;
 
   const params = (): Record<string, unknown> => ({
-    session: sessionId, copies, leave_out: { rows: [...leave.rows], notes: [...leave.notes], pictures: [...leave.pictures] },
+    session: sessionId, copies, leave_out: { rows: [...leave.rows], notes: [...leave.notes], suggestions: [...leave.suggestions], pictures: [...leave.pictures] },
   });
 
   const title = h('h2', { class: 'section-title', text: 'Submit this benchmark' });
   const lede = h('p', { class: 'sb-lede', text: 'Send what you saw to formai.tools. Nothing leaves this computer until you press Submit.' });
   const steps = h('ol', { class: 'sb-steps' },
-    h('li', null, h('strong', { text: 'Straight away: ' }), 'the page shows the app, your system and each outcome, from "A tester", marked as awaiting review.'),
-    h('li', null, h('strong', { text: 'Until it is verified: ' }), 'your name, notes, pictures and GitHub name stay hidden.'),
-    h('li', null, h('strong', { text: 'After the review: ' }), 'nodemode-ai or gbarnai verifies it, and it gets the Verified badge with your name, notes and pictures, or turns it down, and it leaves the page.'));
-  const facts = { app: fact('App'), system: fact('System'), tested: fact('Tested'), data: fact('Parity data'), size: fact('File size') };
+    h('li', null, h('strong', { text: 'Straight away: ' }), 'the page shows the app, your system, which checks you set out to test and each outcome, from "A tester", marked as awaiting review.'),
+    h('li', null, h('strong', { text: 'Until it is verified: ' }), 'your name, notes, suggestions, pictures and GitHub name stay hidden.'),
+    h('li', null, h('strong', { text: 'After the review: ' }), 'nodemode-ai or gbarnai verifies it, and it gets the Verified badge with your name, notes, suggestions and pictures, or turns it down, and it leaves the page.'));
+  const facts = { app: fact('App'), scope: fact('Checks'), system: fact('System'), tested: fact('Tested'), data: fact('Parity data'), size: fact('File size') };
   const count = h('span', { class: 'sb-count', role: 'status', text: '\u00a0' });
   const noNotes = h('button', { class: 'link-btn', type: 'button', text: 'Leave out all notes' });
+  const noIdeas = h('button', { class: 'link-btn', type: 'button', text: 'Leave out all suggestions' });
   const noPictures = h('button', { class: 'link-btn', type: 'button', text: 'Leave out all pictures' });
   const list = h('div', { class: 'sb-rows', role: 'list', 'aria-label': 'What will be sent', tabindex: '0' });
   const name = textInput({ value: remembered(NAME_KEY), maxLength: 40, required: true, placeholder: 'The name to show with the badge' });
@@ -87,8 +91,8 @@ function submitBenchmark(sessionId: number): HTMLElement {
   const statusLink = h('p', { class: 'sb-status-link' });
   const form = h('div', { class: 'sb-body' },
     steps,
-    h('dl', { class: 'sb-facts' }, facts.app.el, facts.system.el, facts.tested.el, facts.data.el, facts.size.el),
-    h('div', { class: 'sb-list-head' }, count, h('span', { class: 'sb-all' }, noNotes, noPictures)),
+    h('dl', { class: 'sb-facts' }, facts.app.el, facts.scope.el, facts.system.el, facts.tested.el, facts.data.el, facts.size.el),
+    h('div', { class: 'sb-list-head' }, count, h('span', { class: 'sb-all' }, noNotes, noIdeas, noPictures)),
     list,
     h('div', { class: 'sb-who' }, field('Your name', name, 'Shown only once it is verified.'),
       field('GitHub login', github, 'Shown beside your name, marked as not checked.')),
@@ -120,8 +124,8 @@ function submitBenchmark(sessionId: number): HTMLElement {
     setAttr(sentPill, 'data-status', s.status === 'verified' ? 'verified' : null);
     setText(sentPill, s.status === 'verified' ? 'Verified' : s.status === 'pending' ? 'Awaiting review' : 'Not on the page');
     const when = dateTime(s.sent_at);
-    setText(sentText, s.status === 'verified' ? `You sent it on ${when}. A reviewer verified it, so it has the Verified badge, and your name, notes and pictures are shown.`
-      : s.status === 'pending' ? `${fresh ? 'Sent.' : `You sent it on ${when}.`} It is on the page as awaiting review, from "A tester". Your name, notes, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has verified it.`
+    setText(sentText, s.status === 'verified' ? `You sent it on ${when}. A reviewer verified it, so it has the Verified badge, and your name, notes, suggestions and pictures are shown.`
+      : s.status === 'pending' ? `${fresh ? 'Sent.' : `You sent it on ${when}.`} It is on the page as awaiting review, from "A tester". Your name, notes, suggestions, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has verified it.`
         : `You sent it on ${when}, and it is no longer on the page: a reviewer turned it down, or it was removed. Your results are still on this computer.`);
     setAttr(sentLink, 'href', s.url);
     show(sentLink, s.status === 'pending' || s.status === 'verified');
@@ -135,11 +139,13 @@ function submitBenchmark(sessionId: number): HTMLElement {
   const makeRow = (r: PreviewRow): HTMLElement => {
     const rowBox = checkbox(`Send the result for ${r.feature}`, true);
     const noteBox = checkbox('Send this note', true);
+    const ideaBox = checkbox('Send this suggestion', true);
     const picBox = checkbox('Send this picture', true);
     rowBox.el.classList.add('sb-only-box');
     const noteText = h('p', { class: 'sb-note' });
     const noteHint = h('span', { class: 'sb-hint' });
     const noteWrap = h('div', { class: 'sb-part' }, noteText, h('div', { class: 'sb-part-foot' }, noteBox.el, noteHint));
+    const ideaWrap = h('div', { class: 'sb-part', hidden: !r.suggestion }, r.suggestion ? suggestionBox(r.suggestion) : null, h('div', { class: 'sb-part-foot' }, ideaBox.el));
     const pic = thumb(r.feature);
     const picHint = h('span', { class: 'sb-hint' });
     const picWrap = h('div', { class: 'sb-part sb-pic' }, pic, h('div', { class: 'sb-part-foot' }, picBox.el, picHint));
@@ -147,16 +153,16 @@ function submitBenchmark(sessionId: number): HTMLElement {
       h('div', { class: 'sb-row-main' },
         h('div', { class: 'sb-row-top' }, h('span', { class: 'sb-feature', text: r.feature }), observedPill(r.observed)),
         h('div', { class: 'sb-row-meta' }, h('code', { text: r.row }), seenTags(r.guided, r.command_seen), h('span', { class: 'sb-stays', text: r.known ? 'Stays on this computer' : 'Not in the parity release, so it stays here' })),
-        noteWrap, picWrap));
-    const boxes: Record<Part, HTMLInputElement> = { rows: rowBox.input, notes: noteBox.input, pictures: picBox.input };
-    for (const part of ['rows', 'notes', 'pictures'] as Part[]) {
+        noteWrap, ideaWrap, picWrap));
+    const boxes: Record<Part, HTMLInputElement> = { rows: rowBox.input, notes: noteBox.input, suggestions: ideaBox.input, pictures: picBox.input };
+    for (const part of ['rows', 'notes', 'suggestions', 'pictures'] as Part[]) {
       boxes[part].addEventListener('change', () => {
         setLeave(part, r.row, !boxes[part].checked);
         patchRow(r.row);
         ask();
       });
     }
-    nodes.set(r.row, { el, boxes, note: noteText, noteWrap, noteHint, picWrap, pic, picHint });
+    nodes.set(r.row, { el, boxes, ideaWrap, note: noteText, noteWrap, noteHint, picWrap, pic, picHint });
     return el;
   };
 
@@ -168,11 +174,14 @@ function submitBenchmark(sessionId: number): HTMLElement {
     n.boxes.rows.checked = going;
     n.boxes.rows.disabled = !r.known;
     n.boxes.notes.checked = !leave.notes.has(id);
+    n.boxes.suggestions.checked = !leave.suggestions.has(id);
     n.boxes.pictures.checked = !leave.pictures.has(id);
     n.boxes.notes.disabled = !going;
+    n.boxes.suggestions.disabled = !going;
     n.boxes.pictures.disabled = !going;
     toggle(n.el, 'is-out', !going);
     toggle(n.noteWrap, 'is-out', going && leave.notes.has(id));
+    toggle(n.ideaWrap, 'is-out', going && leave.suggestions.has(id));
     toggle(n.picWrap, 'is-out', going && leave.pictures.has(id));
     show(n.noteWrap, Boolean(r.note));
     setText(n.note, r.note);
@@ -192,6 +201,7 @@ function submitBenchmark(sessionId: number): HTMLElement {
       return;
     }
     setText(facts.app.value, `${p.name} ${p.version}`);
+    setText(facts.scope.value, p.scope ? `${scopeText(p.scope)}, ${num(p.scope.rows)} of ${num(p.scope.of)}` : 'Not known');
     const onPage = systemText(shownSystem(p.system));
     setText(facts.system.value, onPage === systemText(p.system) ? onPage : `${systemText(p.system)}. The page shows ${onPage}.`);
     setText(facts.tested.value, `${dateTime(p.finished_at)}${p.mode === 'agent' ? `, by ${[p.agent.client, p.agent.model].filter(Boolean).join(' ') || 'an agent'}` : ''}`);
@@ -202,8 +212,10 @@ function submitBenchmark(sessionId: number): HTMLElement {
     const going = p.rows.filter((r) => r.sent);
     const notes = going.filter((r) => r.note_sent).length;
     const pictures = going.filter((r) => r.picture?.sent).length;
-    setText(count, `${num(going.length)} of ${plural(p.rows.length, 'result')} will be sent, with ${plural(notes, 'note')} and ${plural(pictures, 'picture')}`);
+    const ideas = going.filter((r) => r.suggestion_sent).length;
+    setText(count, `${num(going.length)} of ${plural(p.rows.length, 'result')} will be sent, with ${plural(notes, 'note')}, ${plural(ideas, 'suggestion')} and ${plural(pictures, 'picture')}`);
     show(noNotes, p.rows.some((r) => r.note));
+    show(noIdeas, p.rows.some((r) => r.suggestion));
     show(noPictures, p.rows.some((r) => r.picture));
     if (!working) {
       send.disabled = !p.ready;
@@ -298,12 +310,13 @@ function submitBenchmark(sessionId: number): HTMLElement {
   }));
   const all = (part: Part): void => {
     for (const r of preview?.rows ?? []) {
-      if (part === 'notes' ? r.note : r.picture) leave[part].add(r.row);
+      if (part === 'notes' ? r.note : part === 'suggestions' ? r.suggestion : r.picture) leave[part].add(r.row);
       patchRow(r.row);
     }
     ask();
   };
   noNotes.addEventListener('click', () => all('notes'));
+  noIdeas.addEventListener('click', () => all('suggestions'));
   noPictures.addEventListener('click', () => all('pictures'));
   check.addEventListener('click', () => {
     void busy(check, async () => {
