@@ -346,9 +346,24 @@ def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
             cat = cats.get(str(row.get("category"))) or {}
             out.append(f"| {_cell(row.get('id'))} | {_cell(cat.get('name') or row.get('category'))} | {_cell(row.get('feature'))} | "
                        + " | ".join(_grade(grades.get(lane)) for lane in lanes)
-                       + f" | {_cell(_seen(seen))} | {'yes' if row.get('scored', True) else 'no'} |")
+                       + f" | {_cell(_seen(seen))} | {_scored(row, section)} |")
     out += ["", "Evidence, sources, gaps and probes for one row: get the row by its id."]
     return "\n".join(out) + "\n"
+
+
+def _scored(row: dict, section: str) -> str:
+    if row.get("retired_in"):
+        return "retired"
+    return "yes" if section == "beyond" or (section == "parity" and row.get("scored") is not False) else "no"
+
+
+def _said(row: dict, key: str) -> Any:
+    return (row.get("result") or row.get("draft") or {}).get(key)
+
+
+def _suggested(row: dict) -> str:
+    found = _said(row, "suggestion") or {}
+    return f"{found.get('kind')}: {found.get('text')}" if found.get("text") else ""
 
 
 def report_md(detail: dict, site: str) -> str:
@@ -410,13 +425,13 @@ def session_md(detail: dict, site: str) -> str:
     out += [f"| {label} | {_cell(value)} |" for label, value in fields if value not in (None, "")]
     _section(out, "Summary", s.get("summary"))
     cats = detail.get("categories") or []
-    out += ["", "## Results", "", "| Row | Category | Feature | Official | Observed | Note |", "| --- | --- | --- | --- | --- | --- |"]
+    out += ["", "## Results", "", "| Row | Category | Feature | Official | Observed | Note | Suggestion |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for row in detail.get("rows") or []:
         cat = int(row.get("cat") or 0)
         cat_name = (cats[cat].get("short") or cats[cat].get("name")) if 0 <= cat < len(cats) and isinstance(cats[cat], dict) else cat + 1
         result = row.get("result") or {}
         out.append(f"| {_cell(row.get('id'))} | {_cell(cat_name)} | {_cell(row.get('feature'))} | {_grade(row.get('official'))} | "
-                   f"{_cell(result.get('observed') or 'not tested')} | {_cell(result.get('note'))} |")
+                   f"{_cell(result.get('observed') or 'not tested')} | {_cell(_said(row, 'note'))} | {_cell(_suggested(row))} |")
     return "\n".join(out) + "\n"
 
 

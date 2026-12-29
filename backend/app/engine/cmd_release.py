@@ -10,6 +10,7 @@ from app.core import config
 from app.engine import settings
 from app.engine.commands import CommandError, Ctx, command
 from app.parity import release, versions
+from app.testing import scope
 from app.tickets import github
 
 OPS = ("grade", "source", "tested", "gap", "row-add", "row-retire", "probe", "field", "product", "section", "row-sources", "row-note")
@@ -55,6 +56,7 @@ def release_refresh(ctx: Ctx) -> dict:
     if moved or (rel is not None and (rel.family or {}).get("versions") != known):
         ctx.emit("comparison", product="*", action="updated")
     if moved:
+        scope.renew_open(ctx.db)
         ctx.emit("release", version=out.get("version"), previous=loaded)
     return out
 

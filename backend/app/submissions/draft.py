@@ -19,13 +19,14 @@ from app.models.testing import Result, TestSession
 from app.parity import release
 from app.reports import uploads
 from app.submissions import submission_file
+from app.testing import scope
 from app.version import VERSION
 
 SYSTEM_WORDS = (("Android", ("android",)), ("macOS", ("macos", "mac os", "os x", "osx", "darwin", "macintosh")), ("Windows", ("windows", "win10", "win11")),
                 ("Linux", ("linux", "ubuntu", "debian", "fedora", "arch", "mint", "suse", "nixos", "rocky", "centos")))
 PLATFORMS = {"Darwin": "macOS", "Windows": "Windows", "Linux": "Linux"}
 MACHINES = {"x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64"}
-LEFT_OUT = ("rows", "notes", "pictures")
+LEFT_OUT = ("rows", "notes", "suggestions", "pictures")
 
 
 @dataclass
@@ -35,6 +36,7 @@ class Draft:
     sid: str
     parity_release: str
     system: dict[str, str]
+    scope: dict[str, Any] | None = None
     rows: list[dict[str, Any]] = field(default_factory=list)
     pictures: dict[str, bytes] = field(default_factory=dict)
 
@@ -47,8 +49,9 @@ class Draft:
             agent={"client": agent.get("client") or "unknown", "model": agent.get("model") or ""} if s.mode == "agent" else None,
             name=name, github=github,
             results=[{"row": r["row"], "observed": r["observed"], "guided": r["guided"], "command_seen": r["command_seen"],
-                      "note": r["note"] if r["note_sent"] else ""} for r in self.rows if r["sent"]],
-            pictures=self.pictures)
+                      "note": r["note"] if r["note_sent"] else "", "suggestion": r["suggestion"] if r["suggestion_sent"] else None}
+                     for r in self.rows if r["sent"]],
+            pictures=self.pictures, scope=self.scope)
 
 
 def stamp(value: datetime | None) -> str:
@@ -138,7 +141,7 @@ def _row_lists(value: Any) -> dict[str, set[str]]:
     given = value or {}
     unknown = sorted(set(given) - set(LEFT_OUT))
     if unknown or not all(isinstance(v, list) and all(isinstance(x, str) for x in v) for v in given.values()):
-        raise CommandError("leave_out takes rows, notes and pictures, each a list of row ids", 422)
+        raise CommandError("leave_out takes rows, notes, suggestions and pictures, each a list of row ids", 422)
     return {key: set(given.get(key) or []) for key in LEFT_OUT}
 
 
@@ -169,7 +172,8 @@ def gather(db: Session, account: Account, session_id: int, leave_out: Any = None
         raise CommandError("This app is not in the parity release FormBench has loaded, so its results cannot be submitted", 409)
     out = _row_lists(leave_out)
     swaps = _copies(copies)
-    draft = Draft(session=session, product=product, sid=submission_id(session), parity_release=loaded.version, system=system_of(session))
+    draft = Draft(session=session, product=product, sid=submission_id(session), parity_release=loaded.version, system=system_of(session),
+                  scope=scope.for_file(db, session))
     results = {r.row_id: r for r in db.scalars(select(Result).where(Result.session_id == session.id)).all()}
     rows = {r.id: r for r in db.scalars(select(Row).where(Row.id.in_(list(results)))).all()} if results else {}
     shipped = set(db.scalars(select(ShippedRow.row_id).where(ShippedRow.row_id.in_(list(results)))).all()) if results else set()
@@ -180,10 +184,12 @@ def gather(db: Session, account: Account, session_id: int, leave_out: Any = None
         known = row is not None and row_id in shipped and not row.retired_in
         note = submission_file.plain(result.note, submission_file.MAX_NOTE, lines=True)
         full = submission_file.plain(result.note, 10**6, lines=True)
+        suggestion = submission_file.suggestion_of(result.suggestion)
         item = {
             "row": row_id, "feature": row.feature if row is not None else row_id, "observed": result.observed, "guided": bool(result.guided),
             "command_seen": bool(result.command_seen), "sent": known and row_id not in out["rows"], "known": known,
-            "note": note, "note_length": len(full), "note_sent": bool(note) and row_id not in out["notes"], "picture": None,
+            "note": note, "note_length": len(full), "note_sent": bool(note) and row_id not in out["notes"], "suggestion": suggestion,
+            "suggestion_sent": suggestion is not None and row_id not in out["suggestions"], "picture": None,
         }
         images = [files[a] for a in result.attachments or [] if a in files and files[a].mime.startswith("image/")]
         if images:

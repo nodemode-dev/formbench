@@ -9,9 +9,11 @@ from app.engine.commands import CommandError, Ctx, command
 from app.engine.dto import accounts_by_ids, clamp
 from app.models.account import Account
 from app.models.core import Attachment
-from app.models.parity import GRADES, Comparison, Product, Row
+from app.models.parity import GRADES, Product, Row
 from app.models.testing import MODES, OBSERVED, OBSERVED_POINTS, Result, TestSession
-from app.testing import dto, scores, verify
+from app.submissions import submission_file
+from app.submissions.submission_file import MAX_SUGGESTION, SUGGESTIONS
+from app.testing import dto, scope, scores, verify
 from app.testing.releases import flag_reverify
 from app.testing.signals import relay
 
@@ -20,6 +22,10 @@ TRANSCRIPT_CAP = 200 * 1024
 ENVIRONMENT = {"os": 40, "os_version": 60, "hardware": 160, "notes": 1000}
 STATUSES = ("open", "finished", "abandoned")
 OUTCOMES = list(OBSERVED_POINTS)
+SUGGESTION = {"type": "object", "description": "{kind, text}: what the app or the check should do differently, on any outcome, up to 1000 characters. kind is improve (how this "
+              "should work), setting (a setting or field that should exist), grade (the official grade looks wrong) or check (the check itself is unclear or wrong). "
+              "An empty text takes a suggestion back.",
+              "properties": {"kind": {"type": "string", "enum": list(SUGGESTIONS)}, "text": {"type": "string", "maxLength": MAX_SUGGESTION}}}
 
 
 def _plain(value: str | None, prefix: str) -> str:
@@ -87,43 +93,49 @@ def _agent(ctx: Ctx, raw: dict | None) -> dict[str, str]:
     return out
 
 
-def _category(item: Any, names: list[dict[str, str]], valid: set[int]) -> int | None:
-    if isinstance(item, int) and not isinstance(item, bool):
-        return item if item in valid else None
-    text = str(item).strip()
-    if text.isdigit():
-        return int(text) if int(text) in valid else None
-    wanted = text.casefold()
-    for index, cat in enumerate(names):
-        if wanted in (cat["name"].casefold(), cat["short"].casefold()):
-            return index
-    return None
+def _suggestion(raw: dict) -> dict[str, str]:
+    unknown = sorted(set(raw) - {"kind", "text"})
+    if unknown:
+        raise CommandError(f"suggestion takes kind and text, not {', '.join(map(str, unknown))}", 422)
+    kind = raw.get("kind") or SUGGESTIONS[0]
+    if kind not in SUGGESTIONS:
+        raise CommandError(f"A suggestion's kind is one of {', '.join(SUGGESTIONS)}", 422)
+    text = raw.get("text") or ""
+    if not isinstance(text, str):
+        raise CommandError("A suggestion's text must be text", 422)
+    if len(text) > MAX_SUGGESTION:
+        raise CommandError(f"A suggestion holds at most {MAX_SUGGESTION} characters", 422)
+    return submission_file.suggestion_of({"kind": kind, "text": text}) or {}
 
 
-def _scope(ctx: Ctx, product: Product, comparison: Comparison, rows: list | None, categories: list | None) -> list[Row]:
-    every = ctx.db.scalars(select(Row).where(Row.product_id == product.id).order_by(Row.position, Row.id)).all()
-    if rows:
-        wanted = {_plain(str(value), "row:") for value in rows}
-        found = [row for row in every if row.id in wanted]
-        missing = sorted(wanted - {row.id for row in found})
-        if missing:
-            raise CommandError(f"{product.name} has no capability {', '.join(missing)}", 422)
-        return found
-    if categories:
-        names = scores.categories(comparison)
-        valid = set(range(len(names))) | {row.cat for row in every}
-        chosen: set[int] = set()
-        unknown: list[str] = []
-        for value in categories:
-            index = _category(value, names, valid)
-            if index is None:
-                unknown.append(str(value))
-            else:
-                chosen.add(index)
-        if unknown:
-            raise CommandError(f"{product.name} has no category {', '.join(unknown)}", 422)
-        return [row for row in every if row.scored and row.cat in chosen]
-    return [row for row in every if row.scored]
+def _in_session(ctx: Ctx, item: TestSession, ref: str) -> str:
+    row = _row(ctx, ref)
+    if row.id in (item.scope or []):
+        return row.id
+    if row.product_id != item.product_id:
+        raise CommandError(f"{row.id} belongs to another app than this session", 422)
+    if not scores.in_force(row):
+        raise CommandError(f"There is nothing to test in {row.id}: it is retired, or kept for reference only", 422)
+    scope.widen(item, [row.id], {"kind": "chosen"}, scope.rows_of(ctx.db, item.product_id))
+    return row.id
+
+
+def _take_draft(item: TestSession, row_id: str) -> dict[str, Any]:
+    drafts = dict(item.drafts or {})
+    found = drafts.pop(row_id, None)
+    if found is None:
+        return {}
+    item.drafts = drafts
+    return found
+
+
+def _keep_drafts(ctx: Ctx, account: Account, item: TestSession) -> int:
+    left = {row_id: kept for row_id, kept in (item.drafts or {}).items() if ctx.db.get(Row, row_id) is not None}
+    for row_id, kept in left.items():
+        ctx.db.add(Result(session_id=item.id, row_id=row_id, product_id=item.product_id, release=item.release, account_id=account.id, observed="skip",
+                          note=kept.get("note") or "", suggestion=kept.get("suggestion") or {}, attachments=[], created_at=now(), updated_at=now()))
+    item.drafts = {}
+    return len(left)
 
 
 def _rows_done(ctx: Ctx, session_id: int) -> int:
@@ -159,11 +171,16 @@ def _cap(text: str) -> str:
           "mode": {"type": "string", "enum": list(MODES), "description": "manual for a person, agent for a coding agent run"},
           "agent": {"type": "object", "description": "{client, model} of the agent doing the run"},
           "rows": {"type": "array", "items": {"type": "string"}, "description": "Only these capability row ids"},
-          "categories": {"type": "array", "items": {"type": "string"}, "description": "Only scored capabilities in these categories, by name or index"}},
-         role="tester", scope="test", tool="start_test_session", rate="20/hour",
-         when="Use before you test an app release to open a session listing the capabilities to check; it resumes your open session for the same release instead of starting another.")
+          "grades": {"type": "array", "items": {"type": "string", "enum": list(scope.GRADES)},
+                     "description": "Only capabilities whose official grade is one of these: full, partial, none (none is Missing)"},
+          "categories": {"type": "array", "items": {"type": "string"}, "description": "Only capabilities in these categories, by id, name or index"},
+          "into": {"type": "integer", "description": "One of your open sessions for this app and release: add this scope to it instead of opening another"}},
+         role="tester", scope="test", tool="start_test_session", rate="120/hour",
+         when="Use before you test an app release to open a session listing the capabilities to check: every parity and Beyond capability in force, or only some by grade, "
+              "category or id. The same scope again resumes the session you have open; another scope opens a session of its own beside it.")
 def sessions_start(ctx: Ctx, product: str, release: str | None = None, environment: dict | None = None, mode: str | None = None,
-                   agent: dict | None = None, rows: list | None = None, categories: list | None = None) -> dict:
+                   agent: dict | None = None, rows: list | None = None, grades: list | None = None, categories: list | None = None,
+                   into: int | None = None) -> dict:
     account = ctx.require("tester")
     item = _product(ctx, product)
     comparison = scores.comparison_of(ctx.db, item.id)
@@ -173,23 +190,30 @@ def sessions_start(ctx: Ctx, product: str, release: str | None = None, environme
     if version is None:
         raise CommandError(f"Name the {item.name} release you have installed", 422)
     chosen = mode or ("agent" if ctx.via == "mcp" else "manual")
-    existing = ctx.db.scalars(select(TestSession).where(
-        TestSession.account_id == account.id, TestSession.product_id == item.id, TestSession.release == version,
-        TestSession.status == "open").order_by(TestSession.id.desc())).first()
-    if existing is not None:
-        if existing.mode != chosen:
-            raise CommandError(f"You already have an open {existing.mode} session ({existing.id}) for {item.name} {version}; finish or abandon it first", 409)
-        return dto.session_detail(ctx.db, existing)
-    scope = _scope(ctx, item, comparison, rows, categories)
-    if not scope:
+    every = scope.rows_of(ctx.db, item.id)
+    ids, info = scope.resolve(item, comparison, every, rows, grades, categories)
+    if not ids:
         raise CommandError(f"No {item.name} capabilities match that scope", 422)
+    if into is not None:
+        _, held = _own_open(ctx, into)
+        if held.product_id != item.id or held.release != version:
+            raise CommandError(f"Session {into} is for another app or release", 422)
+        scope.widen(held, ids, info, every)
+        return {**dto.session_detail(ctx.db, held), "resumed": True}
+    opened = ctx.db.scalars(select(TestSession).where(
+        TestSession.account_id == account.id, TestSession.product_id == item.id, TestSession.release == version, TestSession.mode == chosen,
+        TestSession.status == "open").order_by(TestSession.id.desc())).all()
+    existing = next((held for held in opened if scope.same(held, ids, info, every)), None)
+    if existing is not None:
+        scope.renew(ctx.db, existing, every, comparison)
+        return {**dto.session_detail(ctx.db, existing), "resumed": True}
     session = TestSession(account_id=account.id, product_id=item.id, release=version, environment=_environment(environment), mode=chosen,
-                          agent=_agent(ctx, agent) if chosen == "agent" else {}, status="open", scope=[row.id for row in scope],
-                          rows_total=len(scope), rows_done=0)
+                          agent=_agent(ctx, agent) if chosen == "agent" else {}, status="open", rows_done=0)
+    scope.put(session, ids, info, every)
     ctx.db.add(session)
     ctx.db.flush()
     ctx.emit("session", id=session.id, product=item.id, action="started", rows_done=0)
-    return dto.session_detail(ctx.db, session)
+    return {**dto.session_detail(ctx.db, session), "resumed": False}
 
 
 @command("sessions.get", "Show a test session", {"session": {"type": "integer", "required": True, "description": "Session id"}},
@@ -241,31 +265,36 @@ def sessions_list(ctx: Ctx, product: str | None = None, account: str | None = No
           "observed": {"type": "string", "required": True, "enum": list(OBSERVED),
                        "description": "works, partial, broken, missing, or skip when you could not test it"},
           "note": {"type": "string", "maxLength": 4000, "description": "Concrete evidence: what you did and what happened"},
+          "suggestion": SUGGESTION,
           "attachments": {"type": "array", "items": {"type": "integer"}, "description": "Ids of files you uploaded with POST /api/attachments"},
           "guided": {"type": "boolean", "description": "true when the person followed the guide in the app's window; set by the FormBench window"},
           "command_seen": {"type": "boolean", "description": "true when FormBench saw the app run the capability's command; set by the FormBench window"}},
          role="tester", scope="test", tool="record_result", rate="1200/hour",
-         when="Use after you exercised one capability in the app and observed whether it works, partly works, is broken or is missing; put the concrete evidence in note.")
-def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str | None = None, attachments: list | None = None,
+         when="Use after you exercised one capability in the app and observed whether it works, partly works, is broken or is missing; put the concrete evidence in note, "
+              "and what should be better, or a grade or check that looks wrong, in suggestion.")
+def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str | None = None, suggestion: dict | None = None, attachments: list | None = None,
                     guided: bool | None = None, command_seen: bool | None = None) -> dict:
     account, item = _own_open(ctx, session)
     if (guided or command_seen) and (ctx.scopes is not None or ctx.via != "window"):
         raise CommandError("Only the FormBench window says that a capability was guided or that its command was seen", 403)
-    row_id = _plain(row, "row:")
-    if row_id not in (item.scope or []):
-        raise CommandError("That capability is not part of this session", 422)
-    _row(ctx, row_id)
+    said = _suggestion(suggestion) if suggestion is not None else None
+    row_id = _in_session(ctx, item, row)
     files = _attachments(ctx, account, attachments) if attachments is not None else None
+    kept = _take_draft(item, row_id)
+    note = kept.get("note") if note is None else note
+    said = kept.get("suggestion") if said is None else said
     result = ctx.db.scalars(select(Result).where(Result.session_id == item.id, Result.row_id == row_id)).one_or_none()
     if result is None:
         result = Result(session_id=item.id, row_id=row_id, product_id=item.product_id, release=item.release, account_id=account.id,
-                        observed=observed, note=(note or "").strip(), attachments=files or [], guided=bool(guided), command_seen=bool(command_seen),
-                        created_at=now(), updated_at=now())
+                        observed=observed, note=(note or "").strip(), suggestion=said or {}, attachments=files or [], guided=bool(guided),
+                        command_seen=bool(command_seen), created_at=now(), updated_at=now())
         ctx.db.add(result)
     else:
         result.observed = observed
         if note is not None:
             result.note = note.strip()
+        if said is not None:
+            result.suggestion = said
         if files is not None:
             result.attachments = files
         if guided is not None:
@@ -282,6 +311,34 @@ def sessions_record(ctx: Ctx, session: int, row: str, observed: str, note: str |
     return {"result": dto.result_dto(result, accounts), "verification": dto.verification_dto(verification), "session": dto.session_dto(item, accounts)}
 
 
+@command("sessions.jot", "Keep a note or a suggestion on a check, marked or not",
+         {"session": {"type": "integer", "required": True, "description": "Session id"},
+          "row": {"type": "string", "required": True, "maxLength": 60, "description": "Capability row id, for example formvis.r001"},
+          "note": {"type": "string", "maxLength": 4000, "description": "The note; an empty one takes it back"},
+          "suggestion": SUGGESTION},
+         role="tester", scope="test", tool="jot_on_check", rate="6000/hour",
+         when="Use to keep a note or a suggestion on a check before you have an outcome for it, or to change one without touching the outcome. A check that has neither outcome when the "
+              "session is finished is kept as skipped with its note and suggestion.")
+def sessions_jot(ctx: Ctx, session: int, row: str, note: str | None = None, suggestion: dict | None = None) -> dict:
+    account, item = _own_open(ctx, session)
+    said = _suggestion(suggestion) if suggestion is not None else None
+    row_id = _in_session(ctx, item, row)
+    result = ctx.db.scalars(select(Result).where(Result.session_id == item.id, Result.row_id == row_id)).one_or_none()
+    if result is not None:
+        if note is not None and note.strip() != result.note:
+            result.note = note.strip()
+        if said is not None and said != (result.suggestion or {}):
+            result.suggestion = said
+        ctx.db.flush()
+        return {"row": row_id, "note": result.note, "suggestion": result.suggestion or None, "observed": result.observed}
+    kept = dict((item.drafts or {}).get(row_id) or {})
+    kept.update({**({"note": note.strip()} if note is not None else {}), **({"suggestion": said} if said is not None else {})})
+    drafts = {key: value for key, value in (item.drafts or {}).items() if key != row_id}
+    kept = {key: value for key, value in kept.items() if value}
+    item.drafts = {**drafts, row_id: kept} if kept else drafts
+    return {"row": row_id, "note": kept.get("note", ""), "suggestion": kept.get("suggestion"), "observed": None}
+
+
 @command("sessions.finish", "Finish a test session",
          {"session": {"type": "integer", "required": True, "description": "Session id"},
           "transcript": {"type": "string", "description": "Agents: the full log of the run (kept up to 200 KB); agent results count only with it"},
@@ -296,6 +353,7 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
     item.summary = (summary or "").strip()
     item.status = "finished"
     item.finished_at = now()
+    kept = _keep_drafts(ctx, account, item)
     ctx.db.flush()
     results = list(ctx.db.scalars(select(Result).where(Result.session_id == item.id)).all())
     rows = {row.id: row for row in ctx.db.scalars(select(Row).where(Row.id.in_([r.row_id for r in results])))} if results else {}
@@ -304,6 +362,7 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
     agreed: list[str] = []
     verified: list[str] = []
     mismatches: list[dict[str, Any]] = []
+    suggestions: list[dict[str, Any]] = []
     for result in results:
         found = verify.refresh(ctx, result.row_id, item.release)
         if found is not None and result.id in (found.supporting or []):
@@ -312,9 +371,14 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
             if len(found.supporting) > 1:
                 agreed.append(result.row_id)
         row = rows.get(result.row_id)
-        if row is None or result.observed not in scores.GRADE_FOR:
+        if row is None:
             continue
         official = scores.grade_of(row, key)
+        if result.suggestion:
+            suggestions.append({"row": row.id, "feature": row.feature, "observed": result.observed, "official": official, "starred": scores.starred(row, key),
+                                "note": result.note, **result.suggestion})
+        if result.observed not in scores.GRADE_FOR:
+            continue
         if official in GRADES and scores.GRADE_FOR[result.observed] != official:
             mismatches.append({"row": row.id, "feature": row.feature, "observed": result.observed, "official": official,
                                "starred": scores.starred(row, key)})
@@ -324,7 +388,7 @@ def sessions_finish(ctx: Ctx, session: int, transcript: str | None = None, summa
     hooks.fire("session.finished", ctx, session=item)
     ctx.emit("session", id=item.id, product=item.product_id, action="finished", rows_done=item.rows_done)
     return {"session": dto.session_dto(item, accounts_by_ids(ctx.db, {account.id})), "agreed_rows": agreed, "verified_rows": verified,
-            "mismatches": mismatches}
+            "mismatches": mismatches, "suggestions": suggestions, "kept_as_skip": kept}
 
 
 @command("sessions.abandon", "Abandon a test session", {"session": {"type": "integer", "required": True, "description": "Session id"}},

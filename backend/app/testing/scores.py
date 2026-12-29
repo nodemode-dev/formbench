@@ -53,14 +53,18 @@ def categories(comparison: Comparison | None) -> list[dict[str, str]]:
     for item in (comparison.categories if comparison is not None else None) or []:
         if isinstance(item, dict):
             name = str(item.get("name") or item.get("title") or item.get("short") or "")
-            out.append({"name": name, "short": str(item.get("short") or name)})
+            out.append({"id": str(item.get("id") or len(out)), "name": name, "short": str(item.get("short") or name)})
         elif isinstance(item, str):
-            out.append({"name": item, "short": item})
+            out.append({"id": str(len(out)), "name": item, "short": item})
     return out
 
 
 def counted(row: Row) -> bool:
     return bool(row.scored) and (row.section or "parity") == "parity" and not row.retired_in
+
+
+def in_force(row: Row) -> bool:
+    return release.in_force({"section": row.section, "retired_in": row.retired_in, "scored": row.scored})
 
 
 def lane_score(rows: list[Row], key: str, released: bool = True) -> dict[str, Any]:
@@ -284,7 +288,9 @@ def gap_rows(db: Session, product: str | None, limit: int) -> list[dict[str, Any
     if not products:
         return []
     candidates: list[tuple[Row, str]] = []
-    for row in db.scalars(select(Row).where(Row.product_id.in_(list(products)), Row.scored.is_(True))).all():
+    for row in db.scalars(select(Row).where(Row.product_id.in_(list(products)), Row.retired_in.is_(None))).all():
+        if not in_force(row):
+            continue
         grade = grade_of(row, form_key(comparisons.get(row.product_id)))
         if grade in ("none", "partial"):
             candidates.append((row, grade))
@@ -326,7 +332,7 @@ def broken_rows(db: Session, product: str | None, limit: int) -> list[dict[str, 
             broken[row_id].add(account_id)
     if not broken:
         return []
-    rows = {row.id: row for row in db.scalars(select(Row).where(Row.id.in_(list(broken)))).all()}
+    rows = {row.id: row for row in db.scalars(select(Row).where(Row.id.in_(list(broken)))).all() if in_force(row)}
 
     def order(row_id: str) -> tuple:
         row = rows[row_id]

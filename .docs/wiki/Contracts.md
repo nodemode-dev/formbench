@@ -203,17 +203,24 @@ Valid dimensions: `up` on report, comment and poll targets; `stance` and `matter
 
 | Command | Role, scope | Params | Returns |
 | --- | --- | --- | --- |
-| `sessions.start` | tester, test, `20/hour` | `product`, `release?` (defaults to the product's release), `environment?`, `mode?` (manual, agent), `agent?` (`{client, model}`), `rows?`, `categories?` | `SessionDetailDTO` |
+| `sessions.start` | tester, test, `120/hour` | `product`, `release?` (defaults to the product's release), `environment?`, `mode?` (manual, agent), `agent?` (`{client, model}`), and which checks: nothing for every row in force, or `grades?` (full, partial, none), `categories?` (ids, names or indexes), `rows?`; `into?` (an open session of yours for the same app and release, which takes the checks in) | `SessionDetailDTO` with `resumed` |
 | `sessions.get` | visitor | `session` | `SessionDetailDTO` |
 | `sessions.list` | visitor | `product?`, `account?` (handle), `mine?`, `status?`, `cursor?`, `limit?` | `Page<SessionDTO>` |
-| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `attachments?`, `guided?`, `command_seen?` (true from the window only) | `{ result, verification, session }` |
-| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, agreed_rows, verified_rows, mismatches: {row, feature, observed, official, starred}[] }` |
+| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `suggestion?` (`{kind, text}`), `attachments?`, `guided?`, `command_seen?` (true from the window only) | `{ result, verification, session }` |
+| `sessions.jot` | owner, test | `session`, `row`, `note?`, `suggestion?`; an empty text takes one back | `{ row, note, suggestion, observed }`; works before there is an outcome |
+| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, agreed_rows, verified_rows, mismatches: {row, feature, observed, official, starred}[], suggestions: {row, feature, observed, official, starred, note, kind, text}[], kept_as_skip }` |
 | `sessions.abandon` | owner, test | `session` | `SessionDTO` |
 | `results.for_row` | visitor | `row`, `release?` | `RowResultsDTO` |
 | `verification.status` | visitor | `product`, `release?` | `VerificationStatusDTO` |
 | `verification.set` | maintainer, maintain | `row`, `observed`, `release?` | `RowVerificationDTO` |
 | `rankings.get` | visitor | `by?` (official, beyond, community, satisfaction, momentum, bugs) | `{ by, items: RankingDTO[] }`; `rank` is null for an app that order cannot measure, and those stand last |
 | `leaderboards.rows` | visitor | `kind` (gaps, broken), `product?`, `limit?` | `LeaderRowDTO[]` |
+
+**Rows in force.** Everything that offers all checks of an app offers the same rows: not retired, and either Beyond, or parity rows that are not marked as unscored. Reference rows are never among them. The rule is `release.in_force` in the engine (`scores.in_force` for a stored row) and `inForce` in `modules/testing/scope.ts`; never filter on `scored` alone.
+
+**Scope.** A session's `scope` is `{kind, grades?, categories?, rows, of}`: `all`, `grades`, `categories` or `chosen`, how many rows in force it holds and how many the app has. The same scope again resumes the open session; another scope, or an agent beside a person, opens a session of its own. Recording a row in force outside the scope takes the row in instead of refusing it. An open session follows its scope when a newer parity release is loaded, and keeps every row that has a result, a note or a suggestion.
+
+**Suggestions.** Any check may carry one: `improve` (how it should work), `setting` (a setting or field that should exist), `grade` (the official grade looks wrong) or `check` (the check itself is unclear or wrong), with 1 to 1,000 characters. What was jotted on a check without an outcome is kept as Skip when the session is finished.
 
 A row result is **verified** for a release only when nodemode-ai or gbarnai has reviewed a benchmark that holds it (`via: review`, `verified: true`; `.docs/wiki/Benchmarks.md`). When `verify.min_independent` distinct accounts observed the same outcome (`via: consensus`, or `agent` when agent sessions by verified testers with a transcript make up the number and `verify.agent_counts` is on), that is information, shown as "2 testers saw the same", and gives no badge; nor does `verification.set` (`via: maintainer`), which settles the outcome the score counts. The community score: works 1, partial 0.5, broken and missing 0, over scored rows with a settled outcome of any of these kinds for the product's current release; `agreed_rows` counts them, `verified_rows` the reviewed ones among them, and `coverage_pct` is agreed rows over scored rows. It is always shown beside the official score and never changes it. On `release.published` the testing module flags the comparison for re-verification and notifies followers of the product.
 

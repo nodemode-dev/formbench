@@ -30,7 +30,7 @@ UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 SESSION = {"type": "integer", "required": True, "description": "A finished test session's id"}
 NAME = {"type": "string", "required": True, "maxLength": 200, "description": "The name the page shows once the benchmark is verified, up to 40 characters; until then it says A tester"}
 GITHUB = {"type": "string", "maxLength": 80, "description": "The person's GitHub login, if they want it shown once the benchmark is verified"}
-LEAVE_OUT = {"type": "object", "description": "{rows, notes, pictures}: row ids whose result, note or picture stays on this computer"}
+LEAVE_OUT = {"type": "object", "description": "{rows, notes, suggestions, pictures}: row ids whose result, note, suggestion or picture stays on this computer"}
 COPIES = {"type": "object", "description": "{row id: attachment id}: a smaller copy of that row's picture, made by the FormBench window"}
 
 
@@ -96,7 +96,7 @@ def submissions_preview(ctx: Ctx, session: int, leave_out: dict | None = None, c
         "session": item.id, "id": found.sid, "product": found.product.id, "name": found.product.name, "version": item.release,
         "parity_release": found.parity_release, "formbench_version": draft.VERSION, "system": found.system, "started_at": iso(item.started_at),
         "finished_at": iso(item.finished_at), "mode": item.mode, "agent": item.agent or {}, "rows": found.rows, "ready": problem is None, "problem": problem,
-        "bytes": size, "document": doc, "site": site.host(), "page": site.page(found.product.id), "drop_page": site.page(),
+        "bytes": size, "document": doc, "scope": found.scope, "site": site.host(), "page": site.page(found.product.id), "drop_page": site.page(),
         "sent": sent_dto(ctx.db.get(SentSubmission, item.id)),
         "limits": {"name": submission_file.MAX_NAME, "note": submission_file.MAX_NOTE, "pictures": submission_file.MAX_SHOTS,
                    "picture_bytes": submission_file.MAX_SHOT_BYTES, "bytes": submission_file.MAX_BYTES},
@@ -176,6 +176,19 @@ def public_items(product: str | None) -> tuple[list[dict[str, Any]], bool]:
     return list(found.values()), False
 
 
+def public_suggestion(value: Any) -> dict[str, str] | None:
+    found = submission_file.suggestion_of(value)
+    return found if found is not None and found["kind"] in submission_file.SUGGESTIONS else None
+
+
+def public_scope(item: dict[str, Any]) -> dict[str, Any] | None:
+    try:
+        submission_file.check_scope(item)
+    except submission_file.Refused:
+        return None
+    return item.get("scope")
+
+
 def public_dto(item: dict[str, Any]) -> dict[str, Any] | None:
     sid, product, status = item.get("id"), item.get("product"), item.get("status")
     if not (isinstance(sid, str) and UUID.fullmatch(sid) and isinstance(product, str) and submission_file.PRODUCT.fullmatch(product)):
@@ -183,7 +196,8 @@ def public_dto(item: dict[str, Any]) -> dict[str, Any] | None:
     if status not in ("pending", "verified") or not isinstance(item.get("results"), list):
         return None
     text = submission_file.plain
-    rows = [{"row": r["row"], "observed": r["observed"], "note": text(r.get("note"), submission_file.MAX_NOTE, lines=True) if status == "verified" else ""}
+    rows = [{"row": r["row"], "observed": r["observed"], "note": text(r.get("note"), submission_file.MAX_NOTE, lines=True) if status == "verified" else "",
+             "suggestion": public_suggestion(r.get("suggestion")) if status == "verified" else None}
             for r in item["results"] if isinstance(r, dict) and isinstance(r.get("row"), str)
             and submission_file.ROW.fullmatch(r["row"]) and r.get("observed") in submission_file.OBSERVED]
     system = item.get("system") if isinstance(item.get("system"), dict) else {}
@@ -195,7 +209,7 @@ def public_dto(item: dict[str, Any]) -> dict[str, Any] | None:
         "version":text(item.get("version"), 40), "parity_release": text(item.get("parity_release"), 20),
         "system": {key: text(system.get(key), 40) for key in submission_file.SYSTEM_KEYS}, "tester": {"name": text(tester.get("name"), 40)},
         "mode": "agent" if item.get("mode") == "agent" else "manual", "finished_at": text(item.get("finished_at"), 40),
-        "received_at": text(item.get("received_at"), 40), "sha256": text(item.get("sha256"), 64), "results": rows,
+        "received_at": text(item.get("received_at"), 40), "sha256": text(item.get("sha256"), 64), "scope": public_scope(item), "results": rows,
         "counts": {o: sum(r["observed"] == o for r in rows) for o in submission_file.OBSERVED}, "url": site.own_url(item.get("url"), product),
     }
 

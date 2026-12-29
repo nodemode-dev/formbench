@@ -121,6 +121,11 @@ def lane_kind(c: dict[str, Any], lane: str) -> str:
     return "reference"
 
 
+def in_force(r: dict[str, Any]) -> bool:
+    section = r.get("section") or "parity"
+    return not r.get("retired_in") and (section == "beyond" or (section == "parity" and r.get("scored") is not False))
+
+
 def lane_score(rows: list[dict[str, Any]], lane: str, section: str = "parity") -> dict[str, Any]:
     full = partial = none = untested = starred = total = 0
     pts = 0.0

@@ -82,6 +82,7 @@ def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues
     mine = s.get(form_lane(c)) or {}
     parity = mine.get("parity") or {}
     rows = in_force(c)
+    checks = [r for r in rows if release.in_force(r)]
     record = by_id.get(pid) or {}
     names = {k: v.get("name") or k for k, v in by_id.items()}
     tested = [d for d in (day_of((v or {}).get("date")) for v in (c.get("tested") or {}).values()) if d]
@@ -93,7 +94,8 @@ def app_stat(c: dict[str, Any], s: dict[str, dict], by_id: dict[str, dict], hues
         "stars": release.stars(rows, form_lane(c)), "n": int(parity.get("n", 0)), "total": int(parity.get("total", 0)),
         "coverage": parity.get("coverage"), "beyond_score": release.beyond_brief(mine.get("beyond") or {}),
         "grades": {g: int(parity.get(g, 0)) for g in GRADES}, "untested": int(parity.get("untested", 0)),
-        "sources": len(c.get("sources") or []), "gaps": sum(1 for r in rows if r.get("gap")), "probes": sum(1 for r in rows if r.get("probe")),
+        "sources": len(c.get("sources") or []), "gaps": sum(1 for r in rows if r.get("gap")), "probes": sum(1 for r in checks if r.get("probe")),
+        "checks": len(checks), "guided": sum(1 for r in checks if ((r.get("probe") or {}).get("guide") or {}).get("steps")),
         "tested_oldest": min(tested) if tested else None, "best_rival": best_rival(c, s, names),
         "missing": int(parity.get("none", 0)) + int(parity.get("partial", 0)),
         "instead_of": replaced(c, s, names),
