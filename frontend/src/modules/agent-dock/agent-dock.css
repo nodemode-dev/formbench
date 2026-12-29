@@ -1,0 +1,125 @@
+:root, .ft-dock {
+  --dock-bg: var(--ground);
+  --dock-bar-bg: var(--inset);
+  --dock-raised: var(--pane);
+  --dock-hover: var(--control);
+  --dock-input-bg: var(--ground);
+  --dock-border: var(--edge);
+  --dock-edge: var(--edge-strong);
+  --dock-divider: var(--edge);
+  --dock-tab-border: var(--edge-strong);
+  --dock-outline: var(--edge-strong);
+  --dock-scrim: var(--veil);
+  --dock-text: var(--ink);
+  --dock-text-dim: var(--ink-soft);
+  --dock-text-muted: var(--ink-soft);
+  --dock-tab-text: var(--ink-soft);
+  --dock-accent: var(--accent);
+  --dock-accent-line: var(--fb-accent-line);
+  --dock-accent-ink: var(--accent);
+  --dock-danger: var(--fault);
+  --dock-danger-text: var(--fault);
+  --dock-space-1: var(--sp-1);
+  --dock-space-2: var(--sp-2);
+  --dock-space-3: var(--sp-3);
+  --dock-space-4: var(--sp-4);
+  --dock-radius-xs: 4px;
+  --dock-radius-sm: var(--radius-s);
+  --dock-radius: var(--radius-s);
+  --dock-radius-md: var(--radius-m);
+  --dock-tab-radius: var(--radius-s);
+  --dock-head-h: 38px;
+  --dock-tab-h: 28px;
+  --dock-ibtn: 28px;
+  --dock-ask-h: 44px;
+  --dock-ask-ctl-h: 30px;
+  --dock-icon: 16px;
+  --dock-icon-sm: 14px;
+  --dock-icon-xs: 11px;
+  --dock-icon-note: 12px;
+  --dock-icon-send: 15px;
+  --dock-stage-pad: var(--sp-2) var(--sp-3) 0;
+  --dock-fs-xs: 0.75rem;
+  --dock-fs-sm: var(--fs-xs);
+  --dock-fs-md: var(--fs-m);
+  --dock-font-mono: var(--font-mono);
+  --dock-term-bg: var(--ground);
+  --dock-term-fg: var(--ink);
+  --dock-term-cursor: var(--accent);
+  --dock-term-selection: var(--fb-accent-soft);
+  --dock-term-font-size: 12.5px;
+  --dock-term-line-height: 1.25;
+  --dock-term-contrast: 4.5;
+}
+
+html:not([data-local]) #fb-dock-btn,
+:root:not([data-ft-dock="open"]) .shell > .ft-dock {
+  display: none;
+}
+
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) .shell {
+  grid-template-rows: auto var(--fb-shell-top-h) minmax(0, 1fr) min(var(--ft-dock-size, 300px), 70dvh);
+}
+
+:root[data-ft-dock="open"][data-ft-dock-side="right"] .shell {
+  grid-template-columns: var(--fb-shell-side-w) minmax(0, 1fr) min(var(--ft-dock-wsize, 460px), 45vw);
+}
+
+.shell > .ft-dock {
+  grid-column: 2;
+  grid-row: 4;
+}
+
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) .fb-side {
+  grid-row: 3 / 5;
+}
+
+:root[data-ft-dock-side="right"] .shell > .ft-dock {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+.ft-dock .icon-btn {
+  border-radius: var(--radius-s);
+}
+
+.ft-dock-ask .input {
+  min-block-size: 0;
+  padding-block: 0;
+}
+
+.ft-dock .ft-dock-empty {
+  max-inline-size: 62ch;
+  margin-inline: auto;
+  color: var(--ink-soft);
+}
+
+.ft-dock-menu {
+  max-block-size: calc(100% - var(--dock-head-h) - var(--sp-3));
+  overflow-y: auto;
+}
+
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) .fb-stage-shell {
+  block-size: max(18rem, calc(100dvh - var(--fb-shell-top-h) - var(--sp-3) * 2 - var(--ft-dock-size, 300px)));
+}
+
+:root[data-ft-dock="open"][data-ft-dock-side="right"] .fb-stage-tools {
+  flex-wrap: wrap;
+}
+
+:root[data-ft-dock="open"][data-ft-dock-side="right"] .fb-stage-who,
+:root[data-ft-dock="open"][data-ft-dock-side="right"] .fb-stage-acts {
+  flex: 1 1 100%;
+}
+
+@media (max-width: 1239px) {
+  .ft-dock .ft-dock-side {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell > .ft-dock {
+    grid-column: 1;
+  }
+}

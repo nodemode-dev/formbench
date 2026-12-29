@@ -78,6 +78,12 @@ def leave() -> None:
         family.stop_all()
     except Exception:
         pass
+    try:
+        from app.dock import terminal
+
+        terminal.close_all()
+    except Exception:
+        pass
     os._exit(0)
 
 

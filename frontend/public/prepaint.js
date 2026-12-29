@@ -31,6 +31,7 @@
     var tint = localStorage.getItem("formbench-accent");
     if (tint && /^#[0-9a-fA-F]{6}$/.test(tint)) accent = tint.toLowerCase();
     paint();
+    if (document.querySelector('meta[name="fr-owner"]')) d.setAttribute("data-local", "");
     var who = localStorage.getItem("formbench-who");
     if (who) {
       var parts = who.split(":");

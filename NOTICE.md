@@ -22,6 +22,9 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 | PyJWT | MIT | GitHub App tokens |
 | cryptography | Apache-2.0 or BSD-3-Clause | the RS256 signature on GitHub App tokens (through PyJWT) |
 | markdown-it | MIT | report and comment text |
+| @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT | the terminal in the agent dock |
+| ptyprocess 0.7.0 (macOS, Linux) | ISC | the dock's pseudo-terminals |
+| pywinpty 3.0.5 (Windows only) | MIT; its wheel carries winpty (MIT, Ryan Prichard) and `OpenConsole.exe` and `conpty.dll` from Windows Terminal (MIT, Microsoft) | the same on Windows |
 | formai-parity release 2026.12.26 (`data/release/formai-parity-2026.12.26.json` and its `.sha256`) | MIT, NodeAgentc, Inc. | the parity data FormBench loads when nothing newer is cached; newer releases come from formai.tools and are kept in the data folder |
 | The Form apps' icons (`frontend/public/app-icons/`, 47 files at 128 px): the Form family icon sheet v4.0, except FormAnything, FormSurface, FormSculpt and FormMark, which come from their own repositories' assets | NodeAgentc, Inc.'s own art | every Form app in the window: the sidebar, home, board, rankings, comparison pages, Compare, the stage tabs, the dashboards and search (`src/ui/appicon.ts`) |
 | Bricolage Grotesque, Instrument Sans, JetBrains Mono (`@fontsource-variable`) | SIL OFL 1.1 | interface type |
@@ -37,6 +40,18 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 The fonts are shipped unmodified under their own names, with their licence texts. Every new dependency, font or data file gets a row here before it is used.
 
 The full licence texts of everything the app ships (the Python runtime, the PyInstaller bootloader that starts the frozen engine, every Python package frozen into it with their own dependencies, the JavaScript packages and fonts built into the window, and every Rust crate compiled into the shell) are in `THIRD-PARTY-NOTICES.txt`. It is written by `python3 setup/notices.py` and checked in CI by `python3 setup/notices.py --check`; the installers carry it beside `LICENSE` and `NOTICE.md`, the engine is frozen with it, and the window shows it under Settings > About. FormBench downloads no third-party binaries. Crates published without a licence file take their texts from `setup/licence_texts/`, copied from each upstream repository (or, where none exists upstream, the SPDX text) with a `SOURCE.txt` naming every file's origin.
+
+## Shared with the Form family (Apache-2.0)
+
+The agent dock is the Form family's own, NodeAgentc, Inc.'s code under Apache-2.0, the licence of this repository.
+
+| Files | Taken from |
+| --- | --- |
+| `frontend/src/dock/` (dock module 2.4.2, every file unchanged and held to its `MANIFEST.json`) | FormPDF 0.75.0 (nodemode-dev/formpdf at 127af64); the module comes from FormVis |
+| `backend/app/dock/agent_lookup.py` (the finder for agent programs, 1.2.2, unchanged and held to its hash in `setup/agents.py`) | FormShot, the same file in FormPDF |
+| `backend/app/dock/terminal.py`, `backend/app/dock/programs.py`, `backend/app/routers/dock.py`, `frontend/src/modules/agent-dock/` | written for FormBench after FormLit 0.64.2 (nodemode-dev/formlit at b8c82b5): `engine/terminal.py`, `engine/claude_code.py`, `engine/agent_programs.py`, `routers/terminal_socket.py`, `src/dock-adapter.ts` |
+
+`python3 setup/agents.py --check` fails when one of the unchanged files differs.
 
 ## Adapted from FormDirector (not Apache-2.0)
 
@@ -68,4 +83,6 @@ The other products named in the grades are trademarks of their owners: ACE Studi
 
 The formai-parity release in `data/release/` names these further products, trademarks of their owners as formai-parity's own NOTICE records them: AccuRIG, Adobe After Effects, Adobe Audition, Adobe Creative Cloud, Adobe Illustrator, Aider, Alfred, AniCraft, Anki, Apple Numbers, Apple Photos and Adobe Bridge, Argos Translate, ArtCraft, Audacity 3, Audacity 4, Auto-Rig Pro, Avid Pro Tools, Avogadro 2, bolt.diy, BrickLink Studio, Bricksmith-M, Buffer, CADCraft, Cascadeur, Charles Proxy, ChemDraw Professional, Citavi, Claude Context, ComfyUI, Craft Anything, DataWarrior, DepthFlow, Docker MCP Gateway, Duolingo, Dyad, EndNote, Excel and Google Sheets, Extension.js, F3D, Figma, File Converter, Firefox Translations, Flow Launcher, FontCraft, FontForge, FontLab, Fontra, FreeCAD, Fusion (Blackmagic Fusion, built into DaVinci Resolve), Ghost, Glyphr Studio, Glyphs, GnuCash, Google Translate, Grok Build (formerly Cursor), Hugo, IconJar, Immersity AI, InDesign and Affinity, Inochi Creator, InvokeAI, iw3 (nunif), JabRef, JetBrains Toolbox App, Kdenlive, Ketcher, KeyShot Studio, Kooha, Krita AI Diffusion, LDCad, LeoCAD, LibreOffice Calc, LibreOffice Writer, LibreTranslate, Lightroom Classic, Little Snitch, Live2D Cubism Editor, Loom, LuxCoreRender, Manager (Desktop Edition), Marvelous Designer, Maxon ZBrush, Mendeley Reference Manager, Mesh2Motion, Microsoft PowerToys, mitmproxy, Mixamo, Mixpost Lite, Motion Canvas, nijigenerate, OBS Studio, OpenSnitch, OpenToonz, Paperpile, Pencil2D, Permute, Postiz, PostyBirb, PowerPoint, Keynote and Google Slides, Procreate Dreams, Publii, PureRef and Milanote, Quick Look (macOS), QuickBooks Online, QuickLook (Windows), Raycast, Repomix, Revideo, Rhino, RX 12, Seamly2D, Serena, ShareX, Shotcut, Sniffnet, SolidCraft, SOLIDWORKS, SolveSpace, Squarespace, SwarmUI, Synfig Studio, Tryton, Ulauncher, UXP Developer Tool, Valentina, VectorCraft, VisionDepth3D, Visual Studio Code, VSCodium, web-ext, Wireshark, Wix, Word and Google Docs, WordPress, WXT, Xero, XnConvert, Zed and Zotero.
 
-The names are used only to say what each grade compares against. FormBench is internal and shows its grades only to signed-in accounts. *FormBench is not affiliated with or endorsed by any of these owners.*
+The agent dock names the programs it can start: Claude Code (Anthropic), Codex (OpenAI), Cursor (Anysphere), Antigravity (Google), Grok Build (xAI) and OpenCode, trademarks of their owners. FormBench ships none of them, and draws its own pictures for them.
+
+The names are used only to say what each grade compares against, or which program a button starts. FormBench is internal and shows its grades only to signed-in accounts. *FormBench is not affiliated with or endorsed by any of these owners.*

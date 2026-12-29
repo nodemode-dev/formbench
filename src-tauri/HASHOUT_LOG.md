@@ -7,6 +7,10 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ---
 
+## View, Toggle Agent Dock · _unreleased (src/menu.rs) {#agent-dock}
+
+- The Mac menu has the entry with `Cmd+J` and sends `agent-dock` to the window like every other entry. On Windows and Linux the window's own menu bar has it.
+
 ## Camera, microphone and screen on the Stage: read, not changed · _unreleased {#stage-capture}
 
 The Stage now lets a framed app ask for these (`frontend/src/modules/stage/HASHOUT_LOG.md#capture`). What the shell does with the question, read from this crate and from wry 0.57.1, the version in `Cargo.lock`; none of it was run:

@@ -51,6 +51,7 @@ export function menusFor(kind: Kind): MenuDef[] {
         { id: 'go-stage', label: '&Stage', keys: 'Mod+5' },
         '-',
         { id: 'sidebar', label: 'Toggle Side&bar', keys: 'Mod+B' },
+        { id: 'agent-dock', label: 'Toggle &Agent Dock', keys: 'Mod+J' },
         '-',
         { id: 'theme-next', label: '&Next Theme' },
         { id: 'theme-prev', label: 'Pre&vious Theme' },

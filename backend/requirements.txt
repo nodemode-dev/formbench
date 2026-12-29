@@ -8,3 +8,5 @@ mcp==2.3.0
 webauthn==3.0.1
 pyjwt==2.15.1
 cryptography==50.0.2
+ptyprocess==0.7.0; sys_platform != "win32"
+pywinpty==3.0.5; sys_platform == "win32"

@@ -106,6 +106,7 @@ export const COMMANDS: Command[] = [
   { id: 'go-compare', run: go('/compare') },
   { id: 'go-stage', run: go('/stage') },
   { id: 'sidebar', run: sidebar, keyElsewhere: true },
+  { id: 'agent-dock', run: () => void window.dispatchEvent(new CustomEvent('fb:dock-toggle')), enabled: () => document.documentElement.hasAttribute('data-local'), keyElsewhere: true },
   { id: 'theme-next', run: () => stepTheme(1) },
   { id: 'theme-prev', run: () => stepTheme(-1) },
   { id: 'theme-mode', run: toggleTheme },
