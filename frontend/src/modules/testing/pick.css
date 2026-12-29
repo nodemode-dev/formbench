@@ -7,12 +7,19 @@
 .pk-count { min-inline-size: 8rem; text-align: end; color: var(--ink-soft); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .pk-page { --fb-tbl-min: 69rem; }
 .pk-page .fb-tbl td[data-col="baseline"] { white-space: normal; line-height: 1.25; }
-.pk-go { display: inline-flex; gap: var(--sp-1); }
+.pk-go { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.pk-go .icon-btn { inline-size: 28px; block-size: 28px; }
+.pk-go .icon-btn[data-off] { visibility: hidden; }
 .pk-quiet { margin: 0; color: var(--ink-soft); }
 
 @media (max-width: 1360px) {
   .pk-page { --fb-tbl-min: 59rem; --col-app: 11rem; --col-parity: 5.5rem; --col-checks: 5.5rem; --col-last: 7.75rem; --col-go: 15.5rem; }
   .pk-page .fb-tbl [data-col="release"] { display: none; }
+}
+
+@media (max-width: 1260px) {
+  .pk-page { --fb-tbl-min: 51rem; --col-go: 17.25rem; }
+  .pk-page .fb-tbl [data-col="parity"] { display: none; }
 }
 
 @media (max-width: 860px) {

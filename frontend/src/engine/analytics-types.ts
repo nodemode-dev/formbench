@@ -7,7 +7,7 @@ export interface AppStat {
   product: string; name: string; category: string; hue: string; status: string;
   parity: number | null; rank: number | null; lanes: number; rows: number;
   reference: number | null; beyond: number; grades: GradeCounts; untested: number;
-  sources: number; gaps: number; probes: number; tested_oldest: string | null;
+  sources: number; gaps: number; probes: number; checks: number; guided: number; tested_oldest: string | null;
   best_rival: { product: string; name: string; parity: number | null; read?: number | null } | null;
   of?: number | null; unranked?: Unranked; read?: number | null; starred?: number; stars?: StarCounts;
   n?: number; total?: number; coverage?: number | null; beyond_score?: BeyondBriefDTO;

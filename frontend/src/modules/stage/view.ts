@@ -1,13 +1,16 @@
 import { registerView } from '../../app/registry';
 import { lendSidebar } from '../../app/shell';
 import { cmd, events } from '../../engine/client';
-import type { Observed, Page, SessionDetailDTO, SessionDTO } from '../../engine/types';
+import type { Observed } from '../../engine/types';
 import { uploadFile } from '../reports/parts';
 import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
-import { detectOS, segmented, textArea } from '../../ui/fields';
+import { segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
 import { appIcon } from '../../ui/appicon';
 import { toast } from '../../ui/overlay';
+import { makeBench } from '../stage-bench/bench';
+import { SCOPE_WORD, inForce, stillMissing } from '../testing/scope';
+import { suggestField } from '../testing/suggest';
 import { BridgeError, NOT_IN_VERSION, StageBridge, enterFrame, newNonce } from '../stage-bench/bridge';
 import { makeDock } from '../stage-bench/dock';
 import { fitFrames } from '../stage-bench/fit';
@@ -64,10 +67,7 @@ const usedClaims = new Set<string>();
 const claimWait = new Map<string, number>();
 const rowsOf = new Map<string, Rows>();
 const versions = new Map<string, { value: string; touched: boolean }>();
-const sessions = new Map<string, number>();
-const recorded = new Map<string, Map<string, Observed>>();
 const seen = new Map<string, CommandRan>();
-const notes = new Map<string, string>();
 const missing = new Set<string>();
 let selected = '';
 let activeRow = '';
@@ -124,7 +124,6 @@ const sameWindow = (x: string, y: string): boolean => {
   }
 };
 const clean = (v: string): string => v.trim().replace(/^[vV](?=\d)/, '');
-const sessionKey = (product: string, version: string): string => `${product}|${clean(version)}`;
 const onComputer = (a: StageApp): boolean => Boolean(a.installed || a.checkout || a.running);
 const embeddable = (a: StageApp): boolean => a.run?.stopping !== true && a.ready && a.address !== '' && (a.frame.state === 'ok' || a.frame.state === 'unknown');
 
@@ -228,14 +227,26 @@ registerView({
     let outcomeRow = '';
     let recording = false;
     const seg = segmented<Outcome>(OUTCOMES, '', (v) => { outcome = v; }, 'What you saw');
+    const bench = makeBench(() => {
+      if (!rowsNow().some((r) => r.id === activeRow)) activeRow = firstOpen();
+      setText(dMsg, '');
+      paint();
+      rowsList.scrollTop = 0;
+      reveal(activeRow);
+      void highlight(undefined, true);
+    });
     const note = textArea({ rows: 3, maxLength: 4000, placeholder: 'What you did and what happened' });
+    note.setAttribute('aria-label', 'Note');
+    const idea = suggestField((suggestion) => bench.jotted(selected, versionNow(), activeRow, { suggestion }), 'this check');
+    const dStepsHead = h('span', { class: 'eyebrow', text: 'Steps' });
+    const dExpectBlock = h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Expect' }), dExpect);
     const btnRecord = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('check', 's'), 'Record');
     const detail = h('section', { class: 'fb-stage-detail', hidden: true },
       dMeta,
-      h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Steps' }), dSteps),
-      h('div', { class: 'fb-stage-block' }, h('span', { class: 'eyebrow', text: 'Expect' }), dExpect),
+      h('div', { class: 'fb-stage-block' }, dStepsHead, dSteps),
+      dExpectBlock,
       dTargets, dMsg, dSeen,
-      h('div', { class: 'fb-stage-record' }, h('span', { class: 'eyebrow', text: 'What you saw' }), seg.el, note, h('div', { class: 'actions' }, btnRecord)));
+      h('div', { class: 'fb-stage-record' }, h('span', { class: 'eyebrow', text: 'What you saw' }), seg.el, note, h('span', { class: 'eyebrow', text: 'Suggest a change' }), idea.el, h('div', { class: 'actions' }, btnRecord)));
 
     const walkLabel = h('span', { text: 'Start guided benchmark' });
     const btnWalk = h('button', { class: 'btn btn-primary fb-stage-walk-btn', type: 'button', disabled: true }, icon('target', 's'), walkLabel);
@@ -243,7 +254,11 @@ registerView({
       name: () => current()?.name ?? 'the app',
       rows: () => rowsNow(),
       recorded: () => recordedNow(),
-      category: (row) => rowsOf.get(selected)?.categories.get(row.category ?? '') ?? row.category ?? '',
+      category: (row) => categoryLine(row),
+      asks: (row) => bench.asks(selected, row),
+      jot: (id) => bench.jot(selected, versionNow(), id),
+      jotted: (id, patch) => bench.jotted(selected, versionNow(), id, patch),
+      suggested: () => bench.suggested(selected, versionNow(), rowsOf.get(selected)?.rows ?? []),
       bridge: () => {
         const held = frames.get(selected);
         return held?.bridge && held.guide ? { bridge: held.bridge, own: held.hello !== null } : null;
@@ -268,19 +283,11 @@ registerView({
         const v = versionNow();
         if (!v) throw new Error('Enter the version you are testing first.');
         const product = selected;
-        const session = await ensureSession(product, v);
         const files = r.shot ? [(await uploadFile(r.shot)).id] : [];
-        await cmd('sessions.record', { session, row: r.row.id, observed: r.observed, note: r.note || undefined, attachments: files, guided: r.guided, command_seen: r.commandSeen });
-        recorded.get(sessionKey(product, v))?.set(r.row.id, r.observed);
+        await bench.record(product, v, r.row.id, { observed: r.observed, attachments: files, guided: r.guided, command_seen: r.commandSeen });
       },
-      finish: async () => {
-        const key = sessionKey(selected, version.value);
-        const id = await ensureSession(selected, versionNow());
-        await cmd('sessions.finish', { session: id });
-        sessions.delete(key);
-        return id;
-      },
-      fresh: () => { recorded.delete(sessionKey(selected, version.value)); },
+      finish: () => bench.finish(selected, versionNow()),
+      fresh: () => bench.fresh(selected, versionNow()),
       changed: () => paint(),
     });
 
@@ -295,6 +302,7 @@ registerView({
           versionFrom),
         meter.el,
         h('div', { class: 'fb-stage-wire' }, bridgeText, ranText),
+        bench.el,
         btnWalk),
       rowsList, walk.el, rowsEmpty);
     body.append(h('div', { class: 'fb-stage-view' }, framesHost, card), side);
@@ -315,17 +323,10 @@ registerView({
     btnChecks.addEventListener('click', () => dock.toggle());
 
     const current = (): StageApp | undefined => apps.get(selected);
-    const rowsNow = (): StageRow[] => rowsOf.get(selected)?.rows ?? [];
+    const rowsNow = (): StageRow[] => bench.rows(selected, rowsOf.get(selected)?.rows ?? []);
     const versionNow = (): string => clean(version.value);
-    const recordedNow = (): Map<string, Observed> => {
-      const key = sessionKey(selected, version.value);
-      let found = recorded.get(key);
-      if (!found) {
-        found = new Map();
-        recorded.set(key, found);
-      }
-      return found;
-    };
+    const recordedNow = (): Map<string, Observed> => bench.recorded(selected, versionNow());
+    const categoryLine = (row: StageRow): string => [rowsOf.get(selected)?.categories.get(row.category ?? '') ?? row.category ?? '', bench.gradeWord(selected, row)].filter(Boolean).join(' · ');
 
     const drop = (product: string): void => {
       const held = frames.get(product);
@@ -533,7 +534,7 @@ registerView({
       const st = rowState(row);
       const on = row.id === activeRow;
       setText(btn.children[0], row.feature);
-      setText(btn.children[1], rowsOf.get(selected)?.categories.get(row.category ?? '') ?? row.category ?? '');
+      setText(btn.children[1], categoryLine(row));
       setText(btn.children[2], st.text);
       setAttr(btn, 'data-observed', st.observed || null);
       setAttr(btn, 'data-seen', st.seen ? '' : null);
@@ -545,14 +546,16 @@ registerView({
 
     const paintRows = (): void => {
       const info = rowsOf.get(selected);
-      const list = info?.rows ?? [];
+      const list = rowsNow();
+      bench.paint(selected, info?.rows ?? []);
       keyed(rowsList, list, { key: (r) => r.id, create: (r) => { const el = makeRow(); fillRow(el, r); return el; }, update: fillRow });
       show(rowsList, !walk.on && list.length > 0);
       const a = current();
       const empty = !a ? 'Pick an app to see its guided checks.'
         : !info ? `Loading ${a.name}'s checks.`
         : info.error ? info.error
-        : list.length === 0 ? `${a.name}'s comparison has no guided checks yet. Rows gain one when their probe lists steps and the commands or controls to point at.` : '';
+        : !info.rows.length ? `${a.name}'s comparison has no checks yet.`
+        : !list.length ? 'No check has this grade.' : '';
       setText(rowsEmpty, empty);
       show(rowsEmpty, !walk.on && empty !== '');
       const rec = recordedNow();
@@ -579,9 +582,15 @@ registerView({
       show(detail, Boolean(row && home));
       if (!row || !home) return;
       if (detail.parentElement !== home) home.appendChild(detail);
+      const asks = bench.asks(selected, row);
       setText(dMeta, row.id);
-      setText(dSteps, row.probe?.steps || 'No steps written for this check.');
-      setText(dExpect, row.probe?.expect || 'No expected result written for this check.');
+      setText(dStepsHead, asks ? 'Question' : 'Steps');
+      setText(dSteps, asks ? stillMissing(current()?.name ?? '', versionNow()) : row.probe?.steps || 'No steps are written for this check. Try the feature its name says.');
+      setText(dExpect, row.probe?.expect || 'It works as its name says.');
+      show(dExpectBlock, !asks);
+      const kept = bench.jot(selected, versionNow(), row.id);
+      if (note.value !== kept.note) note.value = kept.note;
+      idea.set(kept.suggestion);
       const held = frames.get(selected);
       const known = new Map((held?.targets ?? []).map((t) => [t.id, t]));
       const fillTarget = (el: HTMLElement, t: { kind: 'target' | 'command'; id: string }): void => {
@@ -634,7 +643,8 @@ registerView({
       const list = rowsNow();
       const done = list.filter((r) => recordedNow().has(r.id)).length;
       if (walk.on && (!a || !list.length)) walk.stop();
-      setText(walkLabel, walk.on ? 'Guided benchmark is running' : done && done < list.length ? 'Continue guided benchmark' : 'Start guided benchmark');
+      const only = bench.filter(selected);
+      setText(walkLabel, walk.on ? 'Guided benchmark is running' : `${done && done < list.length ? 'Continue' : 'Start'} guided benchmark${only ? `, ${SCOPE_WORD[only]} only` : ''}`);
       btnWalk.disabled = walk.on || !a || !list.length;
       setAttr(side, 'data-walk', walk.on ? '' : null);
       lendSidebar(walk.on && here);
@@ -742,30 +752,23 @@ registerView({
     };
 
     const loadSession = async (product: string): Promise<void> => {
-      const v = clean(version.value);
+      const v = versionNow();
       if (!product || !v) {
         paint();
         return;
       }
-      const probes = rowsOf.get(product)?.rows.map((r) => r.id);
-      if (!probes) return;
+      if (!rowsOf.has(product)) return;
       try {
-        const page = await cmd<Page<SessionDTO>>('sessions.list', { mine: true, product, status: 'open', limit: 50 });
-        const open = page.items.filter((s) => clean(s.release) === v && s.mode === 'manual' && s.rows_total >= probes.length);
-        for (const s of open) {
-          const got = await cmd<SessionDetailDTO>('sessions.get', { session: s.id });
-          const scope = new Set(got.rows.map((r) => r.id));
-          if (!probes.every((id) => scope.has(id))) continue;
-          sessions.set(sessionKey(product, v), s.id);
-          const map = recorded.get(sessionKey(product, v)) ?? new Map<string, Observed>();
-          for (const r of got.rows) if (r.result) map.set(r.id, r.result.observed);
-          recorded.set(sessionKey(product, v), map);
-          return;
-        }
+        await bench.load(product, v);
       } catch {
         return;
       } finally {
-        if (product === selected) paint();
+        if (product === selected) {
+          outcomeRow = '';
+          if (walk.on) walk.refill();
+          else if (!rowsNow().some((r) => r.id === activeRow) || recordedNow().has(activeRow)) activeRow = firstOpen();
+          paint();
+        }
       }
     };
 
@@ -773,7 +776,7 @@ registerView({
       if (rowsOf.has(product)) return;
       try {
         const c = await cmd<StageComparison>('comparisons.get', { product });
-        const rows = (c.rows ?? []).filter((r) => r.probe && ((r.probe.steps ?? '') !== '' || (r.probe.guide?.steps ?? []).length > 0 ||(r.probe.commands ?? []).length > 0 || (r.probe.targets ?? []).length > 0));
+        const rows = (c.rows ?? []).filter(inForce);
         const categories = new Map((c.categories ?? []).map((cat) => [String(cat.id), cat.name]));
         rowsOf.set(product, { rows, categories, tested: c.tested?.[product]?.version ?? c.tested_version ?? '', error: '' });
       } catch (err) {
@@ -842,7 +845,7 @@ registerView({
       const pickOne = which ?? targetsOf(row)[0];
       if (!pickOne) {
         void held.bridge.call('ui.highlight', { clear: true }).catch(() => undefined);
-        setText(dMsg, 'This check names no control or command to point at; follow the steps.');
+        setText(dMsg, bench.asks(selected, row) ? '' : 'This check names no control or command to point at; follow the steps.');
         return;
       }
       const product = selected;
@@ -930,22 +933,6 @@ registerView({
       paint();
     };
 
-    const ensureSession = async (product: string, v: string): Promise<number> => {
-      const key = sessionKey(product, v);
-      const have = sessions.get(key);
-      if (have) return have;
-      const ids = (rowsOf.get(product)?.rows ?? []).map((r) => r.id);
-      const got = await cmd<SessionDetailDTO>('sessions.start', {
-        product, release: v, mode: 'manual', rows: ids,
-        environment: { os: detectOS() || undefined, notes: 'FormBench test stage' },
-      });
-      sessions.set(key, got.session.id);
-      const map = recorded.get(key) ?? new Map<string, Observed>();
-      for (const r of got.rows) if (r.result) map.set(r.id, r.result.observed);
-      recorded.set(key, map);
-      return got.session.id;
-    };
-
     pick.addEventListener('change', () => {
       const id = pick.value;
       pick.value = '';
@@ -977,10 +964,7 @@ registerView({
       const btn = (e.target as HTMLElement).closest<HTMLElement>('.fb-stage-row')?.parentElement;
       const id = btn?.dataset.key;
       if (!id || id === activeRow) return;
-      notes.set(activeRow, note.value);
       activeRow = id;
-      const keep = notes.get(id) ?? '';
-      if (note.value !== keep) note.value = keep;
       setText(dMsg, '');
       paint();
       reveal(id);
@@ -997,7 +981,7 @@ registerView({
       }
       void highlight({ kind, id });
     });
-    note.addEventListener('input', () => notes.set(activeRow, note.value));
+    note.addEventListener('input', () => bench.jotted(selected, versionNow(), activeRow, { note: note.value }));
     btnRecord.addEventListener('click', () => {
       const product = selected;
       const row = rowsNow().find((r) => r.id === activeRow);
@@ -1014,21 +998,16 @@ registerView({
       }
       const chosen = outcome;
       const was = seen.get(row.id);
-      const text = [note.value.trim(), was ? `FormBench saw ${was.command} run${was.ok ? '' : ' and fail'} via ${was.via} during this check.` : '']
-        .filter(Boolean).join('\n\n');
+      const saw = was ? `FormBench saw ${was.command} run${was.ok ? '' : ' and fail'} via ${was.via} during this check.` : '';
       recording = true;
       void busy(btnRecord, async () => {
         try {
-          const session = await ensureSession(product, v);
-          await cmd('sessions.record', { session, row: row.id, observed: chosen, note: text || undefined, command_seen: Boolean(was?.ok) });
-          recorded.get(sessionKey(product, v))?.set(row.id, chosen);
-          notes.delete(row.id);
+          await bench.record(product, v, row.id, { observed: chosen, command_seen: Boolean(was?.ok), saw });
           toast(`Recorded ${row.feature}: ${OUTCOMES.find((o) => o.value === chosen)?.label}.`, 'ok');
           if (product === selected && activeRow === row.id) {
             const next = rowsNow().find((r) => !recordedNow().has(r.id));
             if (next) {
               activeRow = next.id;
-              note.value = notes.get(next.id) ?? '';
               setText(dMsg, '');
               void highlight(undefined, true);
             }
@@ -1108,6 +1087,7 @@ registerView({
         version.focus();
         return;
       }
+      bench.setFilter(selected, bench.filter(selected));
       walk.start(rowsList.querySelector('[data-open]') && !recordedNow().has(activeRow) ? activeRow : undefined);
       paint();
       if (!a.running && a.can_start && (a.ports.engine || a.ports.window)) start(btnWalk);
@@ -1136,22 +1116,27 @@ registerView({
       window.clearTimeout(timer);
       timer = 0;
     };
+    reenter = () => {
+      if (listed && selected && !walk.on) void loadSession(selected);
+    };
+    keepJots = () => void bench.flush();
     chooseApp = (id: string) => {
       if (listed && apps.has(id)) choose(id);
       else if (id) selected = id;
     };
     openRow = (id: string) => {
       dock.setOpen(true);
+      if (bench.filter(selected) && !rowsNow().some((r) => r.id === id) && rowsOf.get(selected)?.rows.some((r) => r.id === id)) {
+        bench.setFilter(selected, '');
+        paint();
+      }
       const li = rowsList.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(id)}"]`);
       if (!rowsOf.has(selected) || !li) {
         wantRow = rowsOf.has(selected) ? '' : id;
         return;
       }
       if (id !== activeRow) {
-        notes.set(activeRow, note.value);
         activeRow = id;
-        const keep = notes.get(id) ?? '';
-        if (note.value !== keep) note.value = keep;
         setText(dMsg, '');
         paint();
         void highlight();
@@ -1166,16 +1151,20 @@ registerView({
     if (want) chooseApp(want);
     const row = ctx.query.get('row');
     if (row) openRow(row);
+    reenter();
     startPolling();
   },
   leave() {
     here = false;
     lendSidebar(false);
     stopPolling();
+    keepJots();
   },
 });
 
 let startPolling = (): void => undefined;
 let stopPolling = (): void => undefined;
+let reenter = (): void => undefined;
+let keepJots = (): void => undefined;
 let chooseApp = (_id: string): void => undefined;
 let openRow = (_id: string): void => undefined;

@@ -4,6 +4,7 @@ import type { Analytics } from '../../engine/analytics-types';
 import { loadAnalytics } from '../../engine/analytics';
 import type { Observed, Page, ResultDTO, SessionDTO, SessionDetailDTO } from '../../engine/types';
 import { loadComparisons } from '../parity/store';
+import { inForce } from '../testing/scope';
 import { h, setAttr, setText, show } from '../../ui/dom';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { card, cardGrid, emptyState, glyph, kpiCard, legendChips, skeleton, type KpiCard, type MenuItem } from '../../ui/dashkit';
@@ -91,7 +92,7 @@ async function load(probeCache: Map<string, Set<string>>): Promise<Loaded> {
   recs.sort((a, b) => b.result.updated_at.localeCompare(a.result.updated_at) || b.result.id - a.result.id);
   const tested = [...new Set(recs.map((r) => r.result.product))];
   await loadComparisons(tested.filter((p) => !probeCache.has(p)), (p, comp) => {
-    probeCache.set(p, new Set((comp?.rows ?? []).filter((r) => r.probe && !r.retired_in).map((r) => r.id)));
+    probeCache.set(p, new Set((comp?.rows ?? []).filter(inForce).map((r) => r.id)));
   });
   const names = new Map(analytics.apps.map((a) => [a.product, a.name]));
   const probes = new Map(tested.map((p) => [p, { listed: probeCache.get(p) ?? new Set<string>(), name: names.get(p) ?? p }]));

@@ -199,3 +199,36 @@ def test_data_updates_ask_about_a_field_changed_on_both_sides(clashing_engine):
     assert empty
     assert not errors, f"console errors: {errors}"
     assert cls <= CLS_LIMIT, f"layout shift {cls}: {shifts}"
+
+
+def test_a_session_of_missing_checks_keeps_a_suggestion_typed_before_an_outcome(engine):
+    from playwright.sync_api import sync_playwright
+
+    errors = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(engine + "/test?product=formlit", wait_until="load", timeout=120_000)
+        dialog = page.locator(".ts-start")
+        dialog.wait_for(timeout=60_000)
+        page.get_by_role("button", name="By grade").click()
+        offered = page.locator(".ts-scope-count")
+        page.wait_for_function("/^\\d+ checks?, /.test(document.querySelector('.ts-scope-count').textContent)", timeout=60_000)
+        count = int(offered.inner_text().split(" ")[0])
+        page.get_by_role("button", name="Start session").click()
+        rows = page.locator(".ts-row")
+        rows.first.wait_for(timeout=60_000)
+        shown = rows.count()
+        with page.expect_response(lambda r: "sessions.jot" in r.url, timeout=60_000) as saved:
+            rows.first.get_by_role("button", name="Suggest").click()
+            rows.first.locator(".fb-suggest textarea").fill("Put it in the File menu.")
+        assert saved.value.ok
+        page.reload(wait_until="load", timeout=120_000)
+        rows.first.wait_for(timeout=60_000)
+        kept = rows.first.locator(".fb-suggest textarea").input_value()
+        marked = rows.first.locator('.ts-outcomes [aria-pressed="true"]').count()
+        browser.close()
+    assert 0 < count == shown
+    assert kept == "Put it in the File menu." and marked == 0
+    assert not errors

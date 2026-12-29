@@ -132,12 +132,14 @@ function appStat(c: ComparisonDTO, b: BoardItemDTO | undefined, record: ProductD
   const tested = Object.values(c.tested ?? {}).map((t) => dayOf(t?.date)).filter((d): d is string => d !== null).sort();
   const grades = tally();
   for (const g of GRADES) grades[g] = parity?.[g] ?? 0;
+  const checks = (c.rows ?? []).filter((r) => !r.retired_in && (r.section === 'beyond' || (r.section === 'parity' && r.scored !== false)));
   return {
     product: c.product, name: record?.name ?? b?.name ?? c.product, category: record?.family?.wave || b?.wave || OTHER, hue: record?.hue ?? '',
     status: String(c.status ?? ''), parity: parity?.pct ?? null, rank: s?.rank ?? null, lanes: (c.lanes ?? []).length, rows: (c.rows ?? []).length,
     reference: tallyOf(s?.reference)?.pct ?? null, beyond: typeof beyond === 'number' ? beyond : beyond?.rows ?? 0,
     grades, untested: parity?.untested ?? 0, sources: (c.sources ?? []).length,
-    gaps: (c.rows ?? []).filter((r) => r.gap).length, probes: (c.rows ?? []).filter((r) => r.probe).length,
+    gaps: (c.rows ?? []).filter((r) => r.gap).length, probes: checks.filter((r) => r.probe).length,
+    checks: checks.length, guided: checks.filter((r) => r.probe?.guide?.steps?.length).length,
     tested_oldest: tested[0] ?? null, best_rival: bestRival(c, names),
     of: s?.of ?? null, unranked: s?.unranked ?? null, read: parity?.pct_read ?? null, starred: parity?.starred ?? 0, stars: b?.stars,
     n: parity?.n, total: parity?.total, coverage: parity?.coverage ?? null, beyond_score: b?.beyond_score,

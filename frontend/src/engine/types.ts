@@ -170,6 +170,7 @@ export interface RowDTO {
 }
 
 export interface CategoryDTO {
+  id?: string;
   name: string;
   short: string;
 }
@@ -265,6 +266,7 @@ export interface ParityProbeDTO {
   targets: string[];
   steps: string;
   expect: string;
+  guide?: { steps?: unknown[] } | null;
 }
 
 export interface ParityHistoryDTO {
@@ -649,6 +651,23 @@ export interface FollowStateDTO {
   followers: number;
 }
 
+export type ScopeGrade = 'full' | 'partial' | 'none';
+
+export interface SessionScopeDTO {
+  kind: 'all' | 'grades' | 'categories' | 'chosen';
+  grades?: ScopeGrade[];
+  categories?: string[];
+  rows: number;
+  of: number;
+}
+
+export type SuggestionKind = 'improve' | 'setting' | 'grade' | 'check';
+
+export interface SuggestionDTO {
+  kind: SuggestionKind;
+  text: string;
+}
+
 export interface SessionDTO {
   id: number;
   account: AccountRef;
@@ -664,6 +683,7 @@ export interface SessionDTO {
   rows_total: number;
   rows_done: number;
   has_transcript: boolean;
+  scope?: SessionScopeDTO | null;
 }
 
 export interface ResultDTO {
@@ -675,6 +695,7 @@ export interface ResultDTO {
   account: AccountRef;
   observed: Observed;
   note: string;
+  suggestion?: SuggestionDTO | null;
   attachments: number[];
   guided?: boolean;
   command_seen?: boolean;
@@ -701,10 +722,14 @@ export interface SessionRowDTO {
   baseline_note: string;
   official: string;
   starred?: boolean;
+  guided?: boolean;
+  checkable?: boolean;
+  draft?: { note?: string; suggestion?: SuggestionDTO } | null;
   result: ResultDTO | null;
 }
 
 export interface SessionDetailDTO {
+  resumed?: boolean;
   session: SessionDTO;
   rows: SessionRowDTO[];
   categories: CategoryDTO[];

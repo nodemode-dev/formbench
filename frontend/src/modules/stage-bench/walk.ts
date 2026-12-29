@@ -1,9 +1,11 @@
 import { has, render } from '../../app/registry';
-import type { Observed } from '../../engine/types';
-import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
+import type { Observed, SuggestionDTO } from '../../engine/types';
+import { busy, h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/overlay';
+import type { Jot, JotPatch } from '../testing/jots';
+import { suggestField, suggestionBox } from '../testing/suggest';
 import type { StageBridge } from './bridge';
 import { makeShotPicker } from './shot';
 import type { CommandRan, GuideEvent, GuideShown, GuideStep, StageRow } from './types';
@@ -20,7 +22,6 @@ const DOES: Record<GuideStep['do'], string> = { open: 'Opens for you', act: 'You
 export interface WalkResult {
   row: StageRow;
   observed: Observed;
-  note: string;
   shot: File | null;
   guided: boolean;
   commandSeen: boolean;
@@ -31,6 +32,10 @@ export interface WalkHost {
   rows(): StageRow[];
   recorded(): Map<string, Observed>;
   category(row: StageRow): string;
+  asks(row: StageRow): boolean;
+  jot(row: string): Jot;
+  jotted(row: string, patch: JotPatch): void;
+  suggested(): { feature: string; suggestion: SuggestionDTO }[];
   bridge(): { bridge: StageBridge; own: boolean } | null;
   outside(): boolean;
   place(): string;
@@ -50,6 +55,7 @@ export interface Walk {
   readonly on: boolean;
   start(row?: string): void;
   stop(): void;
+  refill(): void;
   connected(): void;
   guide(e: GuideEvent): void;
   ran(ran: CommandRan, trusted: boolean): void;
@@ -104,7 +110,22 @@ export function makeWalk(host: WalkHost): Walk {
   const back = h('button', { class: 'btn btn-small', type: 'button' }, icon('chevron-left', 's'), 'Back');
   const again = h('button', { class: 'btn btn-small', type: 'button' }, icon('refresh', 's'), 'Point again');
   const next = h('button', { class: 'btn btn-small', type: 'button' }, 'Next', icon('chevron-right', 's'));
-  const about = h('div', { class: 'fb-walk-about' }, h('div', { class: 'fb-walk-line' }, place, meta), title);
+  const ideaBtn = h('button', { class: 'btn btn-small fb-walk-idea-btn', type: 'button', 'aria-expanded': 'false', title: 'How it should work, a setting that should exist, a wrong grade or an unclear check' }, icon('idea', 's'), 'Suggest');
+  const idea = suggestField((suggestion) => {
+    if (row) host.jotted(row.id, { suggestion });
+    toggle(ideaBtn, 'has-note', Boolean(suggestion.text.trim()));
+  }, 'this check');
+  const ideaBox = h('div', { class: 'fb-walk-idea', hidden: true }, idea.el);
+  const openIdea = (on: boolean): void => {
+    show(ideaBox, on);
+    setAttr(ideaBtn, 'aria-expanded', String(on));
+  };
+  ideaBtn.addEventListener('click', () => {
+    const on = Boolean(ideaBox.hidden);
+    openIdea(on);
+    if (on) idea.text.focus({ preventScroll: true });
+  });
+  const about = h('div', { class: 'fb-walk-about' }, h('div', { class: 'fb-walk-line' }, place, meta, ideaBtn), title, ideaBox);
   const work = h('div', { class: 'fb-walk-work' }, list);
   const early = h('button', { class: 'btn btn-small fb-walk-early', type: 'button' }, icon('check', 's'), 'Say what you saw now');
   const steer = h('div', { class: 'fb-walk-steer' }, h('div', { class: 'fb-walk-say' }, status, afresh), h('div', { class: 'fb-walk-nav' }, back, again, next), early);
@@ -112,20 +133,26 @@ export function makeWalk(host: WalkHost): Walk {
   const seg = segmented<Observed | ''>(OUTCOMES, '', (v) => { outcome = v; paintSave(); }, 'What you saw');
   const note = textArea({ rows: 2, maxLength: 1000, placeholder: 'What you did and what happened' });
   note.setAttribute('aria-label', 'Note');
+  note.addEventListener('input', () => { if (row) host.jotted(row.id, { note: note.value }); });
   const shot = makeShotPicker((message) => toast(message, 'fault'));
   const skip = h('button', { class: 'btn', type: 'button' }, 'Skip check');
   const save = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('check', 's'), h('span', { text: 'Record and go on' }));
   const toSteps = h('button', { class: 'btn btn-small', type: 'button' }, icon('chevron-left', 's'), 'Back to the steps');
   const lead = h('p', { class: 'fb-walk-lead', text: '' });
+  const still = h('button', { class: 'btn btn-small', type: 'button' }, icon('check', 's'), h('span', { text: 'Yes, still missing' }));
+  const orSaw = h('div', { class: 'fb-walk-still', hidden: true }, still, h('span', { text: 'or say what you saw' }));
   const answer = h('section', { class: 'fb-walk-answer', 'aria-label': 'What you saw', hidden: true },
-    h('div', { class: 'fb-walk-ask' }, h('span', { class: 'eyebrow', text: 'What did you see?' }), toSteps), lead, seg.el, h('div', { class: 'fb-walk-notes' }, note, shot.el), h('div',{ class: 'fb-walk-save' }, skip, save));
+    h('div', { class: 'fb-walk-ask' }, h('span', { class: 'eyebrow', text: 'What did you see?' }), toSteps), lead, orSaw, seg.el, h('div', { class: 'fb-walk-notes' }, note, shot.el), h('div',{ class: 'fb-walk-save' }, skip, save));
 
   const endTitle = h('h3', { class: 'fb-walk-title', text: '' });
   const endText = h('p', { class: 'fb-walk-end-text', text: '' });
   const endFinish = h('button', { class: 'btn btn-primary', type: 'button' }, icon('check', 's'), 'Finish this benchmark');
   const endBack = h('button', { class: 'btn', type: 'button' }, 'Back to the checks');
   const endSlot = h('div', { class: 'fb-walk-submit' });
-  const end = h('section', { class: 'fb-walk-end', hidden: true }, endTitle, endText, h('div', { class: 'fb-walk-save' }, endBack, endFinish), endSlot);
+  const endSaidTitle = h('span', { class: 'eyebrow', text: '' });
+  const endSaidList = h('div', { class: 'fb-walk-said-list' });
+  const endSaid = h('div', { class: 'fb-walk-said', hidden: true }, endSaidTitle, endSaidList);
+  const end = h('section', { class: 'fb-walk-end', hidden: true }, endTitle, endText, endSaid, h('div', { class: 'fb-walk-save' }, endBack, endFinish), endSlot);
   const run = h('div', { class: 'fb-walk-run' }, about, work, steer, answer);
   const wrap = h('button', { class: 'btn btn-small', type: 'button' }, icon('check', 's'), 'Finish');
   const el = h('section', { class: 'fb-walk', 'aria-label': 'Guided benchmark', hidden: true },
@@ -138,7 +165,7 @@ export function makeWalk(host: WalkHost): Walk {
     const outside = host.outside();
     const views: StepView[] = steps.length
       ? steps.map((s, i) => ({ i, tag: outside && s.do === 'open' ? 'Open' : DOES[s.do], text: outside ? byHand(s) : s.say, state: i < at ? 'done' : i === at ? 'now' : 'next' }))
-      : [
+      : row && host.asks(row) ? [{ i: 0, tag: 'Look', text: `The official grade says ${host.name()} does not have this. Look for it where you would expect it.`, state: 'now' }] : [
         { i: 0, tag: 'Do', text: row?.probe?.steps || 'No steps are written for this check. Try the feature its name says.', state: 'now' },
         { i: 1, tag: 'Look', text: row?.probe?.expect || 'It works as its name says.', state: 'next' },
       ];
@@ -176,9 +203,11 @@ export function makeWalk(host: WalkHost): Walk {
     show(answer, answering);
     show(toSteps, steps.length > 0);
     show(lead, !steps.length);
+    show(orSaw, Boolean(row && host.asks(row)));
   }
 
   function paintSave(): void {
+    still.disabled = saving;
     save.disabled = saving || !outcome;
     skip.disabled = saving;
   }
@@ -225,7 +254,7 @@ export function makeWalk(host: WalkHost): Walk {
     if (at >= steps.length) {
       clearGuide();
       tell('');
-      if (!steps.length) setText(lead, host.outside() ? `Do this in ${host.place()}, then say what you saw.` : 'This check has no guide. Follow the steps above.');
+      if (!steps.length) setText(lead, host.asks(row) ? 'Is it still missing in this version?' : host.outside() ? `Do this in ${host.place()}, then say what you saw.` : 'This check has no guide. Follow the steps above.');
       return;
     }
     const step = steps[at];
@@ -279,6 +308,16 @@ export function makeWalk(host: WalkHost): Walk {
     }, MOVE_ON);
   }
 
+  function fillJot(): void {
+    if (!row) return;
+    const jot = host.jot(row.id);
+    const said = Boolean(jot.suggestion.text.trim());
+    if (note.value !== jot.note) note.value = jot.note;
+    idea.set(jot.suggestion);
+    openIdea(said);
+    toggle(ideaBtn, 'has-note', said);
+  }
+
   function open(id: string): void {
     const found = host.rows().find((r) => r.id === id);
     if (!found) return;
@@ -295,7 +334,7 @@ export function makeWalk(host: WalkHost): Walk {
     const before = host.recorded().get(id);
     outcome = before && before !== 'skip' ? before : '';
     seg.set(outcome);
-    note.value = '';
+    fillJot();
     shot.clear();
     setText(title, found.feature);
     setAttr(title, 'title', found.feature);
@@ -332,6 +371,10 @@ export function makeWalk(host: WalkHost): Walk {
     setText(endText, finished ? 'This benchmark is finished and kept on this computer.'
       : tried ? `You tried ${tried} ${tried === 1 ? 'check' : 'checks'} in ${host.name()}. Finish closes this benchmark; you can then look at it and choose to submit it. Nothing is sent by finishing.`
         : 'Record at least one check before you finish.');
+    const said = finished ? [] : host.suggested();
+    setText(endSaidTitle, `Your ${said.length === 1 ? 'suggestion' : `${said.length} suggestions`}`);
+    endSaidList.replaceChildren(...said.map((s) => h('div', null, h('strong', { text: s.feature }), suggestionBox(s.suggestion))));
+    show(endSaid, said.length > 0);
     show(endFinish, !finished);
     endFinish.disabled = !tried;
     setText(endBack, finished ? 'Start another' : 'Back to the checks');
@@ -347,7 +390,7 @@ export function makeWalk(host: WalkHost): Walk {
     if (!row || saving) return;
     saving = true;
     paintSave();
-    const result: WalkResult = { row, observed, note: note.value.trim(), shot: observed === 'skip' ? null : shot.file(), guided: pointed, commandSeen };
+    const result: WalkResult = { row, observed, shot: observed === 'skip' ? null : shot.file(), guided: pointed, commandSeen };
     try {
       await host.record(result);
       saving = false;
@@ -361,6 +404,7 @@ export function makeWalk(host: WalkHost): Walk {
   }
 
   save.addEventListener('click', () => { if (outcome) void busy(save, () => put(outcome as Observed)).finally(paintSave); });
+  still.addEventListener('click', () => { void busy(still, () => put('missing')).finally(paintSave); });
   skip.addEventListener('click', () => { void busy(skip, () => put('skip')).finally(paintSave); });
   next.addEventListener('click', () => go(1));
   back.addEventListener('click', () => go(-1));
@@ -436,6 +480,12 @@ export function makeWalk(host: WalkHost): Walk {
       open(id ?? (rows.find((r) => !rec.has(r.id)) ?? rows[0]).id);
     },
     stop,
+    refill() {
+      if (!live() || !row) return;
+      if (!host.rows().some((r) => r.id === row?.id)) return;
+      fillJot();
+      paintJump();
+    },
     connected() {
       if (!live() || (steps.length && at >= steps.length)) return;
       fresh = true;

@@ -95,6 +95,9 @@ export interface StageRow {
   section?: string;
   category?: string;
   feature: string;
+  scored?: boolean;
+  retired_in?: string | null;
+  grades?: Record<string, { grade?: string }>;
   probe?: Probe | null;
 }
 

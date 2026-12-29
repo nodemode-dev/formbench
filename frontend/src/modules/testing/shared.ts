@@ -4,6 +4,7 @@ import { accountLink, productChip } from '../../ui/badges';
 import { num, pct, plural, relTime } from '../../ui/format';
 import { productSync } from '../../engine/catalog';
 import type { Observed, ProductDTO, SessionDTO } from '../../engine/types';
+import { scopeText } from './scope';
 
 export const OUTCOMES: { value: Observed; label: string; key: string }[] = [
   { value: 'works', label: 'Works', key: '1' },
@@ -95,7 +96,7 @@ export function sessionRow(s: SessionDTO, withWho: boolean): HTMLElement {
     'a',
     { class: 'list-row ts-srow', href: `/test/${s.id}`, 'data-status': s.status },
     icon(s.status === 'open' ? 'clock' : 'test'),
-    h('span', { class: 'list-main' }, h('span', { class: 'list-title', text: `${productSync(s.product)?.name ?? s.product} ${s.release}` }), h('span', { class: 'list-meta' }, withWho ? s.account.display_name || s.account.handle : status, ' ', when, s.mode === 'agent' ? ' (agent)' : '')),
+    h('span', { class: 'list-main' }, h('span', { class: 'list-title', text: `${productSync(s.product)?.name ?? s.product} ${s.release}` }), h('span', { class: 'list-meta' }, withWho ? s.account.display_name || s.account.handle : status, ' ', when, s.mode === 'agent' ? ' (agent)' : '', s.scope && s.scope.kind !== 'all' ? ` · ${scopeText(s.scope)}` : '')),
     h('span', { class: 'ts-count', text: `${num(s.rows_done)} / ${num(s.rows_total)}` }),
   );
 }

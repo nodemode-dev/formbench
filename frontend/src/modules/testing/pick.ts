@@ -21,7 +21,9 @@ interface PickRow {
   release: string;
   board: BoardItemDTO | undefined;
   checks: number | null;
+  guided: number | null;
   last: SessionDTO | undefined;
+  open: number;
 }
 
 const STEPS = [
@@ -60,7 +62,10 @@ function columns(): TableColumn<PickRow>[] {
     { key: 'release', label: 'Release', width: '6rem', sort: (r) => r.release, first: 'desc', create: () => h('span', { class: 'ts-num' }),
       update: (td, r) => setText(td.firstElementChild, shortVersion(r.release) || r.release || 'Not known') },
     { key: 'checks', label: 'Checks', width: '5.5rem', sort: (r) => r.checks, first: 'desc', create: () => h('span', { class: 'ts-num' }),
-      update: (td, r) => setText(td.firstElementChild, r.checks === null ? '' : num(r.checks)) },
+      update: (td, r) => {
+        setText(td.firstElementChild, r.checks === null ? '' : num(r.checks));
+        setAttr(td, 'title', r.guided === null ? null : `${num(r.guided)} with a guide in the app`);
+      } },
     { key: 'last', label: 'Your last test', width: '10.5rem', sort: (r) => r.last?.started_at ?? '', first: 'desc', create: () => h('span', { class: 'ts-num' }),
       update: (td, r) => {
         setText(td.firstElementChild, lastText(r.last));
@@ -74,18 +79,25 @@ function columns(): TableColumn<PickRow>[] {
           if (open) navigate(`/test/${open}`);
           else void openStart(list.dataset.app ?? '');
         });
-        return h('span', { class: 'pk-go' }, h('a', { class: 'btn btn-small' }, icon('stage', 's'), h('span', { text: 'On the stage' })), list);
+        const more = h('button', { class: 'icon-btn', type: 'button', title: 'Start with other checks' }, icon('plus', 's'));
+        more.addEventListener('click', () => void openStart(list.dataset.app ?? ''));
+        return h('span', { class: 'pk-go' }, h('a', { class: 'btn btn-small' }, icon('stage', 's'), h('span', { text: 'On the stage' })), list, more);
       },
       update: (td, r) => {
         const a = td.querySelector('a');
         setAttr(a, 'href', `/stage?app=${encodeURIComponent(r.id)}`);
         setAttr(a, 'aria-label', `Test ${r.name} on the stage`);
         const b = td.querySelector('button');
-        const open = r.last?.status === 'open' ? String(r.last.id) : null;
+        const open = r.open === 1 && r.last ? String(r.last.id) : null;
         setAttr(b, 'data-app', r.id);
         setAttr(b, 'data-session', open);
-        setText(b, open ? 'Continue' : 'Checklist');
-        setAttr(b, 'aria-label', open ? `Continue your test of ${r.name}` : `Start a checklist for ${r.name}`);
+        setText(b, r.open ? 'Continue' : 'Checklist');
+        setAttr(b, 'title', r.open > 1 ? `${num(r.open)} sessions are open; choose which one` : null);
+        setAttr(b, 'aria-label', r.open ? `Continue your test of ${r.name}` : `Start a checklist for ${r.name}`);
+        const more = td.querySelector('.icon-btn') as HTMLButtonElement | null;
+        setAttr(more, 'data-off', open ? null : '');
+        setAttr(more, 'aria-label', `Test ${r.name} with other checks`);
+        if (more) more.disabled = !open;
       } },
   ];
 }
@@ -122,17 +134,18 @@ function mountPick(root: HTMLElement): () => Promise<void> {
     const last = new Map<string, SessionDTO>();
     for (const s of own) {
       const had = last.get(s.product);
-      if (s.status !== 'abandoned' && (!had || (s.status === 'open' && had.status !== 'open'))) last.set(s.product, s);
+      if (s.mode === 'manual' && s.status !== 'abandoned' && (!had || (s.status === 'open' && had.status !== 'open'))) last.set(s.product, s);
     }
     const checks = byId(rows, (r) => r.id);
     rows = list.filter((p: ProductDTO) => p.kind === 'form' && p.has_comparison).map((p) => ({
-      id: p.id, name: p.name, release: board.get(p.id)?.graded?.current || productVersion(p), board: board.get(p.id), checks: checks.get(p.id)?.checks ?? null, last: last.get(p.id),
+      id: p.id, name: p.name, release: board.get(p.id)?.graded?.current || productVersion(p), board: board.get(p.id), checks: checks.get(p.id)?.checks ?? null, guided: checks.get(p.id)?.guided ?? null, last: last.get(p.id),
+      open: own.filter((s) => s.product === p.id && s.status === 'open' && s.mode === 'manual').length,
     }));
     table.setRows(rows);
     filter();
     void loadAnalytics().then((a) => {
       const n = byId(a.apps, (x) => x.product);
-      rows = rows.map((r) => ({ ...r, checks: n.get(r.id)?.probes ?? 0 }));
+      rows = rows.map((r) => ({ ...r, checks: n.get(r.id)?.checks ?? 0, guided: n.get(r.id)?.guided ?? 0 }));
       table.setRows(rows);
     }, () => undefined);
     const lately = await cmd<Page<SessionDTO>>('sessions.list', { limit: 8 }).then((p) => p.items, () => [] as SessionDTO[]);

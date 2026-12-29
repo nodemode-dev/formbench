@@ -41,14 +41,14 @@
 
 <table>
   <tr>
-    <td colspan="2" valign="top"><img src="docs/images/formbench-stage.jpg" alt="FormLit open inside FormBench: a ring around the star rating, a card that says Select a photo and click the third star, and the five steps of the check in the dock on the right" width="100%"><br><sub>FormLit inside FormBench, at step 2 of a check.</sub><h3>Guided benchmark</h3>Open an app on the Stage and press Start guided benchmark. A guide opens the menus and windows each check needs in the real app, rings the control, and goes on when you have used it. Say what you saw, add a note and a picture, and go on to the next check.</td>
+    <td colspan="2" valign="top"><img src="docs/images/formbench-stage.jpg" alt="FormLit open inside FormBench: a ring around the star rating, a card that says Select a photo and click the third star, and the five steps of the check in the dock on the right" width="100%"><br><sub>FormLit inside FormBench, at step 2 of a check.</sub><h3>Guided benchmark</h3>Open an app on the Stage and press Start guided benchmark. A guide opens the menus and windows each check needs in the real app, rings the control, and goes on when you have used it. Say what you saw, add a note, a suggestion and a picture, and go on to the next check. Walk everything, or only what is Full, Partial or Missing today.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings table: each Form app with the product it is used instead of, its parity, its Beyond grade, its gaps, its rank among open rivals and the version graded" width="100%"><br><sub>Each app against the product it is used instead of, with the version that was graded.</sub><h3>Rankings</h3>Switch the table between official parity, what testers saw, satisfaction, momentum and open bugs.</td>
     <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. Submit a finished one to <a href="https://formai.tools/benchmarks/">formai.tools/benchmarks</a>, or save it as a file and drop it there: it shows as awaiting review, and it is Verified once nodemode-ai or gbarnai has reviewed it.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 33 of 102 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 33 of 102 capabilities checked.</sub><h3>Walk the list</h3>Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed and a note for the evidence.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 33 of 102 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 33 of 102 capabilities checked.</sub><h3>Walk the list</h3>Choose everything, some grades or some categories. Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed, a note for the evidence and a suggestion for what should be better.</td>
     <td width="50%" valign="top"><h3>Reports, proposals and polls</h3>File bugs, features and ideas, vote, comment and confirm what you can reproduce. Propose a grade change with evidence; maintainers accept or reject it, and every change keeps its reason in the row history.</td>
   </tr>
 </table>
@@ -65,7 +65,7 @@
 
 ## Built for agents
 
-92 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
+93 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
 
 ```sh
 ./formbench cli list                                 # every engine command

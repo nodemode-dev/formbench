@@ -1,6 +1,7 @@
 import type { BoardItemDTO, ComparisonDTO, ParityGrade } from '../../engine/types';
 import { gradeAt, starAt } from '../parity/lanes';
 import { gradeOf, laneName } from '../parity/store';
+import { inForce } from '../testing/scope';
 
 export interface Probe {
   product: string;
@@ -44,7 +45,7 @@ export function mostUntested(board: BoardItemDTO[], limit: number): BoardItemDTO
 export function probes(list: ComparisonDTO[], names: Map<string, string>, limit: number): Probe[] {
   const out: Probe[] = [];
   for (const c of list) {
-    const rows = c.rows.filter((r) => !r.retired_in && r.probe &&(r.probe.steps || r.probe.commands?.length || r.probe.targets?.length)).length;
+    const rows = c.rows.filter(inForce).length;
     if (rows) out.push({ product: c.product, app: names.get(c.product) ?? c.product, rows });
   }
   return out.sort(byProbes).slice(0, limit);

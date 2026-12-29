@@ -2,6 +2,14 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## Every row in force, by grade, with a suggestion · _unreleased (view.ts rowsNow, loadRows, loadSession, paintRows, paintDetail, openRow, reenter; ../stage-bench/bench.ts, walk.ts, walk.css) {#by-grade}
+
+- The session, what is recorded and the notes moved out of this file to `../stage-bench/bench.ts`: they are FormBench's own, and this folder is FormDirector's licence. What stays here calls `bench`.
+- `loadRows` keeps the rows in force. Before, it kept every row with a probe: retired ones too, and none of the 719 Missing rows that have no steps.
+- `loadSession` also runs when the page is entered again (`reenter`), since the same session can be worked on in the checklist. It moves the open card only when that check is recorded or not shown any more.
+- A link to one row (`?row=`) sets the filter back to All when the row has another grade.
+- Leaving the page sends what is typed and not sent yet (`keepJots`).
+
 ## Camera, microphone and screen for the framed app · _unreleased (view.ts allowOf, CAPTURE, LOOPBACK) {#capture}
 
 - A frame may not even ask for the camera, the microphone or the screen unless its page passes the right on, so FormREC's checks could not be done on the Stage. `allowOf` passes the three on to one origin, the app's own address on this computer, and to nothing else: a page the frame moves to elsewhere has none of them, and an address that is not loopback `http` gets the old list.
