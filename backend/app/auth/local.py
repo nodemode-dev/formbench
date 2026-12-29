@@ -4,9 +4,10 @@ from fastapi import Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DB
 
-from app.core import config, lifecycle
+from app.core import agent_keys, config, lifecycle
 from app.core.db import new_session
 from app.engine import identity
+from app.engine.commands import Identity
 from app.models.account import Account
 
 ROLE = "admin"
@@ -38,6 +39,10 @@ def owner_id() -> int:
         return found
     finally:
         db.close()
+
+
+def agent(client: str, confirmed: bool = False) -> Identity:
+    return Identity(account_id=owner_id(), scopes=agent_keys.AGENT_SCOPES, via="mcp", client=client, role_cap=agent_keys.AGENT_ROLE, confirmed=confirmed)
 
 
 @lifecycle.on_startup(order=20)

@@ -45,6 +45,7 @@ class Identity:
     client: str = ""
     operator: bool = False
     role_cap: str | None = None
+    confirmed: bool = False
 
 
 @dataclass
@@ -57,6 +58,7 @@ class Ctx:
     client: str
     operator: bool = False
     role_cap: str | None = None
+    confirmed: bool = False
     events: list[tuple[str, int | None, dict]] = field(default_factory=list)
 
     @property
@@ -187,7 +189,7 @@ def _run(spec: Spec, args: dict, ident: Identity) -> tuple[Any, Ctx]:
     try:
         account = db.get(Account, ident.account_id) if ident.account_id is not None else None
         ctx = Ctx(db=db, account=account, via=ident.via, scopes=ident.scopes, ip=ident.ip, client=ident.client, operator=ident.operator,
-                  role_cap=ident.role_cap)
+                  role_cap=ident.role_cap, confirmed=ident.confirmed)
         _authorize(spec, ctx)
         _rate(spec, ctx)
         accepted = inspect.signature(spec.fn).parameters

@@ -25,6 +25,32 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - `build` drops an empty suggestion instead of refusing it: a person who clears the text has no suggestion.
 - formai.tools copies this module byte for byte. Change both together.
 
+## The agent dock's engine side · _unreleased (app/dock/terminal.py, programs.py, agent_lookup.py; app/routers/dock.py; desktop_engine.py leave; build_app, build_app.bat; tests/test_agent_dock.py) {#agent-dock}
+
+- Terminals are routes behind the window key and not commands: a command is listed to agents and to the command line, and either could then open one. The page's cookie alone is not enough, because any program on this computer gets one by asking for the page.
+- `agent_lookup.py` is the family's file, unchanged, with its docstrings; `setup/agents.py` holds its hash. It changes only as a whole new version.
+- Text is kept and handed out in the event loop (`_take`), so a window that attaches gets the scrollback once and what follows once. FormLit keeps it in the reading thread, where a chunk can arrive twice.
+- A write goes through a worker thread: a program that does not read blocks the write, and that must not stop the engine.
+- `ptyprocess` and `winpty` are imported when a terminal opens. A checkout that was updated without installing again still starts, and says what is missing when somebody opens a terminal.
+- `KEPT` names the settings a tab may see. Everything else that begins with `FB_` or `FR_` stays out, so a new secret is out without anyone remembering it. PyInstaller's own variables are out too: another frozen program started in a tab would take FormBench's unpacked folder for its own.
+- The agent's MCP server is `formbench mcp` over stdio, the same as anywhere else, with no token and no way round the questions. A tab of the dock is not trusted more than an agent outside it.
+- Codex takes the settings' names (`env_vars`) and not their values, because its settings go on the command line and a command line can be read by every user of the computer. The others read a file with mode 0600.
+- `desktop_engine.py mcp` starts the server in a checkout, since a script's own folder is on Python's path; `PYTHONPATH` in the tab would have reached every Python program the person starts there.
+- Claude Code gets `--allowedTools mcp__formbench`: FormBench asks for every change itself, and two questions for one act teach people to press yes.
+- No install button: the dock would pipe a maker's script into a shell. The line is there to copy.
+
+## An agent's change runs behind the window, and sending asks the person · _unreleased (app/routers/agents.py run_for_agent, confirm, _ask; app/mcp_stdio.py in_engine, gate, run; app/cli.py confirm; app/submissions/confirm.py; app/engine/commands.py confirmed; app/core/agent_keys.py CONFIRMED; app/engine/cmd_submissions.py owner_said_yes; app/engine/cmd_stage.py _approved; tests/test_agent_confirm.py) {#agent-confirm}
+
+- The MCP server is a process of its own. An app it started belonged to that process: the window did not know it, could not stop it, and it ended with the agent. Now the engine asks, and the engine runs it. What an agent records also shows in the window at once.
+- `stage.apps` is read in the engine when one runs, for the same reason: `started_by_formbench` is true only there. Without an engine it is read in the MCP process as before.
+- An agent gets no claim link: `_local` stays false for it, only `_approved` is true.
+- When the engine goes away in the middle of a run the agent is told that the outcome is not known (`CUT_OFF`), not that nothing happened.
+- `submissions.send` and `reviews.*` were the owner's from the command line, and an agent with a terminal is on the command line. They now need `confirmed`. The check is in the command, so a new way to call it is refused until it asks.
+- The window's own call is confirmed by the window key. The cookie does not count: `curl` gets one from the first page.
+- `submissions.export` does not ask. It writes a file and sends nothing.
+- The typed word is asked for only when standard input and standard error are both a terminal and the dock's mark is not in the environment. An agent that builds itself a pseudo-terminal gets past that; nothing on the same account can stop a program that wants to.
+- The question for sending is built from `submissions.preview`, so it counts what would really go.
+
 ## Three sources, half points, 90 percent for a rank · _unreleased (app/parity/release.py lane_score, beyond_score, fit, place, scores, best_ranked, marks, mismatches, baseline_lane, standing_order; app/parity/merge.py MARKS, pick, with_marks; app/engine/cmd_parity.py marked; app/testing/scores.py; app/parity/analytics.py; app/mcp_server.py; tests/test_scores.py, test_parity_merge.py) {#three-sources}
 
 - `lane_score`, `beyond_score` and `scores` work out what formai-parity's `tools/parity.py` works out: a starred grade is worth half its points, `pct_read` is the score with every point, and a lane is ranked from 90 percent of the rows. The constants have the same meaning there and here; change both or neither.
@@ -178,6 +204,7 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - A package not installed where the file is generated (pywin32 on a Mac, PyInstaller outside a build) keeps its section from the previous file and says so on stderr. To add one fresh, put its wheel's `.dist-info` folder on `PYTHONPATH` while generating. A crate missing from the cargo registry is listed with its SPDX id and repository and a note; 33 crates publish no licence file and are listed the same way. `cargo metadata` is tried first; with `CARGO` pointing at a program that fails, the manifests in `$CARGO_HOME/registry/src/*/` are read directly, which writes nothing.
 - `--check` fails when a pinned Python package's version differs, a shipped Python package has no section, an npm package, font or crate is added or removed, or a runtime section is missing. Transitive Python versions are not compared, because CI resolves them fresh. CI runs it in the test job.
 - `/api/notices` serves the file as plain text (no-store, 16 MiB cap, 404 when absent). The frozen engine finds it in `sys._MEIPASS` (`--add-data` in `build_app` and `build_app.bat`, absolute so the spec folder does not change it); a checkout reads the repo root. The installers also carry it as a Tauri resource beside `LICENSE` and `NOTICE.md`.
+
 ## Shipped data merges into edited rows · _v0.10.2 (app/parity/merge.py; app/parity/importer.py upsert; app/engine/cmd_updates.py; app/models/parity.py ShippedRow, RowConflict) {#data-merge}
 
 - Owner decision: a row that is in the shipped data and was edited here is merged, keeping local edits for fields the person changed and taking shipped values for the rest; when the same field differs on both sides the person is asked in the window instead of the engine choosing.

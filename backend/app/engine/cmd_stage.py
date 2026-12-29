@@ -22,6 +22,10 @@ def _local(ctx: Ctx) -> bool:
     return config.LOCAL and ctx.scopes is None and ctx.via in ("window", "cli")
 
 
+def _approved(ctx: Ctx) -> bool:
+    return config.LOCAL and ctx.via == "mcp" and ctx.confirmed
+
+
 def _window(ctx: Ctx) -> bool:
     return config.LOCAL and ctx.scopes is None and ctx.via == "window"
 
@@ -42,7 +46,7 @@ def stage_apps(ctx: Ctx) -> list:
 
 
 @command("stage.open", "Open a Form app on the test stage", {"product": PRODUCT}, role="tester", scope="test", tool="open_stage_app",
-         when="Use to start a Form app for a guided test if it is not running and get its window address and whether it can be framed; only the FormBench window or command line starts apps.")
+         when="Use to start a Form app for a guided test if it is not running and get its window address and whether it can be framed. For an outside agent the person is asked first, and the app then opens on the Stage page in their window.")
 def stage_open(ctx: Ctx, product: str) -> dict:
     _here()
     pid = _plain(product)
@@ -58,7 +62,7 @@ def stage_open(ctx: Ctx, product: str) -> dict:
         if not before["can_start"]:
             return {**_with_link(before), "started": False,
                     "next": "%s is not installed. Install it with FormPortal (%s), then open it again." % (before["name"], link_for(pid))}
-        if not _local(ctx):
+        if not _local(ctx) and not _approved(ctx):
             return {**_with_link(before), "started": False, "next": "Start %s from the FormBench window, or start it yourself, then ask again." % before["name"]}
         try:
             started = family.start(pid)["started"]
@@ -68,6 +72,9 @@ def stage_open(ctx: Ctx, product: str) -> dict:
     if not before["running"]:
         note = ("FormBench started %s; its window appears here once it answers." % after["name"] if after["opens_here"] else
                 "FormBench started %s as its own app, outside FormBench: %s" % (after["name"], after["why"]))
+    if _approved(ctx) and after["opens_here"]:
+        ctx.emit("stage.show", product=pid)
+        note = "%s The Stage page in FormBench shows it to the person." % (note or "%s was already running." % after["name"])
     return {**_with_link(after), "started": started, "next": note}
 
 
@@ -75,7 +82,7 @@ def stage_open(ctx: Ctx, product: str) -> dict:
          when="Use to quit a Form app that FormBench started for a test; apps started some other way are left alone.")
 def stage_stop(ctx: Ctx, product: str) -> dict:
     _here()
-    if not _local(ctx):
+    if not _local(ctx) and not _approved(ctx):
         raise CommandError("Only the FormBench window or command line stops apps", 403)
     try:
         return family.stop(_plain(product))

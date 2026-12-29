@@ -6,11 +6,15 @@ import time
 import unicodedata
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, HTTPException, Request
 
+from app.auth import local
 from app.core import agent_keys, config, lifecycle
 from app.engine import commands
 from app.engine.commands import REGISTRY
+from app.routers.commands import run_command
+from app.submissions import confirm as confirming
 
 router = APIRouter(prefix="/api", tags=["agents"])
 ASK_SECONDS = 90.0
@@ -84,7 +88,7 @@ def offers(free_text: bool) -> list[str]:
 
 
 def _public(r: dict) -> dict:
-    return {k: r[k] for k in ("id", "command", "what", "notes", "offers", "expires")}
+    return {k: r[k] for k in ("id", "command", "what", "notes", "offers", "expires", "owner", "title", "yes")}
 
 
 def window_live() -> bool:
@@ -101,9 +105,12 @@ async def permit(command: str, label: str, args: dict, free_text: bool = False) 
         return notes
     if not window_live():
         return NO_WINDOW
+    return await _ask({"command": command, "what": label, "notes": notes, "offers": offers(free_text), "owner": False, "title": "", "yes": ""})
+
+
+async def _ask(question: dict) -> str | None:
     rid = secrets.token_urlsafe(12)
-    request = {"id": rid, "command": command, "what": label, "notes": notes, "offers": offers(free_text),
-               "expires": int((time.time() + ASK_SECONDS) * 1000), "event": asyncio.Event(), "answer": None}
+    request = {**question, "id": rid, "expires": int((time.time() + ASK_SECONDS) * 1000), "event": asyncio.Event(), "answer": None}
     _waiting[rid] = request
     try:
         await asyncio.wait_for(request["event"].wait(), ASK_SECONDS)
@@ -128,8 +135,7 @@ async def claim_window_key(request: Request) -> dict:
     return {"key": agent_keys.WINDOW_KEY, "header": agent_keys.WINDOW_HEADER}
 
 
-@router.post("/agent/ask")
-async def ask(request: Request) -> dict:
+async def _agent_body(request: Request) -> tuple[str, dict, dict]:
     if not config.LOCAL or not agent_keys.agent_valid(request.headers.get(agent_keys.AGENT_HEADER)):
         raise HTTPException(403, "This route takes the outside agent key that FormBench writes for its MCP server.")
     try:
@@ -140,6 +146,53 @@ async def ask(request: Request) -> dict:
     args = body.get("args") if isinstance(body, dict) else None
     if not isinstance(command, str) or not command or not isinstance(args, dict):
         raise HTTPException(400, "Body needs a command name and an args object")
+    return command, args, body
+
+
+@router.post("/agent/run")
+async def run_for_agent(request: Request) -> dict:
+    """The outside agent's call, run here once the person said yes, so the window sees what it changes and an app it opens belongs to this engine."""
+    command, args, body = await _agent_body(request)
+    spec = REGISTRY.get(command)
+    if spec is None or command in agent_keys.OWNER_ONLY:
+        return {"allowed": False, "reason": "FormBench does not run that command for an outside agent."}
+    if spec.mutates:
+        answer = await ask(request)
+        if not answer["allowed"]:
+            return answer
+    client = body.get("client") if isinstance(body.get("client"), str) else ""
+    ident = local.agent(client[:80] or "stdio", confirmed=spec.mutates)
+    status, ran = await run_command(command, args, ident)
+    return {"allowed": True, "reason": "", "status": status, "result": ran.get("result"), "error": ran.get("error", "")}
+
+
+@router.post("/agent/confirm")
+async def confirm(request: Request) -> dict:
+    """The command line asks the owner here, in the open window, before it sends or signs anything. An answer covers one call."""
+    command, args, _body = await _agent_body(request)
+    if command not in agent_keys.CONFIRMED:
+        return {"allowed": False, "window": True, "reason": "FormBench does not ask the person about that command."}
+    if not window_live():
+        return {"allowed": False, "window": False, "reason": NO_WINDOW}
+    refused = check_args(REGISTRY[command], args)
+    if refused:
+        return {"allowed": False, "window": True, "reason": refused}
+    if len(_waiting) >= WAITING_LIMIT:
+        return {"allowed": False, "window": True, "reason": BUSY}
+    try:
+        asked = await anyio.to_thread.run_sync(lambda: confirming.question(command, args))
+    except commands.CommandError as exc:
+        return {"allowed": False, "window": True, "reason": str(exc)}
+    if asked.get("done"):
+        return {"allowed": True, "window": True, "reason": ""}
+    refused = await _ask({"command": command, "what": asked["what"], "notes": [visible(line) for line in asked["lines"]], "offers": ["deny", "once"],
+                          "owner": True, "title": asked["title"], "yes": asked["yes"]})
+    return {"allowed": refused is None, "window": True, "reason": refused or ""}
+
+
+@router.post("/agent/ask")
+async def ask(request: Request) -> dict:
+    command, args, body = await _agent_body(request)
     spec = REGISTRY.get(command)
     if spec is None or command in agent_keys.OWNER_ONLY:
         return {"allowed": False, "reason": "FormBench does not ask the person about that command for an outside agent."}

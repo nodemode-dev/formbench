@@ -25,6 +25,9 @@ SETTLED = timedelta(minutes=5)
 MAX_PAGES = 50
 NOT_YET = "{site} does not take benchmarks yet, so nothing was sent. " + site.FILE_WAY
 NO_QUEUE = "{site} has no review queue yet."
+UNKNOWN_WINDOW = ("This window cannot {what}, because it was not opened from the link FormBench printed in the terminal that started it. "
+                  "Open that link, or use the FormBench app.")
+NOT_ASKED = "Nobody was asked whether to {what}. Run it with ./formbench cli, which asks in the FormBench window."
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 SESSION = {"type": "integer", "required": True, "description": "A finished test session's id"}
@@ -38,6 +41,12 @@ def owner_act(ctx: Ctx, what: str) -> None:
     require_owner(ctx, what)
     if ctx.via not in ("window", "cli"):
         raise CommandError(f"Only the FormBench window or the command line can {what}", 403)
+
+
+def owner_said_yes(ctx: Ctx, what: str) -> None:
+    owner_act(ctx, what)
+    if not ctx.confirmed:
+        raise CommandError((UNKNOWN_WINDOW if ctx.via == "window" else NOT_ASKED).format(what=what), 403)
 
 
 def owner(ctx: Ctx) -> Account:
@@ -136,7 +145,7 @@ def submissions_export(ctx: Ctx, session: int, name: str, github: str | None = N
          when="Only the person does this, from the FormBench window or command line, after looking at every row, note and picture that goes.")
 def submissions_send(ctx: Ctx, session: int, name: str, confirm: bool, github: str | None = None, leave_out: dict | None = None,
                      copies: dict | None = None) -> dict:
-    owner_act(ctx, "submit a benchmark")
+    owner_said_yes(ctx, "submit a benchmark")
     if not confirm:
         raise CommandError("Nothing was sent. Look at what goes, then pass confirm: true", 422)
     found = draft.gather(ctx.db, owner(ctx), session, leave_out, copies)
@@ -252,7 +261,7 @@ def submissions_list(ctx: Ctx, product: str | None = None) -> dict:
 
 
 def reviewer(ctx: Ctx) -> tuple[str, str]:
-    owner_act(ctx, "review benchmarks")
+    owner_said_yes(ctx, "review benchmarks")
     key = str(settings.get(ctx.db, "review_key") or "").strip()
     login = str(settings.get(ctx.db, "review_login") or "").strip()
     if not key or not login:

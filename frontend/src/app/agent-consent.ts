@@ -1,5 +1,8 @@
 import { h } from '../ui/dom';
+import { events } from '../engine/client';
 import { BASE } from './base';
+import { navigate } from './router';
+import { setWindowKey } from './window-key';
 import { openDialog, type DialogHandle } from '../ui/overlay';
 
 type Choice = 'deny' | 'once' | 'always';
@@ -11,6 +14,9 @@ interface AgentRequest {
   notes: string[];
   offers: Choice[];
   expires: number;
+  owner?: boolean;
+  title?: string;
+  yes?: string;
 }
 
 const STORE = 'formbench-window-key';
@@ -18,6 +24,7 @@ const CODE_STORE = 'formbench-claim-code';
 const CLAIM = /(?:^#|&)claim=([A-Za-z0-9_-]{16,200})(?:&|$)/;
 const POLL_MS = 1000;
 const CLAIM_EVERY = 10;
+const SETTLE_MS = 800;
 let key = '';
 let polling = false;
 let misses = 0;
@@ -27,6 +34,7 @@ const queue: AgentRequest[] = [];
 
 function remember(value: string): void {
   key = value;
+  setWindowKey(value);
   try { sessionStorage.setItem(STORE, value); } catch { return; }
 }
 
@@ -81,16 +89,26 @@ function show(header: string): void {
   if (open || !queue.length) return;
   const r = queue[0];
   let done = false;
-  const answer = (choice: Choice) => () => { done = true; answered.add(r.id); void send(r.id, choice, header); };
+  const since = performance.now();
+  const answer = (choice: Choice) => (): boolean => {
+    if (performance.now() - since < SETTLE_MS) return true;
+    done = true;
+    answered.add(r.id);
+    void send(r.id, choice, header);
+    return false;
+  };
+  const told = r.owner
+    ? `The command line on this computer asks to ${r.what}. If you did not start this yourself, a program did, for example an agent in a terminal: then choose Deny.`
+    : `An outside agent asked to ${r.what}. The agent's own name is not shown because any program can claim one.`;
   const body = h('div', null,
-    h('p', { class: 'dialog-text', text: `An outside agent asked to ${r.what}. The agent's own name is not shown because any program can claim one.` }),
-    r.notes.length ? h('ul', { class: 'dialog-text' }, r.notes.map((line) => h('li', { text: line }))) : null);
+    h('p', { class: 'dialog-text', text: told }),
+    r.notes.length ? h('ul', { class: 'dialog-text dialog-facts' }, r.notes.map((line) => h('li', { text: line }))) : null);
   const dialog = openDialog({
-    title: 'Allow an outside agent to change FormBench?',
+    title: r.owner && r.title ? r.title : 'Allow an outside agent to change FormBench?',
     body,
     actions: [
       { label: 'Deny', onClick: answer('deny') },
-      { label: 'Allow once', primary: !r.offers.includes('always'), onClick: answer('once') },
+      { label: r.owner && r.yes ? r.yes : 'Allow once', primary: !r.offers.includes('always'), onClick: answer('once') },
       ...(r.offers.includes('always') ? [{ label: 'Always allow this tool', primary: true, onClick: answer('always') }] : []),
     ],
     onClose: () => {
@@ -105,6 +123,9 @@ function show(header: string): void {
     },
   });
   open = { id: r.id, dialog };
+  dialog.el.tabIndex = -1;
+  dialog.el.style.outline = 'none';
+  dialog.el.focus({ preventScroll: true });
 }
 
 async function poll(header: string): Promise<void> {
@@ -128,6 +149,7 @@ async function pollOnce(header: string): Promise<void> {
   const res = await fetch(`${BASE}/api/agent/consent`, { credentials: 'same-origin', headers: { [header]: key } }).catch(() => null);
   if (res?.status === 403) {
     key = '';
+    setWindowKey('');
     misses = 0;
     return;
   }
@@ -153,6 +175,8 @@ export async function startAgentConsent(): Promise<void> {
   const header = 'x-formbench-window-key';
   key = given || remembered();
   if (given) remember(given);
+  else setWindowKey(key);
+  events.on('stage.show', (e) => { if (typeof e.product === 'string') navigate(`/stage?app=${encodeURIComponent(e.product)}`); });
   if (!key && !code) return;
   window.setInterval(() => { void poll(header); }, POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(header); });

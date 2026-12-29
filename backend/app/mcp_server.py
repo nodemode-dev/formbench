@@ -33,6 +33,7 @@ NAMES = {
     "reports.submit": "submit_report", "reports.reproduce": "reproduce_report", "reports.set_status": "set_report_status",
     "reports.mark_duplicate": "mark_duplicate_report", "reports.verify": "verify_report", "tickets.open": "open_ticket",
     "comments.add": "add_comment",
+    "stage.apps": "list_stage_apps", "stage.open": "open_stage_app", "stage.stop": "stop_stage_app", "stage.install": "get_install_link",
 }
 _ID = re.compile(r"\b[a-z][a-z_]*\.[a-z][a-z_]*\b")
 _TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
@@ -449,9 +450,14 @@ def _instructions(site: str, names: Mapping[str, str]) -> str:
         "role and token scopes allow; each description ends with its command id, which run_command also accepts. In the desktop app an "
         "outside agent works as a tester: every change first asks the person in the FormBench window (deny, allow once, or always allow "
         "that action) and waits up to 90 s, and minting or revoking tokens, changing passkeys or roles, and deleting are refused.\n\n"
-        f"Testing: {t('sessions.start')} with product, release, mode agent and agent set to your client and model; then {t('sessions.record')} once per "
-        "capability row with observed works, partial, broken or missing and a note with concrete evidence (what you did, what you saw, versions, "
-        f"file names), or skip when you could not test it; then {t('sessions.finish')} with a transcript of what you did and a short summary.\n\n"
+        f"The app under test: {t('stage.apps')} says which Form apps are installed or running on this computer and at which version; {t('stage.open')} "
+        f"starts one and shows it to the person on the Stage page; {t('stage.stop')} ends one that FormBench started; {t('stage.install')} gives the link "
+        "with which the person installs a missing one. Drive the app itself through its own MCP server or command line.\n\n"
+        f"Testing: {t('sessions.start')} with product, release, mode agent, agent set to your client and model, and a scope (nothing for every check, or "
+        f"grades with any of full, partial and none, or categories, or rows); then {t('sessions.record')} once per capability row with observed works, "
+        "partial, broken or missing, a note with concrete evidence (what you did, what you saw, versions, file names) and, when you have one, a "
+        "suggestion (kind improve, setting, grade or check, and a text), or skip when you could not test it; then "
+        f"{t('sessions.finish')} with a transcript of what you did and a short summary. Then tell the person to look at it and submit it.\n\n"
         f"Reporting: search for similar reports first ({t('reports.similar')}, or {t('reports.list')} with q). If one matches, "
         f"{t('reports.reproduce')} with your release and environment instead of filing a duplicate; otherwise {t('reports.submit')} with steps, "
         "expected and actual.\n\n"
@@ -612,11 +618,13 @@ def _prompt(name: str, a: dict[str, str], product: dict, view: View) -> str:
             f"Run a FormBench parity check of {label} on {on}{against}. Work only through FormBench's tools:\n\n"
             f"1. Read the comparison with {t('comparisons.get')} product={pid} (or the resource formbench://comparison/{pid}) so you know every "
             "capability row, its category and its official grade.\n"
-            f"2. Start a session with {t('sessions.start')} product={pid}{f', release={release}' if release else ''}, mode agent and agent set to your "
-            "client and model. Keep the session id it returns.\n"
+            f"2. Start a session with {t('sessions.start')} product={pid}{f', release={release}' if release else ''}, mode agent, agent set to your "
+            "client and model, and grades (any of full, partial, none), categories or rows when the person wants only part of it. Keep the session id "
+            f"it returns. {t('stage.apps')} says whether the app is installed and running, and {t('stage.open')} opens it where the person can watch.\n"
             f"3. For each row, exercise the capability in the real app, then call {t('sessions.record')} with the session id, the row id, observed "
-            "(works, partial, broken or missing) and a note with concrete evidence: what you did, what you saw, versions and file names. Use skip "
-            "for a row you could not test. Never record an outcome you did not observe.\n"
+            "(works, partial, broken or missing) and a note with concrete evidence: what you did, what you saw, versions and file names. Add a "
+            "suggestion (kind improve, setting, grade or check, and a text) when something should be better or the grade or the check looks wrong. Use "
+            "skip for a row you could not test. Never record an outcome you did not observe.\n"
             f"4. Finish with {t('sessions.finish')}, passing a transcript of your actions and observations and a short summary. The result lists the "
             "rows another tester saw the same way and the mismatches against the official grades. Agreement is information, not verification: only "
             "nodemode-ai or gbarnai verifies a result, after the person sends the session to formai.tools from the FormBench window.\n"

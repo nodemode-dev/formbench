@@ -19,7 +19,7 @@ def owner(client):
     from app.auth import local
     from app.engine.commands import Identity
 
-    return Identity(account_id=local.owner_id(), via="window")
+    return Identity(account_id=local.owner_id(), via="window", confirmed=True)
 
 
 def go(cid, ident, **params):
