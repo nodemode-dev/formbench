@@ -84,7 +84,7 @@ Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal 
 - **Engine:** Python FastAPI with SQLAlchemy; modules register commands, hooks and routes.
 - **Window:** vanilla TypeScript and Vite, with views for parity, testing, reports, social, accounts and system.
 - **Desktop:** a Tauri 2 shell starts the engine, frozen with PyInstaller, on a free loopback port. Nothing listens beyond 127.0.0.1.
-- **Parity data:** the formai-parity release 2026.12.26 (4,458 capability rows over 47 comparisons, 15,299 of their grades seen in the running app) ships in `data/release/`; newer releases come from formai.tools, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
+- **Parity data:** the formai-parity release 2026.12.30 (4,505 capability rows over 47 comparisons, 15,472 of their grades seen in the running app) ships in `data/release/`; newer releases come from formai.tools, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
 - **Tested:** the engine's tests in `backend/tests/` and a browser check of the window, run in CI.
 
 ## Download

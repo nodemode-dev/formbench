@@ -25,7 +25,7 @@ FormBench's own code, data and art are NodeAgentc, Inc.'s: the engine and window
 | @xterm/xterm 6.0.0, @xterm/addon-fit 0.11.0 | MIT | the terminal in the agent dock |
 | ptyprocess 0.7.0 (macOS, Linux) | ISC | the dock's pseudo-terminals |
 | pywinpty 3.0.5 (Windows only) | MIT; its wheel carries winpty (MIT, Ryan Prichard) and `OpenConsole.exe` and `conpty.dll` from Windows Terminal (MIT, Microsoft) | the same on Windows |
-| formai-parity release 2026.12.26 (`data/release/formai-parity-2026.12.26.json` and its `.sha256`) | MIT, NodeAgentc, Inc. | the parity data FormBench loads when nothing newer is cached; newer releases come from formai.tools and are kept in the data folder |
+| formai-parity release 2026.12.30 (`data/release/formai-parity-2026.12.30.json` and its `.sha256`) | MIT, NodeAgentc, Inc. | the parity data FormBench loads when nothing newer is cached; newer releases come from formai.tools and are kept in the data folder |
 | The Form apps' icons (`frontend/public/app-icons/`, 47 files at 128 px): the Form family icon sheet v4.0, except FormAnything, FormSurface, FormSculpt and FormMark, which come from their own repositories' assets | NodeAgentc, Inc.'s own art | every Form app in the window: the sidebar, home, board, rankings, comparison pages, Compare, the stage tabs, the dashboards and search (`src/ui/appicon.ts`) |
 | Bricolage Grotesque, Instrument Sans, JetBrains Mono (`@fontsource-variable`) | SIL OFL 1.1 | interface type |
 | Inter (`frontend/public/fonts/`, licence in `LICENSE-Inter.txt`) | SIL OFL 1.1 | interface type |

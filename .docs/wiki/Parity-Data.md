@@ -6,7 +6,7 @@ FormBench's parity data now comes from the formai-parity release file: one JSON 
 
 | Where | What |
 | --- | --- |
-| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.26), loaded when nothing newer is cached |
+| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.30), loaded when nothing newer is cached |
 | `releases/` in the data folder | downloaded releases, each with its `.sha256` |
 | `https://formai.tools/benchmarks/data/latest.json` | names the newest release, its file and its SHA-256. When it does not answer, `https://formai.wiki/data/latest.json` is asked instead; `FB_PARITY_URL` replaces both |
 | `https://formai.tools/catalog/v1/apps.json` | the current version of every Form app (`FB_CATALOGUE_URL` replaces it), kept with the loaded release |
@@ -18,7 +18,7 @@ On every start (and before every `./formbench cli` command) the engine takes the
 - merges into rows edited in FormBench exactly as the tracker did (below), and keeps the release's scores so `parity.verify_import` can compare FormBench's own count against them (0 mismatches on an unedited database);
 - writes only the Form apps into the product table; every product record of the release, rivals included, is kept with the loaded release for `products.list` and lane names.
 
-Scores follow the methodology: full 1, partial 0.5, none 0, untested left out and counted beside the score; parity, reference and beyond each counted on their own rows and never added together; retired rows and rows not scored left out. The checks a session, the checklist and the Stage offer are the rows in force: parity rows that count and Beyond rows, none of them retired, and no reference rows (4,405 in 2026.12.26). A lane is stale when its tested date is more than 30 days old or missing.
+Scores follow the methodology: full 1, partial 0.5, none 0, untested left out and counted beside the score; parity, reference and beyond each counted on their own rows and never added together; retired rows and rows not scored left out. The checks a session, the checklist and the Stage offer are the rows in force: parity rows that count and Beyond rows, none of them retired, and no reference rows (4,452 in 2026.12.30). A lane is stale when its tested date is more than 30 days old or missing.
 
 - **The asterisk.** A grade with fewer than three separate sources is `starred`. It is shown with an asterisk (`Full*`) and counts for half its points: Full* 0.5, Partial* 0.25, None* 0. `pct` holds the halves, `pct_read` is the same score if every grade had three sources, and `starred` is how many of the `n` grades have an asterisk. A graded replaced product is the measure and has no asterisk.
 - **A rank needs 90 percent.** A lane is ranked when `coverage` (graded rows of `total`) is 90 percent or more. Below that it has no `rank`, `unranked` says why (`coverage`, or `no rows`), it stands after the ranked ones and nothing is measured against it. Parity and Beyond each have their own rank, among the Form app and its counted rivals.
