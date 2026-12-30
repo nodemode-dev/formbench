@@ -97,6 +97,18 @@ def client(app):
         yield c
 
 
+@pytest.fixture
+def reviewing(client):
+    from app.auth import local
+    from app.core import db
+
+    with db.session() as s:
+        local.owner(s).role = local.REVIEWER_ROLE
+    yield
+    with db.session() as s:
+        local.owner(s).role = local.ROLE
+
+
 @pytest.fixture(scope="session")
 def repo_versions():
     found = {}

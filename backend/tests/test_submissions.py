@@ -149,8 +149,54 @@ def test_a_site_that_does_not_take_it_is_said_plainly_and_nothing_is_marked_sent
     assert go("submissions.preview", owner, session=finished)["sent"] is None
 
 
+def test_everyone_starts_as_a_tester_who_can_send_but_not_review_or_administer(owner, finished, site):
+    from app.auth import local
+    from app.core import db
+
+    assert go("account.me", owner)["role"] == "tester" == local.role()
+    site[1]["/submissions"] = (201, {"status": "pending"}, None)
+    assert go("submissions.export", owner, session=finished, name="Sam")["id"]
+    assert go("submissions.send", owner, session=finished, name="Sam", confirm=True)["status"] == "pending"
+    for cid, params in (("reviews.queue", {}), ("reviews.decide", {"submission": "x", "decision": "verified"}), ("settings.set", {"key": "site.announcement", "value": "x"}),
+                        ("accounts.list", {}), ("roles.set", {"handle": "owner", "role": "admin"}), ("parity.export", {}), ("flags.list", {}),
+                        ("verification.set", {"row": "formlit.r001", "observed": "works", "release": VERSION})):
+        refused(cid, owner, 403, "role", **params)
+    with db.session() as s:
+        local.owner(s).role = "admin"
+    local.ensure_owner()
+    assert local.role() == "tester"
+
+
+def test_only_a_key_the_site_knows_makes_a_reviewer(owner, site, monkeypatch, tmp_path):
+    from app.auth import local
+    from app.submissions import signing
+
+    key = tmp_path / "id"
+    key.write_text("x")
+    marks = {"now": "SHA256:one"}
+    monkeypatch.setattr(signing, "fingerprint", lambda path: marks["now"])
+    monkeypatch.setattr(signing, "sign", lambda path, text: "signature")
+    refused("reviews.setup", owner, 422, "Reviewers are", login="somebody", key=str(key))
+    refused("reviews.setup", owner, 409, "no file", login="nodemode-ai", key="/no/such/key")
+    refused("reviews.setup", owner, 422, "both", login="nodemode-ai", key="")
+    site[1]["/review/queue"] = (403, {"error": "That key is not a reviewer's."}, None)
+    refused("reviews.setup", owner, 403, "not a reviewer", login="nodemode-ai", key=str(key))
+    assert local.role() == "tester" and go("reviews.who", owner)["login"] == ""
+    site[1]["/review/queue"] = (200, {"items": []}, None)
+    try:
+        done = go("reviews.setup", owner, login="nodemode-ai", key=str(key))
+        assert done["role"] == "admin" and done["proved"] is True and "review_proof" not in go("settings.get", owner)
+        local.ensure_owner()
+        assert local.role() == "admin"
+        marks["now"] = "SHA256:another"
+        local.ensure_owner()
+        assert local.role() == "tester" and go("reviews.who", owner)["proved"] is False
+    finally:
+        assert go("reviews.setup", owner, login="", key="")["role"] == "tester"
+
+
 @pytest.mark.parametrize("cid", OWNER_ACTS)
-def test_sending_and_reviewing_are_the_local_owners(client, owner, monkeypatch, cid):
+def test_sending_and_reviewing_are_the_local_owners(client, owner, reviewing, monkeypatch, cid):
     from app import mcp_stdio
     from app.core import agent_keys, config
     from app.engine.commands import REGISTRY, Identity
@@ -224,7 +270,7 @@ def second_tester(result_of, observed):
         return run.id
 
 
-def test_two_testers_who_agree_are_information_and_only_a_review_verifies(owner, session, site):
+def test_two_testers_who_agree_are_information_and_only_a_review_verifies(owner, reviewing, session, site):
     from app.core import db
     from app.engine import cmd_submissions
     from app.models.submission import SentSubmission
@@ -291,8 +337,8 @@ def test_every_part_of_the_public_list_and_of_the_queue_is_read(owner, monkeypat
     listed = go("submissions.list", owner, product=PRODUCT)["items"]
     assert [item["id"] for item in listed] == ids and asked == [None, ids[0], ids[1]]
     assert all(item["results"][0]["note"] == "" and item["review"] is None for item in listed)
-    go("settings.set", owner, key="review_login", value="nodemode-ai")
-    go("settings.set", owner, key="review_key", value=__file__)
+    go("reviews.setup", owner, login="nodemode-ai", key=__file__)
+    signed.clear()
     try:
         first = go("reviews.queue", owner)
         assert first["waiting"] == 3 and first["next"] == ids[0]
@@ -301,11 +347,10 @@ def test_every_part_of_the_public_list_and_of_the_queue_is_read(owner, monkeypat
         times = [json.loads(text)["at"] for text in signed]
         assert len(set(times)) == 3 and all("." in at for at in times)
     finally:
-        for key in ("review_login", "review_key"):
-            go("settings.set", owner, key=key, value="")
+        go("reviews.setup", owner, login="", key="")
 
 
-def test_a_review_signs_what_the_reviewer_was_shown(owner, finished, site, monkeypatch):
+def test_a_review_signs_what_the_reviewer_was_shown(owner, reviewing, finished, site, monkeypatch):
     from app.submissions import draft, signing, submission_file
 
     signed = []
@@ -313,10 +358,10 @@ def test_a_review_signs_what_the_reviewer_was_shown(owner, finished, site, monke
     monkeypatch.setattr(signing, "sign", lambda key, text: signed.append(text) or "signature")
     monkeypatch.setattr(draft, "VERSION", "0.14.0")
     refused("reviews.queue", owner, 409, "Choose who reviews")
-    refused("settings.set", owner, 422, "Reviewers are", key="review_login", value="somebody")
-    refused("settings.set", owner, 409, "no file", key="review_key", value="/no/such/key")
-    go("settings.set", owner, key="review_login", value="nodemode-ai")
-    go("settings.set", owner, key="review_key", value=__file__)
+    refused("settings.set", owner, 422, "Preferences, Account", key="review_login", value="nodemode-ai")
+    site[1]["/review/queue"] = (200, {"items": []}, None)
+    go("reviews.setup", owner, login="nodemode-ai", key=__file__)
+    signed.clear()
     try:
         go("submissions.export", owner, session=finished, name="Sam")
         site[1]["/submissions"] = (201, {"status": "pending"}, None)
@@ -341,5 +386,4 @@ def test_a_review_signs_what_the_reviewer_was_shown(owner, finished, site, monke
         assert "does not pass" in go("reviews.queue", owner)["items"][0]["problem"]
         refused("reviews.decide", owner, 409, "does not pass", submission=doc["id"], decision="verified")
     finally:
-        for key in ("review_login", "review_key"):
-            go("settings.set", owner, key=key, value="")
+        go("reviews.setup", owner, login="", key="")

@@ -37,7 +37,7 @@ def release_status(ctx: Ctx) -> dict:
 
 
 @command("parity.release.refresh", "Check formai.tools for a newer parity release and for the apps' current versions",
-         role="maintainer", scope="maintain", tool="refresh_parity_release", rate="30/hour",
+         role="maintainer", scope="maintain", own=True, tool="refresh_parity_release", rate="30/hour",
          when="Use when the person wants the newest parity data and which apps were graded at an older version; offline or a bad file "
               "keeps what is loaded and says why.")
 def release_refresh(ctx: Ctx) -> dict:

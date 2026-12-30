@@ -25,7 +25,9 @@ After an update, the engine brings an older database up to date on its first sta
 
 ## No sign-in
 
-The desktop app is single-user. On its first start the engine makes one owner account (handle `owner`, the computer's user name as its display name, the admin role), and the first page the window loads signs it in with an ordinary session. The usual protections stay: commands need the window's header, cross-site requests are refused, and the cookie is same-site. Sign out is hidden, since the next page would sign the owner in again. `FB_LOCAL` turns this on everywhere but `FB_ENV=production`; `FB_OWNER_HANDLE` names the account.
+The desktop app is single-user. On its first start the engine makes one owner account (handle `owner`, the computer's user name as its display name, the tester role), and the first page the window loads signs it in with an ordinary session. The usual protections stay: commands need the window's header, cross-site requests are refused, and the cookie is same-site. Sign out is hidden, since the next page would sign the owner in again. `FB_LOCAL` turns this on everywhere but `FB_ENV=production`; `FB_OWNER_HANDLE` names the account.
+
+Being the owner of a copy does not make anyone a reviewer or an admin. The owner can do everything a tester can, plus what concerns only this computer: save and send their own benchmarks, change the state of a report, start a poll and look for new grades. Moderation and Admin appear only after `reviews.setup` (Preferences, Account, **I review benchmarks for FormAI**) has signed a request with the reviewer's SSH key and formai.tools has accepted it. FormBench stores the key's fingerprint, not the key, and checks at every start that the same key is still there; without it the account goes back to tester. An owner that an older version had made an admin goes back to tester at the first start.
 
 ## MCP
 

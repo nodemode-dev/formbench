@@ -314,10 +314,10 @@ def unreproduce(ctx: Ctx, report: int) -> dict:
          {"report": REPORT_ID, "status": {"type": "string", "required": True, "enum": SETTABLE},
           "note": {"type": "string", "maxLength": 1000, "description": "Required for roadmap and wont_fix"},
           "fixed_in": {"type": "string", "maxLength": 40, "description": "The release containing the fix, with fixed"}},
-         role="maintainer", scope="maintain", tool="set_report_status",
+         role="maintainer", scope="maintain", own=True, tool="set_report_status",
          when="Use as a maintainer to triage a report, mark it in progress, fixed, roadmap, wont_fix or closed.")
 def set_status(ctx: Ctx, report: int, status: str, note: str | None = None, fixed_in: str | None = None) -> dict:
-    ctx.require("maintainer")
+    ctx.require("maintainer", own=status != "verified")
     item = _load(ctx, report)
     reason = clean(note, 1000)
     if status in NEEDS_NOTE and not reason:

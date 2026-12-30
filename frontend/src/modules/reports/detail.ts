@@ -1,7 +1,7 @@
 import { contributed, registerView, render } from '../../app/registry';
 import { cmd, events } from '../../engine/client';
 import { products } from '../../engine/catalog';
-import { atLeast, onMe, requireSignIn } from '../../engine/session';
+import { atLeast, atLeastOrOwner, onMe, requireSignIn } from '../../engine/session';
 import type { ReportDetailDTO, ReportDTO, ReportStatus } from '../../engine/types';
 import { accountLink, STATUS_LABEL, statusPill } from '../../ui/badges';
 import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
@@ -57,7 +57,7 @@ registerView({
     const apply = h('button', { class: 'btn btn-primary', type: 'button', text: 'Update status' });
     const verifyBtn = h('button', { class: 'btn', type: 'button' }, icon('verified', 's'), h('span', { text: 'Mark as verified' }));
     const mod = h('div', { class: 'card rp-mod', hidden: true },
-      h('h3', { class: 'section-title', text: 'Maintainer controls' }),
+      h('h3', { class: 'section-title', text: 'Change its status' }),
       h('div', { class: 'rp-two' }, field('Status', statusSel), field('Fixed in', fixedIn)), field('Note', note),
       h('div', { class: 'actions' }, apply, verifyBtn));
     apply.addEventListener('click', () => void busy(apply, async () => {
@@ -74,7 +74,11 @@ registerView({
     verifyBtn.addEventListener('click', () => void busy(verifyBtn, async () => {
       try { await cmd('reports.verify', { report: id }); toast('Marked as verified.', 'ok'); await load(false); } catch (err) { toast(errMsg(err), 'fault'); }
     }));
-    const syncMod = () => show(mod, !!data && atLeast('maintainer'));
+    const syncMod = () => {
+      show(mod, !!data && atLeastOrOwner('maintainer'));
+      for (const option of statusSel.options) if (option.value === 'verified') option.disabled = !atLeast('maintainer');
+      show(verifyBtn, data?.report.kind === 'bug' && !data.report.verified_at && atLeast('maintainer'));
+    };
     onMe(syncMod);
 
     // reproduce action
@@ -178,7 +182,7 @@ registerView({
       });
       show(historyCard, d.history.length > 0);
       if (SETTABLE.includes(r.status) && statusSel.value !== r.status && document.activeElement !== statusSel) statusSel.value = r.status;
-      show(verifyBtn, r.kind === 'bug' && !r.verified_at);
+      show(verifyBtn, r.kind === 'bug' && !r.verified_at && atLeast('maintainer'));
       syncMod();
       show(missing, false);
       show(page, true);

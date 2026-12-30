@@ -44,10 +44,10 @@ An agent that connects or leaves does not touch the apps you have open on the St
 
 ## Sending and reviewing from the command line
 
-`submissions.send`, `reviews.queue` and `reviews.decide` are yours alone. An agent with a terminal can type `./formbench cli` too, so these three ask you first:
+`submissions.send`, `reviews.setup`, `reviews.queue` and `reviews.decide` are for a person alone, and the last two only for a reviewer. An agent with a terminal can type `./formbench cli` too, so these four ask you first:
 
 - **The window is open:** it shows what would happen (the app and version, the counts by outcome, the name, where it goes) with Deny and one button to go on. The answer covers that one call. Without an answer in 90 seconds nothing happens.
-- **No window:** the command line shows the same and wants a word typed (`send`, `load` or `sign`). It does so only on a real terminal, never in a pipe, a script or the agent dock.
+- **No window:** the command line shows the same and wants a word typed (`send`, `change`, `load` or `sign`). It does so only on a real terminal, never in a pipe, a script or the agent dock.
 - A request to the engine that carries only the page's cookie is refused. The window proves itself with its key.
 
 This keeps an agent from sending by habit or by mistake. It is not a wall against a program that means harm: whatever runs as you can read your files and use your network, with or without FormBench.

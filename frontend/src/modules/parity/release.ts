@@ -17,7 +17,7 @@ onRelease((s) => {
 
 export function releaseBadge(): HTMLElement {
   const version = h('span', { class: 'fb-rel-version', text: '\u00a0' });
-  const button = h('button', { class: 'btn btn-small btn-ghost fb-rel-refresh', type: 'button', 'data-min-role': 'maintainer', 'aria-label': 'Check formai.tools for newer data and newer app versions' }, icon('refresh', 's'), h('span', { text: 'Check for new' }));
+  const button = h('button', { class: 'btn btn-small btn-ghost fb-rel-refresh', type: 'button', 'data-min-role': 'maintainer', 'data-own': '', 'aria-label': 'Check formai.tools for newer data and newer app versions' }, icon('refresh', 's'), h('span', { text: 'Check for new' }));
   const el = h('div', { class: 'fb-rel', role: 'group', 'aria-label': 'Parity data release' },
     h('span', { class: 'fb-rel-label', text: 'Data' }), version, button);
   const set = (s: ReleaseStatusDTO) => {

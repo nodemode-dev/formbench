@@ -143,7 +143,7 @@ def dto(ctx: Ctx, poll: Poll) -> dict[str, Any]:
 def create(ctx: Ctx, question: str, options: list, kind: str, description: str | None, product: str | None, site: str | None,
            closes_at: str | None, results_visibility: str | None, max_choices: int | None, official: bool | None) -> dict[str, Any]:
     least = settings.get(ctx.db, "polls.min_role")
-    account = ctx.require(least if least in RANK and least not in ("banned", "visitor") else "tester")
+    account = ctx.require(least if least in RANK and least not in ("banned", "visitor") else "tester", own=True)
     if official and not ctx.at_least("maintainer"):
         raise CommandError("Only maintainers can start an official poll", 403)
     text = " ".join(question.split())

@@ -31,20 +31,18 @@
     var tint = localStorage.getItem("formbench-accent");
     if (tint && /^#[0-9a-fA-F]{6}$/.test(tint)) accent = tint.toLowerCase();
     paint();
-    if (document.querySelector('meta[name="fr-owner"]')) d.setAttribute("data-local", "");
+    var owner = document.querySelector('meta[name="fr-owner"]');
     var who = localStorage.getItem("formbench-who");
-    if (who) {
+    if (owner) {
+      d.setAttribute("data-local", "");
+      d.setAttribute("data-signed-in", "");
+      d.setAttribute("data-role", owner.getAttribute("content") || "tester");
+    } else if (who) {
       var parts = who.split(":");
       d.setAttribute("data-signed-in", "");
       d.setAttribute("data-role", parts[1] || "tester");
     } else {
-      var owner = document.querySelector('meta[name="fr-owner"]');
-      if (owner) {
-        d.setAttribute("data-signed-in", "");
-        d.setAttribute("data-role", owner.getAttribute("content") || "admin");
-      } else {
-        d.setAttribute("data-role", "visitor");
-      }
+      d.setAttribute("data-role", "visitor");
     }
     if (localStorage.getItem("formbench-nav") === "folded") d.setAttribute("data-nav", "folded");
     var scale = localStorage.getItem("formbench-ui-scale");

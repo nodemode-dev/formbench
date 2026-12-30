@@ -50,7 +50,7 @@ FormBench learns about reviews when someone presses **Check the review**, loads 
 
 ## Reviewing
 
-Reviewers are `nodemode-ai` and `gbarnai`. In **Moderation, Benchmarks**, choose who reviews and the SSH key file, then **Load the queue**. Each benchmark opens with what the tester saw beside the official grade, the notes, the suggestions and the pictures. **Verify**, or **Reject** with a reason. **Take it back** returns a verified or a rejected one to the queue; a rejected one only until the panel is loaded again, because it leaves every list. For rows that differ from the grade, or whose grade the tester says looks wrong, a verified benchmark offers **Open a proposal**, which writes one through `parity.propose` into the `parity_checkout` folder with the benchmark as its source and, where the grade goes down, the reason the row falls short.
+Reviewers are `nodemode-ai` and `gbarnai`. Every FormBench starts as a tester's, without Moderation and Admin. A reviewer opens **Preferences, Account, I review benchmarks for FormAI**, chooses the name and the SSH key file, and presses **Check the key and save**: FormBench signs a request, and Moderation and Admin appear once formai.tools has accepted the signature. Then **Moderation, Benchmarks, Load the queue**. Each benchmark opens with what the tester saw beside the official grade, the notes, the suggestions and the pictures. **Verify**, or **Reject** with a reason. **Take it back** returns a verified or a rejected one to the queue; a rejected one only until the panel is loaded again, because it leaves every list. For rows that differ from the grade, or whose grade the tester says looks wrong, a verified benchmark offers **Open a proposal**, which writes one through `parity.propose` into the `parity_checkout` folder with the benchmark as its source and, where the grade goes down, the reason the row falls short.
 
 - Every request is signed with `ssh-keygen -Y sign -n formbench-review -f <key>`. FormBench keeps the key's path (`review_key`) and never reads or copies the key.
 - FormBench never asks for a passphrase. A key with one has to be in the SSH agent (`ssh-add <key>`); a `.pub` file works too when the agent holds its private half. A key on a security key blinks for a touch.
@@ -66,19 +66,20 @@ Reviewers are `nodemode-ai` and `gbarnai`. In **Moderation, Benchmarks**, choose
 | `submissions.export` | the local owner | `session`, `name`, `github?`, `leave_out?`, `copies?` | `{file, path, folder, bytes, id, sha256, drop_page}` |
 | `submissions.send` | the local owner | the same and `confirm: true` | `{id, status, url, sent_at, checked_at, already}` |
 | `submissions.list` | tester, read | `product?` | `{items, site, page}`, the site's public list, a verified one with `review: {by, at}`; updates what is known about sent sessions and verified rows |
-| `reviews.queue` | the local owner | `after?` (the `next` of the part before) | `{reviewer, site, items, waiting, next, verified, note}` |
-| `reviews.decide` | the local owner | `submission`, `decision` (verified, rejected, pending), `reason?` | `{id, decision, reviewer, url}` |
+| `reviews.who` | the local owner | none | `{login, key, reviewers, proved, site}`, who reviews on this computer; `key` is the file's path |
+| `reviews.setup` | the local owner | `login`, `key` (both empty for nobody) | the same and `role`, after formai.tools has accepted a request signed with the key |
+| `reviews.queue` | the local owner, as a reviewer | `after?` (the `next` of the part before) | `{reviewer, site, items, waiting, next, verified, note}` |
+| `reviews.decide` | the local owner, as a reviewer | `submission`, `decision` (verified, rejected, pending), `reason?` | `{id, decision, reviewer, url}` |
 
 In the file a result may have `suggestion: {kind, text}`, and the file may have `scope: {kind, grades?, categories?, rows, of}`. Both are left out when there is nothing to say, and files from before 0.15.0 have neither. A scope with fewer `rows` than the file has results is refused.
 
-`leave_out` is `{rows, notes, suggestions, pictures}`, each a list of row ids. `copies` is `{row id: attachment id}`, the smaller copies the window made. "The local owner" means `FB_LOCAL` on, the owner's own window or `./formbench cli`, never a token and never an outside agent. `submissions.send`, `reviews.queue` and `reviews.decide` also need a yes: from the command line FormBench asks in its open window, or, with no window, for a typed word on a real terminal; from a window it wants the window key, so a browser window has to be opened from the claim link (`Agents.md`).
+`leave_out` is `{rows, notes, suggestions, pictures}`, each a list of row ids. `copies` is `{row id: attachment id}`, the smaller copies the window made. "The local owner" means `FB_LOCAL` on, the owner's own window or `./formbench cli`, never a token and never an outside agent. `submissions.send`, `reviews.setup`, `reviews.queue` and `reviews.decide` also need a yes: from the command line FormBench asks in its open window, or, with no window, for a typed word on a real terminal; from a window it wants the window key, so a browser window has to be opened from the claim link (`Agents.md`).
 
 ```sh
 ./formbench cli sessions.start --as owner --json '{"product": "formlit", "grades": ["partial", "none"]}'
 ./formbench cli sessions.record --as owner --json '{"session": 7, "row": "formlit.r004", "observed": "works", "suggestion": {"kind": "setting", "text": "Let me choose the grid size."}}'
 ./formbench cli submissions.preview session=7
 ./formbench cli submissions.export session=7 name="Sam" --json '{"leave_out": {"notes": ["formlit.r004"]}}'
-./formbench cli settings.set key=review_login value=nodemode-ai
-./formbench cli settings.set key=review_key value=~/.ssh/id_ed25519
+./formbench cli reviews.setup login=nodemode-ai key=~/.ssh/id_ed25519
 ./formbench cli reviews.queue
 ```

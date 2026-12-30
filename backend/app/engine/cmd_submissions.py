@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from app.auth import local
 from app.core import config
 from app.core.db import iso, now
 from app.engine import settings
@@ -118,7 +119,7 @@ def save_folder() -> Path:
 
 
 @command("submissions.export", "Save a test session as a benchmark file",
-         {"session": SESSION, "name": NAME, "github": GITHUB, "leave_out": LEAVE_OUT, "copies": COPIES}, role="admin", scope="admin",
+         {"session": SESSION, "name": NAME, "github": GITHUB, "leave_out": LEAVE_OUT, "copies": COPIES}, role="admin", scope="admin", own=True,
          tool="export_submission", rate="60/hour",
          when="Only the person does this, from the FormBench window or command line: it writes the file they can drop on formai.tools/benchmarks/.")
 def submissions_export(ctx: Ctx, session: int, name: str, github: str | None = None, leave_out: dict | None = None, copies: dict | None = None) -> dict:
@@ -141,7 +142,7 @@ def submissions_export(ctx: Ctx, session: int, name: str, github: str | None = N
 @command("submissions.send", "Submit a test session to formai.tools",
          {"session": SESSION, "name": NAME, "github": GITHUB, "leave_out": LEAVE_OUT, "copies": COPIES,
           "confirm": {"type": "boolean", "required": True, "description": "true: the person has seen what goes and pressed Submit"}},
-         role="admin", scope="admin", tool="send_submission", rate="30/hour",
+         role="admin", scope="admin", own=True, tool="send_submission", rate="30/hour",
          when="Only the person does this, from the FormBench window or command line, after looking at every row, note and picture that goes.")
 def submissions_send(ctx: Ctx, session: int, name: str, confirm: bool, github: str | None = None, leave_out: dict | None = None,
                      copies: dict | None = None) -> dict:
@@ -329,6 +330,43 @@ def queue_dto(ctx: Ctx, item: dict[str, Any]) -> dict[str, Any] | None:
     results = [{**r, "picture": pictures.get(r["shot"] or "")} for r in graded(ctx, product, doc["results"])]
     return {**head, "name": found.name if found is not None else product, "graded_version": tested_version(ctx, product), "page": site.page(product),
             "submission": {key: value for key, value in doc.items() if key not in ("shots", "results")}, "results": results}
+
+
+def who_reviews(ctx: Ctx) -> dict:
+    login, key = (str(settings.get(ctx.db, name) or "") for name in ("review_login", "review_key"))
+    return {"login": login, "key": key, "reviewers": list(REVIEWERS), "proved": local.proved(ctx.db), "site": site.host()}
+
+
+@command("reviews.who", "Show who reviews benchmarks on this computer", mutates=False, role="admin", scope="admin", own=True, tool="get_reviewer",
+         when="Only the person reads this, from the FormBench window or command line.")
+def reviews_who(ctx: Ctx) -> dict:
+    owner_act(ctx, "see who reviews on this computer")
+    return who_reviews(ctx)
+
+
+@command("reviews.setup", "Choose who reviews benchmarks on this computer",
+         {"login": {"type": "string", "required": True, "maxLength": 40, "description": "nodemode-ai or gbarnai; empty for nobody"},
+          "key": {"type": "string", "required": True, "maxLength": 1000, "description": "The SSH key file that signs for them; only its path is kept"}},
+         role="admin", scope="admin", own=True, tool="set_reviewer", rate="30/hour",
+         when="Only for nodemode-ai and gbarnai, from their own FormBench window or command line; formai.tools checks the key before FormBench shows Moderation and Admin.")
+def reviews_setup(ctx: Ctx, login: str, key: str) -> dict:
+    owner_said_yes(ctx, "choose who reviews")
+    name, path, kept = valid_login(login), valid_key(key), ""
+    if name and path:
+        ctx.db.commit()
+        status, body, retry = signed_call("/review/queue", path, signing.queue_payload(name, at(), ""))
+        site.body_of(status, body, retry, NO_QUEUE.format(site=site.host()))
+        kept = local.proof(name, path)
+    elif name or path:
+        raise CommandError("Choose both the name and the key, or neither", 422)
+    for setting, value in (("review_login", name), ("review_key", path), ("review_proof", kept)):
+        settings.put(ctx.db, setting, value, ctx.account_id)
+    ctx.db.flush()
+    account = local.settle(ctx.db)
+    ctx.db.flush()
+    ctx.emit("settings.changed", key="review_login")
+    ctx.emit("reputation", audience=account.id, reputation=account.reputation, role=account.role)
+    return {**who_reviews(ctx), "role": account.role}
 
 
 @command("reviews.queue", "Show the benchmarks waiting for review",

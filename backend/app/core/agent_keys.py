@@ -21,8 +21,8 @@ LOCAL_WINDOW = re.compile(r"^http://(?:localhost|127\.0\.0\.1):\d{1,5}(?:/[A-Za-
 CODE_MAX = 200
 TERMINAL_ONLY = "formbench: the window's claim link is printed only to a terminal; start the engine from one, or set FB_CLAIM_CODE."
 OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set", "parity.propose",
-                        "submissions.export", "submissions.send", "reviews.queue", "reviews.decide"})
-CONFIRMED = frozenset({"submissions.send", "reviews.queue", "reviews.decide"})
+                        "submissions.export", "submissions.send", "reviews.queue", "reviews.decide", "reviews.who", "reviews.setup"})
+CONFIRMED = frozenset({"submissions.send", "reviews.queue", "reviews.decide", "reviews.setup"})
 AGENT_SCOPES = frozenset({"read", "test", "report"})
 AGENT_ROLE = "tester"
 

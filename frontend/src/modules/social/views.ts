@@ -2,7 +2,7 @@ import { contribute, registerView, render, type RouteContext } from '../../app/r
 import { currentView, navigate, setQuery } from '../../app/router';
 import { productSync, products } from '../../engine/catalog';
 import { cmd, events, publicConfig } from '../../engine/client';
-import { atLeast, me, onMe, ready, requireSignIn } from '../../engine/session';
+import { atLeast, atLeastOrOwner, me, onMe, ready, requireSignIn } from '../../engine/session';
 import type { ActivityDTO, PollDTO, Page, Role } from '../../engine/types';
 import { delayedIndicator, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { checkbox, field, productSelect, segmented, select, textArea, textInput } from '../../ui/fields';
@@ -94,7 +94,7 @@ void publicConfig().then((c) => {
 }).catch(() => undefined);
 
 function canStart(): boolean {
-  return Boolean(me()) && atLeast(minRole);
+  return Boolean(me()) && atLeastOrOwner(minRole);
 }
 
 registerView({

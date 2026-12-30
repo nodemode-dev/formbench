@@ -34,8 +34,9 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 
 - `params`: JSON-schema-ish dict per parameter (`type` string, integer, number, boolean, array, object; `required`; `enum`; `maxLength`; `description`; `items`). Unknown parameters are refused.
 - `mutates` defaults to True. `role` defaults to `visitor` for reads and `tester` for writes. Roles rank `banned < visitor < tester < verified < maintainer < admin`.
-- With `FB_LOCAL` on (everywhere but `FB_ENV=production`, so always in the desktop app) the engine signs its one owner account (admin) in on the first page it serves, so every call from the window has an account; `app.auth.local` and the Desktop page have the details. The rest of this rule is what a production web deployment does.
+- With `FB_LOCAL` on (everywhere but `FB_ENV=production`, so always in the desktop app) the engine signs its one owner account (a tester, or an admin once formai.tools has accepted a reviewer's key) in on the first page it serves, so every call from the window has an account; `app.auth.local` and the Desktop page have the details. The rest of this rule is what a production web deployment does.
 - FormBench on the web is internal: a `visitor` read still needs a signed-in account, so a signed-out caller gets 401 "sign in to see FormBench" for every command except `system.info`, `settings.get` and `account.me` (the set `SIGNED_OUT` in `app.engine.commands`). The archived v3.1 pages answer 401 the same way, and the live event stream sends a signed-out socket only its `hello`. The window sends a signed-out visitor to `/signin` before the router starts. `FB_OPEN_READ=1` turns the gate off; it stays off by default because the grades name other companies' products.
+- `own=True` on a command lets the local owner run it whatever its role is, for what concerns only this computer (`Ctx.owner`: `FB_LOCAL` on, the owner's own window or `./formbench cli`). It never applies to a token, to an outside agent or to a banned account.
 - `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
 - `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
 - `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.
@@ -117,7 +118,7 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 | `overview.get` | visitor | none | `{release: <parity.release.status>, board: [{product, name, wave, status, rivals_only, baseline: {id, name, derived, parity}, best_rival, grades, missing, graded: {graded, current, read, behind}, parity, read, starred, stars, n, total, coverage, reference, rank, of, unranked, beyond, beyond_score, untested, rows, freshness_days, stale}]}` ranked apps first, then best first. `read` is the parity once every grade has three sources, `starred` how many of the `n` grades have an asterisk (`stars` splits them by grade), `unranked` is `coverage`, `no rows` or null, `best_rival` is null when the app or every rival is unranked, and `beyond_score` has the same fields for the Beyond rows with a rank of its own; the older `OverviewDTO` fields are still sent |
 | `analytics.get` | visitor | none | the dashboards' figures in one read (`Analytics` in `frontend/src/engine/analytics-types.ts`): totals, every app, categories, `series` with `first_grades` apart from `grade_changes`, sources, flows, rivals and testing (`cmd_analytics.py`) |
 | `parity.release.status` | visitor | none | `{version, released, methodology_version, source, sha256, loaded_at, counts, newest, versions_read_at}` |
-| `parity.release.refresh` | maintainer, maintain | none | the status after asking formai.tools (then formai.wiki when it does not answer) for a newer release and reading the apps' current versions from the formai.tools catalogue, with `error` or `versions_error` when one of them could not be read |
+| `parity.release.refresh` | maintainer, maintain, or the local owner | none | the status after asking formai.tools (then formai.wiki when it does not answer) for a newer release and reading the apps' current versions from the formai.tools catalogue, with `error` or `versions_error` when one of them could not be read |
 | `parity.propose` | the local owner only (`FB_LOCAL` on), never outside agents | `comparison`, `summary`, `changes`, `not_checked?` | `{path, branch, next}` after writing and committing a proposal in the `parity_checkout` setting's formai-parity checkout |
 | `rows.get` | visitor | `row` | `RowDetailDTO` |
 | `rows.history` | visitor | `row`, `limit?` | `RowRevisionDTO[]` |
@@ -163,7 +164,7 @@ HTTP: `GET /api/auth/github/start?next=`, `GET /api/auth/github/callback`, `POST
 | `reports.update` | author in edit window, or maintainer | `report`, editable fields | `ReportDTO` |
 | `reports.reproduce` | tester, test | `report`, `release?`, `environment?`, `note?`, `session?` | `{ report, reproduction }` |
 | `reports.unreproduce` | tester, test | `report` | `ReportDTO` |
-| `reports.set_status` | maintainer, maintain | `report`, `status`, `note?`, `fixed_in?` | `ReportDTO` |
+| `reports.set_status` | maintainer, maintain, or the local owner (not to `verified`) | `report`, `status`, `note?`, `fixed_in?` | `ReportDTO` |
 | `reports.mark_duplicate` | maintainer, maintain | `report`, `of` | `ReportDTO` |
 | `reports.verify` | maintainer, maintain | `report` | `ReportDTO` |
 | `reports.counts` | visitor | `product?` | `{ products: {id: {open_bugs, verified_bugs, features, total}}, rows: {row_id: open_count} }` (rows only with `product`) |
@@ -187,7 +188,7 @@ A bug is **verified** when `verify.min_independent` distinct accounts (the autho
 | `votes.tally` | visitor | `targets` (array, max 400) | `{ target: TallyDTO }` |
 | `polls.list` | visitor | `status?` (open, closed, all), `scope?`, `product?`, `cursor?`, `limit?` | `Page<PollDTO>` |
 | `polls.get` | visitor | `poll` | `PollDTO` |
-| `polls.create` | role from `polls.min_role`, report | `question`, `options` (2 to 10), `kind`, `description?`, `product?`, `site?`, `closes_at?`, `results_visibility?`, `max_choices?`, `official?` (maintainer) | `PollDTO` |
+| `polls.create` | role from `polls.min_role`, report, or the local owner | `question`, `options` (2 to 10), `kind`, `description?`, `product?`, `site?`, `closes_at?`, `results_visibility?`, `max_choices?`, `official?` (maintainer) | `PollDTO` |
 | `polls.vote` | tester, report | `poll`, `choices` (option ids, ordered for ranked) | `PollDTO` |
 | `polls.close` | author or maintainer | `poll` | `PollDTO` |
 | `follows.set` | tester, report | `target`, `on` | `{ target, on, followers }` |
@@ -227,7 +228,7 @@ A row result is **verified** for a release only when nodemode-ai or gbarnai has 
 
 ### Submissions and reviews · `cmd_submissions.py`, `app/submissions/*` (owner: submissions)
 
-`submissions.preview`, `submissions.export`, `submissions.send`, `submissions.list`, `reviews.queue` and `reviews.decide`, with their parameters and rules in `.docs/wiki/Benchmarks.md`. `submissions.export`, `submissions.send` and `reviews.*` are the local owner's, from the window or the command line, and are in `agent_keys.OWNER_ONLY`. `app/submissions/submission_file.py` imports nothing from FormBench: formai.tools runs a copy, so the two change together.
+`submissions.preview`, `submissions.export`, `submissions.send`, `submissions.list`, `reviews.who`, `reviews.setup`, `reviews.queue` and `reviews.decide`, with their parameters and rules in `.docs/wiki/Benchmarks.md`. `submissions.export`, `submissions.send` and `reviews.*` are the local owner's, from the window or the command line, and are in `agent_keys.OWNER_ONLY`. `app/submissions/submission_file.py` imports nothing from FormBench: formai.tools runs a copy, so the two change together.
 
 ### Tickets and releases · `cmd_ticket.py`, `routers/github_hooks.py` (owner: tickets)
 

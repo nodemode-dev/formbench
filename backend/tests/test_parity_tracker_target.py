@@ -1,5 +1,7 @@
 import pytest
 
+pytestmark = pytest.mark.usefixtures("reviewing")
+
 
 def _agent():
     from app.auth import local
