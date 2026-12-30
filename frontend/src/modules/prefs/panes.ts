@@ -1,5 +1,6 @@
 import { contributed } from '../../app/registry';
 import { alwaysAllowed } from '../../app/agent-consent';
+import { onAndroid } from '../../app/android';
 import { cmd, postJSON, publicConfig } from '../../engine/client';
 import { atLeast, atLeastOrOwner, me, onMe, setMe } from '../../engine/session';
 import type { Me, ReleaseStatusDTO } from '../../engine/types';
@@ -359,7 +360,7 @@ function account(): HTMLElement {
   });
   void publicConfig().then((cfg) => {
     show(signOut, !cfg.local);
-    show(reviewer, !!cfg.local);
+    show(reviewer, !onAndroid() && !!cfg.local);
   }).catch(() => undefined);
   return h('div', { class: 'pf-pane-body' }, group('Signed in as', signedIn, out, inActions), reviewer);
 }
@@ -422,7 +423,7 @@ function about(): HTMLElement {
   return h('div', { class: 'pf-pane-body' }, aboutContent());
 }
 
-export const CATEGORIES: Category[] = [
+const EVERY: Category[] = [
   { id: 'appearance', label: 'Appearance', icon: 'sun', blurb: 'Theme, accent, size and motion', build: appearance },
   { id: 'data', label: 'Data', icon: 'layers', blurb: 'The parity release FormBench holds', build: data },
   { id: 'stage', label: 'Stage', icon: 'apps', blurb: 'Where the Form apps live', build: stage },
@@ -431,3 +432,5 @@ export const CATEGORIES: Category[] = [
   { id: 'shortcuts', label: 'Shortcuts', icon: 'code', blurb: 'Keys that work everywhere', build: shortcuts },
   { id: 'about', label: 'About', icon: 'info', blurb: 'Version, licences and links', build: about },
 ];
+
+export const CATEGORIES: Category[] = onAndroid() ? EVERY.filter((c) => c.id !== 'agents') : EVERY;

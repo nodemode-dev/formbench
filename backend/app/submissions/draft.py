@@ -64,9 +64,11 @@ def submission_id(session: TestSession) -> str:
 
 
 def _here() -> dict[str, str]:
-    system = PLATFORMS.get(platform.system(), "")
+    system = "Android" if config.ANDROID else PLATFORMS.get(platform.system(), "")
     version = ""
-    if system == "macOS":
+    if system == "Android" and hasattr(platform, "android_ver"):
+        version = platform.android_ver().release
+    elif system == "macOS":
         version = platform.mac_ver()[0]
     elif system == "Windows":
         version = platform.release()

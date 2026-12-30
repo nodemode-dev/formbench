@@ -1,3 +1,4 @@
+import { onAndroid, saveSheet } from '../../app/android';
 import { provide } from '../../app/registry';
 import { cmd, EngineError } from '../../engine/client';
 import { observedPill } from '../../ui/badges';
@@ -306,7 +307,13 @@ function submitBenchmark(sessionId: number): HTMLElement {
   }));
   save.addEventListener('click', () => void act(save, 'Saving the file.', async (w) => {
     const out = await cmd<ExportDTO>('submissions.export', { ...params(), ...w });
-    tell(status, `Saved ${out.file} (${size(out.bytes)}) in ${out.folder}`, 'ok');
+    if (onAndroid()) {
+      const kept = await saveSheet(out.path, out.file, 'application/json');
+      tell(status, kept ? `Saved ${kept} (${size(out.bytes)})` : 'The file was not saved.', kept ? 'ok' : '');
+      if (!kept) return;
+    } else {
+      tell(status, `Saved ${out.file} (${size(out.bytes)}) in ${out.folder}`, 'ok');
+    }
     note(out.drop_page, 'To send it, drop it on ', out.drop_page.replace(/^https?:\/\//, ''));
   }));
   const all = (part: Part): void => {

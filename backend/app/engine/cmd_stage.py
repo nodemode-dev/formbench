@@ -1,8 +1,11 @@
 from app.core import config, events, lifecycle
 from app.core.db import iso, now
 from app.engine.commands import CommandError, Ctx, command
+from app.engine import stage_phone
 from app.engine.stage_ids import catalogue_id
 from app.stage import family, frame_proxy
+
+place = stage_phone if config.ANDROID else family
 
 PRODUCT = {"type": "string", "required": True, "maxLength": 40, "description": "Form app id, for example formlit"}
 HERE_ONLY = "The test stage works only in FormBench on this computer, not on a hosted FormBench."
@@ -42,7 +45,7 @@ def _with_link(item: dict) -> dict:
          when="Use to see which Form apps are installed or running on this computer, their window address and whether FormBench can show that window.")
 def stage_apps(ctx: Ctx) -> list:
     _here()
-    return [_with_link(item) for item in family.list_all(with_claim=_window(ctx))]
+    return [_with_link(item) for item in place.list_all(with_claim=_window(ctx))]
 
 
 @command("stage.open", "Open a Form app on the test stage", {"product": PRODUCT}, role="tester", scope="test", tool="open_stage_app",
@@ -51,12 +54,12 @@ def stage_open(ctx: Ctx, product: str) -> dict:
     _here()
     pid = _plain(product)
     try:
-        before = family.status(pid)
+        before = place.status(pid)
     except family.FamilyError as exc:
         raise CommandError(str(exc), 404)
     started = False
     note = ""
-    if not before["running"]:
+    if config.ANDROID or not before["running"]:
         if not before["can_start"] and (before["installed"] or before["checkout"]):
             return {**_with_link(before), "started": False, "next": before["why"] or "%s has no window to start." % before["name"]}
         if not before["can_start"]:
@@ -65,10 +68,10 @@ def stage_open(ctx: Ctx, product: str) -> dict:
         if not _local(ctx) and not _approved(ctx):
             return {**_with_link(before), "started": False, "next": "Start %s from the FormBench window, or start it yourself, then ask again." % before["name"]}
         try:
-            started = family.start(pid)["started"]
+            started = place.start(pid)["started"]
         except family.FamilyError as exc:
             raise CommandError(str(exc), 409)
-    after = family.status(pid, with_claim=_local(ctx))
+    after = place.status(pid, with_claim=_local(ctx))
     if not before["running"]:
         note = ("FormBench started %s; its window appears here once it answers." % after["name"] if after["opens_here"] else
                 "FormBench started %s as its own app, outside FormBench: %s" % (after["name"], after["why"]))
@@ -85,7 +88,7 @@ def stage_stop(ctx: Ctx, product: str) -> dict:
     if not _local(ctx) and not _approved(ctx):
         raise CommandError("Only the FormBench window or command line stops apps", 403)
     try:
-        return family.stop(_plain(product))
+        return place.stop(_plain(product))
     except family.FamilyError as exc:
         raise CommandError(str(exc), 409)
 
@@ -107,7 +110,7 @@ def stage_install(ctx: Ctx, product: str, confirm: bool | None = None) -> dict:
     if confirm:
         if not _window(ctx):
             raise CommandError("Only the FormBench window opens FormPortal; pass the link to the person instead", 403)
-        opened = family.open_link(link)
+        opened = place.open_link(link)
     return {"product": pid, "name": a["name"], "link": link, "opened": opened,
             "next": "FormPortal shows %s's page; install it there, then press Start in FormBench." % a["name"] if opened else
             "Open %s to install %s with FormPortal." % (link, a["name"])}
@@ -119,7 +122,7 @@ def _ran(product: str, name: str, ok: bool) -> None:
 
 @lifecycle.on_startup(order=60, engine_only=True)
 def _reap_left() -> None:
-    if config.LOCAL:
+    if config.LOCAL and not config.ANDROID:
         family.reap()
         frame_proxy.on_command(_ran)
 

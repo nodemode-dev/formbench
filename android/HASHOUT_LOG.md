@@ -1,0 +1,19 @@
+# HASHOUT_LOG · android · FormBench
+
+Living log of all comment content, explainers and rationale for the Android app. Source files stay comment-free; everything they would have said lives here.
+
+Current build version: v0.16.0
+Last updated: 2026-12-30 · 0.16.0, the first Android app
+
+---
+
+## The Android app · v0.16.0 (app/, ../setup/build_android, ../setup/android_wheels.py, ../setup/notices_android.py, ../backend/formbench_android.py) {#android-app}
+
+- The project follows FormCel 0.52's (nodemode-dev/formcel, `android/`): the same Chaquopy, Gradle plugin, Kotlin and SDK levels, so formcompiler builds both the same way. Left out because FormBench has no use for them: `SecretKey.kt` (no provider keys), `EngineProvider.kt`, `Termux.kt`, and the VIEW and SEND filters.
+- `Phone` is handed to Python. Chaquopy lets Python call its methods by name, so `backend/app/engine/stage_phone.py` needs no Android import and its tests use a plain object.
+- `FLAG_ACTIVITY_LAUNCH_ADJACENT` asks for the other half of a split screen. Android ignores it when FormBench is not in split screen, and the app opens in front.
+- `<queries>` names the launcher intent. That is enough for `getPackageInfo` and `getLaunchIntentForPackage`, without `QUERY_ALL_PACKAGES`.
+- `Files.inside` lets the save sheet read only below `FormBench/exports`. A page asks for a path; anything outside that folder is refused, so a script in the page cannot have the database written out.
+- A file that went to the save sheet is deleted from `exports` afterwards, whether it was saved or not.
+- The port is the first free one of 47280 to 47299, as on the desktop: the address is where the WebView keeps the theme and the folded sidebar.
+- The window key and the bridge reach only the engine's own origin: the start script is limited to it, and `Bridge.save` checks the page's address again.
