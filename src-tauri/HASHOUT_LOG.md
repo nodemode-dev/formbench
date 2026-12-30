@@ -7,6 +7,13 @@ Last updated: 2026-12-30 · 0.15.1, outside links; 2026-12-30 · 0.15.0; 2026-12
 
 ---
 
+## The same address at every start · v0.16.0 (src/main.rs PORTS, free_port) {#fixed-port}
+
+- A webview keeps `localStorage` per address, and the port is part of it. With a random port each start was a new address, so the theme, the folded sidebar and the dock's place were forgotten, and `prepaint.js` had nothing to read.
+- 47280 to 47299 is FormBench's own small range. When another program holds the first, the next one is used and the window looks new once.
+- The single instance plugin keeps a second FormBench from taking the next port.
+- `menu.rs`: View has Claude Code, Chat with Claude and New Terminal beside Toggle Agent Dock. They are window commands, like the rest.
+
 ## Outside links go to the system's browser · v0.15.1 (src/main.rs goes_outside, open_window; src/menu.rs open_outside, build) {#outside-links}
 
 - A link with `target="_blank"` asks the webview for a new window. With no handler the answer depends on the system: nothing, or a bare window without an address bar. `on_new_window` now always answers Deny and hands `http`, `https` and `mailto` addresses to `open`, `xdg-open` or the Windows protocol handler. Any other scheme is dropped.

@@ -19,12 +19,16 @@ const START_LIMIT: Duration = Duration::from_secs(90);
 const STOP_LIMIT: Duration = Duration::from_secs(12);
 const KEY_WAIT: Duration = Duration::from_secs(10);
 const KEY_MARK: &str = "formbench-window-key: ";
+const PORTS: std::ops::RangeInclusive<u16> = 47280..=47299;
 const SPLASH: &str = "splash";
 const MAIN: &str = "main";
 
 struct Engine(Mutex<Option<Child>>);
 
 fn free_port() -> Result<u16, String> {
+    if let Some(port) = PORTS.into_iter().find(|port| TcpListener::bind(("127.0.0.1", *port)).is_ok()) {
+        return Ok(port);
+    }
     let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|e| format!("no free loopback port: {e}"))?;
     listener.local_addr().map(|a| a.port()).map_err(|e| e.to_string())
 }
@@ -298,7 +302,17 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{goes_outside, mcp_options, window_key, Url};
+    use super::{free_port, goes_outside, mcp_options, window_key, TcpListener, Url};
+
+    #[test]
+    fn the_window_keeps_its_address_while_the_port_is_free() {
+        let first = free_port().unwrap();
+        assert_eq!(free_port().unwrap(), first);
+        let held = TcpListener::bind(("127.0.0.1", first)).unwrap();
+        assert_ne!(free_port().unwrap(), first);
+        drop(held);
+        assert_eq!(free_port().unwrap(), first);
+    }
 
     #[test]
     fn only_web_and_mail_links_go_to_the_browser() {
