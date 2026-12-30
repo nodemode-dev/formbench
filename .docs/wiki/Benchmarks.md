@@ -69,7 +69,7 @@ Reviewers are `nodemode-ai` and `gbarnai`. In **Moderation, Benchmarks**, choose
 | `reviews.queue` | the local owner | `after?` (the `next` of the part before) | `{reviewer, site, items, waiting, next, verified, note}` |
 | `reviews.decide` | the local owner | `submission`, `decision` (verified, rejected, pending), `reason?` | `{id, decision, reviewer, url}` |
 
-In the file a result may have `suggestion: {kind, text}`, and the file may have `scope: {kind, grades?, categories?, rows, of}`. Both are left out when there is nothing to say, and files from before 0.15.0 have neither.
+In the file a result may have `suggestion: {kind, text}`, and the file may have `scope: {kind, grades?, categories?, rows, of}`. Both are left out when there is nothing to say, and files from before 0.15.0 have neither. A scope with fewer `rows` than the file has results is refused.
 
 `leave_out` is `{rows, notes, suggestions, pictures}`, each a list of row ids. `copies` is `{row id: attachment id}`, the smaller copies the window made. "The local owner" means `FB_LOCAL` on, the owner's own window or `./formbench cli`, never a token and never an outside agent. `submissions.send`, `reviews.queue` and `reviews.decide` also need a yes: from the command line FormBench asks in its open window, or, with no window, for a typed word on a real terminal; from a window it wants the window key, so a browser window has to be opened from the claim link (`Agents.md`).
 

@@ -38,6 +38,10 @@ In a browser window the dock works when the window was opened from the claim lin
 
 A change that you allowed runs in the engine behind the window (`POST /api/agent/run`), so the window shows it at once, and an app it opened belongs to that engine: `stop_stage_app` and quitting FormBench end it. An app opened for an agent comes up on the Stage page. The agent is not given the app's claim link.
 
+The question shows every argument in full. A long note, summary or log is shown by its first 500 characters and says how many more there are. The session shows notes and the summary in full; the log is kept with it on this computer, and no page shows it yet. A call with any other argument over 2,000 characters is refused before you are asked.
+
+An agent that connects or leaves does not touch the apps you have open on the Stage. An app ends with the FormBench that opened it, or at the next start when that FormBench crashed.
+
 ## Sending and reviewing from the command line
 
 `submissions.send`, `reviews.queue` and `reviews.decide` are yours alone. An agent with a terminal can type `./formbench cli` too, so these three ask you first:

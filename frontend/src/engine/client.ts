@@ -42,6 +42,16 @@ export async function cmd<T>(id: string, params: Record<string, unknown> = {}): 
   return body.result as T;
 }
 
+export function lastCmd(id: string, params: Record<string, unknown>): void {
+  void fetch(`/api/commands/${encodeURIComponent(id)}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    keepalive: true,
+    headers: { 'content-type': 'application/json', [CLIENT_HEADER]: 'window', ...keyHeader() },
+    body: JSON.stringify(params),
+  }).catch(() => undefined);
+}
+
 export async function getJSON<T>(url: string): Promise<T> {
   const res = await fetch(url, { credentials: 'same-origin', headers: { [CLIENT_HEADER]: 'window' } });
   if (!res.ok) throw new EngineError(`${url} answered ${res.status}`, url, res.status);

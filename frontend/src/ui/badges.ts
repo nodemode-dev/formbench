@@ -2,7 +2,7 @@ import { h } from './dom';
 import { icon } from './icons';
 import type { AccountRef, Observed, ProductDTO, ReportStatus, Role } from '../engine/types';
 
-const GRADE_LABEL: Record<string, string> = { full: 'Full', partial: 'Partial', none: 'None' };
+const GRADE_LABEL: Record<string, string> = { full: 'Full', partial: 'Partial', none: 'Missing' };
 const OBSERVED_LABEL: Record<Observed, string> = { works: 'Works', partial: 'Partial', broken: 'Broken', missing: 'Missing', skip: 'Skipped' };
 export const STATUS_LABEL: Record<ReportStatus, string> = {
   open: 'Open',

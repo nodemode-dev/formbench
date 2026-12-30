@@ -5,6 +5,14 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Typed words outlive the page, and one word for a missing feature · _unreleased (src/modules/testing/jots.ts leave, session.ts; src/modules/stage-bench/bench.ts openEarly, walk.ts; src/engine/client.ts lastCmd; src/ui/dom.ts setCoded, badges.ts, charts/lanebars.ts; src/modules/parity/store.ts, peek.ts, about.ts, dashboard.ts; src/modules/dashboards/; src/modules/submissions/review.ts; src/modules/social/widgets.ts; src/modules/stage/view.ts; tests/window/test_window.py) {#leave-and-words}
+
+- A note waits 600 ms after the last key, and a reload within that time lost it. On `pagehide` each page sends what is waiting or on its way with `keepalive`, which the browser finishes after the page is gone. Nothing is marked as saved: a page that comes back from the browser's cache sends it again, and the same words twice do no harm.
+- What `along` is recording is left out of that. The recording carries the words itself, and a second request could reach the engine first.
+- The Stage opens its session at the first letter instead of with the first save, because a page that goes away has time for one request and not for two.
+- The grade `none` read Missing in the start dialog and on the Stage and None everywhere else, beside a tester's own outcome Missing. People read Missing now. The data, the commands and the agents keep `none`. "None" stays where nothing is meant: no rival, no gap, no value.
+- `setCoded` shows what stands between backticks as code. The data's steps and evidence are written for Markdown.
+
 ## Thirteen apps in one comparison, and the dock beside the Stage · _unreleased (src/modules/parity/columns.ts, product.ts, verdict.ts, beyond.ts, matrix.ts, versus.css; src/ui/charts/vs.css; src/modules/agent-dock/agent-dock.css; src/modules/submissions/submit.ts, submissions.css; src/modules/testing/session.ts; src/modules/home/intro.ts) {#many-lanes}
 
 - FormCAD's comparison has 13 lanes, seven of them for reference. The columns ran far past the page and the names broke inside the word. With more than eight lanes the three tables leave the reference lanes out until "Show 7 more apps, for reference" is pressed; one press answers for all three. The bars at the top always show every app. FormWav has 16 lanes and gets the same.

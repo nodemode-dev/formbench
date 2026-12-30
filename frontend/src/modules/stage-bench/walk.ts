@@ -1,6 +1,6 @@
 import { has, render } from '../../app/registry';
 import type { Observed, SuggestionDTO } from '../../engine/types';
-import { busy, h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
+import { busy, h, keyed, setAttr, setCoded, setText, show, toggle } from '../../ui/dom';
 import { segmented, textArea } from '../../ui/fields';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/overlay';
@@ -174,7 +174,7 @@ export function makeWalk(host: WalkHost): Walk {
       setAttr(li, 'aria-current', v.state === 'now' && steps.length ? 'step' : null);
       setText(li.children[0], v.i + 1);
       setText(li.children[1].children[0], v.tag);
-      setText(li.children[1].children[1], v.text);
+      setCoded(li.children[1].children[1], v.text);
     };
     keyed(list, views, {
       key: (v) => `${row?.id}|${v.i}`,

@@ -84,8 +84,8 @@ function patchGradeBar(el: HTMLElement, g: GradeCounts): void {
     const w = total ? `${(g[k] / total) * 100}%` : '0%';
     if (parts[i].style.inlineSize !== w) parts[i].style.inlineSize = w;
   });
-  setAttr(el, 'aria-label', total ? `${g.full} full, ${g.partial} partial, ${g.none} none, ${g.untested} untested` : 'No graded rows');
-  setAttr(el, 'title', total ? `Full ${g.full}  Partial ${g.partial}  None ${g.none}  Untested ${g.untested}` : 'No graded rows');
+  setAttr(el, 'aria-label', total ? `${g.full} full, ${g.partial} partial, ${g.none} missing, ${g.untested} untested` : 'No graded rows');
+  setAttr(el, 'title', total ? `Full ${g.full}  Partial ${g.partial}  Missing ${g.none}  Untested ${g.untested}` : 'No graded rows');
 }
 
 function kindChip(kind: string): HTMLElement {
@@ -99,7 +99,7 @@ function csv(rows: RivalStat[], appName: (id: string) => string): string {
     const s = v === null ? '' : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const head = ['Product', 'Kind', 'Licence', 'Latest version', 'Appears in', 'Rival', 'Reference', 'Baseline', 'Average parity where ranked', 'Average parity with three sources for every grade', 'Comparisons without a rank', 'Grades with an asterisk', 'Full', 'Partial', 'None', 'Untested', 'Comparisons'];
+  const head = ['Product', 'Kind', 'Licence', 'Latest version', 'Appears in', 'Rival', 'Reference', 'Baseline', 'Average parity where ranked', 'Average parity with three sources for every grade', 'Comparisons without a rank', 'Grades with an asterisk', 'Full', 'Partial', 'Missing', 'Untested', 'Comparisons'];
   return [head.join(','), ...rows.map((r) => [r.name, kindLabel(r.kind), r.licence, r.latest_version, r.appears_in.length, r.role_counts.rival, r.role_counts.reference, r.role_counts.baseline, r.avg_parity, r.avg_read ?? null, r.thin ?? null, r.starred ?? null, r.grades.full, r.grades.partial, r.grades.none, r.grades.untested, r.appears_in.map(appName).join('; ')].map(q).join(','))].join('\n');
 }
 

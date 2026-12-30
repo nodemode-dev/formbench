@@ -306,6 +306,7 @@ def _check_results(doc: dict[str, Any]) -> None:
         _check_suggestion(item)
         _need(item["shot"] is None or _match(SHOT_NAME, item["shot"]), "picture_name", f"{row} names a picture in a way this format does not know.")
     _need(any(item["observed"] != "skip" for item in results), "nothing_tested", "Every result is skipped, so there is nothing to send.")
+    _need("scope" not in doc or doc["scope"]["rows"] >= len(results), "scope", "The scope counts fewer rows than the benchmark has results.")
 
 
 def _check_shots(doc: dict[str, Any]) -> None:

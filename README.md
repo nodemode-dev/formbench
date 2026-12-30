@@ -30,7 +30,7 @@
 
 <table>
   <tr>
-    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or None, for the Form app, the product it is used instead of and each open rival. What that product lacks has a grade of its own, Beyond.</td>
+    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or Missing, for the Form app, the product it is used instead of and each open rival. What that product lacks has a grade of its own, Beyond.</td>
     <td width="25%" valign="top"><h3>Official stays official</h3>Tester results show beside the grades and never change them. A grade moves only through an accepted proposal.</td>
     <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer until you send it yourself. The desktop app signs its owner in by itself, so there is no account to make.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The window, the command line and an MCP server call the same engine commands, so an agent can test and report too.</td>

@@ -21,7 +21,7 @@ const ROW_H = 20;
 const LEGEND = 32;
 const AXIS = 18;
 const GRADES: Grade[] = ['full', 'partial', 'none', 'untested'];
-const GRADE_NAME: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
+const GRADE_NAME: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'Missing', untested: 'Untested' };
 
 const zero = (): GradeCounts => ({ full: 0, partial: 0, none: 0, untested: 0 });
 

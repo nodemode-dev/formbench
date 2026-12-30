@@ -1,6 +1,6 @@
 import { has, registerView, render } from '../../app/registry';
 import { navigate } from '../../app/router';
-import { cmd } from '../../engine/client';
+import { cmd, lastCmd } from '../../engine/client';
 import { productSync, products } from '../../engine/catalog';
 import { me } from '../../engine/session';
 import type { CategoryDTO, Observed, ResultDTO, RowVerificationDTO, SessionDetailDTO, SessionDTO, SessionRowDTO, SuggestionDTO, VerificationStatusDTO } from '../../engine/types';
@@ -55,6 +55,7 @@ registerView({
       async (row, patch) => { await cmd('sessions.jot', { session, row, ...patch }); },
       (err) => toast(err.message || 'That text could not be saved.', 'fault'));
     let jots = newJots(0);
+    window.addEventListener('pagehide', () => jots.leave((row, patch) => lastCmd('sessions.jot', { session: sessionId, row, ...patch })));
 
     const product = h('span', { class: 'ts-bar-app' });
     const release = h('span', { class: 'ts-bar-release' });

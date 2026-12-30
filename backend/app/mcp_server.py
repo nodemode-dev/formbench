@@ -203,7 +203,7 @@ def failure(exc: Exception, view: View, site: str) -> str:
     if status == 401:
         return (f"{text}. This needs a FormBench personal access token: create one at {site}/settings under Access tokens, "
                 "then connect with the header Authorization: Bearer followed by the token.")
-    if status == 403 and "scope" in text:
+    if status == 403 and "scope" in text and "outside agents" not in text:
         return f"{text}. Create a token with that scope at {site}/settings under Access tokens and reconnect with it."
     return f"{text}."
 

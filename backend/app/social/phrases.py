@@ -15,7 +15,7 @@ NOUNS = {"bug": ("a bug", "bug", "in"), "feature": ("a feature request", "featur
          "feedback": ("feedback", "feedback", "on")}
 CREATED = {"bug": ("reported", "a bug"), "feature": ("requested", "a feature"), "idea": ("shared", "an idea"), "feedback": ("left", "feedback")}
 SITES = {"formbench": "FormBench","formai.dev": "formai.dev"}
-GRADES = {"full": "Full", "partial": "Partial", "none": "None"}
+GRADES = {"full": "Full", "partial": "Partial", "none": "Missing"}
 OBSERVED = {"works": "working", "partial": "partly working", "broken": "broken", "missing": "missing"}
 ROLES = {"banned": "suspended", "visitor": "a visitor", "tester": "a tester", "verified": "a verified tester", "maintainer": "a maintainer",
          "admin": "an admin"}

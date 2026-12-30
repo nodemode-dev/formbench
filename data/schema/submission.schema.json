@@ -81,7 +81,7 @@
     },
     "scope": {
       "type": "object",
-      "description": "Which rows the session set out to test. Left out by versions before 0.15.0. A checker also makes sure that rows is not more than of.",
+      "description": "Which rows the session set out to test. Left out by versions before 0.15.0. A checker also makes sure that rows is not more than of and not fewer than the results.",
       "additionalProperties": false,
       "required": ["kind", "rows", "of"],
       "properties": {

@@ -1,6 +1,6 @@
 import { contributed } from '../../app/registry';
 import type { ComparisonDTO, ParityRowDTO, ParitySourceDTO, ProductDTO, RowDTO } from '../../engine/types';
-import { h, keyed, setAttr, setText, show } from '../../ui/dom';
+import { h, keyed, setAttr, setCoded, setText, show } from '../../ui/dom';
 import { shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { draftFor, editCell, editGap, editProbe, pendingCell } from './maintain';
@@ -17,6 +17,10 @@ export function setGrade(el: Element | null, grade: string, draft = false, star 
   setAttr(el, 'data-grade', grade);
   setText(el, starred(GRADE_LABEL[grade as keyof typeof GRADE_LABEL] ?? grade, star));
   setAttr(el, 'data-draft', draft ? '' : null);
+}
+
+function gradeWas(grade: string | null | undefined): string {
+  return grade ? GRADE_LABEL[grade as keyof typeof GRADE_LABEL] ?? grade : 'not recorded';
 }
 
 function sourceLink(s: ParitySourceDTO | undefined, id: string): HTMLElement {
@@ -141,7 +145,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
           setText(node.querySelector('.fb-ld-role'), ROLE_WORD.baseline);
           setGrade(node.querySelector('.fb-grade'), gradeAt(cc, r, lane));
           setText(node.querySelector('.fb-ld-tested'), 'Not tested');
-          setText(node.querySelector('.fb-ld-ev'), r.section === 'parity' ? `Full ${BY_DEFINITION}.${r.baseline_note ? ` ${r.baseline_note}` : ''}` : `None by definition: this section lists what it does not have.`);
+          setText(node.querySelector('.fb-ld-ev'), r.section === 'parity' ? `Full ${BY_DEFINITION}.${r.baseline_note ? ` ${r.baseline_note}` : ''}` : `Missing by definition: this section lists what it does not have.`);
           keyed(node.querySelector('.fb-srcs') as HTMLElement, [] as string[], { key: (id) => id, create: (id) => sourceLink(undefined, id) });
           show(node.querySelector<HTMLElement>('.fb-ld-verified'), false);
           return;
@@ -169,7 +173,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
         const badge = node.querySelector<HTMLElement>('.fb-ld-verified');
         show(badge, Boolean(word) && !draft);
         setText(badge?.lastElementChild, word);
-        setText(node.querySelector('.fb-ld-ev'), draft?.evidence ?? cell?.evidence ?? 'Not graded.');
+        setCoded(node.querySelector('.fb-ld-ev'), draft?.evidence ?? cell?.evidence ?? 'Not graded.');
         const ids = draft?.sources ?? cell?.sources ?? [];
         keyed(node.querySelector('.fb-srcs') as HTMLElement, ids, { key: (id) => id, create: (id) => sourceLink(byId.get(id), id) });
       },
@@ -187,13 +191,13 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
     show(gapBox, Boolean(r.gap));
     show(gapNone, !r.gap);
     setAttr(gap, 'data-empty', r.gap ? null : '');
-    setText(gapReason, r.gap?.reason ?? '');
+    setCoded(gapReason, r.gap?.reason ?? '');
     setText(gapMeta, r.gap ? [r.gap.plan ? `Plan: ${r.gap.plan}` : 'No plan yet', r.gap.target_version ? `Target v${r.gap.target_version}` : '', r.gap.tracking ? `Tracking ${r.gap.tracking}` : ''].filter(Boolean).join(' · ') : '');
     setText(gapBtn.lastElementChild, r.gap ? 'Edit gap' : 'Add a gap');
     show(probeBox, Boolean(r.probe));
     show(probeNone, !r.probe);
-    setText(probeSteps, r.probe?.steps ?? '');
-    setText(probeExpect, r.probe ? `Expect: ${r.probe.expect}` : '');
+    setCoded(probeSteps, r.probe?.steps ?? '');
+    setCoded(probeExpect, r.probe ? `Expect: ${r.probe.expect}` : '');
     setText(probeCmds, r.probe?.commands.length ? `Commands: ${r.probe.commands.join(', ')}` : '');
     setText(probeBtn.lastElementChild, r.probe ? 'Edit probe' : 'Add a probe');
     setAttr(stageLink, 'href', `/stage?app=${encodeURIComponent(cc.product)}&row=${encodeURIComponent(r.id)}`);
@@ -205,7 +209,7 @@ export function createPeek(opts: { onClose: () => void; onStep: (dir: 1 | -1) =>
       key: (x) => `${x.date}|${x.lane ?? ''}|${x.proposal ?? ''}|${x.to ?? ''}`,
       create: () => h('li', null, h('span'), h('small', { class: 'fb-muted' })),
       update: (li, x) => {
-        setText(li.firstElementChild, x.lane ? `${laneName(cc, x.lane)}: ${x.from ?? '?'} to ${x.to ?? '?'}. ${x.reason ?? ''}` : x.reason ?? 'Changed');
+        setCoded(li.firstElementChild, x.lane ? `${laneName(cc, x.lane)}: ${gradeWas(x.from)} to ${gradeWas(x.to)}. ${x.reason ?? ''}` : x.reason ?? 'Changed');
         setText(li.lastElementChild, ` ${shortDate(x.date)}${x.who ? `, ${x.who}` : ''}`);
       },
     });

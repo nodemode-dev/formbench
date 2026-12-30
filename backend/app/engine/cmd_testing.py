@@ -1,7 +1,7 @@
 import hashlib
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.core.db import now
 from app.engine import activity, hooks
@@ -68,6 +68,8 @@ def _own_open(ctx: Ctx, session_id: int) -> tuple[Account, TestSession]:
     item = _session(ctx, session_id)
     if item.account_id != account.id:
         raise CommandError("Only the person who started this session can change it", 403)
+    ctx.db.execute(update(TestSession).where(TestSession.id == item.id).values(rows_total=TestSession.rows_total))
+    ctx.db.refresh(item)
     if item.status != "open":
         raise CommandError(f"This session is {item.status}; start a new session to record more", 409)
     return account, item

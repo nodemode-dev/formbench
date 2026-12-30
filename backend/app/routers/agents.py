@@ -25,6 +25,9 @@ OFFERS = ["deny", "once", "always"]
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,39}\Z")
 VALUE_LIMIT = 2000
 SHOWN_LIMIT = 8000
+PROSE = frozenset({"note", "summary", "transcript"})
+PROSE_SHOWN = 500
+MORE = " and {n:,} more characters, kept with the session on this computer"
 HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Co", "Cs", "Cn", "Zl", "Zp", "Zs", "Mn", "Me"})
 BLANK_LOOKING = frozenset({"\u2800", "\u3164", "\u115f", "\u1160", "\uffa0"})
 NO_CLAIM = ("This window was not opened from the claim link that FormBench printed in the terminal that started the engine. "
@@ -73,9 +76,20 @@ def check_args(spec: commands.Spec, args: dict) -> str | None:
     return None
 
 
+def described(name: str, value: Any) -> str:
+    line = f"{name}: {shown(value)}"
+    if len(line) <= VALUE_LIMIT or name not in PROSE or not isinstance(value, str) or len(value) <= PROSE_SHOWN:
+        return line
+    size = PROSE_SHOWN
+    while len(line) > VALUE_LIMIT and size:
+        line = f"{name}: {shown(value[:size])}{MORE.format(n=len(value) - size)}"
+        size //= 2
+    return line
+
+
 def describe_args(args: dict) -> list[str] | str:
-    """Every argument in full, one line each, or a refusal when they cannot all be shown."""
-    lines = [f"{name}: {shown(value)}" for name, value in sorted(args.items())]
+    """Every argument in full, one line each, or a refusal when they cannot all be shown. A long note, summary or log is shown by its beginning and says how much follows."""
+    lines = [described(name, value) for name, value in sorted(args.items())]
     longest = max((len(line) for line in lines), default=0)
     total = sum(len(line) for line in lines)
     if longest > VALUE_LIMIT or total > SHOWN_LIMIT:

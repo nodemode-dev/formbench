@@ -40,7 +40,7 @@ export function scopeText(scope: SessionScopeDTO | null | undefined, categories:
   if (!scope) return '';
   if (scope.kind === 'all') return 'Everything';
   if (scope.kind === 'grades') return `Only ${gradesText(scope.grades ?? [])}`;
-  if (scope.kind === 'chosen') return `${num(scope.rows)} chosen ${scope.rows === 1 ? 'check' : 'checks'}`;
+  if (scope.kind === 'chosen') return 'Some checks';
   const ids = scope.categories ?? [];
   const names = ids.map((id) => categories.find((c) => c.id === id)?.name ?? '').filter(Boolean);
   return names.length === ids.length && names.length <= 3 ? `Only ${joinAnd(names)}` : `${num(ids.length)} ${ids.length === 1 ? 'category' : 'categories'}`;

@@ -4,7 +4,7 @@ import type { ComparisonDTO, OverviewDTO, ParityCellDTO, ParityGrade, ParityRowD
 
 export const STALE_DAYS = 30;
 export const GRADE_ORDER: ParityGrade[] = ['full', 'partial', 'none', 'untested'];
-export const GRADE_LABEL: Record<ParityGrade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
+export const GRADE_LABEL: Record<ParityGrade, string> = { full: 'Full', partial: 'Partial', none: 'Missing', untested: 'Untested' };
 export const STATUS_LABEL: Record<string, string> = { migrated: 'Migrated', research: 'Research', reviewed: 'Reviewed' };
 export const SECTIONS = [
   { id: 'parity', title: 'Parity', lede: 'These rows make the parity grade.' },

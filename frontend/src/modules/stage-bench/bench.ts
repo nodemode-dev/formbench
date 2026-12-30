@@ -1,4 +1,4 @@
-import { cmd } from '../../engine/client';
+import { cmd, lastCmd } from '../../engine/client';
 import type { Observed, Page, ResultDTO, ScopeGrade, SessionDetailDTO, SessionDTO, SuggestionDTO } from '../../engine/types';
 import { h, setAttr, setText } from '../../ui/dom';
 import { detectOS } from '../../ui/fields';
@@ -118,6 +118,20 @@ export function makeBench(changed: (product: string, value: Filter) => void): Be
     return take(product, version, got).id;
   });
 
+  const early = new Set<string>();
+  const openEarly = (product: string, version: string, row: string): void => {
+    const key = jotKey(product, version, row);
+    if (!version || early.has(key) || open.get(keyOf(product, version))?.scope.has(row)) return;
+    early.add(key);
+    void ensure(product, version, row).catch(() => undefined).finally(() => early.delete(key));
+  };
+
+  window.addEventListener('pagehide', () => jots.leave((key, patch) => {
+    const [product, version, row] = key.split('|');
+    const held = open.get(keyOf(product, version));
+    if (held) lastCmd('sessions.jot', { session: held.id, row, ...patch });
+  }));
+
   return {
     el,
     filter: (product) => filters.get(product) ?? '',
@@ -180,7 +194,10 @@ export function makeBench(changed: (product: string, value: Filter) => void): Be
       jots.forget(`${keyOf(product, version)}|`);
     },
     jot: (product, version, row) => jots.get(jotKey(product, version, row)),
-    jotted: (product, version, row, patch) => jots.put(jotKey(product, version, row), patch),
+    jotted: (product, version, row, patch) => {
+      jots.put(jotKey(product, version, row), patch);
+      if (patch.note?.trim() || patch.suggestion?.text.trim()) openEarly(product, version, row);
+    },
     suggested: (product, version, all) => all.map((r) => ({ feature: r.feature, suggestion: jots.get(jotKey(product, version, r.id)).suggestion })).filter((s) => s.suggestion.text.trim()),
     flush: () => jots.flush(),
   };

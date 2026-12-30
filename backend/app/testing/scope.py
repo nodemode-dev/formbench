@@ -194,8 +194,14 @@ def for_file(db: Session, session: TestSession) -> dict[str, Any] | None:
     every = rows_of(db, session.product_id)
     shipped = set(db.scalars(select(ShippedRow.row_id).where(ShippedRow.row_id.in_([row.id for row in every]))).all())
     force = {row.id for row in every if in_force(row) and row.id in shipped}
-    count = len(force & set(session.scope or []))
-    return {**info_of(session, every), "rows": count, "of": len(force)} if count else None
+    held = force & set(session.scope or [])
+    if not held:
+        return None
+    info = info_of(session, every)
+    if info["kind"] == "all" and held != force:
+        info = {"kind": "chosen"}
+    told = {row.id for row in every if row.id in shipped and not row.retired_in} & touched(db, session)
+    return {**info, "rows": len(held | told), "of": len(force | told)}
 
 
 @lifecycle.on_startup(order=15)

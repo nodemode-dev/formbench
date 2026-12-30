@@ -12,7 +12,7 @@ import { scoreWords, unrankedWords } from '../parity/stars';
 import { GRADE_ORDER, gradeOf, laneName, loadComparison, pctOf, pctText } from '../parity/store';
 import './flows.css';
 
-const GRADE_WORD: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
+const GRADE_WORD: Record<Grade, string> = { full: 'Full', partial: 'Partial', none: 'Missing', untested: 'Untested' };
 const GRADE_TOKEN: Record<Grade, string> = {
   full: 'var(--fb-grade-full, var(--fb-full))',
   partial: 'var(--fb-grade-partial, var(--fb-part))',

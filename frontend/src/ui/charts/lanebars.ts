@@ -4,7 +4,7 @@ import './vs.css';
 
 export type BarGrade = 'full' | 'partial' | 'none' | 'untested';
 export const BAR_GRADES: BarGrade[] = ['full', 'partial', 'none', 'untested'];
-export const BAR_GRADE_WORD: Record<BarGrade, string> = { full: 'Full', partial: 'Partial', none: 'None', untested: 'Untested' };
+export const BAR_GRADE_WORD: Record<BarGrade, string> = { full: 'Full', partial: 'Partial', none: 'Missing', untested: 'Untested' };
 
 export interface LaneBar {
   key: string;

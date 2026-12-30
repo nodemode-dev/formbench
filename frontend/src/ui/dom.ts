@@ -40,6 +40,13 @@ export function setText(el: Element | null | undefined, text: string | number): 
   if (el.textContent !== next) el.textContent = next;
 }
 
+export function setCoded(el: Element | null | undefined, text: string): void {
+  if (!el) return;
+  const parts = text.split(/`([^`]+)`/);
+  if (el.textContent === parts.join('')) return;
+  el.replaceChildren(...parts.map((part, i) => (i % 2 ? h('code', { class: 'in-code', text: part }) : part)).filter((part) => part !== ''));
+}
+
 export function setAttr(el: Element | null | undefined, name: string, value: string | null): void {
   if (!el) return;
   if (value === null) {

@@ -75,7 +75,7 @@ def test_the_schema_file_agrees_with_the_builder():
 
 
 SCOPES = ({"kind": "all", "rows": 78, "of": 78}, {"kind": "grades", "grades": ["none", "partial"], "rows": 20, "of": 78},
-          {"kind": "categories", "categories": ["raw-develop"], "rows": 9, "of": 78}, {"kind": "chosen", "rows": 1, "of": 78})
+          {"kind": "categories", "categories": ["raw-develop"], "rows": 9, "of": 78}, {"kind": "chosen", "rows": 3, "of": 78})
 SUGGESTED = [{"row": "formlit.r001", "observed": "works", "suggestion": {"kind": "setting", "text": "A field for\r\nthe grid size\x07 "}},
              {"row": "formlit.r002", "observed": "skip", "suggestion": {"kind": "check", "text": "Step 2 names a menu that moved."}},
              {"row": "formlit.r003", "observed": "broken", "suggestion": {"kind": "improve", "text": "   "}}]
@@ -142,6 +142,7 @@ def _bytes(raw):
     (_set(["scope"], None), "scope"),
     (_set(["scope"], {"kind": "some", "rows": 1, "of": 2}), "scope"),
     (_set(["scope"], {"kind": "all", "rows": 3, "of": 2}), "scope"),
+    (_set(["scope"], {"kind": "all", "rows": 1, "of": 78}), "scope"),
     (_set(["scope"], {"kind": "all", "rows": True, "of": 2}), "scope"),
     (_set(["scope"], {"kind": "all", "rows": 0, "of": 2}), "scope"),
     (_set(["scope"], {"kind": "all", "grades": ["full"], "rows": 1, "of": 2}), "scope"),

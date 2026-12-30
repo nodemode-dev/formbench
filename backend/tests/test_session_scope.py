@@ -135,6 +135,29 @@ def test_an_open_session_from_before_loses_retired_rows_and_gains_beyond(owner, 
     assert ids(got["rows"]) == ids(r for r in comparison["rows"] if in_force(r)) and got["session"]["scope"]["kind"] == "all"
 
 
+def test_an_old_finished_session_never_claims_everything_and_counts_what_it_sends(owner, clean, shipped):
+    from app.core import db
+    from app.core.db import now
+    from app.models.testing import Result, TestSession
+
+    comparison = next(c for c in shipped if any(r["section"] == "reference" and not r.get("retired_in") for r in c["rows"]) and any(r["section"] == "beyond" for r in c["rows"]))
+    force = [r for r in comparison["rows"] if in_force(r)]
+    parity = [r for r in force if r["section"] == "parity"]
+    reference = next(r for r in comparison["rows"] if r["section"] == "reference" and not r.get("retired_in"))
+    held = ids([*parity, reference])
+    with db.session() as s:
+        item = TestSession(account_id=owner.account_id, product_id=comparison["product"], release=VERSION, status="finished", scope=held, rows_total=len(held),
+                           environment={"os": "Linux"}, finished_at=now())
+        s.add(item)
+        s.flush()
+        sid = item.id
+        for row in held:
+            s.add(Result(session_id=sid, account_id=owner.account_id, row_id=row, product_id=comparison["product"], release=VERSION, observed="works"))
+    preview = go("submissions.preview", owner, session=sid)
+    assert preview["scope"] == {"kind": "chosen", "rows": len(held), "of": len(force) + 1}
+    assert len(preview["document"]["results"]) == preview["document"]["scope"]["rows"] == len(held)
+
+
 def test_a_suggestion_is_kept_before_an_outcome_and_on_every_outcome(owner, clean):
     first, second, third, fourth = ids(start(owner)["rows"])[:4]
     sid = start(owner)["session"]["id"]
@@ -162,6 +185,18 @@ def test_a_suggestion_is_kept_before_an_outcome_and_on_every_outcome(owner, clea
         first: idea, second: wrong, third: None, fourth: {"kind": "improve", "text": "Say where it is"}}
     less = go("submissions.preview", owner, session=sid, leave_out={"suggestions": [first]})
     assert "suggestion" not in less["document"]["results"][0] and "suggestion" in less["document"]["results"][1]
+
+
+def test_notes_saved_at_the_same_moment_are_all_kept(owner, clean):
+    from concurrent.futures import ThreadPoolExecutor
+
+    begun = start(owner)
+    sid, rows = begun["session"]["id"], ids(begun["rows"])[:12]
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda row: go("sessions.jot", owner, session=sid, row=row, note=f"about {row}"), rows))
+        list(pool.map(lambda row: go("sessions.record", owner, session=sid, row=row, observed="works"), rows[:6]))
+    got = {r["id"]: r for r in go("sessions.get", owner, session=sid)["rows"]}
+    assert {row: (got[row]["result"] or got[row]["draft"])["note"] for row in rows} == {row: f"about {row}" for row in rows}
 
 
 def test_the_leaderboards_list_only_rows_in_force(owner, clean, shipped):

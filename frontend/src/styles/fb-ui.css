@@ -633,7 +633,8 @@ a.list-row:hover {
   list-style: revert;
 }
 
-.md code {
+.md code,
+.in-code {
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--inset);

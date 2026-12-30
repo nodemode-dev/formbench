@@ -16,11 +16,13 @@ export interface Jots {
   along<T>(key: string, work: (jot: Jot) => Promise<T>): Promise<T>;
   forget(start: string): void;
   flush(): Promise<void>;
+  leave(write: (key: string, patch: JotPatch) => void): void;
 }
 
 interface Held extends Jot {
   dirty: Set<keyof Jot>;
   going: Set<keyof Jot>;
+  sending: Set<keyof Jot>;
   timer: number;
   busy: Promise<void>;
 }
@@ -31,7 +33,7 @@ export function makeJots(save: (key: string, patch: JotPatch) => Promise<void>, 
   const held = (key: string): Held => {
     let found = all.get(key);
     if (!found) {
-      found = { note: '', suggestion: { kind: 'improve', text: '' }, dirty: new Set(), going: new Set(), timer: 0, busy: Promise.resolve() };
+      found = { note: '', suggestion: { kind: 'improve', text: '' }, dirty: new Set(), going: new Set(), sending: new Set(), timer: 0, busy: Promise.resolve() };
       all.set(key, found);
     }
     return found;
@@ -48,7 +50,10 @@ export function makeJots(save: (key: string, patch: JotPatch) => Promise<void>, 
       if (parts.includes('note')) patch.note = item.note;
       if (parts.includes('suggestion')) patch.suggestion = { ...item.suggestion };
       item.dirty.clear();
-      for (const part of parts) item.going.add(part);
+      for (const part of parts) {
+        item.going.add(part);
+        item.sending.add(part);
+      }
       try {
         await save(key, patch);
       } catch (err) {
@@ -56,6 +61,7 @@ export function makeJots(save: (key: string, patch: JotPatch) => Promise<void>, 
         failed(err as Error);
       } finally {
         item.going.clear();
+        item.sending.clear();
       }
     });
     return item.busy;
@@ -115,6 +121,12 @@ export function makeJots(save: (key: string, patch: JotPatch) => Promise<void>, 
     async flush() {
       await Promise.all([...all.entries()].filter(([, item]) => item.dirty.size || item.timer).map(([key]) => send(key)));
       await Promise.all([...all.values()].map((item) => item.busy));
+    },
+    leave(write) {
+      for (const [key, item] of all) {
+        const parts = new Set([...item.dirty, ...item.sending]);
+        if (parts.size) write(key, { ...(parts.has('note') ? { note: item.note } : {}), ...(parts.has('suggestion') ? { suggestion: { ...item.suggestion } } : {}) });
+      }
     },
   };
 }

@@ -17,7 +17,8 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - `into` is for the Stage, which keeps one session while the person moves between grades. `joined` keeps the words of a scope as long as they are true and says `chosen` otherwise.
 - Recording takes a row in force into the session instead of refusing it. Refused are only a row of another app and a row that is retired or reference, since nothing can be tested there.
 - `renew_open` runs at start (after the release is loaded, before the owner is made sure of) and after a refresh. It gives open sessions from before this change the right rows, by `derive`: one that holds all parity rows in force was "everything". A row with a result or a draft never leaves a session, so `rows_total` may hold a retired row; the scope's `rows` counts only rows in force, or a file could say 79 of 78.
-- `for_file` counts shipped rows only. A capability someone added on this computer is in force here, but the site does not know it.
+- `for_file` counts shipped rows only. A capability someone added on this computer is in force here, but the site does not know it. A session finished before 0.15.0 that held every row of its time lacks the Beyond rows, so it says `chosen` and not `all`. A reference row that has a result is sent, so it is counted in `rows` and `of` too: the checker refuses a scope with fewer rows than results.
+- `_own_open` writes the session's row before it reads it again. SQLite takes the lock at the first write, and two notes saved at the same moment both read the old `drafts` and the later one won. The window sends several at once when a page goes away.
 - `drafts` on the session holds the note and suggestion of a check without an outcome. A result with an empty outcome would have been simpler and would have reached every count, the verification and the submission. `sessions.finish` turns what is left into skipped results, because a suggestion is welcome on a check that was not done and must not vanish.
 - `sessions.start` was limited to 20 an hour and the Stage calls it when it widens a session; it is 120 now. `sessions.jot` may run 6,000 times an hour: it is called while a person types.
 - `probes` in the analytics no longer counts reference rows.
@@ -26,7 +27,7 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 
 - Format version 1 is extended in place, because no site has taken a file yet. `suggestion` on a result and `scope` on the file are the only keys that may be absent; absent means none, and `null` is refused, so there is one way to say it.
 - They have codes of their own, `suggestion` and `scope`, so the site and the window can say which part of a file is wrong.
-- A scope counts whole numbers only (a JSON `true` is an int to Python), and never more rows than the app has. The checker cannot know the real number in force; the site knows category ids and checks those.
+- A scope counts whole numbers only (a JSON `true` is an int to Python), never more rows than the app has and never fewer than the file has results. The checker cannot know the real number in force; the site knows category ids and checks those.
 - `build` drops an empty suggestion instead of refusing it: a person who clears the text has no suggestion.
 - formai.tools copies this module byte for byte. Change both together.
 
@@ -55,6 +56,8 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - `submissions.export` does not ask. It writes a file and sends nothing.
 - The typed word is asked for only when standard input and standard error are both a terminal and the dock's mark is not in the environment. An agent that builds itself a pseudo-terminal gets past that; nothing on the same account can stop a program that wants to.
 - The question for sending is built from `submissions.preview`, so it counts what would really go.
+- `finish_test_session` with a log of 5,000 characters was refused before anyone was asked, while the skill promises 200 KB, and so was a note over 2,000 of its 4,000. A `note`, a `summary` and a `transcript` (`PROSE`) are now shown by their beginning, with the number of characters that follow. Only these three: they are words kept in the person's own session, and nothing of them leaves before the submit card has shown it in full. Any other argument that is too long to show is still refused, or a call could hide what it does behind its length. The beginning is halved until it fits, because a hidden character takes six when it is shown escaped.
+- "Create a token with that scope" was added to every refusal with the word scope in it, also to the one that ends "do not retry" (`mcp_server.failure`). An agent on stdio has no token and must not look for one.
 
 ## Three sources, half points, 90 percent for a rank · _unreleased (app/parity/release.py lane_score, beyond_score, fit, place, scores, best_ranked, marks, mismatches, baseline_lane, standing_order; app/parity/merge.py MARKS, pick, with_marks; app/engine/cmd_parity.py marked; app/testing/scores.py; app/parity/analytics.py; app/mcp_server.py; tests/test_scores.py, test_parity_merge.py) {#three-sources}
 

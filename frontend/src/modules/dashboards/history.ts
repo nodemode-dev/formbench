@@ -3,7 +3,7 @@ import type { Analytics, Grade } from '../../engine/analytics-types';
 import { forgetAnalytics, loadAnalytics } from '../../engine/analytics';
 import type { ComparisonDTO, OverviewDTO } from '../../engine/types';
 import { navigate, setQuery } from '../../app/router';
-import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
+import { h, keyed, setAttr, setCoded, setText, show, toggle } from '../../ui/dom';
 import { bars, stackedBars, type Chart, type BarsOpts, type StackedOpts as StackOpts } from '../../ui/charts';
 import { card, cardGrid, kpiCard, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
@@ -194,6 +194,8 @@ function segmented<T extends string>(label: string, values: readonly T[], names:
 
 function rowFor(c: Change): HTMLElement {
   const href = `/compare/${encodeURIComponent(c.product)}?row=${encodeURIComponent(c.row)}`;
+  const why = h('p');
+  setCoded(why, c.reason);
   return h('tr', { class: 'hist-row', 'data-kind': c.kind },
     h('td', { class: 'hist-date' }, h('time', { datetime: c.date, text: `${bucketLabel(c.date, 'day')}, ${c.date.slice(0, 4)}` })),
     h('td', { class: 'hist-app' }, appIcon(c.product, c.app, 18, { cls: 'hist-app-ico' }), c.app),
@@ -201,7 +203,7 @@ function rowFor(c: Change): HTMLElement {
     h('td', { class: 'hist-lane', text: c.laneName }),
     h('td', { class: 'hist-grade' }, gradePill(c.from)),
     h('td', { class: 'hist-grade' }, h('span', { class: 'hist-arrow', 'aria-hidden': 'true', 'data-kind': c.kind, text: c.kind === 'down' ? '\u2193' : '\u2191' }), gradePill(c.to)),
-    h('td', { class: 'hist-reason', title: [c.reason, c.proposal ? `Proposal ${c.proposal}` : ''].filter(Boolean).join('\n') || null },h('p', { text: c.reason })));
+    h('td', { class: 'hist-reason', title: [why.textContent, c.proposal ? `Proposal ${c.proposal}` : ''].filter(Boolean).join('\n') || null }, why));
 }
 
 function gradePill(g: Grade): HTMLElement {

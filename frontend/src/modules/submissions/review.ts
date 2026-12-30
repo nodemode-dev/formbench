@@ -12,7 +12,7 @@ import { suggestionBox } from '../testing/suggest';
 import { said, seenTags, setThumb, systemText, thumb, webLink } from './parts';
 import type { GradedResult, QueueDTO, QueueItem, VerifiedItem } from './types';
 
-const GRADES = [{ value: 'full', label: 'Full' }, { value: 'partial', label: 'Partial' }, { value: 'none', label: 'None' }];
+const GRADES = [{ value: 'full', label: 'Full' }, { value: 'partial', label: 'Partial' }, { value: 'none', label: 'Missing' }];
 
 type Decision = 'verified' | 'rejected' | 'pending';
 
