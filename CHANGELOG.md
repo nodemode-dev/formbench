@@ -1,0 +1,60 @@
+# Changelog
+
+What changed in FormBench, for the people who use it. This file starts with 0.15.0.
+
+## v0.15.0 · 2026-12-30
+
+0.14.0 was never published. Its work is part of this release and has its own list below.
+
+### New
+
+- **Choose what to test.** A session can hold everything, only what is Full, Partial or Missing today (any mix of the three), or the categories you pick. The dialog says how many checks that is and how many have a guide in the app. The Stage has the same choice, and the guided benchmark follows it. For a missing feature without a guide it asks: is it still missing in this version?
+- **Two sessions side by side.** You can have a session of the missing features open beside one of everything. Before, you were given the one that was already open.
+- **Suggest something on any check.** How it should work, a setting that should exist, a grade that looks wrong, or a check that is unclear. You can write it before you have marked the check, and it is saved while you type. You see your suggestions when you finish and before you submit, and you can leave any of them out. On formai.tools they stay hidden until a reviewer has verified the benchmark, as notes do.
+- **An agent dock.** The robot button in the top bar, or `Ctrl+J` (`Cmd+J` on a Mac), opens a terminal at the bottom or the right of the window with a shell, Claude Code, Codex, OpenCode, Grok Build, Cursor and Antigravity, whichever are on your computer. Nothing in it starts by itself. An agent there runs as you, with your files.
+- **Agents can run a whole benchmark.** After your yes an agent opens the app on the Stage and stops it again, and what it records shows in the window at once. A skill, `formbench-test`, teaches it the run. It cannot send or review a benchmark.
+- **New grades.** The data of 30 December 2026 is built in: 47 comparisons with 284 products. FormCAD is graded at 1.4.0 against twelve open apps, with 34 new features beyond SOLIDWORKS.
+
+### Changed
+
+- Sending or reviewing a benchmark from the command line asks you first, in the open window or, without one, by a typed word in a terminal.
+- A FormBench window in a browser can submit and review only when it was opened from the link the engine printed. The desktop app needs nothing.
+- A comparison with many apps shows the ranked ones first. One press adds those that are there for reference.
+- A feature an app does not have is called Missing everywhere, on the pages, in the notices and in the rivals export. It was None in most places. Agents and the data files still say `none`.
+- If you run FormBench from its source, run `./formbench install` once: the dock needs new packages.
+
+### Fixed
+
+- **"Everything" was not everything.** With the data of 26 December, test sessions and the Stage offered 145 checks that had been retired and 3 that are only for reference, and left out 61 checks of features beyond the replaced product. With older data it was fewer. The official grades were not affected. Sessions you have open are corrected at the first start, and nothing you recorded is removed.
+- **An app on the Stage no longer closes when an agent connects.** The same happened when a second FormBench window opened. What a crash leaves running is still closed at the next start.
+- **An agent can hand in a real log.** A log, a summary or a note that is too long for the question shows its beginning and says how much more there is. Before, it was refused.
+- What you typed in the last moment before leaving a page is kept, in a session and on the Stage.
+- Two notes that arrive at the same moment are both kept.
+- An agent that is refused is no longer told to get a stronger access token.
+- Commands in the steps of a check look like commands, without stray backticks.
+- `formbench run mcp` and `formbench --mcp` start the MCP server as `formbench mcp` does. Before, they opened a window. With `--check` you get the version and the number of tools as one line.
+- Builds on a Mac use the same package versions as the other systems.
+- `formbench.bat desktop build` hands its arguments on to the build.
+- The start dialog could fill in an older version of an app than the table beside it showed.
+- A note can be emptied. Before, the old text came back.
+- The start dialog no longer closes, and loses what you typed, when the version is missing.
+- After you submit, the page stays at the answer.
+- In a narrow window the buttons in the Test table, the session's bar and the steps beside the Stage are no longer cut off.
+- Ten pages showed an id instead of a name for a product the app is also used instead of, such as "rhino" on FormCAD's.
+
+### From 0.14.0, first published here
+
+- **Guided benchmark.** On the Stage a guide opens the menus and windows a check needs in the real app, rings the control and goes on when you have used it.
+- **Submit to formai.tools.** Send a finished session, or save it as a file. The page shows every row before it goes. A benchmark is Verified only after a review by nodemode-ai or gbarnai; testers who agree are information.
+- **The product you use now is in every table and chart,** beside the Form app and its open rivals.
+- **Parity and Beyond are two grades.** Beyond is what an app has that the replaced product lacks. The two are never added.
+- **Three sources for a full grade.** A grade with fewer has an asterisk and counts half, for the Form apps and their rivals alike. A rank needs 90 percent of the features graded.
+- Every score names the version it was given to, and says when a newer one is out.
+- One table of apps to test, new dashboards, and grades that update from formai.tools.
+- Apps installed as an AppImage or a deb open on the Stage.
+
+### Not tried yet
+
+- The installed app on macOS and Windows, with the dock and the new Stage.
+- A real agent in the dock. It was tried with a stand-in.
+- Sending to the real formai.tools. It was tried with a stand-in for the site.

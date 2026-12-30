@@ -2,8 +2,8 @@
 
 Living log of all comment content, explainers and rationale for the desktop shell. Source files stay comment-free; everything they would have said lives here.
 
-Current build version: v0.7.0
-Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
+Current build version: v0.15.0
+Last updated: 2026-12-30 · 0.15.0; 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
 
 ---
 
