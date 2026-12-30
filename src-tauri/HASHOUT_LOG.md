@@ -7,6 +7,12 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ---
 
+## Three ways to start the MCP server · _unreleased (src/main.rs mcp_options, serve_mcp, main; ../formbench.bat desktopbuild, mcp) {#mcp-launch}
+
+- The family's launch contract (formcompiler's `docs/REGISTRY.md`) says `run mcp`, `mcp` and `--mcp` all start it. Only `mcp` did: with the other two the shell opened a window, and an MCP client waited for an answer that never came. What follows the words, such as `--check`, is handed on to the engine.
+- `args_os` with a lossy reading, because `args` panics on a word that is not Unicode, and now every word is read.
+- `formbench.bat desktop build` called `build_app.bat` without its arguments, so `--no-install` and `--config` were lost on Windows alone. `shift` does not change `%*`, so the words are named, `%3` to `%9`. It was read, not run: there was no Windows here.
+
 ## View, Toggle Agent Dock · _unreleased (src/menu.rs) {#agent-dock}
 
 - The Mac menu has the entry with `Cmd+J` and sends `agent-dock` to the window like every other entry. On Windows and Linux the window's own menu bar has it.

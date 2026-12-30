@@ -1,5 +1,6 @@
 import asyncio
 import inspect
+import json
 import logging
 import sys
 from typing import Any
@@ -13,6 +14,7 @@ from app.auth import local
 from app.core import agent_keys, config, db, lifecycle
 from app.engine import commands, discovery
 from app.models.account import RANK
+from app.version import VERSION
 
 AGENT_ROLE = agent_keys.AGENT_ROLE
 OWNER_ONLY = agent_keys.OWNER_ONLY
@@ -112,10 +114,21 @@ async def serve() -> None:
         await server.run(read_stream, write_stream, server.create_initialization_options())
 
 
-def main() -> None:
+def summary() -> dict:
+    discovery.load_commands()
+    view = mcp_server.View(commands=commands.catalogue())
+    if config.LOCAL:
+        view = mcp_server.View(commands=view.commands, role=AGENT_ROLE, scopes=agent_keys.AGENT_SCOPES, signed_in=True, hidden=OWNER_ONLY)
+    return {"app": "formbench", "version": VERSION, "tools": len(mcp_server.to_tools(view)), "transports": ["stdio"]}
+
+
+def main(options: list[str]) -> None:
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr, format="%(levelname)s %(name)s %(message)s")
+    if "--check" in options:
+        print(json.dumps(summary()), flush=True)
+        return
     asyncio.run(serve())
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

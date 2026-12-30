@@ -5,6 +5,12 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.14.0
 Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
 
+## The MCP launch contract, and the same versions on a Mac · _unreleased (desktop_engine.py mcp_options; app/mcp_stdio.py summary, main; requirements_macos.txt; ../setup/agents.py manifest; tests/test_launch.py) {#mcp-launch}
+
+- `formbench-engine run mcp` and `--mcp` fell through to the web engine, which prints to standard output and never answers MCP. Both now start the server like `mcp`. `agents/manifest.json` names `run mcp`, the contract's own form; the dock keeps `mcp`, which stays valid.
+- `--check` prints `app`, `version`, `tools` (how many) and `transports` as one line. It builds the same list the server serves and does not run the start-up hooks, so it makes no data folder and no database.
+- `requirements_macos.txt` had no versions, so a Mac build took whatever was newest that day and could ship something no test had seen. It now has the pins of `requirements.txt` without `pywinpty`. Each has a wheel for Apple silicon on Python 3.12 and 3.13. PyPI has no Intel wheel of `cryptography` after 48.0.1; formcompiler brings its own of 50.0.2, the version pinned here, so move the two together. An Intel Mac that installs from source without it builds the package, which needs Rust and OpenSSL.
+
 ## The newest version known is one answer · _unreleased (app/engine/cmd_parity.py products_list; app/parity/release.py lane_names; tests/test_scores.py) {#newest-version}
 
 - `family.released` in the data was last read on 25 December, and 46 of the 47 apps have been graded at a newer version since. The board corrected that through `versions.standing`, the product list did not, so the start dialog filled in FormLit 0.64.1 beside a table that said 0.64.2, and a session was recorded for the wrong version. `products.list` now gives `release` from the same function. The window reads `release` before `family.released`.
@@ -309,7 +315,7 @@ The entry point PyInstaller freezes into `formbench-engine` for the desktop app 
 ```
 backend/
 ├── requirements.txt            pinned engine dependencies (Linux, EC2, Windows)
-├── requirements_macos.txt      same names, unpinned (macOS wheels)
+├── requirements_macos.txt      the same pins without pywinpty
 ├── oc_install(.bat)            venv plus pip install
 ├── boot_backend(.bat)          uvicorn on 127.0.0.1:8280 with reload
 └── app/

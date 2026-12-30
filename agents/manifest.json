@@ -143,6 +143,7 @@
     "launch": {
       "binary": "formbench-engine",
       "args": [
+        "run",
         "mcp"
       ]
     }

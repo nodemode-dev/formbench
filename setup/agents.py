@@ -44,7 +44,7 @@ def manifest() -> dict:
             "read_only": [t.name for t in tools if t.annotations.read_only_hint],
             "approval_gated": [t.name for t in tools if not t.annotations.read_only_hint],
             "transports": ["stdio"],
-            "launch": {"binary": "formbench-engine", "args": ["mcp"]},
+            "launch": {"binary": "formbench-engine", "args": ["run", "mcp"]},
         },
         "skills": [{"name": p.parent.name, "sub_skills": []} for p in sorted(SKILLS.glob("*/SKILL.md"))],
         "dock": DOCK,
