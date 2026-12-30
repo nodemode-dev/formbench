@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import now
 from app.engine import activity, settings
-from app.engine.commands import Ctx
+from app.engine.commands import CommandError, Ctx
 from app.models.account import Account
 from app.models.parity import Row
 from app.models.social import ReputationEvent
@@ -15,6 +15,7 @@ from app.testing import scores
 from app.testing.signals import relay
 
 Counted = tuple[Result, TestSession]
+REVIEW = "review"
 
 
 def _stamp(result: Result) -> tuple[datetime, int]:
@@ -84,10 +85,11 @@ def _announce(ctx: Ctx, row_id: str, release: str, item: RowVerification | None,
     row = ctx.db.get(Row, row_id)
     if row is None:
         return
-    ctx.emit("row", id=row_id, product=row.product_id, action="verified")
+    kind = "verified" if item is not None and item.via == REVIEW else "agreed"
+    ctx.emit("row", id=row_id, product=row.product_id, action=kind)
     if item is None:
         return
-    activity.record(relay(ctx), "row.verified", target=f"row:{row_id}", product=row.product_id,
+    activity.record(relay(ctx), f"row.{kind}", target=f"row:{row_id}", product=row.product_id,
                     data={"release": release, "observed": item.observed, "via": item.via, "before": before})
     settle_reverify(ctx, row.product_id, release)
 
@@ -109,10 +111,11 @@ def refresh(ctx: Ctx, row_id: str, release: str, announce: bool = True) -> RowVe
     db = ctx.db
     item = current(db, row_id, release)
     before = item.observed if item is not None else None
-    if item is not None and item.via == "maintainer":
+    if item is not None and item.via in ("maintainer", REVIEW):
         agreeing = [result for result, _ in counted_results(db, row_id, release) if result.observed == item.observed]
         item.supporting = sorted(result.id for result in agreeing)
-        _reward(ctx, row_id, release, agreeing)
+        if item.via == REVIEW:
+            _reward(ctx, row_id, release, agreeing)
         return item
     found = _consensus(db, row_id, release)
     if found is None:
@@ -138,7 +141,6 @@ def refresh(ctx: Ctx, row_id: str, release: str, announce: bool = True) -> RowVe
         item.via = via
         item.supporting = supporting
     db.flush()
-    _reward(ctx, row_id, release, [result for result, _ in members])
     if announce and observed != before:
         _announce(ctx, row_id, release, item, before)
     return item
@@ -157,6 +159,8 @@ def override(ctx: Ctx, row: Row, release: str, observed: str) -> RowVerification
         _announce(ctx, row.id, release, found, before)
         return found
     before_via = item.via if item is not None else None
+    if before_via == REVIEW:
+        raise CommandError("A reviewer verified this outcome on formai.tools; take the review back there to change it", 409)
     agreeing = [result for result, _ in counted_results(db, row.id, release) if result.observed == observed]
     supporting = sorted(result.id for result in agreeing)
     if item is None:
@@ -170,7 +174,33 @@ def override(ctx: Ctx, row: Row, release: str, observed: str) -> RowVerification
         item.via = "maintainer"
         item.supporting = supporting
     db.flush()
-    _reward(ctx, row.id, release, agreeing)
     if before != observed or before_via != "maintainer":
         _announce(ctx, row.id, release, item, before)
     return item
+
+
+def reviewed(ctx: Ctx, row_id: str, release: str, observed: str) -> None:
+    db = ctx.db
+    row = db.get(Row, row_id)
+    if row is None or observed not in OBSERVED_POINTS:
+        return
+    item = current(db, row_id, release)
+    if item is not None and item.via == REVIEW and item.observed == observed:
+        return
+    before = item.observed if item is not None else None
+    if item is None:
+        item = RowVerification(row_id=row_id, product_id=row.product_id, release=release, observed=observed, via=REVIEW, supporting=[], verified_at=now())
+        db.add(item)
+    else:
+        item.observed, item.via, item.verified_at = observed, REVIEW, now()
+    db.flush()
+    refresh(ctx, row_id, release)
+    _announce(ctx, row_id, release, item, before)
+
+
+def unreviewed(ctx: Ctx, item: RowVerification) -> None:
+    row_id, release, before = item.row_id, item.release, item.observed
+    ctx.db.delete(item)
+    ctx.db.flush()
+    found = refresh(ctx, row_id, release, announce=False)
+    _announce(ctx, row_id, release, found, before)

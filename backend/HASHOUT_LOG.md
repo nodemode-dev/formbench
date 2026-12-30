@@ -2,8 +2,136 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.13.0
-Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.15.0
+Last updated: 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## The MCP launch contract, and the same versions on a Mac · _unreleased (desktop_engine.py mcp_options; app/mcp_stdio.py summary, main; requirements_macos.txt; ../setup/agents.py manifest; tests/test_launch.py) {#mcp-launch}
+
+- `formbench-engine run mcp` and `--mcp` fell through to the web engine, which prints to standard output and never answers MCP. Both now start the server like `mcp`. `agents/manifest.json` names `run mcp`, the contract's own form; the dock keeps `mcp`, which stays valid.
+- `--check` prints `app`, `version`, `tools` (how many) and `transports` as one line. It builds the same list the server serves and does not run the start-up hooks, so it makes no data folder and no database.
+- `requirements_macos.txt` had no versions, so a Mac build took whatever was newest that day and could ship something no test had seen. It now has the pins of `requirements.txt` without `pywinpty`. Each has a wheel for Apple silicon on Python 3.12 and 3.13. PyPI has no Intel wheel of `cryptography` after 48.0.1; formcompiler brings its own of 50.0.2, the version pinned here, so move the two together. An Intel Mac that installs from source without it builds the package, which needs Rust and OpenSSL.
+
+## The newest version known is one answer · _unreleased (app/engine/cmd_parity.py products_list; app/parity/release.py lane_names; tests/test_scores.py) {#newest-version}
+
+- `family.released` in the data was last read on 25 December, and 46 of the 47 apps have been graded at a newer version since. The board corrected that through `versions.standing`, the product list did not, so the start dialog filled in FormLit 0.64.1 beside a table that said 0.64.2, and a session was recorded for the wrong version. `products.list` now gives `release` from the same function. The window reads `release` before `family.released`.
+- `lane_names` also names the products in `also_replaces`. They have no lane, so the page showed their ids: "Also used instead of rhino".
+
+## Rows in force, a scope per session, and text before an outcome · _unreleased (app/parity/release.py in_force; app/testing/scope.py; app/testing/scores.py in_force, gap_rows, broken_rows, categories; app/testing/dto.py; app/engine/cmd_testing.py; app/engine/cmd_release.py release_refresh; app/submissions/draft.py; app/engine/cmd_submissions.py public_dto; app/models/testing.py scope_info, drafts, suggestion; app/parity/analytics.py checks, guided; app/mcp_server.py; tests/test_session_scope.py) {#session-scope}
+
+- `scored` alone was taken for "all checks". On 2026.12.26 that is 4,492 rows: 145 retired and 3 reference rows too many, 61 Beyond rows (marked unscored because they are outside parity) too few. `release.in_force` is the one rule, 4,405 rows, and the gaps and broken leaderboards, the session scopes, the analytics' check counts and the MCP comparison table use it. `counted` stays what it was: parity only, for the community score.
+- `sessions.start` handed back whatever session was open for the release, so a person who asked for Missing got the open Everything, and a row outside an open session was refused with 422. Now the scope decides: `same` compares what was asked for (`scope_info`), not the row list, so the same scope still resumes after the data changed. Another scope or another mode opens a session beside it. An agent's open session used to refuse the person with 409.
+- `into` is for the Stage, which keeps one session while the person moves between grades. `joined` keeps the words of a scope as long as they are true and says `chosen` otherwise.
+- Recording takes a row in force into the session instead of refusing it. Refused are only a row of another app and a row that is retired or reference, since nothing can be tested there.
+- `renew_open` runs at start (after the release is loaded, before the owner is made sure of) and after a refresh. It gives open sessions from before this change the right rows, by `derive`: one that holds all parity rows in force was "everything". A row with a result or a draft never leaves a session, so `rows_total` may hold a retired row; the scope's `rows` counts only rows in force, or a file could say 79 of 78.
+- `for_file` counts shipped rows only. A capability someone added on this computer is in force here, but the site does not know it. A session finished before 0.15.0 that held every row of its time lacks the Beyond rows, so it says `chosen` and not `all`. A reference row that has a result is sent, so it is counted in `rows` and `of` too: the checker refuses a scope with fewer rows than results.
+- `_own_open` writes the session's row before it reads it again. SQLite takes the lock at the first write, and two notes saved at the same moment both read the old `drafts` and the later one won. The window sends several at once when a page goes away.
+- `drafts` on the session holds the note and suggestion of a check without an outcome. A result with an empty outcome would have been simpler and would have reached every count, the verification and the submission. `sessions.finish` turns what is left into skipped results, because a suggestion is welcome on a check that was not done and must not vanish.
+- `sessions.start` was limited to 20 an hour and the Stage calls it when it widens a session; it is 120 now. `sessions.jot` may run 6,000 times an hour: it is called while a person types.
+- `probes` in the analytics no longer counts reference rows.
+
+## A suggestion on a result and the scope of a file · _unreleased (app/submissions/submission_file.py MORE_KEYS, MORE_RESULT_KEYS, check_scope, _check_suggestion, suggestion_of, build; ../data/schema/submission.schema.json; tests/test_submission_file.py) {#suggestion-and-scope}
+
+- Format version 1 is extended in place, because no site has taken a file yet. `suggestion` on a result and `scope` on the file are the only keys that may be absent; absent means none, and `null` is refused, so there is one way to say it.
+- They have codes of their own, `suggestion` and `scope`, so the site and the window can say which part of a file is wrong.
+- A scope counts whole numbers only (a JSON `true` is an int to Python), never more rows than the app has and never fewer than the file has results. The checker cannot know the real number in force; the site knows category ids and checks those.
+- `build` drops an empty suggestion instead of refusing it: a person who clears the text has no suggestion.
+- formai.tools copies this module byte for byte. Change both together.
+
+## The agent dock's engine side · _unreleased (app/dock/terminal.py, programs.py, agent_lookup.py; app/routers/dock.py; desktop_engine.py leave; build_app, build_app.bat; tests/test_agent_dock.py) {#agent-dock}
+
+- Terminals are routes behind the window key and not commands: a command is listed to agents and to the command line, and either could then open one. The page's cookie alone is not enough, because any program on this computer gets one by asking for the page.
+- `agent_lookup.py` is the family's file, unchanged, with its docstrings; `setup/agents.py` holds its hash. It changes only as a whole new version.
+- Text is kept and handed out in the event loop (`_take`), so a window that attaches gets the scrollback once and what follows once. FormLit keeps it in the reading thread, where a chunk can arrive twice.
+- A write goes through a worker thread: a program that does not read blocks the write, and that must not stop the engine.
+- `ptyprocess` and `winpty` are imported when a terminal opens. A checkout that was updated without installing again still starts, and says what is missing when somebody opens a terminal.
+- `KEPT` names the settings a tab may see. Everything else that begins with `FB_` or `FR_` stays out, so a new secret is out without anyone remembering it. PyInstaller's own variables are out too: another frozen program started in a tab would take FormBench's unpacked folder for its own.
+- The agent's MCP server is `formbench mcp` over stdio, the same as anywhere else, with no token and no way round the questions. A tab of the dock is not trusted more than an agent outside it.
+- Codex takes the settings' names (`env_vars`) and not their values, because its settings go on the command line and a command line can be read by every user of the computer. The others read a file with mode 0600.
+- `desktop_engine.py mcp` starts the server in a checkout, since a script's own folder is on Python's path; `PYTHONPATH` in the tab would have reached every Python program the person starts there.
+- Claude Code gets `--allowedTools mcp__formbench`: FormBench asks for every change itself, and two questions for one act teach people to press yes.
+- No install button: the dock would pipe a maker's script into a shell. The line is there to copy.
+
+## An agent's change runs behind the window, and sending asks the person · _unreleased (app/routers/agents.py run_for_agent, confirm, _ask; app/mcp_stdio.py in_engine, gate, run; app/cli.py confirm; app/submissions/confirm.py; app/engine/commands.py confirmed; app/core/agent_keys.py CONFIRMED; app/engine/cmd_submissions.py owner_said_yes; app/engine/cmd_stage.py _approved; tests/test_agent_confirm.py) {#agent-confirm}
+
+- The MCP server is a process of its own. An app it started belonged to that process: the window did not know it, could not stop it, and it ended with the agent. Now the engine asks, and the engine runs it. What an agent records also shows in the window at once.
+- `stage.apps` is read in the engine when one runs, for the same reason: `started_by_formbench` is true only there. Without an engine it is read in the MCP process as before.
+- An agent gets no claim link: `_local` stays false for it, only `_approved` is true.
+- When the engine goes away in the middle of a run the agent is told that the outcome is not known (`CUT_OFF`), not that nothing happened.
+- `submissions.send` and `reviews.*` were the owner's from the command line, and an agent with a terminal is on the command line. They now need `confirmed`. The check is in the command, so a new way to call it is refused until it asks.
+- The window's own call is confirmed by the window key. The cookie does not count: `curl` gets one from the first page.
+- `submissions.export` does not ask. It writes a file and sends nothing.
+- The typed word is asked for only when standard input and standard error are both a terminal and the dock's mark is not in the environment. An agent that builds itself a pseudo-terminal gets past that; nothing on the same account can stop a program that wants to.
+- The question for sending is built from `submissions.preview`, so it counts what would really go.
+- `finish_test_session` with a log of 5,000 characters was refused before anyone was asked, while the skill promises 200 KB, and so was a note over 2,000 of its 4,000. A `note`, a `summary` and a `transcript` (`PROSE`) are now shown by their beginning, with the number of characters that follow. Only these three: they are words kept in the person's own session, and nothing of them leaves before the submit card has shown it in full. Any other argument that is too long to show is still refused, or a call could hide what it does behind its length. The beginning is halved until it fits, because a hidden character takes six when it is shown escaped.
+- "Create a token with that scope" was added to every refusal with the word scope in it, also to the one that ends "do not retry" (`mcp_server.failure`). An agent on stdio has no token and must not look for one.
+
+## Three sources, half points, 90 percent for a rank · _unreleased (app/parity/release.py lane_score, beyond_score, fit, place, scores, best_ranked, marks, mismatches, baseline_lane, standing_order; app/parity/merge.py MARKS, pick, with_marks; app/engine/cmd_parity.py marked; app/testing/scores.py; app/parity/analytics.py; app/mcp_server.py; tests/test_scores.py, test_parity_merge.py) {#three-sources}
+
+- `lane_score`, `beyond_score` and `scores` work out what formai-parity's `tools/parity.py` works out: a starred grade is worth half its points, `pct_read` is the score with every point, and a lane is ranked from 90 percent of the rows. The constants have the same meaning there and here; change both or neither.
+- `fit` reads a score without `coverage` as fully covered: the tracker's own scores and an older test fixture have none.
+- `best_ranked` answers nothing when the Form app itself is unranked, so no sentence built on it can put an unranked app ahead of or behind anybody. The mean, the lowest and the medians count ranked apps only.
+- `mismatches` compares only what the shipped file says about a lane, and the rank only where the file has `unranked`. A release from before the rule ranked a lane with 58 percent of its rows; the engine does not, and that is a rule and not a damaged file.
+- A grade edited in FormBench gets its marks again from the sources the edit names, so an edit without sources has an asterisk. A comparison whose release has no marks gets none, or one edited cell alone would count half.
+- A release that only adds or changes the marks asks no question under Data updates (`bare`). A row the person edited takes the new marks when the sources are the same, and otherwise counts as having none.
+- `baseline_lane` by rule is written out and not counted over made-up rows, and a graded replaced product is the measure: it has no asterisk.
+- `rankings.get` gives `rank: null` where an order cannot measure an app. Before, an app nobody rated shared a number with the others nobody rated.
+- A proposal may carry `row-sources` and `row-note` and the support `maker` (`app/engine/cmd_release.py` OPS, SUPPORT, rule_of), because formai-parity's own tool does. Without them the owner could not send a proposal that only mends a row's sources.
+
+## The engine stops when it is asked, also after a window was open · _unreleased (app/routers/events.py stream, _until_closed, _forward) {#events-stop}
+
+- `/api/events` sent to a signed-in window and never listened to it. A closed window, or uvicorn closing the socket on SIGTERM, reaches the handler only as a message to receive, so the handler waited on its queue for ever, uvicorn waited for the handler, and the engine had to be killed. The stream now listens and sends side by side, and the first to see the close ends both.
+- The desktop shell was not affected: it closes the engine's stdin, and `desktop_engine.leave` ends the process itself. `./formbench serve`, a service manager and the window tests send SIGTERM.
+- Seen: before, still running 15 s after SIGTERM, with the window open and with it closed; after, stopped in 0.2 s both ways, with the application's own shutdown run (the stage's apps are stopped there).
+
+## Submitting and reviewing benchmarks · _unreleased (app/engine/cmd_submissions.py; app/submissions/draft.py, site.py, signing.py; app/models/submission.py; app/core/config.py SITE_URL; app/engine/settings.py review_key, review_login; app/engine/cmd_system.py settings_set; app/core/agent_keys.py OWNER_ONLY; app/mcp_stdio.py OWNER_ONLY_REPLY; tests/test_submissions.py, test_submission_file.py) {#submissions}
+
+- `submissions.export`, `submissions.send` and `reviews.*` ask for the owner as `parity.propose` does (`require_owner`) and for the window or the command line as `tokens.create` does. They are role and scope admin, which the MCP gate refuses before its parameters are read, and they are in `OWNER_ONLY`, so an agent never sees them. `export` is among them because the file with the person's name on it is the other way to submit.
+- The commands take two parameters the contract does not name. `leave_out` is needed because the screen lets the person keep a result, a note or a picture back. `copies` is needed because the engine has no image library: the window redraws a picture that is too large or holds hidden details and passes the copy's attachment id.
+- The submission's id is a UUID made from an HMAC of the session with the install's secret key, so the preview, the file and every retry carry the same one with nothing stored, and the site can tell a retry from a second benchmark. The version and variant bits are those of version 4.
+- A connection that breaks after the bytes left may have delivered them. Those messages say so instead of "nothing was sent"; only a failed connect says nothing was sent. A 409 means the site already has this session's benchmark, so it is recorded as sent.
+- The session closes its read transaction (`commit`) before the network call, so a slow site holds no database connection.
+- What the site says is data: only known fields are read, text goes through `plain`, and an address is used only when it starts with `FB_SITE_URL`. A 401 from the site is passed on as 403, because the window answers 401 with its sign-in dialog. `FB_SITE_URL` must be https, or http on loopback for tests.
+- `public_dto` passes `review: {by, at}` on for a verified benchmark, so the app page can say "Verified by nodemode-ai". It names only the two reviewers and leaves the reason out; before, the field was dropped and the page said "Verified" without a name.
+- `submissions.list` is a read, yet it writes what it learnt: the state of sent sessions and which rows a review verified. A sent benchmark missing from the list becomes `gone` only five minutes after sending, because the site's instances refresh every 60 seconds.
+- A decision signs the SHA-256 in `review_seen`, which is worked out here from the file the queue handed over, never copied from the site's answer. Without it a site that swapped the file after the reviewer looked would get a valid signature for something nobody saw.
+- `at` in a signed request carries microseconds: the site refuses a request it has seen, and two queue requests in one second were the same bytes. The public list and the queue are given in parts with `next`; `submissions.list` reads them all (at most 50, and then it takes nothing back), the queue gives the window one part at a time because a part can hold 12 MB of pictures.
+- The verified ones in the panel carry the notes the page already shows, so a proposal opened later starts from what the tester wrote. A note on one that is not verified is dropped even if the site were to send it.
+- `ssh-keygen` runs in its own session (`start_new_session`, `DETACHED_PROCESS` on Windows) with `SSH_ASKPASS_REQUIRE=never`, so a key with a passphrase fails at once with a sentence about the agent instead of waiting on a terminal nobody sees. It uses the agent by itself when the agent holds the key. A frozen engine gives it the library path from before PyInstaller changed it.
+- `review_login` is a setting beside `review_key` because the signed payload names the reviewer and a key does not say whose it is.
+- A person's system comes from the session; its version and processor are filled in from this computer only when the session names the same system.
+
+## Agreement is information, only a review verifies · _unreleased (app/testing/verify.py REVIEW, reviewed, unreviewed, _announce; app/testing/dto.py verification_dto; app/testing/scores.py community; app/engine/cmd_testing.py; app/auth/dtos.py stats; app/social/leaders.py; app/social/phrases.py; app/mcp_server.py) {#review-verifies}
+
+- Methodology 1.2 reserves "verified" for a review by nodemode-ai or gbarnai. The `row_verifications` table stays and now holds four kinds of settled outcome by `via`: `consensus`, `agent`, `maintainer` and the new `review`. Only `review` reads as `verified: true`, so rows an older version called verified lose the badge with no migration.
+- `verification.set` can no longer give a badge, and it cannot change a reviewed row; the review has to be taken back on the site.
+- The community score still counts every settled outcome, now as `agreed_rows`; `verified_rows` counts the reviewed ones. `sessions.finish` returns both lists.
+- Reputation (`result_verified`), the profile's and the leaderboard's verified results count reviewed rows only. Points given before stay.
+- Activity kind `row.agreed` is new; stored `row.verified` entries that did not come from a review are worded as agreement. Bug reports keep their own rule: two accounts that reproduce a bug still verify the bug.
+- No existing test encoded the two-tester rule, so none was changed; `test_two_testers_who_agree_are_information_and_only_a_review_verifies` pins the new one.
+
+## A result says whether it was guided and whether its command was seen · _unreleased (app/models/testing.py Result.guided, Result.command_seen; app/engine/cmd_testing.py sessions_record; app/testing/dto.py result_dto) {#result-guided}
+
+- A submission file carries `guided` and `command_seen` for each row, so a result has to hold them. Both columns are additive with a plain default, which `migrate.run` can add to an existing database; older results read as false.
+- `sessions.record` takes them from the window only. They say what FormBench itself saw, so an outside agent, a token or the command line is refused when it sends either as true.
+
+## The submission file · _unreleased (app/submissions/submission_file.py; ../data/schema/submission.schema.json) {#submission-file}
+
+- One module holds the builder and the checker and imports nothing from FormBench, because formai.tools runs a copy of it on what anyone posts. Change both copies together. `build` ends in `check`, so FormBench cannot make a file it would refuse.
+- Every key is required and unknown keys are refused; an absent note is `""` and an absent picture `null`. A key given twice is refused, because two JSON readers may each keep a different one.
+- `digest` is over the parsed file written again with sorted keys, not over the bytes, so a file someone re-indented is still the same submission. It is what a review signs.
+- Pictures: the type is read from the bytes, never from the name or the declared type, and a picture belongs to exactly one result. PNG must end in its IEND chunk and WebP must be at least as long as its header says, so a cut-off file is refused.
+- `plain` (builder) removes control characters and the characters that turn text round; `check` refuses them, so a name cannot be shown as something else.
+- The schema cannot say everything the checker checks (a row given twice, the SHA-256, the times' order); its description lists what is left.
+
+## The replaced product, versions and first grades · _unreleased (app/parity/release.py baseline_lane, board_item; app/parity/versions.py; app/parity/analytics.py change_day, replaced, rivals; app/engine/cmd_parity.py, cmd_release.py; app/core/config.py) {#versus}
+
+- `baseline_lane` is always counted here, from the rows in the database, so it is right for a release made before the field existed and after a local edit; only its label comes from the release. The rule is the methodology's: the parity rows are the baseline's own features, so it is full on them and none elsewhere. A graded baseline (FormMCP, FormWav, FormWeb) has its real numbers.
+- `versions.current` prefers the formai.tools catalogue for Form apps and falls back to what the release says. The catalogue is read only by `parity.release.refresh`, on a person's press, and kept in `parity_release.family`, so the engine makes no request of its own. A catalogue older than the release is ignored. `behind` is null when either version is not a dotted number.
+- A version that was graded is out, so an app's current version is never older than its graded one: `upsert_product` and `standing` take the newer of the two. The app records in a release are read less often than the apps are graded; FormLit was graded at 0.64.1 while its record said 0.62.0, and its page showed "0 verified on release 0.62.0" above four rows verified on 0.64.1.
+- A history entry from untested is a first grade, not a change; an entry whose from and to are equal is neither. A move back to untested counts as lowered. In release 2026.12.20 that splits 5,893 entries into 5,185 first grades, 699 changes and 9 that changed nothing.
+- `rivals` counts a baseline that is not a lane once per comparison, in `by_definition`, with no average.
+- `rows.update` drops a cell's `support`: it described how the old grade was backed.
+- New data is looked for at formai.tools/benchmarks first and at formai.wiki when that does not answer, so an install finds data whether or not the new page is up.
 
 ## analytics.get, the dashboards' one read · _unreleased (app/engine/cmd_analytics.py; app/parity/analytics.py) {#analytics}
 
@@ -11,7 +139,7 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - `totals.full` to `untested` count the Form app's own lane on its parity rows (scored, not retired), the same cells its parity score uses; `cells` counts every grade cell in every lane and section, so the two do not add up to each other.
 - `apps` counts Form products in the registry (`overview.get` `total`); `comparisons` counts comparisons from the release.
 - Categories are the product's `family.wave`; flows run wave to `form:<grade>` to `rival:<grade>` of the app's best rival (highest parity rival lane) on the same row, a missing rival cell counted untested.
-- `series.grade_changes` counts the release's row history entries plus local `RowRevision` grade changes, per day; up and down compare none, partial, full, and a move from or to untested is neither.
+- `series.grade_changes` counts the release's row history entries plus local `RowRevision` grade changes, per day; up and down compare untested, none, partial, full. First grades are in `series.first_grades` (`#versus`).
 - Source age buckets are days before the release date, not today, so the answer holds for the whole release. Publishers beyond the top 30 are summed as Other.
 - The previous release is the newest file in the release cache folder older than the loaded one, read with its SHA-256 check; its totals are kept in memory per path and digest. None there: `previous` and every delta are null.
 - The cache key is a fingerprint (release version, digest, load time; row count and newest row change; newest revision; comparison, product and result changes; session count), read in one query (about 8 ms), so a release load, `row.updated` from any process (the MCP server included) or a test result recomputes it (about 400 ms). The `row.updated` and `release.published` hooks also drop it.
@@ -90,6 +218,7 @@ Last updated: 2026-12-18 · parity data from the formai-parity release; FB_ envi
 - A package not installed where the file is generated (pywin32 on a Mac, PyInstaller outside a build) keeps its section from the previous file and says so on stderr. To add one fresh, put its wheel's `.dist-info` folder on `PYTHONPATH` while generating. A crate missing from the cargo registry is listed with its SPDX id and repository and a note; 33 crates publish no licence file and are listed the same way. `cargo metadata` is tried first; with `CARGO` pointing at a program that fails, the manifests in `$CARGO_HOME/registry/src/*/` are read directly, which writes nothing.
 - `--check` fails when a pinned Python package's version differs, a shipped Python package has no section, an npm package, font or crate is added or removed, or a runtime section is missing. Transitive Python versions are not compared, because CI resolves them fresh. CI runs it in the test job.
 - `/api/notices` serves the file as plain text (no-store, 16 MiB cap, 404 when absent). The frozen engine finds it in `sys._MEIPASS` (`--add-data` in `build_app` and `build_app.bat`, absolute so the spec folder does not change it); a checkout reads the repo root. The installers also carry it as a Tauri resource beside `LICENSE` and `NOTICE.md`.
+
 ## Shipped data merges into edited rows · _v0.10.2 (app/parity/merge.py; app/parity/importer.py upsert; app/engine/cmd_updates.py; app/models/parity.py ShippedRow, RowConflict) {#data-merge}
 
 - Owner decision: a row that is in the shipped data and was edited here is merged, keeping local edits for fields the person changed and taking shipped values for the rest; when the same field differs on both sides the person is asked in the window instead of the engine choosing.
@@ -186,7 +315,7 @@ The entry point PyInstaller freezes into `formbench-engine` for the desktop app 
 ```
 backend/
 ├── requirements.txt            pinned engine dependencies (Linux, EC2, Windows)
-├── requirements_macos.txt      same names, unpinned (macOS wheels)
+├── requirements_macos.txt      the same pins without pywinpty
 ├── oc_install(.bat)            venv plus pip install
 ├── boot_backend(.bat)          uvicorn on 127.0.0.1:8280 with reload
 └── app/

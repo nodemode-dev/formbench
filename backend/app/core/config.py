@@ -51,7 +51,9 @@ REPO_DATA_DIR = Path(_env("FB_REPO_DATA_DIR", str(REPO_DIR / "data"))).resolve()
 EXPORT_DATA_DIR = Path(_env("FB_EXPORT_DATA_DIR", str(DATA_DIR / "data" if ENV == "desktop" else REPO_DATA_DIR))).resolve()
 UPLOAD_DIR = DATA_DIR / "uploads"
 LEGACY_TRACKER = REPO_DATA_DIR / "legacy" / "FormAI-Parity-Tracker-v5.16.html"
-PARITY_LATEST_URL = _env("FB_PARITY_URL", "https://formai.wiki/data/latest.json")
+PARITY_LATEST_URL = _env("FB_PARITY_URL", "https://formai.tools/benchmarks/data/latest.json")
+PARITY_FALLBACK_URL = "" if _env("FB_PARITY_URL") else "https://formai.wiki/data/latest.json"
+SITE_URL = _env("FB_SITE_URL", "https://formai.tools").rstrip("/")
 
 DATABASE_URL = _env("FB_DATABASE_URL", f"sqlite:///{DATA_DIR / 'formbench.db'}")
 OLD_BASE_PATH = "/ranker"
@@ -74,7 +76,7 @@ GITHUB_WEBHOOK_SECRET = _env("FB_GITHUB_WEBHOOK_SECRET")
 GITHUB_TOKEN = _env("FB_GITHUB_TOKEN")
 GITHUB_API = _env("FB_GITHUB_API", "https://api.github.com").rstrip("/")
 GITHUB_WEB = _env("FB_GITHUB_WEB", "https://github.com").rstrip("/")
-CATALOGUE_URL = _env("FB_CATALOGUE_URL", "https://formai.dev/catalog/v1/apps.json")
+CATALOGUE_URL = _env("FB_CATALOGUE_URL", "https://formai.tools/catalog/v1/apps.json")
 
 LOCAL = _flag("FB_LOCAL", not PRODUCTION)
 OWNER_HANDLE = _env("FB_OWNER_HANDLE", "owner").lower()

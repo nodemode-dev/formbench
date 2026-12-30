@@ -2,10 +2,30 @@
 
 Living log of all comment content, explainers and rationale for the desktop shell. Source files stay comment-free; everything they would have said lives here.
 
-Current build version: v0.7.0
-Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
+Current build version: v0.15.0
+Last updated: 2026-12-30 · 0.15.0; 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
 
 ---
+
+## Three ways to start the MCP server · _unreleased (src/main.rs mcp_options, serve_mcp, main; ../formbench.bat desktopbuild, mcp) {#mcp-launch}
+
+- The family's launch contract (formcompiler's `docs/REGISTRY.md`) says `run mcp`, `mcp` and `--mcp` all start it. Only `mcp` did: with the other two the shell opened a window, and an MCP client waited for an answer that never came. What follows the words, such as `--check`, is handed on to the engine.
+- `args_os` with a lossy reading, because `args` panics on a word that is not Unicode, and now every word is read.
+- `formbench.bat desktop build` called `build_app.bat` without its arguments, so `--no-install` and `--config` were lost on Windows alone. `shift` does not change `%*`, so the words are named, `%3` to `%9`. It was read, not run: there was no Windows here.
+
+## View, Toggle Agent Dock · _unreleased (src/menu.rs) {#agent-dock}
+
+- The Mac menu has the entry with `Cmd+J` and sends `agent-dock` to the window like every other entry. On Windows and Linux the window's own menu bar has it.
+
+## Camera, microphone and screen on the Stage: read, not changed · _unreleased {#stage-capture}
+
+The Stage now lets a framed app ask for these (`frontend/src/modules/stage/HASHOUT_LOG.md#capture`). What the shell does with the question, read from this crate and from wry 0.57.1, the version in `Cargo.lock`; none of it was run:
+
+- **macOS.** `entitlements.plist` has neither `com.apple.security.device.camera` nor `com.apple.security.device.audio-input`, and there is no `Info.plist` with `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`, so macOS refuses the packaged app the camera and the microphone. FormREC's own shell has all four.
+- Adding them alone would be wrong. With no permission handler set, wry answers WebKit's question with Grant (`request_media_capture_permission`), so after macOS had asked once for FormBench, every framed app would get the camera without a question. The four entries and a handler that answers Default for camera and microphone (WebKit then asks for each page) belong together, tried on a Mac.
+- **Windows.** Without a handler wry leaves WebView2's own question in place, which asks the person.
+- **Linux.** Without a handler wry leaves WebKitGTK's default, which refuses.
+- `on_navigation`, `capabilities/` and the CSP in `tauri.conf.json` (which is for the start-up page) do not touch this.
 
 ## blob: addresses and frames inside a framed app need nothing here · _unreleased {#stage-blob}
 
@@ -17,8 +37,8 @@ Last updated: 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop 
 
 ## The native macOS menu bar · _unreleased (src/menu.rs; src/main.rs main, open_window, desktop_os) {#menu}
 
-- On macOS only, the app gets its own global menu: FormBench (About, Preferences... Cmd+,, Services, Hide, Hide Others, Show All, Quit), File, Edit (the standard roles, then Find), View (Home, Board, Rankings, Compare, Stage, Toggle Sidebar Cmd+Ctrl+S, a Theme submenu, Enter Full Screen), Data (Refresh Release, Open formai.wiki, Propose Change in Maintain), Window (set as the NSApp windows menu) and Help (set as the NSApp help menu). Windows and Linux get no native menu; the window draws its own bar there (`frontend/HASHOUT_LOG.md#menubar`).
-- A custom item reaches the window as `fb:menu` through `eval` on the `main` window, only for ids in `WINDOW_COMMANDS`; the loopback page keeps no IPC permission. Open formai.wiki and FormBench on GitHub open the system browser from the shell. Before the main window exists (the splash) the items do nothing.
+- On macOS only, the app gets its own global menu: FormBench (About, Preferences... Cmd+,, Services, Hide, Hide Others, Show All, Quit), File, Edit (the standard roles, then Find), View (Home, Board, Rankings, Compare, Stage, Toggle Sidebar Cmd+Ctrl+S, a Theme submenu, Enter Full Screen), Data (Refresh Release, Open Benchmarks on formai.tools, Propose Change in Maintain), Window (set as the NSApp windows menu) and Help (set as the NSApp help menu). Windows and Linux get no native menu; the window draws its own bar there (`frontend/HASHOUT_LOG.md#menubar`).
+- A custom item reaches the window as `fb:menu` through `eval` on the `main` window, only for ids in `WINDOW_COMMANDS`; the loopback page keeps no IPC permission. Open Benchmarks on formai.tools and FormBench on GitHub open the system browser from the shell. Before the main window exists (the splash) the items do nothing.
 - `open_window` adds a second initialization script that sets `window.__FORMBENCH_OS` and `html[data-desktop]`, so the window knows its platform before it paints.
 - Checked with `cargo check --target aarch64-apple-darwin` (clang as the C compiler) and `--target x86_64-pc-windows-msvc`; the Linux host build needs GTK, which this machine lacks.
 

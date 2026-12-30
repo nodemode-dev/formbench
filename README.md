@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.13.0" src="https://img.shields.io/badge/version-0.13.0-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
+  <img alt="version 0.15.0" src="https://img.shields.io/badge/version-0.15.0-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
@@ -19,9 +19,9 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/formbench-hero.png" alt="A comparison at 99.1 percent official parity against darktable and LightCraft, with Full, Partial and None grades per capability" width="100%">
+  <img src="docs/images/formbench-hero.png" alt="FormLit against Lightroom Classic: parity at 84.0% and Beyond at 50.0% side by side, with a bar of grades each for FormLit, Lightroom Classic, LightCraft, darktable and RawTherapee" width="100%">
   <br>
-  <sub>A comparison against Lightroom Classic, graded row by row, with the rivals measured beside it.</sub>
+  <sub>FormLit against Lightroom Classic, graded row by row, with the open rivals on the same rows.</sub>
 </p>
 
 <p align="center">
@@ -30,9 +30,9 @@
 
 <table>
   <tr>
-    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or None, for the Form app and each rival beside it.</td>
+    <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or Missing, for the Form app, the product it is used instead of and each open rival. What that product lacks has a grade of its own, Beyond.</td>
     <td width="25%" valign="top"><h3>Official stays official</h3>Tester results show beside the grades and never change them. A grade moves only through an accepted proposal.</td>
-    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer. The desktop app signs its owner in by itself, so there is no account to make.</td>
+    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer until you send it yourself. The desktop app signs its owner in by itself, so there is no account to make.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The window, the command line and an MCP server call the same engine commands, so an agent can test and report too.</td>
   </tr>
 </table>
@@ -41,11 +41,14 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings board with three apps on the podium by official parity" width="100%"><br><sub>Rankings by official parity, with community, rating, bug and momentum columns.</sub><h3>Rankings</h3>Switch the board between official parity, community-verified, satisfaction, momentum and open bugs.</td>
-    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page listing each Form app with its release, official score and Start testing button" width="100%"><br><sub>Pick an app and the release you installed.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. When two independent testers agree, the result is community-verified.</td>
+    <td colspan="2" valign="top"><img src="docs/images/formbench-stage.jpg" alt="FormLit open inside FormBench: a ring around the star rating, a card that says Select a photo and click the third star, and the five steps of the check in the dock on the right" width="100%"><br><sub>FormLit inside FormBench, at step 2 of a check.</sub><h3>Guided benchmark</h3>Open an app on the Stage and press Start guided benchmark. A guide opens the menus and windows each check needs in the real app, rings the control, and goes on when you have used it. Say what you saw, add a note, a suggestion and a picture, and go on to the next check. Walk everything, or only what is Full, Partial or Missing today.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 34 of 58 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 34 of 58 capabilities checked.</sub><h3>Walk the list</h3>Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed and a note for the evidence.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings table: each Form app with the product it is used instead of, its parity, its Beyond grade, its gaps, its rank among open rivals and the version graded" width="100%"><br><sub>Each app against the product it is used instead of, with the version that was graded.</sub><h3>Rankings</h3>Switch the table between official parity, what testers saw, satisfaction, momentum and open bugs.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its parity, its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. Submit a finished one to <a href="https://formai.tools/benchmarks/">formai.tools/benchmarks</a>, or save it as a file and drop it there: it shows as awaiting review, and it is Verified once nodemode-ai or gbarnai has reviewed it.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session of FormLit 0.64.2 at 33 of 101 capabilities checked, each row with Works, Partial, Broken, Missing and Skip; one row has a note and a suggestion" width="100%"><br><sub>A session in progress: 33 of 101 capabilities checked.</sub><h3>Walk the list</h3>Choose everything, some grades or some categories. Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed, a note for the evidence and a suggestion for what should be better.</td>
     <td width="50%" valign="top"><h3>Reports, proposals and polls</h3>File bugs, features and ideas, vote, comment and confirm what you can reproduce. Propose a grade change with evidence; maintainers accept or reject it, and every change keeps its reason in the row history.</td>
   </tr>
 </table>
@@ -54,7 +57,7 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>243 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
+    <td width="33%" valign="top"><h4>284 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
     <td width="33%" valign="top"><h4>Community</h4>Test sessions · reports · grade proposals · votes · comments · polls · follows · notifications · leaderboards</td>
     <td width="33%" valign="top"><h4>Formats</h4>Opens: formai-parity release JSON, Parity Tracker HTML (v3.1, v5.x, retired) · Saves: formai-parity proposals, Parity Tracker HTML</td>
   </tr>
@@ -62,7 +65,9 @@
 
 ## Built for agents
 
-79 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands.
+Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal with Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity, whichever are on your computer, already connected to FormBench. Ask for "test FormLit, the missing features only": the agent opens the app on the Stage, tries each check, records an outcome, a note and a suggestion, and finishes the session. You look at it and submit it. Nothing in the dock starts by itself, and an agent runs as you.
+
+93 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands. Sending or reviewing from the command line asks in the window too.
 
 ```sh
 ./formbench cli list                                 # every engine command
@@ -71,16 +76,16 @@
 ./formbench mcp                                      # MCP server on stdio for Claude Code, Codex and Cursor
 ```
 
-`.mcp.json` is already wired in this repo and runs `./formbench mcp`. On the installed app the same server starts with `formbench mcp`. See [`CLAUDE.md`](CLAUDE.md).
+`.mcp.json` is already wired in this repo and runs `./formbench mcp`. On the installed app the same server starts with `formbench mcp`. The skill [`formbench-test`](.claude/skills/formbench-test/SKILL.md) teaches an agent the whole run, and [`agents/manifest.json`](agents/manifest.json) lists what FormBench offers. More in [`Agents`](.docs/wiki/Agents.md) and [`AGENTS.md`](AGENTS.md).
 
 ## Under the hood
 
 - **One registry:** every action is an engine command (`@command` in `backend/app/engine/cmd_*.py`), discovered at boot.
-- **Engine:** Python FastAPI with SQLAlchemy and Alembic; modules register commands, hooks and routes.
+- **Engine:** Python FastAPI with SQLAlchemy; modules register commands, hooks and routes.
 - **Window:** vanilla TypeScript and Vite, with views for parity, testing, reports, social, accounts and system.
 - **Desktop:** a Tauri 2 shell starts the engine, frozen with PyInstaller, on a free loopback port. Nothing listens beyond 127.0.0.1.
-- **Parity data:** the formai-parity release 2026.12.20 (3,881 capability rows over 47 comparisons, all of them research) ships in `data/release/`; newer releases come from formai.wiki, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
-- **Tested:** 47 backend tests and a browser check of the window, run in CI.
+- **Parity data:** the formai-parity release 2026.12.30 (4,505 capability rows over 47 comparisons, 15,472 of their grades seen in the running app) ships in `data/release/`; newer releases come from formai.tools, checked by SHA-256, and `parity.verify_import` reports 0 score mismatches against the release.
+- **Tested:** the engine's tests in `backend/tests/` and a browser check of the window, run in CI.
 
 ## Download
 
@@ -117,7 +122,7 @@ formbench.bat
 | Window | http://127.0.0.1:5280/bench/ | Vite dev server, proxies the engine |
 | Engine | http://127.0.0.1:8280 | FastAPI; `./formbench serve` also serves the built window under `/bench` (the old `/ranker` path redirects there) |
 
-Other commands: `./formbench build`, `./formbench cli parity.release.refresh` (load the newest parity release from formai.wiki), `./formbench migrate` (add missing tables and columns to an older database; the engine also does this on every start), `./formbench doctor`. `./formbench import` and `./formbench tracker` still read and write the retired Parity Tracker HTML.
+Other commands: `./formbench build`, `./formbench cli parity.release.refresh` (load the newest parity release and the apps' current versions from formai.tools), `./formbench migrate` (add missing tables and columns to an older database; the engine also does this on every start), `./formbench doctor`. `./formbench import` and `./formbench tracker` still read and write the retired Parity Tracker HTML.
 
 | Variable | Purpose |
 |---|---|
@@ -125,14 +130,15 @@ Other commands: `./formbench build`, `./formbench cli parity.release.refresh` (l
 | `FB_DATA_DIR` | where the database, uploads and downloaded parity releases live |
 | `FB_LOCAL` | keep one local owner signed in (on everywhere but `FB_ENV=production`) |
 | `FB_OWNER_HANDLE` | the local owner's handle, default `owner` |
-| `FB_PARITY_URL` | where to look for new parity releases, default `https://formai.wiki/data/latest.json` |
+| `FB_PARITY_URL` | where to look for new parity releases, default `https://formai.tools/benchmarks/data/latest.json` |
+| `FB_SITE_URL` | the site benchmarks are submitted to, default `https://formai.tools` |
 
 The old `FR_` names are still read for one release when the `FB_` name is not set.
 
 Moving a web deployment from `/ranker` to `/bench`: update the GitHub OAuth app's callback URL to `<public url>/bench/api/auth/github/callback` and the GitHub webhook URL to `<public url>/bench/api/hooks/github`. GitHub does not follow redirects for webhooks, so `/ranker/api/hooks/...` is answered in place for one release instead of redirected; every other `/ranker` path answers 308 to the same path under `/bench`.
 
 > [!IMPORTANT]
-> **Status:** pre-1.0. No release is published yet, and the GitHub issue link needs a GitHub App to be configured.
+> **Status:** pre-1.0. The GitHub issue link needs a GitHub App to be configured.
 
 **Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`CLAUDE.md`](CLAUDE.md).
 
@@ -147,7 +153,7 @@ Moving a web deployment from `/ranker` to `/bench`: update the GitHub OAuth app'
 | `data/` | `data/release/` holds the bundled formai-parity release; `registry.json`, `parity/` and `legacy/` hold the retired tracker data |
 | `design/` | the family's tokens and icon set |
 
-Docs: [`.docs/wiki`](.docs/wiki) · Agents: [`CLAUDE.md`](CLAUDE.md)
+Docs: [`.docs/wiki`](.docs/wiki) · What changed: [`CHANGELOG.md`](CHANGELOG.md) · Agents: [`CLAUDE.md`](CLAUDE.md)
 
 <br>
 

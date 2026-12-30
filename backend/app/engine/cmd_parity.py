@@ -12,7 +12,7 @@ from app.core.db import create_all, iso, new_session, now
 from app.engine.commands import CommandError, Ctx, command
 from app.models.account import Account
 from app.models.parity import GRADES, Comparison, GradeProposal, Product, Row, RowRevision, Source
-from app.parity import export, importer, release, tracker
+from app.parity import export, importer, release, tracker, versions
 
 GROUPS = ("adobe", "other", "tools", "active")
 GROUP_RANK = {g: i for i, g in enumerate(importer.GROUP_TITLES)}
@@ -64,13 +64,13 @@ def product_dto(snap: Snapshot, p: Product) -> dict:
     official = best = None
     if comp is not None:
         official = scores.get(form_lane(comp))
-        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") == "rival" and lane["key"] in scores and scores[lane["key"]]["n"]]
-        if rivals:
+        rivals = [(lane, scores[lane["key"]]) for lane in comp.lanes if lane.get("kind") == "rival" and release.fit(scores.get(lane["key"]))]
+        if rivals and release.fit(official):
             lane, s = max(rivals, key=lambda x: x[1]["pct"])
             best = {"name": lane["name"], "pct": s["pct"], "pts": s["pts"], "n": s["n"]}
-    release = {"version": p.release_version, "date": p.release_date, "url": p.release_url} if p.release_version else None
+    shipped = {"version": p.release_version, "date": p.release_date, "url": p.release_url} if p.release_version else None
     return {"id": p.id, "name": p.name, "kind": p.kind, "summary": p.summary, "alt_of": p.alt_of, "group": p.ranker_group,
-            "status": p.status, "repository": p.repository, "hue": p.hue, "sort": p.sort, "release": release, "commits": p.commits,
+            "status": p.status, "repository": p.repository, "hue": p.hue, "sort": p.sort, "release": shipped, "commits": p.commits,
             "has_comparison": comp is not None, "official": official, "baseline": comp.baseline_name if comp else None,
             "best_rival": best, "needs_reverify": bool(comp and comp.needs_reverify)}
 
@@ -128,13 +128,18 @@ def products_list(ctx: Ctx, group: str | None = None) -> list[dict]:
     records = release.products(ctx.db)
     forms = [p for p in records if p.get("kind") == "form"]
     rest = sorted((p for p in records if p.get("kind") != "form"), key=lambda p: str(p.get("name") or p["id"]).lower())
+    live = versions.current(ctx.db, forms)
     out = []
     for p in [*forms, *rest]:
         mine = snap.by_id.get(p["id"]) if p.get("kind") == "form" else None
         if group and (mine is None or mine.ranker_group != group):
             continue
         extra = {"hue": mine.hue, "group": mine.ranker_group, "status": mine.status, "sort": mine.sort} if mine is not None else {}
-        out.append({**p, **extra, "has_comparison": p["id"] in snap.comps and bool(snap.comps[p["id"]].release)})
+        head = (snap.comps[p["id"]].release or {}) if p["id"] in snap.comps else {}
+        if mine is not None:
+            newest = versions.standing((head.get("tested") or {}).get(p["id"]), live.get(p["id"]))["current"]
+            extra["release"] = {"version": newest, "date": mine.release_date, "url": mine.release_url} if newest else None
+        out.append({**p, **extra, "has_comparison": bool(head)})
     return out
 
 
@@ -184,7 +189,7 @@ def comparison_key(db: Session, product: str) -> tuple | None:
     if comp is None:
         return None
     rel = release.current(db)
-    head = (rel.version, rel.sha256, iso(rel.loaded_at)) if rel is not None else (None, None, None)
+    head = (rel.version, rel.sha256, iso(rel.loaded_at), (rel.family or {}).get("read_at")) if rel is not None else (None, None, None, None)
     probe = select(
         select(func.count(Row.id)).where(Row.product_id == product).scalar_subquery(),
         select(func.max(Row.updated_at)).where(Row.product_id == product).scalar_subquery(),
@@ -198,28 +203,37 @@ def build_comparison(db: Session, product: str) -> dict:
     rows = list(db.scalars(select(Row).where(Row.product_id == product).order_by(Row.position)))
     doc = release.comparison_doc(db, comp, rows)
     rel = release.current(db)
+    records = {p["id"]: p for p in release.products(db)}
+    baseline = doc.get("baseline")
+    wanted = [records[p] for p in {*(doc.get("lanes") or []), baseline} if p in records]
+    live = versions.current(db, wanted)
     return {**doc, "release": {"version": rel.version if rel is not None else comp.release_version},
-            "lane_names": release.lane_names(db, comp, doc)}
+            "lane_names": release.lane_names(db, comp, doc),
+            "baseline_lane": release.baseline_lane(doc, doc["rows"], {p["id"]: p.get("name") or p["id"] for p in wanted}),
+            "current": live,
+            "standing": {lane: versions.standing((doc.get("tested") or {}).get(lane), live.get(lane)) for lane in doc.get("lanes") or []}}
 
 
 @command("overview.get", "Summarise parity across every product", mutates=False, tool="get_overview",
-         when="Use first for the big picture: every Form app's parity score, rank among its rivals, Beyond rows and freshness, best first.")
+         when="Use first for the big picture: every Form app's parity and Beyond scores with their ranks among its rivals, how many grades have an asterisk, and freshness; best first, apps without a rank last.")
 def overview_get(ctx: Ctx) -> dict:
     snap = Snapshot(ctx.db)
     by_id = {p["id"]: p for p in release.products(ctx.db)}
-    board = release.board([release.board_item(comp, snap.rows.get(pid, []), by_id) for pid, comp in snap.comps.items() if comp.release])
+    live = versions.current(ctx.db, [p for p in by_id.values() if p.get("kind") == "form"])
+    board = release.board([release.board_item(comp, snap.rows.get(pid, []), by_id, live) for pid, comp in snap.comps.items() if comp.release])
     dtos = [product_dto(snap, p) for p in snap.products]
     built = [d for d in dtos if d["official"] and d["official"]["n"]]
     pts = sum(d["official"]["pts"] for d in built)
     n = sum(d["official"]["n"] for d in built)
     ahead = [d["id"] for d in built if d["best_rival"] and d["official"]["pct"] >= d["best_rival"]["pct"]]
     behind = [{"product": d["id"], "rival": d["best_rival"]["name"]} for d in built if d["best_rival"] and d["official"]["pct"] < d["best_rival"]["pct"]]
-    low = min(built, key=lambda d: d["official"]["pct"], default=None)
+    ranked = [d for d in built if release.fit(d["official"])]
+    low = min(ranked, key=lambda d: d["official"]["pct"], default=None)
     counted = [p for p in snap.products if p.commits is not None]
     return {
         "release": release.status(ctx.db), "board": board,
         "built": len(built), "total": len(dtos),
-        "mean_pct": round(sum(d["official"]["pct"] for d in built) / len(built), 1) if built else 0.0,
+        "mean_pct": round(sum(d["official"]["pct"] for d in ranked) / len(ranked), 1) if ranked else 0.0,
         "pts": pts, "rows": n, "overall_pct": round(pts / n * 100, 1) if n else 0.0,
         "ahead": ahead, "behind": behind,
         "lowest": {"product": low["id"], "pct": low["official"]["pct"], "baseline": low["baseline"] or ""} if low else None,
@@ -291,6 +305,13 @@ def search_query(ctx: Ctx, q: str, limit: int = 20) -> dict:
     return {"products": products, "rows": found}
 
 
+def marked(comp: Comparison, lane: str, cell: dict[str, Any]) -> dict[str, Any]:
+    head = comp.release or {}
+    if not any("starred" in ((s or {}).get("parity") or {}) for s in ((comp.score_check or {}).get("scores") or {}).values()):
+        return cell
+    return release.marks(cell, lane == head.get("baseline"))
+
+
 def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
     before = {}
     after = {}
@@ -298,6 +319,7 @@ def apply_row(ctx: Ctx, r: Row, changes: dict[str, Any], reason: str) -> dict:
         if k == "grade_cell":
             lane, cell = v
             old = r.grades.get(lane)
+            cell = marked(ctx.db.get(Comparison, r.comparison_id), lane, cell)
             if old != cell:
                 before[f"grades.{lane}"] = old
                 after[f"grades.{lane}"] = cell
@@ -334,6 +356,7 @@ def rows_update(ctx: Ctx, row: str, reason: str, lane: str | None = None, grade:
         if key not in [la["key"] for la in comp.lanes]:
             raise CommandError(f"{comp.product_id} has no lane {key}", 422)
         cell = dict(r.grades.get(key) or {"grade": "none", "evidence": ""})
+        cell.pop("support", None)
         if grade is not None:
             cell["grade"] = grade
         if evidence is not None:
@@ -361,7 +384,7 @@ def rows_create(ctx: Ctx, product: str, cat: int, feature: str, grade: str, reas
     position = (ctx.db.scalar(select(func.max(Row.position)).where(Row.comparison_id == comp.id)) or 0) + 1
     r = Row(id=importer.next_local_row_id(ctx.db, product), comparison_id=comp.id, product_id=product, position=position, cat=cat, feature=feature,
             baseline_note=baseline_note, sources=[], confidence="", scored=True, beyond=False, dist=False, added_in=comp.tested_version,
-            grades={form_lane(comp): {"grade": grade, "evidence": evidence}}, extra={}, updated_by=ctx.account_id)
+            grades={form_lane(comp): marked(comp, form_lane(comp), {"grade": grade, "evidence": evidence})}, extra={}, updated_by=ctx.account_id)
     ctx.db.add(r)
     ctx.db.add(RowRevision(row_id=r.id, account_id=ctx.account_id, reason=reason, before={}, after={"feature": feature, "grade": grade}))
     ctx.db.flush()
@@ -472,7 +495,7 @@ def parity_verify_import(ctx: Ctx) -> dict:
         if comp.release:
             got = release.comparison_doc(ctx.db, comp, snap.rows.get(p.id, []))["scores"]
             for key, exp in (comp.score_check.get("scores") or {}).items():
-                bad = [f for f in ("parity", "reference", "beyond", "rank", "of") if (got.get(key) or {}).get(f) != exp.get(f)]
+                bad = release.mismatches(exp, got.get(key))
                 mismatches += 1 if bad else 0
                 lanes.append({"lane": key, "name": key, "expected": exp, "actual": got.get(key), "mismatch": bad})
         for exp in comp.score_check.get("rows", []):

@@ -29,7 +29,11 @@ contribute('row.panels', {
           const o = OUTCOMES.filter((x) => (out.tally[x.value] ?? 0) > 0)[i];
           setText(n.querySelector('b'), out.tally[o.value] ?? 0);
         });
-        setText(verdict, out.verification ? `Community-verified as ${out.verification.observed} on ${out.release ?? 'the current release'}.` : out.release ? `Not yet verified on ${out.release}. Two independent testers must agree.` : 'No release to verify against.');
+        const v = out.verification;
+        const on = out.release ?? 'the current release';
+        setText(verdict, v?.verified ? `Verified as ${v.observed} on ${on} by a reviewer.`
+          : v && v.testers > 1 ? `${num(v.testers)} testers saw the same on ${on}: ${v.observed}. No reviewer has verified it.`
+            : out.release ? `No reviewer has verified this on ${on}.` : 'This app has no release to test against.');
         keyed(list, out.results, {
           key: (r) => String(r.id),
           create: (r) =>
@@ -49,7 +53,7 @@ contribute('product.panels', {
   id: 'community-score',
   label: 'Community score',
   order: 40,
-  icon: 'verified',
+  icon: 'test',
   render: (product) => {
     const value = h('span', { class: 'fig-value ts-num', text: 'n/a' });
     const note = h('span', { class: 'fig-note', text: 'Loading' });
@@ -58,7 +62,7 @@ contribute('product.panels', {
     const el = h(
       'section',
       { class: 'ts-panel' },
-      h('div', { class: 'figs' }, h('div', { class: 'fig' }, h('span', { class: 'eyebrow', text: 'Community-verified' }), value, note), h('div', { class: 'fig' }, h('span', { class: 'eyebrow', text: 'Coverage' }), cov.el, rows)),
+      h('div', { class: 'figs' }, h('div', { class: 'fig' }, h('span', { class: 'eyebrow', text: 'What testers saw' }), value, note), h('div', { class: 'fig' }, h('span', { class: 'eyebrow', text: 'Coverage' }), cov.el, rows)),
       h('p', { class: 'fig-note', text: 'Shown beside the official score. It never changes an official grade.' }),
     );
     void cmd<VerificationStatusDTO>('verification.status', { product: product.id })
@@ -66,7 +70,7 @@ contribute('product.panels', {
         setText(value, pct(v.community.pct));
         setText(note, v.release ? `On release ${v.release}` : 'No release yet');
         cov.set(v.community.coverage_pct);
-        setText(rows, `${num(v.community.verified_rows)} of ${num(v.community.scored_rows)} rows verified`);
+        setText(rows, `${num(v.community.agreed_rows)} of ${num(v.community.scored_rows)} rows settled, ${num(v.community.verified_rows)} verified by a reviewer`);
       })
       .catch(() => setText(note, 'Unavailable'));
     return el;

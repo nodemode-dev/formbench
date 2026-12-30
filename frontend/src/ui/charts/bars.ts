@@ -3,6 +3,7 @@ import {
   type BaseOpts,
   type Chart,
   CHAR_W,
+  WIDEST,
   axes,
   barPath,
   catLabels,
@@ -83,7 +84,7 @@ export function bars(host: HTMLElement, opts: BarsOpts): Chart<BarsOpts> {
     const showVals = !!o.valueLabels;
     clearAxes(ax, noAxis, noCats, o.orientation === 'h');
     if (o.orientation === 'h') {
-      const gutter = noCats ? 0 : Math.min(Math.ceil(data.reduce((m, d) => Math.max(m, d.label.length), 0) * CHAR_W) + 12, Math.round(w * 0.34));
+      const gutter = noCats ? 0 : Math.min(Math.ceil(data.reduce((m, d) => Math.max(m, d.label.length), 0) * CHAR_W) + 12, Math.round(Math.max(w * 0.34, Math.min(160, w * 0.5))));
       const valRoom = showVals ? Math.ceil(data.reduce((m, d) => Math.max(m, textOf(d).length), 1) * CHAR_W) + 10 : noAxis ? 0 : 8;
       left = gutter;
       top = noAxis ? 0 : 2;
@@ -120,7 +121,7 @@ export function bars(host: HTMLElement, opts: BarsOpts): Chart<BarsOpts> {
       const right = noAxis ? w : w - 4;
       const bottom = noCats ? h : h - 18;
       band = n ? (right - left) / n : 0;
-      const gap = band >= 10 ? Math.max(2, band * 0.22) : band >= 3 ? 1 : 0;
+      const gap = band >= 10 ? Math.max(2, band * 0.22, band - WIDEST) : band >= 3 ? 1 : 0;
       const bw = Math.max(0.5, band - gap);
       const y = (v: number) => bottom - (v / top0) * (bottom - top);
       const centres = data.map((_, i) => left + band * i + band / 2);

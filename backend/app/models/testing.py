@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, now
@@ -23,6 +23,8 @@ class TestSession(Base):
     agent: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     status: Mapped[str] = mapped_column(String(12), default="open", index=True)
     scope: Mapped[list[str]] = mapped_column(JSON, default=list)
+    scope_info: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    drafts: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     started_at: Mapped[datetime] = mapped_column(default=now, index=True)
     finished_at: Mapped[datetime | None]
     transcript: Mapped[str] = mapped_column(Text, default="")
@@ -44,7 +46,10 @@ class Result(Base):
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), index=True)
     observed: Mapped[str] = mapped_column(String(12))
     note: Mapped[str] = mapped_column(Text, default="")
+    suggestion: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     attachments: Mapped[list[int]] = mapped_column(JSON, default=list)
+    guided: Mapped[bool] = mapped_column(Boolean, default=False)
+    command_seen: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(default=now)
     updated_at: Mapped[datetime] = mapped_column(default=now, onupdate=now)
 

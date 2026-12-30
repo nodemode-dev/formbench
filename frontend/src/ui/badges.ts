@@ -2,7 +2,7 @@ import { h } from './dom';
 import { icon } from './icons';
 import type { AccountRef, Observed, ProductDTO, ReportStatus, Role } from '../engine/types';
 
-const GRADE_LABEL: Record<string, string> = { full: 'Full', partial: 'Partial', none: 'None' };
+const GRADE_LABEL: Record<string, string> = { full: 'Full', partial: 'Partial', none: 'Missing' };
 const OBSERVED_LABEL: Record<Observed, string> = { works: 'Works', partial: 'Partial', broken: 'Broken', missing: 'Missing', skip: 'Skipped' };
 export const STATUS_LABEL: Record<ReportStatus, string> = {
   open: 'Open',
@@ -22,9 +22,9 @@ export function gradeLabel(grade: string): string {
   return GRADE_LABEL[grade] ?? grade;
 }
 
-export function gradePill(grade: string): HTMLElement {
+export function gradePill(grade: string, star = false): HTMLElement {
   const known = grade in GRADE_LABEL ? grade : 'other';
-  return h('span', { class: 'pill', 'data-grade': known, text: gradeLabel(grade) });
+  return h('span', { class: 'pill', 'data-grade': known, title: star ? 'Fewer than three separate sources so far. It counts half until there are three.' : null, text: `${gradeLabel(grade)}${star ? '*' : ''}` });
 }
 
 export function observedLabel(observed: Observed): string {

@@ -39,10 +39,10 @@ def submit(ctx: Ctx, kind: str, title: str) -> dict: ...
 - `scope` is what a personal access token must carry: `read`, `test` (sessions, results, reproductions, proposals), `report` (reports, votes, comments, polls, follows), `maintain` (maintainer actions), `admin`.
 - `tool` is the MCP tool name (snake_case verb first, for example `submit_report`, `get_comparison`). `when` is one sentence telling an agent when to use it. Every command sets both.
 - `rate` is a token bucket per account (or IP for visitors): `"10/hour"`, `"30/min"`.
-- The handler receives `ctx: Ctx` first: `ctx.db` (a SQLAlchemy session, committed by dispatch on success and rolled back on error), `ctx.account` (or None), `ctx.via` (`window`, `api`, `mcp`, `cli`), `ctx.scopes`, `ctx.ip`, `ctx.operator` (True for the local CLI, which acts as admin). `ctx.require(role)` returns the account or raises 401/403. `ctx.at_least(role)` tests. `ctx.emit(type, audience=None, **payload)` queues a live event that is published only after the transaction commits.
+- The handler receives `ctx: Ctx` first: `ctx.db` (a SQLAlchemy session, committed by dispatch on success and rolled back on error), `ctx.account` (or None), `ctx.via` (`window`, `api`, `mcp`, `cli`), `ctx.scopes`, `ctx.ip`, `ctx.operator` (True for the local CLI, which acts as admin), `ctx.confirmed` (the call came with the window key, or the person said yes to it: in the window for an outside agent, in the window or on a terminal for the command line). `ctx.require(role)` returns the account or raises 401/403. `ctx.at_least(role)` tests. `ctx.emit(type, audience=None, **payload)` queues a live event that is published only after the transaction commits.
 - Errors: raise `CommandError(message, status)` with 404 not found, 409 conflict, 422 invalid, 403 forbidden. Messages are plain sentences shown to people.
 - Return plain JSON-able dicts and lists. Times are ISO strings via `app.core.db.iso()`. Account references always use `app.engine.dto.account_ref()`.
-- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formbench cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`).
+- Dispatch paths: `POST /api/commands/{id}` (window and tokens), `./formbench cli <id> key=value [--as handle]`, MCP (one tool per command plus `run_command`). An outside agent's change runs in the engine behind the window through `POST /api/agent/run`, after the person's answer there. The commands in `agent_keys.CONFIRMED` (sending and reviewing) need `ctx.confirmed` (`.docs/wiki/Agents.md`).
 
 ### Shared helpers
 
@@ -89,12 +89,14 @@ Published on `WS /api/events` after commit. Payloads carry ids and counts, never
 | `comment` | `target, id, action` (added, edited, deleted, hidden) |
 | `report` | `id, action, product, status` |
 | `poll` | `id, action, ballots` |
-| `row` | `id, product, action` (updated, verified) |
+| `row` | `id, product, action` (updated, agreed, verified) |
 | `comparison` | `product, action` (updated, reverify) |
 | `session` | `id, product, action, rows_done` |
 | `ticket` | `report, state, url` |
 | `product` | `id, action` |
 | `settings.changed` | `key` |
+| `stage.ran` | `product, command, ok, via, at`: a framed Form app's window sent this command to its engine (never the arguments) |
+| `stage.show` | `product`: an outside agent opened this app after the person allowed it; the window goes to its Stage page |
 
 ### Data model
 
@@ -111,10 +113,11 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 | `products.list` | visitor | `group?` | the loaded release's product records, Form apps first, each with `has_comparison` (Form apps also carry `hue`, `group`, `status`, `sort`) |
 | `products.get` | visitor | `product` | `ProductDTO` |
 | `products.update` | admin, admin | `product`, `name?`, `repository?`, `hue?`, `status?`, `group?`, `release_version?`, `release_url?`, `release_date?` | `ProductDTO` |
-| `comparisons.get` | visitor | `product` | the release comparison (`product`, `status`, `rivals_only`, `baseline`, `lanes`, `tested`, `categories`, `rows`, `sources`, `scores`, ...) plus `release: {version}`, `lane_names`, `freshness: {lane: {days, stale}}` and open `proposals` |
-| `overview.get` | visitor | none | `{release: <parity.release.status>, board: [{product, name, wave, status, rivals_only, baseline, parity, reference, rank, of, beyond, untested, rows, freshness_days, stale}]}` best first; the older `OverviewDTO` fields are still sent |
-| `parity.release.status` | visitor | none | `{version, released, methodology_version, source, sha256, loaded_at, counts, newest}` |
-| `parity.release.refresh` | maintainer, maintain | none | the status after fetching formai.wiki's `latest.json` and loading a newer release, with `error` when it could not |
+| `comparisons.get` | visitor | `product` | the release comparison (`product`, `status`, `rivals_only`, `baseline`, `lanes`, `tested`, `categories`, `rows`, `sources`, `scores`, ...) plus `release: {version}`, `lane_names`, `freshness: {lane: {days, stale}}`, open `proposals`, `baseline_lane` (the replaced product as a lane, `derived` when it is full by definition, or null), `current` (`{product: {version, date, read, from}}`) and `standing` (`{lane: {graded, current, read, behind}}`) |
+| `overview.get` | visitor | none | `{release: <parity.release.status>, board: [{product, name, wave, status, rivals_only, baseline: {id, name, derived, parity}, best_rival, grades, missing, graded: {graded, current, read, behind}, parity, read, starred, stars, n, total, coverage, reference, rank, of, unranked, beyond, beyond_score, untested, rows, freshness_days, stale}]}` ranked apps first, then best first. `read` is the parity once every grade has three sources, `starred` how many of the `n` grades have an asterisk (`stars` splits them by grade), `unranked` is `coverage`, `no rows` or null, `best_rival` is null when the app or every rival is unranked, and `beyond_score` has the same fields for the Beyond rows with a rank of its own; the older `OverviewDTO` fields are still sent |
+| `analytics.get` | visitor | none | the dashboards' figures in one read (`Analytics` in `frontend/src/engine/analytics-types.ts`): totals, every app, categories, `series` with `first_grades` apart from `grade_changes`, sources, flows, rivals and testing (`cmd_analytics.py`) |
+| `parity.release.status` | visitor | none | `{version, released, methodology_version, source, sha256, loaded_at, counts, newest, versions_read_at}` |
+| `parity.release.refresh` | maintainer, maintain | none | the status after asking formai.tools (then formai.wiki when it does not answer) for a newer release and reading the apps' current versions from the formai.tools catalogue, with `error` or `versions_error` when one of them could not be read |
 | `parity.propose` | the local owner only (`FB_LOCAL` on), never outside agents | `comparison`, `summary`, `changes`, `not_checked?` | `{path, branch, next}` after writing and committing a proposal in the `parity_checkout` setting's formai-parity checkout |
 | `rows.get` | visitor | `row` | `RowDetailDTO` |
 | `rows.history` | visitor | `row`, `limit?` | `RowRevisionDTO[]` |
@@ -131,7 +134,7 @@ DTO shapes are defined once in `frontend/src/engine/types.ts`; backend results m
 | `parity.import` | admin, admin | `product?` | upsert from `data/parity/*.json` |
 | `parity.export` | admin, admin | `product?` | written paths |
 
-Official score per lane: Full 1, Partial 0.5, None 0, over scored rows (the v3.1 method). For a comparison loaded from a formai-parity release, untested cells, other sections and retired rows are left out, as its methodology says (`.docs/wiki/Parity-Data.md`). `ProductDTO.official` is the Form lane's score. Archive pages are served verbatim at `GET /api/archive/v3.1/{product}`.
+Official score per lane: Full 1, Partial 0.5, None 0, over scored rows (the v3.1 method). For a comparison loaded from a formai-parity release, untested cells, other sections and retired rows are left out, and a grade with fewer than three separate sources (`starred`, shown with an asterisk) counts for half its points, as its methodology says (`.docs/wiki/Parity-Data.md`). `ProductDTO.official` is the Form lane's score. Archive pages are served verbatim at `GET /api/archive/v3.1/{product}`.
 
 ### Accounts · `cmd_account.py`, `routers/auth.py` (owner: accounts)
 
@@ -201,19 +204,30 @@ Valid dimensions: `up` on report, comment and poll targets; `stance` and `matter
 
 | Command | Role, scope | Params | Returns |
 | --- | --- | --- | --- |
-| `sessions.start` | tester, test, `20/hour` | `product`, `release?` (defaults to the product's release), `environment?`, `mode?` (manual, agent), `agent?` (`{client, model}`), `rows?`, `categories?` | `SessionDetailDTO` |
+| `sessions.start` | tester, test, `120/hour` | `product`, `release?` (defaults to the product's release), `environment?`, `mode?` (manual, agent), `agent?` (`{client, model}`), and which checks: nothing for every row in force, or `grades?` (full, partial, none), `categories?` (ids, names or indexes), `rows?`; `into?` (an open session of yours for the same app and release, which takes the checks in) | `SessionDetailDTO` with `resumed` |
 | `sessions.get` | visitor | `session` | `SessionDetailDTO` |
 | `sessions.list` | visitor | `product?`, `account?` (handle), `mine?`, `status?`, `cursor?`, `limit?` | `Page<SessionDTO>` |
-| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `attachments?` | `{ result, verification, session }` |
-| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, verified_rows, mismatches: {row, feature, observed, official}[] }` |
+| `sessions.record` | owner, test | `session`, `row`, `observed`, `note?`, `suggestion?` (`{kind, text}`), `attachments?`, `guided?`, `command_seen?` (true from the window only) | `{ result, verification, session }` |
+| `sessions.jot` | owner, test | `session`, `row`, `note?`, `suggestion?`; an empty text takes one back | `{ row, note, suggestion, observed }`; works before there is an outcome |
+| `sessions.finish` | owner, test | `session`, `transcript?` (agent log, capped at 200 KB), `summary?` | `{ session, agreed_rows, verified_rows, mismatches: {row, feature, observed, official, starred}[], suggestions: {row, feature, observed, official, starred, note, kind, text}[], kept_as_skip }` |
 | `sessions.abandon` | owner, test | `session` | `SessionDTO` |
 | `results.for_row` | visitor | `row`, `release?` | `RowResultsDTO` |
 | `verification.status` | visitor | `product`, `release?` | `VerificationStatusDTO` |
 | `verification.set` | maintainer, maintain | `row`, `observed`, `release?` | `RowVerificationDTO` |
-| `rankings.get` | visitor | `by?` (official, community, satisfaction, momentum, bugs) | `{ by, items: RankingDTO[] }` |
+| `rankings.get` | visitor | `by?` (official, beyond, community, satisfaction, momentum, bugs) | `{ by, items: RankingDTO[] }`; `rank` is null for an app that order cannot measure, and those stand last |
 | `leaderboards.rows` | visitor | `kind` (gaps, broken), `product?`, `limit?` | `LeaderRowDTO[]` |
 
-A row result is **verified** for a release when `verify.min_independent` distinct accounts observed the same outcome, or a maintainer set it, or an agent session by a verified tester with a transcript observed it (when `verify.agent_counts`). Community-verified parity: works 1, partial 0.5, broken and missing 0, over scored rows that have a verified outcome for the product's current release; `coverage_pct` is verified rows over scored rows. It is always shown beside the official score and never changes it. On `release.published` the testing module flags the comparison for re-verification and notifies followers of the product.
+**Rows in force.** Everything that offers all checks of an app offers the same rows: not retired, and either Beyond, or parity rows that are not marked as unscored. Reference rows are never among them. The rule is `release.in_force` in the engine (`scores.in_force` for a stored row) and `inForce` in `modules/testing/scope.ts`; never filter on `scored` alone.
+
+**Scope.** A session's `scope` is `{kind, grades?, categories?, rows, of}`: `all`, `grades`, `categories` or `chosen`, how many rows in force it holds and how many the app has. `chosen` is any other choice, also a session from before 0.15.0 that lacks rows the app has now. The same scope again resumes the open session; another scope, or an agent beside a person, opens a session of its own. Recording a row in force outside the scope takes the row in instead of refusing it. An open session follows its scope when a newer parity release is loaded, and keeps every row that has a result, a note or a suggestion.
+
+**Suggestions.** Any check may carry one: `improve` (how it should work), `setting` (a setting or field that should exist), `grade` (the official grade looks wrong) or `check` (the check itself is unclear or wrong), with 1 to 1,000 characters. What was jotted on a check without an outcome is kept as Skip when the session is finished.
+
+A row result is **verified** for a release only when nodemode-ai or gbarnai has reviewed a benchmark that holds it (`via: review`, `verified: true`; `.docs/wiki/Benchmarks.md`). When `verify.min_independent` distinct accounts observed the same outcome (`via: consensus`, or `agent` when agent sessions by verified testers with a transcript make up the number and `verify.agent_counts` is on), that is information, shown as "2 testers saw the same", and gives no badge; nor does `verification.set` (`via: maintainer`), which settles the outcome the score counts. The community score: works 1, partial 0.5, broken and missing 0, over scored rows with a settled outcome of any of these kinds for the product's current release; `agreed_rows` counts them, `verified_rows` the reviewed ones among them, and `coverage_pct` is agreed rows over scored rows. It is always shown beside the official score and never changes it. On `release.published` the testing module flags the comparison for re-verification and notifies followers of the product.
+
+### Submissions and reviews · `cmd_submissions.py`, `app/submissions/*` (owner: submissions)
+
+`submissions.preview`, `submissions.export`, `submissions.send`, `submissions.list`, `reviews.queue` and `reviews.decide`, with their parameters and rules in `.docs/wiki/Benchmarks.md`. `submissions.export`, `submissions.send` and `reviews.*` are the local owner's, from the window or the command line, and are in `agent_keys.OWNER_ONLY`. `app/submissions/submission_file.py` imports nothing from FormBench: formai.tools runs a copy, so the two change together.
 
 ### Tickets and releases · `cmd_ticket.py`, `routers/github_hooks.py` (owner: tickets)
 
@@ -238,24 +252,26 @@ GitHub App credentials (`FB_GITHUB_APP_ID`, `FB_GITHUB_APP_PRIVATE_KEY_FILE`) or
 
 ### Modules
 
-Every feature lives in `frontend/src/modules/<domain>/index.ts`, loaded eagerly by `import.meta.glob` in `main.ts`. A module registers what it contributes and imports nothing from another module. CSS for a module lives beside it and is imported by its `index.ts`.
+Every feature lives in `frontend/src/modules/<domain>/index.ts`, loaded eagerly by `import.meta.glob` in `main.ts`. A module registers what it contributes and reaches other modules through the registry. The one exception is the parity data: `home`, `dashboards` and `testing` read it through `modules/parity/store.ts`, `lanes.ts` and `board.ts`, so a grade, a version and the replaced product are worked out in one place. CSS for a module lives beside it and is imported by the file that uses it.
 
 ### Registry (`frontend/src/app/registry.ts`)
 
 - `registerView({ id, path, nav?, title(ctx), mount(root, ctx), enter?(ctx), leave?() })`. `mount` runs once, the first time the route is visited, into a dedicated `<section>` that stays in the DOM; `enter` runs on every activation with fresh params and query. Paths use `:param`; static segments win over params.
-- Components shared across modules are provided by their owner with `provide(name, factory)` and used by others with `render(name, ...args)` (an empty hidden placeholder when absent). Names and signatures are the `Components` interface: `comments`, `upvote`, `stance`, `rating`, `follow`, `flag`, `attachmentPicker`, `attachmentList`, `ticket`, `bell`, `account`, `reportButton`.
+- Components shared across modules are provided by their owner with `provide(name, factory)` and used by others with `render(name, ...args)` (an empty hidden placeholder when absent). Names and signatures are the `Components` interface: `comments`, `upvote`, `stance`, `rating`, `follow`, `flag`, `attachmentPicker`, `attachmentList`, `ticket`, `bell`, `account`, `reportButton`, `submitBenchmark` (a finished session's id; it fires `fb:ready` once it has painted).
 - Panels contributed into other pages: `contribute(point, { id, label, order, icon?, minRole?, render })` for `admin.panels`, `mod.panels`, `settings.panels`, `profile.tabs` (gets `Profile`), `row.panels` (gets `RowDTO`, `ProductDTO`), `product.panels` (gets `ProductDTO`), `report.panels` (gets `ReportDTO`), `account.menu`.
 
 ### Engine client
 
-- `cmd<T>(id, params)` posts to `/api/commands/{id}` with the client header; failures throw `EngineError(message, command, status)`. A 401 dispatches `fr:auth-required`, which the accounts module answers with the sign-in dialog.
+- `cmd<T>(id, params)` posts to `/api/commands/{id}` with the client header; failures throw `EngineError(message, command, status)`. A 401 dispatches `fb:auth-required`, which the accounts module answers with the sign-in dialog.
 - `events.on(type, fn)` subscribes to live events; `events.reconnect()` after sign-in or sign-out (done by `setMe`).
 - `session.ts`: `me()`, `setMe()`, `onMe(fn)`, `atLeast(role)`, `requireSignIn(reason)`, `ready`. It mirrors `data-signed-in` and `data-role` onto `<html>` and caches them for `prepaint.js`, so role-gated chrome is right on first paint.
 - `catalog.ts`: `products()` (cached `products.list`), `product(id)`, `productSync(id)`.
 
 ### UI kit (`frontend/src/ui/`)
 
-`dom.ts` (`h`, `append`, `setText`, `setAttr`, `toggle`, `show`, `keyed`, `delayedIndicator`, `busy`), `icons.ts`, `format.ts` (`relTime`, `shortDate`, `dateTime`, `num`, `pct`, `pts`, `plural`, `joinAnd`, `timeEl`), `markdown.ts` (`markdown`, `markdownHTML`, `plainText`; raw HTML disabled), `overlay.ts` (`openDialog`, `confirmDialog`, `openPopover`, `toast`), `badges.ts` (`gradePill`, `observedPill`, `statusPill`, `roleBadge`, `productChip`, `avatar`, `accountLink`, `STATUS_LABEL`), `fields.ts` (`field`, `textInput`, `textArea`, `select`, `productSelect`, `segmented`, `checkbox`, `detectOS`).
+`dom.ts` (`h`, `append`, `setText`, `setAttr`, `toggle`, `show`, `keyed`, `delayedIndicator`, `busy`), `icons.ts`, `format.ts` (`relTime`, `shortDate`, `dateTime`, `num`, `pct`, `pts`, `plural`, `joinAnd`, `timeEl`), `markdown.ts` (`markdown`, `markdownHTML`, `plainText`; raw HTML disabled), `overlay.ts` (`openDialog`, `confirmDialog`, `openPopover`, `toast`), `badges.ts` (`gradePill`, `observedPill`, `statusPill`, `roleBadge`, `productChip`, `avatar`, `accountLink`, `STATUS_LABEL`), `fields.ts` (`field`, `textInput`, `textArea`, `select`, `productSelect`, `segmented`, `checkbox`, `detectOS`), `table.ts` (`dataTable`, `searchField`, `viewTabs`, `chip`), `appicon.ts` (`appIcon`), `dashkit/` (`dashPage`, `pageHeader`, `kpiCard`, `cardGrid`, `card`, `section`, `legendChips`) and `charts/`.
+
+`charts/` holds hand-built SVG and HTML charts, each `(host, opts) => { update, destroy }`: `bars`, `stackedBars`, `donut`, `lines`, `histogram`, `dumbbell` (its third lane is the product an app is used instead of), `sankey`, and the comparison forms `laneBars` (one bar of grades per product), `barGrid` (parity by category, a column per product), `pairBars` (one line per paid product) and `bands` (the family by how much each app covers). A grade is always a shape and a word as well as a colour: a full, half, empty or dashed circle.
 
 Shared classes in `styles/fb-ui.css`: `page`, `page-head`, `page-title`, `lede`, `eyebrow`, `section`, `section-head`, `section-title`, `card`, `card-hue`, `grid-tiles`, `empty`, `reserve` (with `--reserve`), `btn`, `btn-primary`, `btn-small`, `btn-ghost`, `btn-danger`, `link-btn`, `actions`, `pill` (`data-grade`, `data-observed`, `data-status`), `chip` (with `data-product` for the app's hue), `avatar`, `who`, `role-badge`, `field`, `input`, `textarea`, `select`, `check-row`, `form`, `form-row`, `seg`, `tabs`, `tab`, `table`, `table-wrap`, `meter` (`m-full`, `m-part`, `m-none`), `figs`, `fig`, `fig-value`, `fig-note`, `list`, `list-row`, `list-main`, `list-title`, `list-meta`, `counter`, `md`, `menu`, `menu-item`, `menu-sep`.
 
@@ -263,11 +279,16 @@ Shared classes in `styles/fb-ui.css`: `page`, `page-head`, `page-title`, `lede`,
 
 | Path | View | Owner |
 | --- | --- | --- |
-| `/` | Overview | parity-views |
-| `/compare`, `/compare/:product` (query `row`, `tab`) | Comparison | parity-views |
+| `/` | Home | parity-views |
+| `/board` (query `sort`, `dir`, `view`, `q`) | Parity board | parity-views |
+| `/compare` (query `app`, `lanes`) | Find a product, or apps side by side | parity-views |
+| `/compare/:product` (query `row`, `view`: `category` or `table`, `maintain`) | One app against the product it is used instead of | parity-views |
+| `/dashboard`, `/dashboard/{flows,history,rivals,sources,testing}` | Dashboards | parity-views |
 | `/about` | How scoring works | parity-views |
-| `/rankings` | Rankings and leaderboards | testing |
-| `/test`, `/test/:session` | Test runner | testing |
+| `/rankings` (query `by`) | Rankings and leaderboards | testing |
+| `/test` (query `product`), `/test/:session` | Pick an app to test, and the checklist | testing |
+| `/stage` (query `app`, `row`) | The test stage | stage |
+| `/prefs` (query `cat`) | Preferences | prefs |
 | `/reports`, `/reports/new`, `/reports/:id` | Reports | reports |
 | `/polls`, `/polls/new`, `/polls/:id` | Polls | social |
 | `/pulse` | Activity feed | social |
@@ -284,13 +305,15 @@ The account button mounts into `#fb-slot-account-in` and the notification bell i
 | Module | Backend | Frontend |
 | --- | --- | --- |
 | orchestrator | `app/core/*`, `app/engine/{commands,discovery,identity,targets,activity,settings,hooks,dto}.py`, `app/models/*`, `app/routers/{commands,events,system}.py`, `app/main.py`, `app/cli.py`, `cmd_system.py` | `src/app/*`, `src/engine/*`, `src/ui/*`, `src/styles/*`, `src/main.ts`, `index.html`, `public/*`, `modules/system` |
-| parity-engine | `app/parity/*`, `cmd_parity.py`, `cmd_release.py`, `routers/archive.py`, `data/release/*`, `data/registry.json`, `data/parity/*`, `data/schema/*` | none |
-| parity-views | none | `modules/parity/*` |
+| parity-engine | `app/parity/*`, `cmd_parity.py`, `cmd_release.py`, `cmd_analytics.py`, `routers/archive.py`, `data/release/*`, `data/registry.json`, `data/parity/*`, `data/schema/*` | none |
+| parity-views | none | `modules/parity/*`, `modules/home/*`, `modules/dashboards/*`, `ui/charts/*`, `ui/dashkit/*`, `ui/table.ts` |
 | accounts | `app/auth/*`, `cmd_account.py`, `routers/auth.py` | `modules/accounts/*` |
 | reports | `app/reports/*`, `cmd_report.py`, `routers/attachments.py` | `modules/reports/*` |
 | social | `app/social/*`, `cmd_social.py` | `modules/social/*` |
 | testing | `app/testing/*`, `cmd_testing.py` | `modules/testing/*` |
+| submissions | `app/submissions/*`, `cmd_submissions.py`, `data/schema/submission.schema.json` | `modules/submissions/*` |
 | tickets | `app/tickets/*`, `cmd_ticket.py`, `routers/github_hooks.py` | `modules/tickets/*` |
-| mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py` | none |
+| mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py`, `routers/agents.py` | `src/app/{agent-consent,window-key}.ts` |
+| agent dock | `app/dock/*` (`agent_lookup.py` unchanged from the family), `routers/dock.py` | `src/dock/*` (unchanged from the family), `modules/agent-dock/*` |
 | public | `app/public/*`, `routers/public_api.py`, `routers/embed.py`, `deploy/*` | `src/embed/*`, `vite.embed.config.ts` |
-| skills | `.claude/skills/*`, `.agents/skills/*`, `.cursor/*`, `.codex/*`, `.mcp.json`, `AGENTS.md` | none |
+| skills | `.claude/skills/*`, `.agents/skills/*`, `agents/manifest.json`, `.mcp.json`, `AGENTS.md` | none |

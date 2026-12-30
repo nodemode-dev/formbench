@@ -1,7 +1,7 @@
 {
   "name": "formbench",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.15.0",
   "description": "FormBench · parity, testing, feedback and rankings for the Form app family",
   "license": "Apache-2.0",
   "type": "module",
@@ -18,6 +18,8 @@
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
     "markdown-it": "15.0.3"
   },
   "devDependencies": {

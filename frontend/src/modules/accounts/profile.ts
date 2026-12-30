@@ -119,7 +119,7 @@ function buildBlock(tabs: Panel<[Profile]>[]): Block {
     setText(figs.reports.value, num(p.stats.reports));
     setText(figs.reports.note, `${num(p.stats.verified_reports)} verified`);
     setText(figs.results.value, num(p.stats.results));
-    setText(figs.results.note, `${num(p.stats.verified_results)} agree with the verified outcome`);
+    setText(figs.results.note, `${num(p.stats.verified_results)} verified by a reviewer`);
     setText(figs.sessions.value, num(p.stats.sessions));
     setText(figs.sessions.note, 'started or finished');
     setText(figs.comments.value, num(p.stats.comments));

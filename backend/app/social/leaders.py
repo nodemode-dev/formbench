@@ -16,7 +16,7 @@ def _testers(ctx: Ctx) -> list[dict[str, Any]]:
     verified = dict(ctx.db.execute(
         select(Result.account_id, func.count(Result.id))
         .join(RowVerification, and_(RowVerification.row_id == Result.row_id, RowVerification.release == Result.release,
-                                    RowVerification.observed == Result.observed))
+                                    RowVerification.observed == Result.observed, RowVerification.via == "review"))
         .group_by(Result.account_id)
     ).all())
     query = select(Account).where(Account.role != "banned")

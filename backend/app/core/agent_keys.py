@@ -20,7 +20,11 @@ LINE = "formbench-window-key: "
 LOCAL_WINDOW = re.compile(r"^http://(?:localhost|127\.0\.0\.1):\d{1,5}(?:/[A-Za-z0-9_./-]*)?\Z")
 CODE_MAX = 200
 TERMINAL_ONLY = "formbench: the window's claim link is printed only to a terminal; start the engine from one, or set FB_CLAIM_CODE."
-OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set", "parity.propose"})
+OWNER_ONLY = frozenset({"tokens.create", "tokens.revoke", "passkeys.remove", "passkeys.rename", "comments.delete", "roles.set", "parity.propose",
+                        "submissions.export", "submissions.send", "reviews.queue", "reviews.decide"})
+CONFIRMED = frozenset({"submissions.send", "reviews.queue", "reviews.decide"})
+AGENT_SCOPES = frozenset({"read", "test", "report"})
+AGENT_ROLE = "tester"
 
 
 def folder() -> Path:
@@ -47,6 +51,17 @@ def _write_private(path: Path, text: str) -> None:
 def publish() -> None:
     _write_private(key_file(), AGENT_KEY)
     _write_private(engine_file(), json.dumps({"port": config.PORT, "base": config.BASE_PATH, "pid": os.getpid()}))
+
+
+def running_engine() -> tuple[str, str] | None:
+    """The address and agent key the running engine wrote, or None. Whether it still answers is the caller's to find out."""
+    try:
+        found = json.loads(engine_file().read_text(encoding="utf-8"))
+        key = key_file().read_text(encoding="utf-8").strip()
+        port = int(found["port"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return f"http://127.0.0.1:{port}{found.get('base') or ''}", key
 
 
 def _same(value, key: str) -> bool:

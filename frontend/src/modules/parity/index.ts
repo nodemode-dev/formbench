@@ -1,17 +1,17 @@
-import './browse.css';
+import './page.css';
 import { registerAbout } from './about';
-import { registerAppPage } from './apppage';
 import { registerBoard } from './board';
-import { registerCompareMode } from './comparemode';
+import { registerCompare } from './compare';
 import { registerDashboard } from './dashboard';
+import { registerProductPage } from './product';
 import { registerProposals } from './proposals';
 import { bindPrefetch } from './store';
 import { registerUpdates } from './updates';
 
 registerBoard();
 registerDashboard();
-registerAppPage();
-registerCompareMode();
+registerProductPage();
+registerCompare();
 registerAbout();
 registerProposals();
 registerUpdates();

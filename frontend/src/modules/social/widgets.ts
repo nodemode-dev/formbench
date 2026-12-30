@@ -142,7 +142,7 @@ export function upvote(target: string, initial?: TallyDTO | null, label?: string
 const GRADES: { value: string; label: string }[] = [
   { value: 'full', label: 'Full' },
   { value: 'partial', label: 'Partial' },
-  { value: 'none', label: 'None' },
+  { value: 'none', label: 'Missing' },
 ];
 
 export function stance(rowTarget: string, initial?: TallyDTO | null): HTMLElement {

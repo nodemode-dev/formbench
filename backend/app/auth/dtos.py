@@ -35,7 +35,8 @@ def links(value: Any) -> list[dict[str, str]]:
 
 def stats(db: Session, account_id: int) -> dict[str, int]:
     reports = select(func.count(Report.id)).where(Report.author_id == account_id, Report.hidden.is_(False))
-    agreed = and_(RowVerification.row_id == Result.row_id, RowVerification.release == Result.release, RowVerification.observed == Result.observed)
+    agreed = and_(RowVerification.row_id == Result.row_id, RowVerification.release == Result.release, RowVerification.observed == Result.observed,
+                  RowVerification.via == "review")
     return {
         "reports": _count(db, reports),
         "verified_reports": _count(db, reports.where(Report.verified_at.is_not(None))),

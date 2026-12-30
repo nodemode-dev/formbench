@@ -22,7 +22,7 @@ goto end
 
 :mcp
 cd backend
-venv\Scripts\python -m app.mcp_stdio
+venv\Scripts\python -m app.mcp_stdio %2
 goto end
 
 :migrate
@@ -31,7 +31,7 @@ venv\Scripts\python -m app.cli migrate
 goto end
 
 :desktopbuild
-call build_app.bat
+call build_app.bat %3 %4 %5 %6 %7 %8 %9
 goto end
 
 :end

@@ -3,9 +3,9 @@ import type { Analytics, Grade } from '../../engine/analytics-types';
 import { forgetAnalytics, loadAnalytics } from '../../engine/analytics';
 import type { ComparisonDTO, OverviewDTO } from '../../engine/types';
 import { navigate, setQuery } from '../../app/router';
-import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
+import { h, keyed, setAttr, setCoded, setText, show, toggle } from '../../ui/dom';
 import { bars, stackedBars, type Chart, type BarsOpts, type StackedOpts as StackOpts } from '../../ui/charts';
-import { card, cardGrid, kpiCard, legendChips, section } from '../../ui/dashkit';
+import { card, cardGrid, kpiCard, section } from '../../ui/dashkit';
 import { dashScaffold } from './tabs';
 import { appIcon } from '../../ui/appicon';
 import { debounce, GRADE_LABEL, loadComparisons, loadOverview, onComparison, onRelease } from '../parity/store';
@@ -43,7 +43,7 @@ const SPAN_LABEL: Record<Span, string> = { all: 'All time', '90d': 'Past 90 days
 const SPANS: Span[] = ['all', '90d', '30d'];
 const GRANS: Gran[] = ['day', 'week', 'month'];
 const MAX_BUCKETS: Record<Gran, number> = { day: 120, week: 104, month: 240 };
-const KIND_LABEL: Record<Kind | 'all', string> = { all: 'All changes', up: 'Upgrades', down: 'Downgrades', new: 'Newly graded' };
+const KIND_LABEL: Record<Kind | 'all', string> = { all: 'Changes', up: 'Raised', down: 'Lowered', new: 'First grades' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const PAGE = 50;
 
@@ -194,6 +194,8 @@ function segmented<T extends string>(label: string, values: readonly T[], names:
 
 function rowFor(c: Change): HTMLElement {
   const href = `/compare/${encodeURIComponent(c.product)}?row=${encodeURIComponent(c.row)}`;
+  const why = h('p');
+  setCoded(why, c.reason);
   return h('tr', { class: 'hist-row', 'data-kind': c.kind },
     h('td', { class: 'hist-date' }, h('time', { datetime: c.date, text: `${bucketLabel(c.date, 'day')}, ${c.date.slice(0, 4)}` })),
     h('td', { class: 'hist-app' }, appIcon(c.product, c.app, 18, { cls: 'hist-app-ico' }), c.app),
@@ -201,8 +203,7 @@ function rowFor(c: Change): HTMLElement {
     h('td', { class: 'hist-lane', text: c.laneName }),
     h('td', { class: 'hist-grade' }, gradePill(c.from)),
     h('td', { class: 'hist-grade' }, h('span', { class: 'hist-arrow', 'aria-hidden': 'true', 'data-kind': c.kind, text: c.kind === 'down' ? '\u2193' : '\u2191' }), gradePill(c.to)),
-    h('td', { class: 'hist-reason', title: c.reason, text: c.reason }),
-    h('td', { class: 'hist-proposal', title: c.proposal, text: c.proposal }));
+    h('td', { class: 'hist-reason', title: [why.textContent, c.proposal ? `Proposal ${c.proposal}` : ''].filter(Boolean).join('\n') || null }, why));
 }
 
 function gradePill(g: Grade): HTMLElement {
@@ -226,7 +227,7 @@ export function mount(root: HTMLElement): () => void {
 
   const { page } = dashScaffold(root, 'history', {
     title: 'History',
-    subtitle: 'Every grade change, source read and lane test in the parity release, by day, week or month.',
+    subtitle: 'When grades were given and changed, and when the sources behind them were read.',
     toolbar: {
       filter: () => {
         filterTarget?.scrollIntoView({ block: 'center' });
@@ -276,23 +277,23 @@ export function mount(root: HTMLElement): () => void {
   activity.appendChild(stamp);
 
   const kgrid = cardGrid(activity, { columns: 3 });
-  const blank = { value: '\u00a0', caption: '\u00a0', delta: null, spark: [] as number[] };
+  const blank = { value: '\u00a0', caption: '\u00a0' };
   const kpis = {
-    changes: kpiCard(kgrid, { label: 'Grade changes this release', ...blank }),
-    up: kpiCard(kgrid, { label: 'Upgrades', ...blank }),
-    down: kpiCard(kgrid, { label: 'Downgrades', ...blank }),
-    fresh: kpiCard(kgrid, { label: 'Cells newly graded', ...blank }),
+    changes: kpiCard(kgrid, { label: 'Grades changed', ...blank }),
+    up: kpiCard(kgrid, { label: 'Raised', ...blank }),
+    down: kpiCard(kgrid, { label: 'Lowered', ...blank }),
+    fresh: kpiCard(kgrid, { label: 'First grades', ...blank }),
     sources: kpiCard(kgrid, { label: 'Sources read', ...blank }),
-    lanes: kpiCard(kgrid, { label: 'Lanes tested', ...blank }),
+    lanes: kpiCard(kgrid, { label: 'Versions graded', ...blank }),
   };
 
   const charts: Chart<unknown>[] = [];
   const grid = cardGrid(activity, { columns: 2 });
-  const gcBody = card(grid, { title: 'Grade changes, up and down', span: 2 });
+  const gcBody = card(grid, { title: 'Grades raised and lowered', span: 2 });
   const gcMeta = h('div', { class: 'hist-chart-meta' }, h('span', { class: 'hist-chart-note', text: '\u00a0' }));
   gcBody.appendChild(gcMeta);
-  legendChips(gcMeta, { items: [{ key: 'up', label: 'Moved up', color: 'var(--fb-series-1, var(--accent))' }, { key: 'down', label: 'Moved down', color: 'var(--fb-series-2, var(--fault))' }] });
-  const emptyStack: StackOpts = { categories: [], series: [{ key: 'up', label: 'Moved up', values: [] }, { key: 'down', label: 'Moved down', values: [] }], height: 260 };
+  const moved = (up: number[], down: number[]) => [{ key: 'up', label: 'Raised', values: up, color: 'var(--fb-grade-full)' }, { key: 'down', label: 'Lowered', values: down, color: 'var(--fb-grade-none)' }];
+  const emptyStack: StackOpts = { categories: [], series: moved([], []), height: 260 };
   const gcHost = h('div', { class: 'hist-chart' });
   gcBody.appendChild(gcHost);
   const changesChart = stackedBars(gcHost, emptyStack);
@@ -304,13 +305,13 @@ export function mount(root: HTMLElement): () => void {
   const emptyBars: BarsOpts = { data: [], height: 200, orientation: 'v' };
   const srcChart = bars(srcHost, emptyBars);
 
-  const laneBody = card(grid, { title: 'Lanes tested' });
+  const laneBody = card(grid, { title: 'Versions graded' });
   const laneNote = h('div', { class: 'hist-chart-note', text: '\u00a0' });
   const laneHost = h('div', { class: 'hist-chart' });
   laneBody.append(laneNote, laneHost);
   const laneChart = bars(laneHost, emptyBars);
 
-  const appBody = card(grid, { title: 'Grade changes by app, top 12', span: 2 });
+  const appBody = card(grid, { title: 'Grades changed by app, the twelve with the most', span: 2 });
   const appHost = h('div', { class: 'hist-chart' });
   appBody.appendChild(appHost);
   const appChart = bars(appHost, { data: [], height: 12 * 24, orientation: 'h', valueLabels: true });
@@ -330,7 +331,7 @@ export function mount(root: HTMLElement): () => void {
   filterTarget = kinds.el;
   const tbody = h('tbody', {});
   const table = h('table', { class: 'hist-table' },
-    h('thead', {}, h('tr', {}, ['Date', 'App', 'Row', 'Lane', 'From', 'To', 'Reason', 'Proposal'].map((t) => h('th', { scope: 'col', text: t })))),
+    h('thead', {}, h('tr', {}, ['Date', 'App', 'Feature', 'Grade of', 'From', 'To', 'Reason'].map((t) => h('th', { scope: 'col', text: t })))),
     tbody);
   const more = h('button', { type: 'button', class: 'btn hist-more', hidden: true, text: 'Show more' });
   tBody.append(h('div', { class: 'hist-scroll' }, table), more);
@@ -366,16 +367,6 @@ export function mount(root: HTMLElement): () => void {
     return { start: buckets[0], end, buckets, clipped: true };
   }
 
-  function deltaOf(values: number[]): { value: number; suffix: string } | null {
-    if (values.length < 2) return null;
-    const cur = values[values.length - 1];
-    const prev = values[values.length - 2];
-    const unit = GRAN_UNIT[gran];
-    if (prev > 0) return { value: Math.round(((cur - prev) / prev) * 100), suffix: `% vs the ${unit} before` };
-    if (cur === 0) return null;
-    return { value: cur, suffix: `vs the ${unit} before` };
-  }
-
   function inSpan(d: Data): Change[] {
     const { start } = bounds(d);
     return (d.changes ?? []).filter((c) => c.date >= start);
@@ -384,7 +375,10 @@ export function mount(root: HTMLElement): () => void {
   function paint(): void {
     if (!data) return;
     const d = data;
-    const { start, end, buckets, clipped } = bounds(d);
+    const { start, end, buckets: every, clipped } = bounds(d);
+    const busy = [d.analytics.series.grade_changes, d.analytics.series.first_grades ?? [], d.analytics.series.lanes_tested].flat().map((x) => x.date).filter((x) => x >= start).sort()[0];
+    const from = busy ? every.indexOf(bucketOf(busy, gran)) : 0;
+    const buckets = gran === 'day' && span === 'all' ? every.slice(Math.max(0, Math.min(from, every.length - 14))) : every;
     const years = gran !== 'month' && buckets.length > 0 && buckets[0].slice(0, 4) !== buckets[buckets.length - 1].slice(0, 4);
     const labels = buckets.map((b) => (years ? `${bucketLabel(b, gran)} ${b.slice(0, 4)}` : bucketLabel(b, gran)));
     const s = d.analytics.series;
@@ -393,6 +387,7 @@ export function mount(root: HTMLElement): () => void {
     const downs = sumBy(s.grade_changes, (x) => x.date, (x) => x.down, buckets, gran, start);
     const src = sumBy(s.sources_read, (x) => x.date, (x) => x.count, buckets, gran, start);
     const lanes = sumBy(s.lanes_tested, (x) => x.date, (x) => x.count, buckets, gran, start);
+    const firsts = sumBy(s.first_grades ?? [], (x) => x.date, (x) => x.count, buckets, gran, start);
     const rows = d.changes;
     const of = (k: Kind) => sumBy((rows ?? []).filter((c) => c.kind === k), (c) => c.date, () => 1, buckets, gran, start);
     const upg = of('up');
@@ -400,25 +395,25 @@ export function mount(root: HTMLElement): () => void {
     const fresh = of('new');
     const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
     const unit = GRAN_UNIT[gran];
-    const version = d.analytics.release.version;
-    const byKind = (v: number[]) => (rows ? { value: sum(v), delta: deltaOf(v), spark: v } : { value: '\u00a0', delta: null, spark: [] as number[] });
-    kpis.changes.update({ label: `Grade changes, release ${version}`, value: sum(total), caption: 'Sum of grade changes', delta: deltaOf(total), spark: total });
-    kpis.up.update({ label: 'Upgrades', caption: 'Sum of graded cells moved up', ...byKind(upg) });
-    kpis.down.update({ label: 'Downgrades', caption: 'Sum of cells moved down or ungraded', ...byKind(dng) });
-    kpis.fresh.update({ label: 'Cells newly graded', caption: 'Sum of untested cells given a grade', ...byKind(fresh) });
-    kpis.sources.update({ label: 'Sources read', value: sum(src), caption: 'Sum of sources by date read', delta: deltaOf(src), spark: src });
-    kpis.lanes.update({ label: 'Lanes tested', value: sum(lanes), caption: 'Sum of lanes by test date', delta: deltaOf(lanes), spark: lanes });
-    const range = `${bucketLabel(start, 'day')}, ${start.slice(0, 4)} to ${bucketLabel(end, 'day')}, ${end.slice(0, 4)}`;
+    const byKind = (v: number[]) => ({ value: rows ? sum(v) : '\u00a0' });
+    kpis.changes.update({ value: sum(total), caption: 'Grades that replaced an earlier grade' });
+    kpis.up.update({ caption: 'Of those, moved to a better grade', ...byKind(upg) });
+    kpis.down.update({ caption: 'Of those, moved to a worse grade or back to untested', ...byKind(dng) });
+    kpis.fresh.update({ value: rows ? sum(fresh) : sum(firsts), caption: 'Given where there was no grade before' });
+    kpis.sources.update({ value: sum(src), caption: 'By the day each was read' });
+    kpis.lanes.update({ value: sum(lanes), caption: 'Form apps and rivals, by the day of the grade' });
+    const first = buckets[0] ?? start;
+    const range = `${bucketLabel(first, 'day')}, ${first.slice(0, 4)} to ${bucketLabel(end, 'day')}, ${end.slice(0, 4)}`;
     const shown = `${buckets.length} ${unit}${buckets.length === 1 ? '' : 's'}`;
-    setText(stamp, clipped ? `${range} \u00b7 the last ${shown}; Month covers all time` : `${range} \u00b7 ${shown}`);
-    setText(gcMeta.querySelector('.hist-chart-note'), `Per ${unit}`);
+    setText(stamp, clipped || buckets.length < every.length ? `${range}, ${shown}. Earlier days hold only sources; Month shows all of them.` : `${range}, ${shown}`);
+    setText(gcMeta.querySelector('.hist-chart-note'), `Per ${unit}. First grades are left out.`);
     setText(srcNote, `Per ${unit}, by the date each source was read`);
-    setText(laneNote, `Per ${unit}, by the date each lane was last tested`);
-    changesChart.update({ categories: labels, series: [{ key: 'up', label: 'Moved up', values: ups }, { key: 'down', label: 'Moved down', values: downs }], height: 260 });
+    setText(laneNote, `Per ${unit}, by the date each version was graded`);
+    changesChart.update({ categories: labels, series: moved(ups, downs), height: 260 });
     srcChart.update({ data: labels.map((label, i) => ({ label, value: src[i] })), height: 200, orientation: 'v' });
     laneChart.update({ data: labels.map((label, i) => ({ label, value: lanes[i] })), height: 200, orientation: 'v' });
     const perApp = new Map<string, number>();
-    for (const c of inSpan(d)) perApp.set(c.app, (perApp.get(c.app) ?? 0) + 1);
+    for (const c of inSpan(d)) if (c.kind !== 'new') perApp.set(c.app, (perApp.get(c.app) ?? 0) + 1);
     const top = [...perApp].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 12);
     appChart.update({ data: top.map(([label, value]) => ({ label, value })), height: 12 * 24, orientation: 'h', valueLabels: true });
     paintTable();
@@ -427,11 +422,11 @@ export function mount(root: HTMLElement): () => void {
   function paintTable(): void {
     if (!data?.changes) return;
     const all = inSpan(data);
-    const list = all.filter((c) => (kind === 'all' || c.kind === kind) && (!app || c.product === app) && (!query || c.hay.includes(query)));
+    const list = all.filter((c) => (kind === 'all' ? c.kind !== 'new' : c.kind === kind) && (!app || c.product === app) && (!query || c.hay.includes(query)));
     const shown = list.slice(0, limit);
     keyed(tbody, shown, { key: (c) => c.key, create: rowFor });
     const n = list.length;
-    setText(count, n === all.length ? `${n.toLocaleString('en-US')} changes` : `${n.toLocaleString('en-US')} of ${all.length.toLocaleString('en-US')} changes`);
+    setText(count, `${n.toLocaleString('en-US')} ${kind === 'new' ? 'first grades' : n === 1 ? 'change' : 'changes'}`);
     show(more, n > shown.length);
     setText(more, `Show ${Math.min(PAGE, n - shown.length)} more of ${(n - shown.length).toLocaleString('en-US')}`);
     toggle(table, 'is-empty', n === 0);

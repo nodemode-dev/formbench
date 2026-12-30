@@ -10,11 +10,14 @@ STARTUP: list[tuple[int, Hook]] = []
 SHUTDOWN: list[Hook] = []
 CONTEXTS: list[Callable[[], AbstractAsyncContextManager]] = []
 ROUTES: list[BaseRoute] = []
+ENGINE_ONLY: set[Hook] = set()
 
 
-def on_startup(order: int = 50) -> Callable[[Hook], Hook]:
+def on_startup(order: int = 50, engine_only: bool = False) -> Callable[[Hook], Hook]:
     def wrap(fn: Hook) -> Hook:
         STARTUP.append((order, fn))
+        if engine_only:
+            ENGINE_ONLY.add(fn)
         return fn
     return wrap
 

@@ -175,3 +175,4 @@ class ParityRelease(Base):
     loaded_at: Mapped[datetime] = mapped_column(default=now)
     newest_version: Mapped[str | None] = mapped_column(String(40))
     newest_checked_at: Mapped[datetime | None]
+    family: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)

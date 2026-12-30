@@ -2,6 +2,7 @@ import {
   type BaseOpts,
   type Chart,
   CHAR_W,
+  WIDEST,
   axes,
   barPath,
   catLabels,
@@ -26,6 +27,7 @@ export interface StackSeries {
   label: string;
   values: number[];
   color?: string;
+  hollow?: boolean;
 }
 
 export interface StackedOpts extends BaseOpts {
@@ -49,7 +51,7 @@ export function stackedBars(host: HTMLElement, opts: StackedOpts): Chart<Stacked
   const horiz = () => o.orientation === 'h';
 
   function legendItems() {
-    return o.legend === false ? null : o.series.map((s, i) => ({ key: s.key, label: s.label, color: seriesColor(s.key, i, s.color) }));
+    return o.legend === false ? null : o.series.map((s, i) => ({ key: s.key, label: s.label, color: seriesColor(s.key, i, s.color), hollow: s.hollow }));
   }
 
   function paint(): void {
@@ -67,6 +69,8 @@ export function stackedBars(host: HTMLElement, opts: StackedOpts): Chart<Stacked
     ser.forEach((s, i) => {
       const color = seriesColor(s.key, i, s.color);
       if (groups[i].style.fill !== color) groups[i].style.fill = color;
+      groups[i].style.stroke = s.hollow ? color : '';
+      groups[i].classList.toggle('is-hollow', Boolean(s.hollow));
     });
     const gap = 2;
     ends = [];
@@ -103,7 +107,7 @@ export function stackedBars(host: HTMLElement, opts: StackedOpts): Chart<Stacked
       const right = w - 4;
       const bottom = h - 18;
       band = n ? (right - left) / n : 0;
-      const bgap = band >= 10 ? Math.max(2, band * 0.25) : band >= 3 ? 1 : 0;
+      const bgap = band >= 10 ? Math.max(2, band * 0.25, band - WIDEST) : band >= 3 ? 1 : 0;
       const bw = Math.max(0.5, band - bgap);
       const y = (v: number) => (v / max) * (bottom - top);
       valueGrid(ax, tv, (v) => bottom - y(v), left, right, false, left - 8, fa);

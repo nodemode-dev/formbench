@@ -227,9 +227,17 @@ fn focus(app: &AppHandle) {
     }
 }
 
-fn serve_mcp() -> ! {
+fn mcp_options(args: &[String]) -> Option<&[String]> {
+    match args {
+        [first, rest @ ..] if first == "mcp" || first == "--mcp" => Some(rest),
+        [first, second, rest @ ..] if first == "run" && second == "mcp" => Some(rest),
+        _ => None,
+    }
+}
+
+fn serve_mcp(options: &[String]) -> ! {
     let code = match engine_program() {
-        Ok(program) => match Command::new(program).arg("mcp").stdin(Stdio::inherit()).stdout(Stdio::inherit()).stderr(Stdio::inherit()).status() {
+        Ok(program) => match Command::new(program).args(["run", "mcp"]).args(options).stdin(Stdio::inherit()).stdout(Stdio::inherit()).stderr(Stdio::inherit()).status() {
             Ok(status) => status.code().unwrap_or(1),
             Err(e) => {
                 eprintln!("formbench: the engine did not start: {e}");
@@ -245,8 +253,9 @@ fn serve_mcp() -> ! {
 }
 
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("mcp") {
-        serve_mcp();
+    let args: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
+    if let Some(options) = mcp_options(&args) {
+        serve_mcp(options);
     }
     let mut builder = tauri::Builder::default();
     if cfg!(target_os = "macos") {
@@ -277,7 +286,19 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::window_key;
+    use super::{mcp_options, window_key};
+
+    #[test]
+    fn three_ways_start_the_mcp_server_and_nothing_else_does() {
+        let given = |line: &str| -> Vec<String> { line.split_whitespace().map(String::from).collect() };
+        for line in ["mcp", "--mcp", "run mcp"] {
+            assert_eq!(mcp_options(&given(line)), Some(&[][..]), "{line}");
+            assert_eq!(mcp_options(&given(&format!("{line} --check"))), Some(&["--check".to_string()][..]), "{line}");
+        }
+        for line in ["", "run", "run other", "other mcp", "--check"] {
+            assert_eq!(mcp_options(&given(line)), None, "{line}");
+        }
+    }
 
     #[test]
     fn only_a_well_formed_key_line_is_taken() {

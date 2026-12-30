@@ -1,8 +1,8 @@
 :root {
   --fb-tbl-row-h: 40px;
-  --fb-tbl-head-h: 38px;
+  --fb-tbl-head-h: 44px;
   --fb-tbl-line: var(--edge);
-  --fb-tbl-hover: color-mix(in oklab, var(--control) 70%, transparent);
+  --fb-tbl-hover: color-mix(in oklab, var(--control) 70%, var(--ground));
   --fb-tbl-sticky-top: 0px;
   --fb-tbl-cat-1: var(--accent);
   --fb-tbl-cat-2: var(--fb-rival);
@@ -26,11 +26,11 @@
 .fb-dbhead { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
 .fb-dbhead-title { margin: 0; font: var(--weight-display) var(--fs-2xl)/1.1 var(--font-display); letter-spacing: var(--track-display); }
 .fb-dbhead-lede { margin: 0; max-inline-size: 70ch; color: var(--ink-soft); font-size: var(--fs-m); }
-.fb-dbhead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-block-size: var(--control-h-compact, 32px); color: var(--ink-soft); font: 500 var(--fs-xs)/1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
-@media (max-width: 48rem) {
-  .fb-dbhead-meta { min-block-size: calc(var(--control-h-compact, 32px) + var(--sp-3) + 1.3em); align-content: start; }
+.fb-dbhead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-block-size: var(--control-h-compact, 32px); color: var(--ink-soft); font: 400 var(--fs-s)/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
+.fb-dbhead-meta > span:last-child { flex: 1 1 20rem; min-inline-size: 0; }
+@media (max-width: 75rem) {
+  .fb-dbhead-meta { min-block-size: calc(var(--control-h-compact, 32px) + var(--sp-2) + 2.8em); align-content: start; align-items: flex-start; }
 }
-.fb-dbhead-meta > span:last-child { flex: 1 1 20rem; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .fb-dbbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); padding-block-end: var(--sp-1); border-block-end: 1px solid var(--fb-tbl-line); }
 .fb-vtabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
@@ -78,11 +78,11 @@
 .fb-tbl { inline-size: 100%; min-inline-size: var(--fb-tbl-min, 64rem); border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--fs-s); }
 .fb-tbl thead th { position: sticky; inset-block-start: var(--fb-tbl-sticky-top); z-index: var(--z-sticky); block-size: var(--fb-tbl-head-h); padding: 0; background: var(--ground); border-block-end: 1px solid var(--fb-tbl-line); text-align: start; font-weight: 500; }
 .fb-tbl thead th + th { border-inline-start: 1px solid var(--fb-tbl-line); }
-.fb-th-btn { display: flex; align-items: center; gap: var(--sp-1); inline-size: 100%; block-size: var(--fb-tbl-head-h); padding-inline: var(--sp-3); border: 0; background: none; color: var(--ink-soft); font: 500 var(--fs-s)/1 var(--font-ui); text-align: start; white-space: nowrap; cursor: pointer; }
+.fb-th-btn { display: flex; align-items: center; gap: var(--sp-1); inline-size: 100%; block-size: var(--fb-tbl-head-h); padding-inline: var(--sp-3); border: 0; background: none; color: var(--ink-soft); font: 500 var(--fs-xs)/1.2 var(--font-ui); text-align: start; cursor: pointer; }
 .fb-th-static { cursor: default; }
 button.fb-th-btn:hover { background: var(--fb-tbl-hover); color: var(--ink); }
-.fb-th-label { overflow: hidden; text-overflow: ellipsis; }
-.fb-th-icon { flex: none; color: var(--ink-faint); }
+.fb-th-label { min-inline-size: 0; }
+.fb-th-icon { display: none; }
 .fb-th-arrow { inline-size: 0.7rem; color: var(--ink-faint); font-style: normal; }
 th[aria-sort] .fb-th-btn { color: var(--ink); }
 th[aria-sort="descending"] .fb-th-arrow::before { content: "\2193"; }
@@ -90,7 +90,10 @@ th[aria-sort="ascending"] .fb-th-arrow::before { content: "\2191"; }
 .fb-tbl tbody th, .fb-tbl tbody td { block-size: var(--fb-tbl-row-h); padding: 0 var(--sp-3); border-block-end: 1px solid var(--fb-tbl-line); text-align: start; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 .fb-tbl tbody td { border-inline-start: 1px solid var(--fb-tbl-line); }
 .fb-tbl .fb-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.fb-tbl-row:hover > * { background: var(--fb-tbl-hover); }
+.fb-tbl thead th:first-child { z-index: calc(var(--z-sticky) + 1); }
+.fb-tbl thead th:first-child, .fb-tbl .fb-tbl-row > th:first-child { inset-inline-start: 0; }
+.fb-tbl .fb-tbl-row > th:first-child { position: sticky; z-index: var(--z-raised); background: var(--ground); }
+.fb-tbl .fb-tbl-row:hover > * { background: var(--fb-tbl-hover); }
 .fb-tbl-empty td { padding-block: var(--sp-5); color: var(--ink-soft); text-align: center; }
 
 .fb-chip { display: inline-flex; align-items: center; gap: var(--sp-1); max-inline-size: 100%; block-size: 22px; padding-inline: 6px; border-radius: var(--radius-s); background: var(--control); color: var(--ink); font: 500 var(--fs-xs)/1 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
@@ -106,8 +109,13 @@ th[aria-sort="ascending"] .fb-th-arrow::before { content: "\2191"; }
 .fb-appcell { display: flex; align-items: center; gap: var(--sp-2); min-inline-size: 0; }
 .fb-appcell-name { min-inline-size: 0; overflow: hidden; color: var(--ink); font-weight: var(--weight-strong); text-overflow: ellipsis; text-decoration: none; }
 a.fb-appcell-name:hover { color: var(--accent); }
-.fb-pbar { display: flex; align-items: center; gap: var(--sp-2); }
-.fb-pbar-num { min-inline-size: 3.4rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.fb-pbar-track { flex: 1; min-inline-size: 3rem; block-size: 6px; border-radius: var(--radius-pill); background: var(--fb-track); overflow: hidden; }
+.fb-pbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--sp-2); }
+.fb-pbar-sub { flex-basis: 100%; color: var(--ink-soft); font-size: var(--fs-xs); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.fb-pbar-sub:empty { display: none; }
+.fb-pbar-more { display: block; block-size: 100%; inline-size: 0; background: radial-gradient(circle, var(--fb-bar) 1px, transparent 1.4px) 0 0 / 5px 6px; }
+.fb-pbar-num { min-inline-size: 3.4rem; font-variant-numeric: tabular-nums; }
+.fb-pbar-tick { position: absolute; inset-block: -4px; inline-size: 2px; margin-inline-start: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--ground); }
+.fb-pbar-track:has(.fb-pbar-tick) { position: relative; overflow: visible; }
+.fb-pbar-track { display: flex; flex: 1; min-inline-size: 3rem; block-size: 6px; border-radius: var(--radius-pill); background: var(--fb-track); overflow: hidden; }
 .fb-pbar-fill { display: block; block-size: 100%; inline-size: 0; border-radius: var(--radius-pill); background: var(--fb-bar); }
 .fb-muted { color: var(--ink-soft); }

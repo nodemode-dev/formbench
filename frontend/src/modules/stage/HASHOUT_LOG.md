@@ -2,6 +2,64 @@
 
 Why the Stage page is the way it is. Newest first. Source files stay comment-free.
 
+## Every row in force, by grade, with a suggestion · _unreleased (view.ts rowsNow, loadRows, loadSession, paintRows, paintDetail, openRow, reenter; ../stage-bench/bench.ts, walk.ts, walk.css) {#by-grade}
+
+- The session, what is recorded and the notes moved out of this file to `../stage-bench/bench.ts`: they are FormBench's own, and this folder is FormDirector's licence. What stays here calls `bench`.
+- `loadRows` keeps the rows in force. Before, it kept every row with a probe: retired ones too, and none of the 719 Missing rows that have no steps.
+- `loadSession` also runs when the page is entered again (`reenter`), since the same session can be worked on in the checklist. It moves the open card only when that check is recorded or not shown any more.
+- A link to one row (`?row=`) sets the filter back to All when the row has another grade.
+- Leaving the page sends what is typed and not sent yet (`keepJots`).
+
+## Camera, microphone and screen for the framed app · _unreleased (view.ts allowOf, CAPTURE, LOOPBACK) {#capture}
+
+- A frame may not even ask for the camera, the microphone or the screen unless its page passes the right on, so FormREC's checks could not be done on the Stage. `allowOf` passes the three on to one origin, the app's own address on this computer, and to nothing else: a page the frame moves to elsewhere has none of them, and an address that is not loopback `http` gets the old list.
+- MIDI (FormWav), a 3D mouse over HID (FormSculpt, FormCAD), the computer's fonts (FormTxt, FormVis, FormCel, FormCraft, FormDeck, FormMorpheus), the choice of a speaker, the keyboard's layout (FormMorpheus) and a second screen (FormDeck, FormREC) are refused to a frame in the same way, so what works in the app's own window looked broken here. They are passed on by the same rule. Threads that share memory (`cross-origin-isolated`) cannot be passed on: FormBench's page would have to be isolated too, and then no app without the matching headers would load. The apps that can use them go on with fewer threads.
+- Nothing is granted here. The browser asks the person, and names FormBench's address, because it asks for the page on top. What the desktop shell does is in `src-tauri/HASHOUT_LOG.md` (`#stage-capture`).
+
+## The dock asks when it is time, and nothing in it moves · _unreleased (view.ts highlight, paintDetail, paintBridge, choose, SELECTOR; ../stage-bench/walk.ts about, paintFoot, early, toSteps; ../stage-bench/walk.css, stage.css) {#dock-asks}
+
+- At 1280 by 820 the dock moved (0.0067) when an answer was recorded, because everything stood in one scrolling column and the next check had more steps. "What did you see?" also took 260 px from the first step on, so two of five steps were in view. The dock now has a head of fixed height (two title lines), the steps in the middle, and one foot with two faces: the guide's status and buttons while the steps run, and the question when they are done. **Say what you saw now** brings the question early, **Back to the steps** takes it away again, and a pasted picture brings it by itself. Both faces are hidden and shown, never moved. Measured over three checks with FormChem at 1280 by 820 and FormDepth at 1440 by 900: layout shift 0.
+- Skip stood twice, as an outcome and as a button. The button stays.
+- The box of checks was cut after two words beside two wide buttons; All checks is now an icon with its name.
+- An app was greeted by a card that said a control was missing, before anyone had asked: the page pointed by itself at the first command of the first check, and few apps carry their command ids in their pages. A check with a guide is no longer pointed at by itself. Without one, a control that is not found takes the card away again and says nothing in the app.
+- The chips with raw command ids and selectors are shown only for a check without a guide. A target that is a selector is looked up as one; it was asked for as a target id and never found.
+- The guide's line named a "test bridge", which only FormBench's own code knows. It says Guide.
+- The status card stood in the middle and moved up when its text grew. It now begins at a fixed height. The app's address and its Relay badge come in one frame, and the chosen app's tab is scrolled into view, also when its app starts or stops and the tab moves between Live and All apps (`tabInView`).
+- While the address stands in its own chip, the line beside it does not repeat it (`whereShort`); at 1280 px the repetition cut the line off. The whole line stays in its tooltip.
+- A check without a guide shows the question from the start, and at 820 px its Look line stood wholly below the edge of the steps, so nobody saw what should happen. The picture box now stands beside the note, not under it, and the line above the answers is one line. Every check gains about 60 px for its steps.
+- FormSlot has no window, so its checks said "in FormSlot's own window" over a terminal's work. `place` says a terminal for an app without any port, and the card names the folder it is installed in, since the command is not on the path until its setup has run. The card breaks a long folder where it must (`overflow-wrap: anywhere`).
+- An app that opens in its own window (FormPortal, FormTray, FormSkills, FormMCP) answers on no port the Stage knows, so it stood as "not running" with an amber light while its window was up. `ownWindow` says "open as its own app" and gives the green light.
+
+## One pointer at a time, and room for a control past the edge · _unreleased (view.ts highlight; ../stage-bench/walk.ts start, play, HERE; ../stage-bench/fit.ts widen, narrow) {#one-pointer}
+
+- In an app with a bridge of its own (FormLit) the checks list had pointed at the first check with the app's own highlight, and nothing took it away when the guided benchmark began, so two things were ringed in every step. The walk clears it when it starts, and an answer that comes back after the start clears itself.
+- A question of the app (`asked`), a control that is switched off and one past the edge do not make the walk load the app again: that would bring the same thing back.
+- `widen` gives the app a wider layout for one check when the guide says how far a control is past the edge; `narrow` takes it back at the next check. It moves nothing in FormBench: only the scale inside the frame changes.
+
+## Faults found by walking FormTxt and FormLit from start to end · _unreleased (view.ts reload, isBlank, STAYED, fitFrames, lendSidebar; ../stage-bench/fit.ts, walk.ts, walk.css, stage.css; ../../app/shell.ts lendSidebar) {#walked}
+
+- **The app was too narrow.** Guides are checked at 1180 by 820. The Stage gave the app 740 px in a 1440 px window and under 600 in FormBench's own first size of 1280, so FormTxt folded into its narrow layout and the controls the guides point at were not there. `fitFrames` lays the app out at 1180 px and scales it down to the room there is, to 0.72 at the least; under that the layout width shrinks instead, so the text stays readable. A Stage that is wide enough scales nothing.
+- **Room.** While a guided benchmark runs, the sidebar is shown as its rail (`lendSidebar`). The person's own choice is not written over: it comes back when the walk ends or the page is left, and a sidebar they open during the walk stays open. The Stage page also gave up its wide side margins.
+- **The second check did not start.** A check's guide begins on the app's first screen, but the person comes from the check before with a document open. When the first control of a new check is not there, the walk opens the app's window again, once, and starts the check; it looks for 0.7 s first. A control that is there but switched off does not cause it. The apps guard unsaved work with their own question before a page is left, and Reload now stands a "stay": if the blank page has not come after 2.5 s the old window is connected again.
+- **The dock did not follow.** The place of the present step was counted twice (`offsetTop` is already relative to the list), so from the third step on the dock showed the first two. It now scrolls whichever box scrolls at this window height.
+- Once a benchmark is finished the box of checks and Finish are switched off: a check picked there had no benchmark to go into and its steps did not move. Leaving a finished one with All checks forgets its marks, so the next start is a new benchmark and not a "Continue" of a closed one.
+- `Check n of m` has a least width, since the text beside it moved when n got a second digit.
+
+## The guided benchmark · _unreleased (view.ts; ../stage-bench/walk.ts, shot.ts, walk.css, bridge.ts, types.ts, stage.css; ../system/about.ts; the script in the app: ../../../../backend/app/stage/guide.js) {#guided-benchmark}
+
+- `walk.ts` is one component with its own nodes, made once and patched; `view.ts` gives it the app, the rows, the bridge and the recording through `WalkHost`. While it runs, the list of cards is hidden, not rebuilt, and `paintRows` keeps it hidden whatever else paints. The dock's head gives up its legend, its counts, the bridge line and the start button (`data-walk`), or at 900 px of window height no step would fit.
+- The walk goes through every row with a probe in the comparison's order, with or without a guide. Leaving rows out would make "every check is recorded" untrue.
+- Every step is one `guide.step` call. A turn counter drops answers to a step the person has already left. `guide.done` waits 750 ms before moving on, so the person sees "Seen" on the card.
+- `connected` runs when the app's window answers after a load. The check then starts at its first step again, since the window starts at its first screen; an answer being given is left alone.
+- The checker plays each guide in a fresh window, but a person comes from the check before. Two things follow. A window left open by the last check is put away by the script when it is in the way of the next check's first step (Escape, else its own Close or Cancel; never otherwise). And a step that is not found offers Reload the app beside the reason, in a place kept free for it.
+- `command_seen` is true when a command the row names ran after the person did something in the app during the check: from the app's own bridge, from a pressed control that names it, or from the relay (`stage.ran`). Relay events of an app with its own bridge are ignored, since that bridge says more.
+- The version under test comes from the running app when it says one. Before, only an app with a bridge did, and FormTxt 0.42.1 was recorded as the last graded 0.41.1. When it is still only the last graded version, the line under the field says so in the warning colour.
+- `studio: false` no longer hides FormPortal and FormTray here: the owner wants their checks as cards. The flag stays in the recipe, which follows FormDirector's.
+- The address and the Relay badge moved after the where text, which takes the free space, and the name has a least width: when an app started they pushed the text to the right. Measured under 4x CPU throttling, nothing moves now from loading the page to the end screen except on the person's own click.
+- The picture is made smaller in the window (1600 px, WebP, at most 1.5 MB, the submission's limit) before it is uploaded with the result. Paste is heard on the document while the walk is on screen, and only when the clipboard holds a picture.
+- Finish closes the session first, then shows `submitBenchmark` in the end screen when a module provides it. Nothing is sent by finishing.
+- About names FormDirector's licence for the stage and shows its text, cut from the notices the engine already serves, so there is one copy.
+
 ## FormDirector 0.16.0: the Live group, the theme sent to frames, FormPortal and FormTray left out · _unreleased (view.ts, theme.ts, live.css; ../stage-bench/theme-follow.ts, types.ts; ../prefs/panes.ts) {#director-0160}
 
 - The tab strip is two keyed lists, Live (apps that are running) and All apps (the rest), each under a label with its count, as FormDirector's Studio has them. Four nodes are made once and kept: the two labels and the two `display: contents` holders. A tab that starts or stops is moved to the other holder with `appendChild` (focus given back if it had it) and then updated in place, so its icon and leds are never rebuilt; no other tab is touched. Counts go through `setText`.

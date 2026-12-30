@@ -5,6 +5,7 @@ export interface LegendItem {
   key: string;
   label: string;
   color?: string;
+  hollow?: boolean;
 }
 
 export interface LegendOpts {
@@ -24,6 +25,7 @@ export function paintLegend(list: HTMLElement, items: LegendItem[]): void {
     const chip = li.children[0] as HTMLElement;
     if (chip.style.getPropertyValue('--chip') !== color) chip.style.setProperty('--chip', color);
     if (li.dataset.key !== item.key) li.dataset.key = item.key;
+    li.toggleAttribute('data-hollow', Boolean(item.hollow));
     setText(li.children[1], item.label);
   });
 }

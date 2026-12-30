@@ -101,6 +101,7 @@ def test_run_command_refuses_token_minting_role_changes_deletes_and_admin_comman
     result = call(engine, "run_command", {"id": cid, "params": {}})
     assert result.is_error
     assert any(word in text_of(result) for word in ("lacks the", "does not let", "needs the")), text_of(result)
+    assert "Create a token" not in text_of(result) and "do not retry" in text_of(result), text_of(result)
 
 
 def test_token_minting_is_refused_with_its_own_sentence(engine):
@@ -228,6 +229,36 @@ def test_arguments_too_long_to_show_are_refused_not_cut():
     assert isinstance(agents.describe_args({"body": "x" * 5000}), str)
     assert isinstance(agents.describe_args({f"a{n}": "x" * 1500 for n in range(8)}), str)
     assert "too long to show in full" in agents.describe_args({"body": "x" * 5000})
+
+
+def test_a_long_note_summary_or_log_is_asked_about_by_its_beginning_and_says_how_much_follows():
+    from app.routers import agents
+
+    log = "a line of the log\n" * 11_000
+    notes = agents.describe_args({"session": 3, "summary": "s" * 2000, "transcript": log})
+    assert isinstance(notes, list) and notes[0] == "session: 3"
+    assert notes[1].startswith('summary: "sss') and notes[1].endswith('" and 1,500 more characters, kept with the session on this computer')
+    assert notes[2].startswith('transcript: "a line of the log\\n') and f'" and {len(log) - 500:,} more characters' in notes[2] and len(notes[2]) < 1200
+    assert agents.describe_args({"note": "n" * 1500}) == ['note: "' + "n" * 1500 + '"']
+    hidden = agents.describe_args({"note": "\u202e" * 4000})[0]
+    assert "3,750 more characters" in hidden and "\u202e" not in hidden and len(hidden) <= agents.VALUE_LIMIT
+    assert isinstance(agents.describe_args({"note": ["n" * 3000]}), str)
+
+
+def test_an_agent_finishes_with_a_full_log_after_one_yes(engine):
+    stop = threading.Event()
+    keep_answering(engine, "once", stop)
+    try:
+        time.sleep(0.3)
+        begun = json.loads(text_of(call(engine, "start_test_session", {"product": "formlit", "grades": ["none"]})))
+        sid, row = begun["session"]["id"], begun["rows"][0]["id"]
+        noted = call(engine, "record_result", {"session": sid, "row": row, "observed": "missing", "note": "n" * 4000})
+        assert not noted.is_error and json.loads(text_of(noted))["result"]["note"] == "n" * 4000, text_of(noted)[:300]
+        done = call(engine, "finish_test_session", {"session": sid, "transcript": "x" * 200_000, "summary": "s" * 2000})
+    finally:
+        stop.set()
+    assert not done.is_error, text_of(done)[:300]
+    assert json.loads(text_of(done))["session"]["has_transcript"] is True
 
 
 def test_hidden_characters_are_shown_escaped():

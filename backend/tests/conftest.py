@@ -126,7 +126,7 @@ def get_json(url, timeout=2.0):
 def start_engine(name, **extra):
     port = free_port()
     data = _SANDBOX / name
-    data.mkdir()
+    data.mkdir(exist_ok=True)
     env = engine_env(data, port, **extra)
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", APP_MODULE, "--host", "127.0.0.1", "--port", str(port)],

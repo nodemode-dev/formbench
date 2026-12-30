@@ -155,7 +155,7 @@ export function editProbe(c: ComparisonDTO, row: ParityRowDTO): void {
             toast('A probe needs its steps and what to expect.', 'fault');
             return true;
           }
-          putChange(c.product, { op: 'probe', row: row.id, to: { commands: splitList(commands.value), targets: splitList(targets.value), steps: steps.value.trim(), expect: expect.value.trim() } });
+          putChange(c.product, { op: 'probe', row: row.id, to: { ...(cur ?? {}), commands: splitList(commands.value), targets: splitList(targets.value), steps: steps.value.trim(), expect: expect.value.trim() } });
           return false;
         },
       },

@@ -85,7 +85,25 @@ function setupFold(): void {
       flip();
     }
   });
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-nav'] });
   paint();
+}
+
+let lent = false;
+export function lendSidebar(on: boolean): void {
+  if (on === lent || (on && (root.dataset.nav === 'folded' || drawerQuery.matches))) return;
+  lent = on;
+  if (on) {
+    root.dataset.nav = 'folded';
+    return;
+  }
+  let kept = false;
+  try {
+    kept = localStorage.getItem(FOLD_KEY) === 'folded';
+  } catch {
+    kept = false;
+  }
+  if (!kept) delete root.dataset.nav;
 }
 
 function setupSearch(): void {
@@ -140,7 +158,7 @@ function setupSearch(): void {
     if (found.rows.length) items.push({ key: 'g-rows', el: () => h('div', { class: 'search-group', text: 'Capabilities' }) });
     for (const r of found.rows) {
       const own = r.row.grades?.[r.product];
-      items.push({ key: `r-${r.row.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${r.product}?row=${encodeURIComponent(r.row.id)}` }, hasAppIcon(r.product) ? appIcon(r.product, r.product, 16, { eager: true }) : icon('compare', 's'), h('span', { text: r.row.feature }), own ? gradePill(own.grade) : h('span')) });
+      items.push({ key: `r-${r.row.id}`, el: () => h('a', { class: 'menu-item', href: `/compare/${r.product}?row=${encodeURIComponent(r.row.id)}` }, hasAppIcon(r.product) ? appIcon(r.product, r.product, 16, { eager: true }) : icon('compare', 's'), h('span', { text: r.row.feature }), own ? gradePill(own.grade, own.starred) : h('span')) });
     }
     keyed(list, items, { key: (i) => i.key, create: (i) => i.el() });
     open();
@@ -212,8 +230,9 @@ function paintApp(a: HTMLElement, item: BoardItemDTO): void {
   setText(a.querySelector('.fb-sideapp-pct'), pctLabel(item.parity));
   const fill = a.querySelector<HTMLElement>('.fb-sideapp-fill');
   fill?.style.setProperty('--fb-sideapp-p', String(Math.max(0, Math.min(100, item.parity ?? 0)) / 100));
-  setAttr(a, 'title', item.parity === null ? `${item.name}, not graded yet` : `${item.name}, ${item.parity.toFixed(1)}% parity`);
-  setAttr(a, 'aria-label', item.parity === null ? `${item.name}, not graded yet` : `${item.name}, ${Math.round(item.parity)} percent parity`);
+  const thin = item.unranked === 'coverage' ? `, not ranked, graded on ${item.n ?? 0} of ${item.total ?? 0} rows` : '';
+  setAttr(a, 'title', item.parity === null ? `${item.name}, not graded yet` : `${item.name}, ${item.parity.toFixed(1)}% parity${thin}${item.starred && item.read !== null && item.read !== undefined ? `, ${item.read.toFixed(1)}% with three sources for every grade` : ''}`);
+  setAttr(a, 'aria-label', item.parity === null ? `${item.name}, not graded yet` : `${item.name}, ${Math.round(item.parity)} percent parity${thin}`);
 }
 
 function setupApps(): void {

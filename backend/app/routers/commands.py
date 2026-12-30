@@ -5,7 +5,7 @@ import anyio
 from fastapi import APIRouter, Body, Request
 from fastapi.responses import JSONResponse
 
-from app.core import config
+from app.core import agent_keys, config
 from app.engine import identity
 from app.engine.commands import REGISTRY, CommandError, Identity, catalogue, dispatch
 
@@ -60,5 +60,6 @@ async def run(cid: str, request: Request, params: dict | None = Body(default=Non
     ident = await anyio.to_thread.run_sync(lambda: identity.resolve(request, "window"))
     if _cross_site(request, ident):
         return JSONResponse({"ok": False, "command": cid, "error": "cross-site request refused"}, status_code=403)
+    ident.confirmed = ident.via == "window" and config.LOCAL and agent_keys.window_valid(request.headers.get(agent_keys.WINDOW_HEADER))
     status, body = await run_command(cid, params, ident)
     return body if status == 200 else JSONResponse(body, status_code=status)

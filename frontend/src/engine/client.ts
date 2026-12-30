@@ -1,3 +1,4 @@
+import { keyHeader } from '../app/window-key';
 import type { PublicConfig } from './types';
 
 export class EngineError extends Error {
@@ -21,7 +22,7 @@ export async function cmd<T>(id: string, params: Record<string, unknown> = {}): 
     res = await fetch(`/api/commands/${encodeURIComponent(id)}`, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'content-type': 'application/json', [CLIENT_HEADER]: 'window' },
+      headers: { 'content-type': 'application/json', [CLIENT_HEADER]: 'window', ...keyHeader() },
       body: JSON.stringify(params),
     });
   } catch {
@@ -39,6 +40,16 @@ export async function cmd<T>(id: string, params: Record<string, unknown> = {}): 
     throw err;
   }
   return body.result as T;
+}
+
+export function lastCmd(id: string, params: Record<string, unknown>): void {
+  void fetch(`/api/commands/${encodeURIComponent(id)}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    keepalive: true,
+    headers: { 'content-type': 'application/json', [CLIENT_HEADER]: 'window', ...keyHeader() },
+    body: JSON.stringify(params),
+  }).catch(() => undefined);
 }
 
 export async function getJSON<T>(url: string): Promise<T> {

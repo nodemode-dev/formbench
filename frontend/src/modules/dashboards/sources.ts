@@ -1,7 +1,9 @@
-import type { Analytics, DayCount } from '../../engine/analytics-types';
+import type { Analytics } from '../../engine/analytics-types';
 import { loadAnalytics } from '../../engine/analytics';
 import type { ComparisonDTO } from '../../engine/types';
+import { supportLabel } from '../parity/lanes';
 import { loadComparisons, loadOverview } from '../parity/store';
+import { shortDate } from '../../ui/format';
 import { h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { appIcon, setAppIcon } from '../../ui/appicon';
@@ -13,13 +15,14 @@ import './sources.css';
 const DAY = 86_400_000;
 const FRESH_DAYS = 30;
 const PAGE = 50;
+const APP_H = 12 * 22 + 20;
 
 interface SourceRec {
   key: string; id: string; title: string; publisher: string; kind: string; url: string;
   date: string | null; age: number | null; product: string; productName: string;
 }
 
-interface CellTally { product: string; name: string; own: number; row: number; none: number }
+interface CellTally { product: string; name: string; own: number; row: number; none: number; run: number; independent: number; maker: number; single: number; starred: number; counts: boolean }
 
 interface Loaded {
   records: SourceRec[];
@@ -32,7 +35,7 @@ const AGE_CHART = (values: number[]): HistogramOpts => ({
   values, bins: 12, domain: [0, 120], overflow: true, height: 260, unit: 'd', label: 'Sources by days since read, at release',
   threshold: { value: FRESH_DAYS, label: `${FRESH_DAYS}-day freshness rule` },
 });
-const kindLabel =(k: string): string => (k === 'unknown' ? 'Unknown kind' : k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' '));
+const kindLabel = (k: string): string => (k === 'unknown' ? 'Not recorded' : k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' '));
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
 function dayDiff(from: string, to: string): number | null {
@@ -40,23 +43,6 @@ function dayDiff(from: string, to: string): number | null {
   const b = Date.parse(`${to}T00:00:00Z`);
   if (Number.isNaN(a) || Number.isNaN(b)) return null;
   return Math.max(0, Math.round((b - a) / DAY));
-}
-
-function median(values: number[]): number | null {
-  if (!values.length) return null;
-  const v = [...values].sort((a, b) => a - b);
-  const m = v.length >> 1;
-  return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2);
-}
-
-function lastDays(released: string, n: number, series: DayCount[]): DayCount[] {
-  const counts = new Map(series.map((d) => [d.date, d.count]));
-  const end = Date.parse(`${released}T00:00:00Z`);
-  if (Number.isNaN(end)) return series.slice(-n);
-  return Array.from({ length: n }, (_, i) => {
-    const date = new Date(end - (n - 1 - i) * DAY).toISOString().slice(0, 10);
-    return { date, count: counts.get(date) ?? 0 };
-  });
 }
 
 async function load(): Promise<Loaded> {
@@ -73,11 +59,14 @@ async function load(): Promise<Loaded> {
         url: src.url || '', date: src.date_read || null, age: src.date_read ? dayDiff(src.date_read, released) : null, product: c.product, productName: name,
       });
     }
-    const t: CellTally = { product: c.product, name, own: 0, row: 0, none: 0 };
+    const t: CellTally = { product: c.product, name, own: 0, row: 0, none: 0, run: 0, independent: 0, maker: 0, single: 0, starred: 0, counts: false };
     for (const r of c.rows) {
       if (r.retired_in) continue;
       for (const g of Object.values(r.grades)) {
         if (g.grade === 'untested') continue;
+        t.starred += Number(Boolean(g.starred));
+        t.counts ||= g.source_count !== undefined;
+        if (g.support === 'run' || g.support === 'independent' || g.support === 'maker' || g.support === 'single') t[g.support] += 1;
         if (g.sources && g.sources.length) t.own += 1;
         else if (r.sources && r.sources.length) t.row += 1;
         else t.none += 1;
@@ -141,7 +130,7 @@ export function mount(root: HTMLElement): () => void {
 
   const { page, header } = dashScaffold(root, 'sources', {
     title: 'Sources',
-    subtitle: 'Every source behind a grade in the formai-parity release: what kind it is, who published it, how old it is and which cells rest on it.',
+    subtitle: 'What the grades rest on: who published each source, what kind it is and how old it is.',
     toolbar: {
       filter: () => {
         tableCard?.scrollIntoView({ block: 'start' });
@@ -163,41 +152,41 @@ export function mount(root: HTMLElement): () => void {
 
   const kpiGrid = cardGrid(page, { columns: 3 });
   const kpi: Record<string, KpiCard> = {
-    sources: kpiCard(kpiGrid, { label: 'Sources', value: '0', caption: 'Sum of sources', spark: [] }),
-    publishers: kpiCard(kpiGrid, { label: 'Publishers', value: '0', caption: 'Count of distinct publishers' }),
-    fresh: kpiCard(kpiGrid, { label: `Read in the last ${FRESH_DAYS} days`, value: '0', caption: 'Sum of fresh sources', spark: [] }),
-    median: kpiCard(kpiGrid, { label: 'Median age', value: '0', caption: 'Days since read, at release' }),
-    own: kpiCard(kpiGrid, { label: 'Cells with their own source', value: '0', caption: 'Sum of cited cells' }),
-    row: kpiCard(kpiGrid, { label: 'Cells resting only on row sources', value: '0', caption: 'Sum of row-sourced cells' }),
+    sources: kpiCard(kpiGrid, { label: 'Sources', value: '0', caption: '\u00a0' }),
+    publishers: kpiCard(kpiGrid, { label: 'Publishers', value: '0', caption: 'People, projects and companies who wrote them' }),
+    fresh: kpiCard(kpiGrid, { label: `Read in the ${FRESH_DAYS} days before the release`, value: '0', caption: '\u00a0' }),
+    own: kpiCard(kpiGrid, { label: 'Grades with a source of their own', value: '0', caption: '\u00a0' }),
+    single: kpiCard(kpiGrid, { label: 'Grades with an asterisk', value: '0', caption: '\u00a0' }),
+    more: kpiCard(kpiGrid, { label: 'Grades with three sources or more', value: '0', caption: '\u00a0' }),
   };
 
-  const grid = cardGrid(page, { columns: 2 });
+  const grid = cardGrid(page, { columns: 3 });
   const kindBody = card(grid, { title: 'Sources by kind', height: 380 });
   const kindLegend = h('div', { class: 'src-legend-host src-legend-kinds' });
   const kindChart = h('div');
   kindBody.append(kindLegend, kindChart);
-  const pubBody = card(grid, { title: 'Top publishers', subtitle: 'Sum of sources, the twelve largest', height: 380 });
+  const pubBody = card(grid, { title: 'The twelve publishers with the most sources', height: 380, span: 2 });
   const pubChart = h('div');
   pubBody.append(pubChart);
-  const ageBody = card(grid, { title: 'Source age in days, at release', span: 2 });
+  const ageBody = card(grid, { title: 'How old the sources were on the day of the release, in days', span: 3 });
   const ageNote = h('p', { class: 'src-note' });
   const ageChart = h('div');
   ageBody.append(ageNote, ageChart);
-  const appBody = card(grid, { title: 'Sourced and unsourced cells per app', subtitle: 'Graded cells only; untested cells need no source', span: 2 });
+  const appBody = card(grid, { title: 'Where grades rest on three sources or more, the twelve apps with the most', span: 3 });
   const appLegend = h('div', { class: 'src-legend-host' });
   legendChips(appLegend, { items: [
-    { key: 'own', label: 'Cell has its own source', color: series(0) },
-    { key: 'row', label: 'Rests only on row sources', color: series(1) },
-    { key: 'none', label: 'No source', color: series(2) },
+    { key: 'run', label: supportLabel('run', true), color: series(0) },
+    { key: 'independent', label: supportLabel('independent', true), color: series(1) },
   ] });
   const appChart = h('div');
-  appBody.append(appLegend, appChart);
+  const appNone = h('p', { class: 'src-none', hidden: true, text: 'No grade in this release was seen running or rests on independent sources.' });
+  appBody.append(appLegend, h('div', { class: 'src-app-stage' }, appChart, appNone));
 
   const charts = {
-    kind: donut(kindChart, { data: [], centreLabel: 'Sum of sources', centreValue: '', height: 280, legend: false }),
+    kind: donut(kindChart, { data: [], centreLabel: 'Sum of sources', centreValue: '\u00a0', height: 280, legend: false }),
     pub: bars(pubChart, { data: [], height: 300, orientation: 'h', valueLabels: true, unit: 'sources' }),
     age: histogram(ageChart, AGE_CHART([])),
-    app: stackedBars(appChart, { categories: [], series: [], height: 340, legend: false }),
+    app: stackedBars(appChart, { categories: [], series: [], height: APP_H, orientation: 'h', legend: false }),
   };
 
   const tableGrid = cardGrid(page, { columns: 1 });
@@ -206,7 +195,7 @@ export function mount(root: HTMLElement): () => void {
   const filters = h('div', { class: 'src-db-tools' }, h('span', { class: 'src-db-label' }, icon('filter', 's'), 'Filter'), kindSel, compSel, ageSel);
   const head = h('tr', null, COLUMNS.map((c) => {
     const inner: (Node | string)[] = [icon(c.icon, 's'), c.label];
-    if (!c.key) return h('th', { scope: 'col', class: c.cls }, ...inner);
+    if (!c.key) return h('th', { scope: 'col', class: c.cls, text: c.label });
     const key = c.key;
     const btn = h('button', { type: 'button', class: 'src-sort', 'data-sort': key, onclick: () => {
       state.dir = state.sort === key ? -state.dir : key === 'date' ? -1 : 1;
@@ -260,8 +249,8 @@ export function mount(root: HTMLElement): () => void {
     setAttr(chip, 'data-c', String(kindIndex.get(r.kind) ?? 9));
     const dateText = date.firstElementChild as HTMLElement;
     const ageText = date.lastElementChild as HTMLElement;
-    setText(dateText, r.date ?? 'Not recorded');
-    setText(ageText, r.age === null ? '' : `${fmt(r.age)}d`);
+    setText(dateText, r.date ? shortDate(r.date) : 'Not recorded');
+    setText(ageText, r.age === null ? '' : `${fmt(r.age)} ${r.age === 1 ? 'day' : 'days'}`);
     setAttr(ageText, 'data-stale', r.age === null || r.age > FRESH_DAYS ? 'yes' : 'no');
     const a = comp.lastElementChild as HTMLElement;
     setText(a, r.productName);
@@ -309,27 +298,42 @@ export function mount(root: HTMLElement): () => void {
     data = d;
     const ages = d.records.flatMap((r) => (r.age === null ? [] : [r.age]));
     const fresh = ages.filter((x) => x <= FRESH_DAYS).length;
-    const med = median(ages);
     const undated = d.records.length - ages.length;
-    const own = d.cells.reduce((t, c) => t + c.own, 0);
-    const row = d.cells.reduce((t, c) => t + c.row, 0);
-    const none = d.cells.reduce((t, c) => t + c.none, 0);
+    const sum = (k: 'own' | 'row' | 'none' | 'run' | 'independent' | 'maker' | 'single') => d.cells.reduce((t, c) => t + c[k], 0);
+    const [own, row, none, run, independent, maker, single] = [sum('own'), sum('row'), sum('none'), sum('run'), sum('independent'), sum('maker'), sum('single')];
     const graded = own + row + none;
+    const known = run + independent + maker + single > 0;
     const pubs = new Set(d.records.map((r) => r.publisher)).size;
-    kpi.publishers.update({ value: pubs, caption: 'Count of distinct publishers' });
-    kpi.fresh.update({ value: fresh, caption: `${pct(fresh, d.records.length)} of sources, read by ${d.released}` });
-    kpi.median.update({ value: med === null ? 'None' : `${fmt(med)} ${med === 1 ? 'day' : 'days'}`, caption: undated ? `Since read, at release; ${fmt(undated)} undated` : 'Since read, at release' });
-    kpi.own.update({ value: own, caption: `${pct(own, graded)} of ${fmt(graded)} graded cells` });
-    kpi.row.update({ value: row, caption: none ? `${pct(row, graded)} of graded cells; ${fmt(none)} with no source` : `${pct(row, graded)} of graded cells` });
+    kpi.publishers.update({ value: pubs });
+    kpi.fresh.update({ value: fresh, caption: `${pct(fresh, d.records.length)} of them${undated ? `. ${fmt(undated)} have no date` : ''}` });
+    kpi.own.update({ value: own, caption: `Of ${fmt(graded)} grades.${row ? ` ${fmt(row)} rest on the sources of their row.` : ''}${none ? ` ${fmt(none)} have none.` : row ? '' : ' Every grade has one.'}` });
+    const counts = d.cells.some((c) => c.counts);
+    const stars = d.cells.reduce((t, c) => t + c.starred, 0);
+    kpi.single.update(counts
+      ? { label: 'Grades with an asterisk', value: stars, caption: `${pct(stars, graded)} of the grades have fewer than three separate sources and count half` }
+      : { label: 'Grades that rest on one source', value: known ? single : 'Not said', caption: known ? `${pct(single, graded)} of the grades` : 'This release does not say how well a grade is supported' });
+    kpi.more.update(counts
+      ? { label: 'Grades with three sources or more', value: run + independent + maker, caption: `${fmt(run)} seen running, ${fmt(independent)} on independent sources${maker ? `, ${fmt(maker)} on the maker's website, manual and code` : ''}` }
+      : { label: 'Grades with more behind them', value: known ? run + independent : 'Not said', caption: known ? `${fmt(run)} seen running, ${fmt(independent)} with two independent sources` : 'Refresh the data for a release that does' });
+    appLegend.replaceChildren();
+    legendChips(appLegend, { items: [
+      { key: 'run', label: supportLabel('run', counts), color: series(0) },
+      { key: 'independent', label: supportLabel('independent', counts), color: series(1) },
+      ...(maker ? [{ key: 'maker', label: supportLabel('maker', counts), color: series(2) }] : []),
+    ] });
+    setText(appBody.parentElement?.querySelector('.dk-card-title') ?? null, `Where grades rest on ${counts ? 'three sources or more' : 'more than one source'}, the twelve apps with the most`);
     charts.age.update(AGE_CHART(ages));
-    const apps = [...d.cells].sort((x, y) => (y.own + y.row + y.none) - (x.own + x.row + x.none));
+    const more = (c: CellTally): number => c.run + c.independent + c.maker;
+    const apps = d.cells.filter((c) => more(c) > 0).sort((x, y) => more(y) - more(x) || x.name.localeCompare(y.name)).slice(0, 12);
     charts.app.update({ categories: apps.map((c) => c.name), series: [
-      { key: 'own', label: 'Own source', values: apps.map((c) => c.own), color: series(0) },
-      { key: 'row', label: 'Row sources only', values: apps.map((c) => c.row), color: series(1) },
-      { key: 'none', label: 'No source', values: apps.map((c) => c.none), color: series(2) },
-    ], height: 340, legend: false });
+      { key: 'run', label: supportLabel('run', counts), values: apps.map((c) => c.run), color: series(0) },
+      { key: 'independent', label: supportLabel('independent', counts), values: apps.map((c) => c.independent), color: series(1) },
+      ...(maker ? [{ key: 'maker', label: supportLabel('maker', counts), values: apps.map((c) => c.maker), color: series(2) }] : []),
+    ], height: APP_H, orientation: 'h', legend: false });
+    show(appNone, apps.length === 0);
+    appChart.style.visibility = apps.length ? '' : 'hidden';
     for (const c of [...d.cells].sort((x, y) => x.name.localeCompare(y.name))) compSel.append(h('option', { value: c.product, text: c.name }));
-    setText(status, `Release ${analytics?.release.version ?? ''}, released ${d.released}. Ages count from the release date.`);
+    setText(status, `Data ${analytics?.release.version ?? ''}, released ${shortDate(d.released)}. Ages count from that day.`);
     root.classList.remove('is-loading');
     renderTable();
   }
@@ -337,13 +341,8 @@ export function mount(root: HTMLElement): () => void {
   function fillAnalytics(a: Analytics): void {
     analytics = a;
     a.sources.by_kind.forEach((k, i) => kindIndex.set(k.kind, Math.min(i, 9)));
-    const spark = lastDays(a.release.released, 30, a.series.sources_read).map((p) => p.count);
-    const delta = (k: string): { value: number; suffix: string } | null => {
-      const v = a.deltas[k];
-      return typeof v === 'number' ? { value: v, suffix: `vs ${a.release.previous ?? 'the last release'}` } : null;
-    };
-    kpi.sources.update({ value: a.totals.sources, caption: `Sum of sources across ${fmt(a.totals.comparisons)} comparisons`, delta: delta('sources'), spark });
-    kpi.fresh.update({ spark });
+    const more = a.deltas.sources;
+    kpi.sources.update({ value: a.totals.sources, caption: `Across ${fmt(a.totals.comparisons)} apps${more && a.release.previous ? `, ${fmt(Math.abs(more))} ${more > 0 ? 'more' : 'fewer'} than in ${a.release.previous}` : ''}` });
 
     const topKinds = a.sources.by_kind.slice(0, 9);
     const rest = a.sources.by_kind.slice(9).reduce((t, k) => t + k.count, 0);
@@ -352,7 +351,7 @@ export function mount(root: HTMLElement): () => void {
     legendChips(kindLegend, { items: kindData.map((k, i) => ({ key: k.key, label: k.label, color: series(i) })) });
     charts.kind.update({ data: kindData.map((k, i) => ({ ...k, color: series(i) })), centreLabel: 'Sum of sources', centreValue: fmt(a.totals.sources), height: 280, legend: false });
     charts.pub.update({ data: a.sources.by_publisher.filter((p) => p.publisher !== 'Other').slice(0, 12).map((p) => ({ label: p.publisher, value: p.count })), height: 300, orientation: 'h', valueLabels: true, unit: 'sources' });
-    setText(ageNote, `Methodology ${a.release.methodology_version}, section 5: a lane more than ${FRESH_DAYS} days old at release is stale. Bars past the line are drawn in the warning colour; the last bar holds everything older than 120 days.`);
+    setText(ageNote, `Past the line a source is older than ${FRESH_DAYS} days, the age from which methodology ${a.release.methodology_version} calls a grade stale. The last bar holds everything older than 120 days.`);
     for (const k of a.sources.by_kind) kindSel.append(h('option', { value: k.kind, text: `${kindLabel(k.kind)} (${fmt(k.count)})` }));
   }
 

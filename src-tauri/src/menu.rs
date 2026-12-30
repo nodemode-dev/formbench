@@ -16,6 +16,7 @@ const WINDOW_COMMANDS: &[&str] = &[
     "go-compare",
     "go-stage",
     "sidebar",
+    "agent-dock",
     "theme-next",
     "theme-prev",
     "theme-mode",
@@ -25,7 +26,7 @@ const WINDOW_COMMANDS: &[&str] = &[
     "scoring",
 ];
 
-const OUTSIDE: &[(&str, &str)] = &[("wiki", "https://formai.wiki"), ("github", "https://github.com/nodemode-dev")];
+const OUTSIDE: &[(&str, &str)] = &[("benchmarks", "https://formai.tools/benchmarks/"),("github", "https://github.com/nodemode-dev")];
 
 fn item<R: Runtime>(app: &AppHandle<R>, id: &str, label: &str, keys: Option<&str>) -> tauri::Result<MenuItem<R>> {
     MenuItem::with_id(app, id, label, true, keys)
@@ -111,6 +112,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &item(app, "go-stage", "Stage", Some("CmdOrCtrl+5"))?,
             &sep()?,
             &item(app, "sidebar", "Toggle Sidebar", Some("CmdOrCtrl+Ctrl+S"))?,
+            &item(app, "agent-dock", "Toggle Agent Dock", Some("CmdOrCtrl+J"))?,
             &theme,
             &sep()?,
             &PredefinedMenuItem::fullscreen(app, None)?,
@@ -122,7 +124,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         true,
         &[
             &item(app, "release-refresh", "Refresh Release", Some("CmdOrCtrl+Shift+R"))?,
-            &item(app, "wiki", "Open formai.wiki", None)?,
+            &item(app, "benchmarks", "Open Benchmarks on formai.tools", None)?,
             &sep()?,
             &item(app, "maintain", "Propose Change in Maintain", Some("CmdOrCtrl+Shift+M"))?,
         ],

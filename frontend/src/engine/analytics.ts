@@ -116,7 +116,9 @@ function laneKind(c: ComparisonDTO, lane: string): 'rival' | 'reference' | 'base
 
 function bestRival(c: ComparisonDTO, names: Map<string, string>): AppStat['best_rival'] {
   let best: AppStat['best_rival'] = null;
+  if (!c.scores?.[c.product]?.rank) return null;
   for (const lane of c.rivals ?? []) {
+    if (!c.scores?.[lane]?.rank) continue;
     const pct = tallyOf(c.scores?.[lane]?.parity)?.pct ?? null;
     if (pct !== null && (best === null || pct > (best.parity ?? -1))) best = { product: lane, name: names.get(lane) ?? c.lane_names?.[lane] ?? lane, parity: pct };
   }
@@ -130,18 +132,22 @@ function appStat(c: ComparisonDTO, b: BoardItemDTO | undefined, record: ProductD
   const tested = Object.values(c.tested ?? {}).map((t) => dayOf(t?.date)).filter((d): d is string => d !== null).sort();
   const grades = tally();
   for (const g of GRADES) grades[g] = parity?.[g] ?? 0;
+  const checks = (c.rows ?? []).filter((r) => !r.retired_in && (r.section === 'beyond' || (r.section === 'parity' && r.scored !== false)));
   return {
     product: c.product, name: record?.name ?? b?.name ?? c.product, category: record?.family?.wave || b?.wave || OTHER, hue: record?.hue ?? '',
     status: String(c.status ?? ''), parity: parity?.pct ?? null, rank: s?.rank ?? null, lanes: (c.lanes ?? []).length, rows: (c.rows ?? []).length,
     reference: tallyOf(s?.reference)?.pct ?? null, beyond: typeof beyond === 'number' ? beyond : beyond?.rows ?? 0,
     grades, untested: parity?.untested ?? 0, sources: (c.sources ?? []).length,
-    gaps: (c.rows ?? []).filter((r) => r.gap).length, probes: (c.rows ?? []).filter((r) => r.probe).length,
+    gaps: (c.rows ?? []).filter((r) => r.gap).length, probes: checks.filter((r) => r.probe).length,
+    checks: checks.length, guided: checks.filter((r) => r.probe?.guide?.steps?.length).length,
     tested_oldest: tested[0] ?? null, best_rival: bestRival(c, names),
+    of: s?.of ?? null, unranked: s?.unranked ?? null, read: parity?.pct_read ?? null, starred: parity?.starred ?? 0, stars: b?.stars,
+    n: parity?.n, total: parity?.total, coverage: parity?.coverage ?? null, beyond_score: b?.beyond_score,
   };
 }
 
 function boardOrder(apps: AppStat[]): AppStat[] {
-  return [...apps].sort((a, b) => (a.parity === null ? 1 : 0) - (b.parity === null ? 1 : 0) || (b.parity ?? 0) - (a.parity ?? 0) || cmp(a.name.toLowerCase(), b.name.toLowerCase()));
+  return [...apps].sort((a, b) => Number(Boolean(a.unranked)) - Number(Boolean(b.unranked)) || (a.parity === null ? 1 : 0) - (b.parity === null ? 1 : 0) || (b.parity ?? 0) - (a.parity ?? 0) || cmp(a.name.toLowerCase(), b.name.toLowerCase()));
 }
 
 function ageBucket(read: string | null, released: string | null): string {
@@ -197,7 +203,7 @@ async function computeAnalytics(): Promise<Analytics> {
   const categories = [...groups.entries()].map(([category, members]) => {
     const grades = tally();
     for (const g of GRADES) grades[g] = members.reduce((n, a) => n + a.grades[g], 0);
-    return { category, apps: members.length, median_parity: median(members.map((a) => a.parity).filter((p): p is number => p !== null)), grades };
+    return { category, apps: members.length, median_parity: median(members.filter((a) => !a.unranked).map((a) => a.parity).filter((p): p is number => p !== null)), grades };
   }).sort((a, b) => b.apps - a.apps || cmp(a.category.toLowerCase(), b.category.toLowerCase()));
 
   const changes = new Map<string, { count: number; up: number; down: number }>();

@@ -17,7 +17,8 @@
 .src-status[data-tone="fault"] { color: var(--fault); }
 .src-note { margin: 0; color: var(--ink-faint); font-size: var(--fs-xs); }
 .src-legend-host { min-block-size: 1.4em; }
-.src-legend-kinds { min-block-size: 4.4em; }
+.src-legend-kinds { min-block-size: 5.9rem; }
+@media (min-width: 761px) and (max-width: 1240px) { .src-legend-kinds { min-block-size: 8.8rem; } }
 
 .src-root.is-loading .dk-kpi-value,
 .src-root.is-loading .dk-kpi-caption { color: transparent; background: linear-gradient(90deg, var(--control) 0%, var(--control-hover) 50%, var(--control) 100%); background-size: 200% 100%; border-radius: var(--radius-s); animation: src-shimmer 1.4s linear infinite; }
@@ -39,7 +40,9 @@
 .src-table th[aria-sort="ascending"], .src-table th[aria-sort="descending"] { color: var(--ink); }
 .src-table th[aria-sort="ascending"] .src-sort::after { content: "\2191"; }
 .src-table th[aria-sort="descending"] .src-sort::after { content: "\2193"; }
-.src-table td { block-size: var(--fb-src-row-h); padding: 0 var(--sp-2); border-block-end: 1px solid var(--edge); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src-table td { block-size: var(--fb-src-row-h); padding: 0 var(--sp-2); border-block-end: 1px solid var(--edge); line-height: 1.25; overflow-wrap: anywhere; }
+.src-app-stage { position: relative; }
+.src-none { position: absolute; inset: var(--sp-4) 0 auto; margin: 0; color: var(--ink-soft); font-size: var(--fs-s); }
 .src-table tbody tr:hover { background: var(--fb-hover, var(--control)); }
 .src-table .c-title { inline-size: 32%; font-weight: var(--weight-strong); }
 .src-table .c-pub { inline-size: 19%; color: var(--ink-soft); }

@@ -633,7 +633,8 @@ a.list-row:hover {
   list-style: revert;
 }
 
-.md code {
+.md code,
+.in-code {
   padding: 1px 4px;
   border-radius: 4px;
   background: var(--inset);
@@ -717,6 +718,19 @@ a.list-row:hover {
 
 .dialog-text {
   color: var(--ink-soft);
+}
+
+.dialog-facts {
+  display: grid;
+  gap: var(--sp-1);
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-s);
+  background: var(--inset);
+  color: var(--ink);
+  font-size: var(--fs-s);
+  list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .dialog-foot {

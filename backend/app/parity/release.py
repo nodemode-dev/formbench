@@ -17,7 +17,7 @@ from app.core import config
 from app.core.db import Base, iso, now
 from app.models.parity import (POINTS, Comparison, GradeProposal, ParityRelease, Product, Row, RowConflict, RowRevision,
                                ShippedRow, Source)
-from app.parity import importer, merge
+from app.parity import importer, merge, versions
 from app.version import VERSION
 
 log = logging.getLogger("formbench.parity")
@@ -25,6 +25,9 @@ log = logging.getLogger("formbench.parity")
 FORMAT = "formai-parity-release"
 FORMAT_VERSION = 1
 STALE_DAYS = 30
+STARRED_SHARE = 0.5
+SOURCES_NEEDED = 3
+RANK_COVERAGE = 90.0
 MAX_BYTES = 64 * 1024 * 1024
 TIMEOUT = 20
 FILE_NAME = re.compile(r"^formai-parity-(\d{4}\.\d{1,2}\.\d{1,2})\.json$")
@@ -118,15 +121,25 @@ def lane_kind(c: dict[str, Any], lane: str) -> str:
     return "reference"
 
 
+def in_force(r: dict[str, Any]) -> bool:
+    section = r.get("section") or "parity"
+    return not r.get("retired_in") and (section == "beyond" or (section == "parity" and r.get("scored") is not False))
+
+
 def lane_score(rows: list[dict[str, Any]], lane: str, section: str = "parity") -> dict[str, Any]:
-    full = partial = none = untested = 0
+    full = partial = none = untested = starred = total = 0
+    pts = 0.0
     for r in rows:
         if r.get("section") != section or r.get("retired_in") or (section != "beyond" and not r.get("scored", True)):
             continue
+        total += 1
         cell = (r.get("grades") or {}).get(lane)
         if cell is None:
             continue
         grade = cell.get("grade")
+        if grade in POINTS:
+            starred += bool(cell.get("starred"))
+            pts += POINTS[grade] * (STARRED_SHARE if cell.get("starred") else 1.0)
         if grade == "full":
             full += 1
         elif grade == "partial":
@@ -136,24 +149,97 @@ def lane_score(rows: list[dict[str, Any]], lane: str, section: str = "parity") -
         else:
             untested += 1
     n = full + partial + none
-    pts = full * POINTS["full"] + partial * POINTS["partial"]
+    read = full * POINTS["full"] + partial * POINTS["partial"]
     return {"pts": pts, "n": n, "full": full, "partial": partial, "none": none, "untested": untested,
-            "pct": round(pts / n * 100, 1) if n else None}
+            "pct": round(pts / n * 100, 1) if n else None, "pct_read": round(read / n * 100, 1) if n else None,
+            "starred": starred, "total": total, "coverage": round(n / total * 100, 1) if total else None}
+
+
+def beyond_score(rows: list[dict[str, Any]], lane: str) -> dict[str, Any]:
+    s = lane_score(rows, lane, "beyond")
+    return {**s, "rows": s["full"] + s["partial"]}
+
+
+def fit(score: dict[str, Any] | None) -> bool:
+    if not score or not score.get("n"):
+        return False
+    return (100.0 if "coverage" not in score else score["coverage"] or 0.0) >= RANK_COVERAGE
+
+
+def place(shares: dict[str, dict]) -> dict[str, dict]:
+    ranked = {lane: s["pct"] for lane, s in shares.items() if fit(s)}
+    return {lane: {"rank": 1 + sum(pct > ranked[lane] for pct in ranked.values()) if lane in ranked else None, "of": len(ranked),
+                   "unranked": None if lane in ranked else "coverage" if s["total"] else "no rows"} for lane, s in shares.items()}
 
 
 def scores(product: str, lanes: list[str], rivals: list[str], rows: list[dict[str, Any]]) -> dict[str, dict]:
-    out = {}
-    for lane in lanes:
-        beyond = lane_score(rows, lane, "beyond")
-        out[lane] = {"parity": lane_score(rows, lane), "reference": lane_score(rows, lane, "reference"),
-                     "beyond": {"rows": beyond["full"] + beyond["partial"], "pts": beyond["pts"], "untested": beyond["untested"]}}
+    out = {lane: {"parity": lane_score(rows, lane), "reference": lane_score(rows, lane, "reference"), "beyond": beyond_score(rows, lane)}
+           for lane in lanes}
     standing = [lane for lane in [product, *rivals] if lane in out]
-    ranked = [lane for lane in standing if out[lane]["parity"]["pct"] is not None]
+    parity = place({lane: out[lane]["parity"] for lane in standing})
+    beyond = place({lane: out[lane]["beyond"] for lane in standing})
     for lane in standing:
-        pct = out[lane]["parity"]["pct"]
-        out[lane]["rank"] = None if pct is None else 1 + sum(1 for other in ranked if out[other]["parity"]["pct"] > pct)
-        out[lane]["of"] = len(ranked)
+        out[lane].update(parity[lane])
+        out[lane]["beyond"].update(beyond[lane])
     return out
+
+
+def best_ranked(form: str, rivals: list[str], every: dict[str, dict]) -> str | None:
+    if not fit((every.get(form) or {}).get("parity")):
+        return None
+    ranked = [lane for lane in rivals if fit((every.get(lane) or {}).get("parity"))]
+    return max(ranked, key=lambda lane: every[lane]["parity"]["pct"]) if ranked else None
+
+
+def stars(rows: list[dict[str, Any]], lane: str, section: str = "parity") -> dict[str, int]:
+    out = dict.fromkeys(POINTS, 0)
+    for r in rows:
+        if r.get("section") != section or r.get("retired_in") or (section != "beyond" and not r.get("scored", True)):
+            continue
+        cell = (r.get("grades") or {}).get(lane) or {}
+        if cell.get("starred") and cell.get("grade") in out:
+            out[cell["grade"]] += 1
+    return out
+
+
+def marks(cell: dict[str, Any], measure: bool) -> dict[str, Any]:
+    bare = {k: v for k, v in cell.items() if k not in merge.MARKS}
+    if cell.get("grade") not in POINTS:
+        return bare
+    count = int(cell.get("source_count") or 0)
+    return {**bare, "source_count": count, "starred": count < SOURCES_NEEDED and not measure}
+
+
+def differs(expected: Any, got: Any) -> bool:
+    if isinstance(expected, dict) and isinstance(got, dict):
+        return any(got.get(k) != v for k, v in expected.items())
+    return expected != got
+
+
+def mismatches(expected: dict[str, Any], got: dict[str, Any] | None) -> list[str]:
+    fields = ("parity", "reference", "beyond", *(("rank", "of", "unranked") if "unranked" in expected else ()))
+    return [f for f in fields if differs(expected.get(f), (got or {}).get(f))]
+
+
+def section_rows(rows: list[dict[str, Any]], section: str) -> int:
+    return sum(1 for r in rows if r.get("section") == section and not r.get("retired_in") and (section == "beyond" or r.get("scored", True)))
+
+
+def baseline_lane(head: dict[str, Any], rows: list[dict[str, Any]], names: dict[str, str]) -> dict[str, Any] | None:
+    baseline = head.get("baseline")
+    if not baseline or head.get("rivals_only"):
+        return None
+    shipped = head.get("baseline_lane") if isinstance(head.get("baseline_lane"), dict) else {}
+    out = {"product": baseline, "label": shipped.get("label") or head.get("baseline_label") or names.get(baseline) or baseline}
+    extra = section_rows(rows, "beyond")
+    if baseline in (head.get("lanes") or []):
+        return {**out, "derived": False, "parity": lane_score(rows, baseline), "reference": lane_score(rows, baseline, "reference"),
+                "beyond": {**beyond_score(rows, baseline), "n": extra}}
+    n, refs = section_rows(rows, "parity"), section_rows(rows, "reference")
+    return {**out, "derived": True,
+            "parity": {"pts": float(n), "n": n, "full": n, "partial": 0, "none": 0, "untested": 0, "pct": 100.0 if n else None},
+            "reference": {"pts": 0.0, "n": refs, "full": 0, "partial": 0, "none": refs, "untested": 0, "pct": 0.0 if refs else None},
+            "beyond": {"rows": 0, "pts": 0.0, "untested": 0, "n": extra}}
 
 
 def freshness(tested: dict[str, Any], lanes: list[str], today: date | None = None) -> dict[str, dict]:
@@ -261,12 +347,13 @@ def header(c: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in c.items() if k not in ("rows", "scores", "sources")}
 
 
-def upsert_product(db: Session, p: dict[str, Any], sort: int) -> None:
+def upsert_product(db: Session, p: dict[str, Any], sort: int, graded: str | None = None) -> None:
     family = p.get("family") or {}
     latest = p.get("latest") or {}
+    known = family.get("released") or latest.get("version")
     values = {"name": p.get("name") or p["id"], "repository": p.get("repository") or "", "licence": p.get("licence") or "",
               "summary": p.get("note") or "", "alt_of": family.get("replaces") or "",
-              "release_version": family.get("released") or latest.get("version"), "release_date": latest.get("date"),
+              "release_version": graded if versions.behind(known, graded) else known, "release_date": latest.get("date"),
               "release_url": latest.get("url")}
     existing = db.get(Product, p["id"])
     if existing is None:
@@ -352,8 +439,9 @@ def load(db: Session, doc: dict[str, Any], sha256: str, source: str, path: Path)
     forms = [p for p in doc["products"] if p.get("kind") == "form"]
     rename_ids(db, doc)
     db.flush()
+    graded = {c["product"]: ((c.get("tested") or {}).get(c["product"]) or {}).get("version") for c in doc["comparisons"]}
     for i, p in enumerate(forms, 1):
-        upsert_product(db, p, 10 * i)
+        upsert_product(db, p, 10 * i, graded.get(p["id"]))
         counts["products"] += 1
     db.flush()
     with db.no_autoflush:
@@ -372,7 +460,7 @@ def load(db: Session, doc: dict[str, Any], sha256: str, source: str, path: Path)
     rel.source = source
     rel.sha256 = sha256
     rel.path = str(path)
-    rel.counts = {"comparisons": len(doc["comparisons"]), "rows": sum(len(c["rows"]) for c in doc["comparisons"]),
+    rel.counts = {"comparisons": len(doc["comparisons"]), "rows": sum(1 for c in doc["comparisons"] for r in c["rows"] if not r.get("retired_in")),
                   "products": len(doc["products"])}
     rel.products = doc["products"]
     rel.loaded_at = now()
@@ -385,11 +473,13 @@ def load(db: Session, doc: dict[str, Any], sha256: str, source: str, path: Path)
 def status(db: Session, error: str | None = None) -> dict[str, Any]:
     rel = current(db)
     out: dict[str, Any] = {"version": None, "released": None, "methodology_version": None, "source": None, "sha256": None,
-                           "loaded_at": None, "counts": {"comparisons": 0, "rows": 0, "products": 0}, "newest": None}
+                           "loaded_at": None, "counts": {"comparisons": 0, "rows": 0, "products": 0}, "newest": None,
+                           "versions_read_at": None}
     if rel is not None:
         out.update(version=rel.version, released=rel.released, methodology_version=rel.methodology_version, source=rel.source,
                    sha256=rel.sha256, loaded_at=iso(rel.loaded_at), counts=rel.counts or out["counts"],
-                   newest={"version": rel.newest_version, "checked_at": iso(rel.newest_checked_at)} if rel.newest_checked_at else None)
+                   newest={"version": rel.newest_version, "checked_at": iso(rel.newest_checked_at)} if rel.newest_checked_at else None,
+                   versions_read_at=(rel.family or {}).get("read_at"))
     if error:
         out["error"] = error
     return out
@@ -450,10 +540,23 @@ def write_atomic(path: Path, data: bytes) -> None:
         temp.unlink(missing_ok=True)
 
 
-def refresh(db: Session) -> dict[str, Any]:
+def newest() -> tuple[str, Any]:
     url = config.PARITY_LATEST_URL
     try:
-        latest = json.loads(fetch(url, 64 * 1024).decode("utf-8"))
+        return url, json.loads(fetch(url, 64 * 1024).decode("utf-8"))
+    except (OSError, ValueError, ReleaseError):
+        if not config.PARITY_FALLBACK_URL or config.PARITY_FALLBACK_URL == url:
+            raise
+        try:
+            return config.PARITY_FALLBACK_URL, json.loads(fetch(config.PARITY_FALLBACK_URL, 64 * 1024).decode("utf-8"))
+        except (OSError, ValueError, ReleaseError):
+            pass
+        raise
+
+
+def refresh(db: Session) -> dict[str, Any]:
+    try:
+        url, latest = newest()
         if not isinstance(latest, dict):
             raise ReleaseError("latest.json is not an object")
         version, name, sha = str(latest.get("version") or ""), str(latest.get("file") or ""), str(latest.get("sha256") or "")
@@ -541,26 +644,47 @@ def comparison_doc(db: Session, comp: Comparison, rows: list[Row]) -> dict[str, 
 def lane_names(db: Session, comp: Comparison, head: dict[str, Any]) -> dict[str, str]:
     names = {str(lane.get("key")): str(lane.get("name") or lane.get("key")) for lane in comp.lanes or [] if isinstance(lane, dict)}
     by_id = {p["id"]: p.get("name") or p["id"] for p in products(db)}
-    return {lane: by_id.get(lane, names.get(lane, lane)) for lane in head.get("lanes") or []}
+    return {key: by_id.get(key, names.get(key, key)) for key in [*(head.get("lanes") or []), *(head.get("also_replaces") or [])]}
 
 
-def board_item(comp: Comparison, rows: list[Row], by_id: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def beyond_brief(s: dict[str, Any]) -> dict[str, Any]:
+    return {k: s.get(k) for k in ("pct", "pct_read", "rows", "full", "partial", "none", "n", "total", "coverage", "starred", "rank", "of", "unranked")}
+
+
+def board_item(comp: Comparison, rows: list[Row], by_id: dict[str, dict[str, Any]],
+               now_at: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
     head = head_of(comp)
     pid = comp.product_id
     form = form_of(head)
     docs = [{"section": r.section or "parity", "retired_in": r.retired_in, "scored": r.scored, "grades": r.grades or {}} for r in rows]
-    mine = scores(form, head.get("lanes") or [], head.get("rivals") or [], docs).get(form) or {}
+    every = scores(form, head.get("lanes") or [], head.get("rivals") or [], docs)
+    mine = every.get(form) or {}
     record = by_id.get(pid) or {}
     baseline = head.get("baseline")
     fresh = freshness(head.get("tested") or {}, [form]).get(form) or {"days": None, "stale": True}
     parity = mine.get("parity") or {}
+    lane = baseline_lane(head, docs, {baseline: (by_id.get(baseline) or {}).get("name") or ""} if baseline else {})
+    beyond = mine.get("beyond") or {}
+    best = best_ranked(form, head.get("rivals") or [], every)
     return {"product": pid, "name": record.get("name") or pid, "wave": (record.get("family") or {}).get("wave"),
             "status": head.get("status"), "rivals_only": bool(head.get("rivals_only")),
-            "baseline": {"id": baseline, "name": (by_id.get(baseline) or {}).get("name") or baseline} if baseline else None,
+            "baseline": {"id": baseline, "name": lane["label"] if lane else baseline, "derived": lane["derived"] if lane else False,
+                         "parity": lane["parity"]["pct"] if lane else None} if baseline else None,
+            "best_rival": {"product": best, "name": (by_id.get(best) or {}).get("name") or best, "parity": every[best]["parity"]["pct"],
+                           "read": every[best]["parity"]["pct_read"]} if best else None,
+            "grades": {g: parity.get(g, 0) for g in ("full", "partial", "none", "untested")},
+            "missing": parity.get("none", 0) + parity.get("partial", 0),
+            "graded": versions.standing((head.get("tested") or {}).get(form), (now_at or {}).get(pid)),
             "parity": parity.get("pct"), "reference": (mine.get("reference") or {}).get("pct"), "rank": mine.get("rank"),
-            "of": mine.get("of"), "beyond": (mine.get("beyond") or {}).get("rows", 0), "untested": parity.get("untested", 0),
-            "rows": len(rows), "freshness_days": fresh["days"], "stale": fresh["stale"]}
+            "of": mine.get("of"), "unranked": mine.get("unranked"), "read": parity.get("pct_read"), "starred": parity.get("starred", 0),
+            "stars": stars(docs, form), "n": parity.get("n", 0), "total": parity.get("total", 0), "coverage": parity.get("coverage"),
+            "beyond": beyond.get("rows", 0), "beyond_score": beyond_brief(beyond), "untested": parity.get("untested", 0),
+            "rows": sum(1 for r in rows if not r.retired_in), "freshness_days": fresh["days"], "stale": fresh["stale"]}
 
 
 def board(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return sorted(items, key=lambda d: (d["parity"] is None, -(d["parity"] or 0.0), d["name"].lower()))
+    return sorted(items, key=standing_order)
+
+
+def standing_order(d: dict[str, Any]) -> tuple:
+    return (bool(d.get("unranked")), -((d.get("coverage") if d.get("unranked") else d["parity"]) or 0.0), d["name"].lower())

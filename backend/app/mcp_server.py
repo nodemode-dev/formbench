@@ -25,7 +25,7 @@ SCHEME = "formbench://"
 KEEP = ("type", "description", "enum", "items", "properties", "maxLength", "minLength", "minimum", "maximum", "maxItems", "minItems", "default")
 REVERSIBLE = frozenset({"follows.set", "votes.cast", "notifications.read"})
 IDEMPOTENT = ("set", "update", "edit", "rename", "cast", "read", "mark", "sync", "refresh", "verify", "import", "export")
-OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh"})
+OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh", "submissions.list", "submissions.send", "reviews.queue", "reviews.decide"})
 NAMES = {
     "products.list": "list_products", "products.get": "get_product", "comparisons.get": "get_comparison",
     "sessions.start": "start_test_session", "sessions.record": "record_result", "sessions.finish": "finish_test_session",
@@ -33,12 +33,13 @@ NAMES = {
     "reports.submit": "submit_report", "reports.reproduce": "reproduce_report", "reports.set_status": "set_report_status",
     "reports.mark_duplicate": "mark_duplicate_report", "reports.verify": "verify_report", "tickets.open": "open_ticket",
     "comments.add": "add_comment",
+    "stage.apps": "list_stage_apps", "stage.open": "open_stage_app", "stage.stop": "stop_stage_app", "stage.install": "get_install_link",
 }
 _ID = re.compile(r"\b[a-z][a-z_]*\.[a-z][a-z_]*\b")
 _TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 PROMPTS = (
-    ("run_parity_check", "Test a Form app against its FormBench comparison and record verified results",
+    ("run_parity_check", "Test a Form app against its FormBench comparison and record what you saw",
      (("product", "The app's id, for example formvis (list_products gives them)", True),
       ("release", "The release to test; the product's current release when empty", False))),
     ("file_bug_from_failure", "Turn something that broke in a Form app into a FormBench bug report, without duplicates",
@@ -202,7 +203,7 @@ def failure(exc: Exception, view: View, site: str) -> str:
     if status == 401:
         return (f"{text}. This needs a FormBench personal access token: create one at {site}/settings under Access tokens, "
                 "then connect with the header Authorization: Bearer followed by the token.")
-    if status == 403 and "scope" in text:
+    if status == 403 and "scope" in text and "outside agents" not in text:
         return f"{text}. Create a token with that scope at {site}/settings under Access tokens and reconnect with it."
     return f"{text}."
 
@@ -254,12 +255,39 @@ def _pct(score: Any) -> str:
 
 def _grade(cell: Any) -> str:
     grade = cell.get("grade") if isinstance(cell, dict) else cell
-    return str(grade).replace("_", " ").capitalize() if grade else "-"
+    mark = "*" if isinstance(cell, dict) and cell.get("starred") else ""
+    return str(grade).replace("_", " ").capitalize() + mark if grade else "-"
+
+
+def _place(s: Any) -> str:
+    if not isinstance(s, dict):
+        return "-"
+    if s.get("rank"):
+        return f"{s['rank']} of {s.get('of')}"
+    if s.get("unranked") == "coverage":
+        score = s.get("parity") if isinstance(s.get("parity"), dict) else s
+        return f"not ranked, graded on {score.get('n', 0)} of {score.get('total', 0)} rows"
+    return "-"
+
+
+def _starred(score: Any) -> str:
+    if not isinstance(score, dict) or not score.get("starred"):
+        return "0"
+    return f"{score['starred']} of {score.get('n')}, {score.get('pct_read'):g}% if confirmed"
 
 
 def _section(out: list[str], title: str, text: Any) -> None:
     if text and str(text).strip():
         out += ["", f"## {title}", "", str(text).strip()]
+
+
+def _seen(found: Any) -> str | None:
+    if not isinstance(found, dict) or not found.get("observed"):
+        return None
+    if found.get("verified"):
+        return f"{found['observed']} (verified)"
+    testers = int(found.get("testers") or 0)
+    return f"{found['observed']} ({testers} testers saw the same)" if testers > 1 else str(found["observed"])
 
 
 def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
@@ -284,24 +312,28 @@ def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
     if c.get("baseline_note"):
         out += ["", f"Baseline: {_line(c['baseline_note'])}"]
     out += ["", "## Scores", "", "Per lane: Full 1, Partial 0.5, None 0; untested cells are left out and counted beside the score. "
-            "Reference and Beyond are shown beside parity and never added into it.", "",
-            "| Lane | Tested | Parity | Rank | Reference | Beyond rows | Untested | Fresh |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+            "A grade with an asterisk has fewer than three separate sources and counts half until there are three. A lane is ranked when at least "
+            "90 percent of the rows are graded. Beyond is a grade of its own, for what the replaced product does not have; it and Reference are never "
+            "added into parity.", "",
+            "| Lane | Tested | Parity | Rank | With an asterisk | Beyond | Beyond rank | Beyond with an asterisk | Reference | Untested | Fresh |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for lane in lanes:
         s = scores.get(lane) or {}
         parity = s.get("parity") or {}
         when = tested.get(lane) or {}
-        rank = f"{s['rank']} of {s.get('of')}" if s.get("rank") else "-"
+        extra = s.get("beyond") or {}
         days = (fresh.get(lane) or {}).get("days")
         stale = (fresh.get(lane) or {}).get("stale")
         out.append(f"| {_cell(names.get(lane) or lane)} | {_cell(' '.join(x for x in (when.get('version'), when.get('date')) if x))} | "
-                   f"{_pct(parity)} | {rank} | {_pct(s.get('reference'))} | {(s.get('beyond') or {}).get('rows', 0)} | "
+                   f"{_pct(parity)} | {_place(s)} | {_starred(parity)} | {_pct(extra)} | {_place(extra)} | {_starred(extra)} | {_pct(s.get('reference'))} | "
                    f"{parity.get('untested', 0)} | {'stale' if stale else '-' if days is None else f'{days} days'} |")
     community = (status or {}).get("community")
     if isinstance(community, dict):
         pct = community.get("pct")
-        out += ["", f"Community verified on release {(status or {}).get('release') or '-'}: "
-                    f"{'-' if pct is None else f'{float(pct):g}%'} over {community.get('verified_rows', 0)} of {community.get('scored_rows', 0)} scored rows "
-                    f"(coverage {float(community.get('coverage_pct') or 0):g}%). It is shown beside the official score and never changes it."]
+        out += ["", f"What testers saw on release {(status or {}).get('release') or '-'}: "
+                    f"{'-' if pct is None else f'{float(pct):g}%'} over the {community.get('agreed_rows', 0)} of {community.get('scored_rows', 0)} scored rows "
+                    f"with a settled outcome (coverage {float(community.get('coverage_pct') or 0):g}%), {community.get('verified_rows', 0)} of them verified by "
+                    "nodemode-ai or gbarnai. It is shown beside the official score and never changes it."]
     head = "| Row | Category | Feature | " + " | ".join(_cell(names.get(lane) or lane) for lane in lanes) + " | Community | Scored |"
     rule = "| --- | --- | --- | " + " | ".join("---" for _ in lanes) + " | --- | --- |"
     for section in ("parity", "reference", "beyond"):
@@ -315,9 +347,24 @@ def comparison_md(c: dict, site: str, status: dict | None = None) -> str:
             cat = cats.get(str(row.get("category"))) or {}
             out.append(f"| {_cell(row.get('id'))} | {_cell(cat.get('name') or row.get('category'))} | {_cell(row.get('feature'))} | "
                        + " | ".join(_grade(grades.get(lane)) for lane in lanes)
-                       + f" | {_cell(seen.get('observed') if isinstance(seen, dict) else None)} | {'yes' if row.get('scored', True) else 'no'} |")
+                       + f" | {_cell(_seen(seen))} | {_scored(row, section)} |")
     out += ["", "Evidence, sources, gaps and probes for one row: get the row by its id."]
     return "\n".join(out) + "\n"
+
+
+def _scored(row: dict, section: str) -> str:
+    if row.get("retired_in"):
+        return "retired"
+    return "yes" if section == "beyond" or (section == "parity" and row.get("scored") is not False) else "no"
+
+
+def _said(row: dict, key: str) -> Any:
+    return (row.get("result") or row.get("draft") or {}).get(key)
+
+
+def _suggested(row: dict) -> str:
+    found = _said(row, "suggestion") or {}
+    return f"{found.get('kind')}: {found.get('text')}" if found.get("text") else ""
 
 
 def report_md(detail: dict, site: str) -> str:
@@ -379,13 +426,13 @@ def session_md(detail: dict, site: str) -> str:
     out += [f"| {label} | {_cell(value)} |" for label, value in fields if value not in (None, "")]
     _section(out, "Summary", s.get("summary"))
     cats = detail.get("categories") or []
-    out += ["", "## Results", "", "| Row | Category | Feature | Official | Observed | Note |", "| --- | --- | --- | --- | --- | --- |"]
+    out += ["", "## Results", "", "| Row | Category | Feature | Official | Observed | Note | Suggestion |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for row in detail.get("rows") or []:
         cat = int(row.get("cat") or 0)
         cat_name = (cats[cat].get("short") or cats[cat].get("name")) if 0 <= cat < len(cats) and isinstance(cats[cat], dict) else cat + 1
         result = row.get("result") or {}
         out.append(f"| {_cell(row.get('id'))} | {_cell(cat_name)} | {_cell(row.get('feature'))} | {_grade(row.get('official'))} | "
-                   f"{_cell(result.get('observed') or 'not tested')} | {_cell(result.get('note'))} |")
+                   f"{_cell(result.get('observed') or 'not tested')} | {_cell(_said(row, 'note'))} | {_cell(_suggested(row))} |")
     return "\n".join(out) + "\n"
 
 
@@ -403,12 +450,19 @@ def _instructions(site: str, names: Mapping[str, str]) -> str:
         "role and token scopes allow; each description ends with its command id, which run_command also accepts. In the desktop app an "
         "outside agent works as a tester: every change first asks the person in the FormBench window (deny, allow once, or always allow "
         "that action) and waits up to 90 s, and minting or revoking tokens, changing passkeys or roles, and deleting are refused.\n\n"
-        f"Testing: {t('sessions.start')} with product, release, mode agent and agent set to your client and model; then {t('sessions.record')} once per "
-        "capability row with observed works, partial, broken or missing and a note with concrete evidence (what you did, what you saw, versions, "
-        f"file names), or skip when you could not test it; then {t('sessions.finish')} with a transcript of what you did and a short summary.\n\n"
+        f"The app under test: {t('stage.apps')} says which Form apps are installed or running on this computer and at which version; {t('stage.open')} "
+        f"starts one and shows it to the person on the Stage page; {t('stage.stop')} ends one that FormBench started; {t('stage.install')} gives the link "
+        "with which the person installs a missing one. Drive the app itself through its own MCP server or command line.\n\n"
+        f"Testing: {t('sessions.start')} with product, release, mode agent, agent set to your client and model, and a scope (nothing for every check, or "
+        f"grades with any of full, partial and none, or categories, or rows); then {t('sessions.record')} once per capability row with observed works, "
+        "partial, broken or missing, a note with concrete evidence (what you did, what you saw, versions, file names) and, when you have one, a "
+        "suggestion (kind improve, setting, grade or check, and a text), or skip when you could not test it; then "
+        f"{t('sessions.finish')} with a transcript of what you did and a short summary. Then tell the person to look at it and submit it.\n\n"
         f"Reporting: search for similar reports first ({t('reports.similar')}, or {t('reports.list')} with q). If one matches, "
         f"{t('reports.reproduce')} with your release and environment instead of filing a duplicate; otherwise {t('reports.submit')} with steps, "
         "expected and actual.\n\n"
+        "Benchmarks: a finished session can go to formai.tools/benchmarks/, but only the person sends it, from the FormBench window, after looking at "
+        "every row, note and picture. An agent cannot send, save or review one. A result is verified only when nodemode-ai or gbarnai has reviewed it.\n\n"
         "Rules: never record an outcome you did not observe. Never verify, close, triage or change the status of anything for the person unless "
         "they asked for it. Show the person what you are about to file, post or vote and confirm before calling the tool. Pass ids from results "
         "(products such as formvis, rows such as formvis.r001, targets such as report:12) instead of guessing them.\n\n"
@@ -473,7 +527,9 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
             rival = (b.get("baseline") or {}).get("name") or "its rivals"
             parity = b.get("parity")
             score = "-" if parity is None else f"{float(parity):g}%"
-            rank = f", rank {b['rank']} of {b.get('of')}" if b.get("rank") else ""
+            extra = b.get("beyond_score") or {}
+            rank = f", rank {b['rank']} of {b.get('of')}" if b.get("rank") else ", not ranked" if b.get("unranked") else ""
+            rank += f"; Beyond {float(extra['pct']):g}%, rank {extra['rank']} of {extra.get('of')}" if extra.get("rank") else ""
             out.append(types.Resource(uri=f"{SCHEME}comparison/{pid}", name=pid, title=f"{name} against {rival}", mime_type="text/markdown",
                                       description=f"Capability table, lane grades and scores of {name} against {rival}; "
                                                   f"official parity score {score}{rank}"))
@@ -482,7 +538,7 @@ def build(call: Caller, catalogue: Catalogue, *, site: str | None = None, names:
     async def list_templates(ctx: Any, params: Any) -> types.ListResourceTemplatesResult:
         return types.ListResourceTemplatesResult(resource_templates=[
             types.ResourceTemplate(uri_template=f"{SCHEME}comparison/{{product}}", name="comparison", title="Comparison of one Form app",
-                                   description="Capability table with lane grades, the official scores and community verification", mime_type="text/markdown"),
+                                   description="Capability table with lane grades, the official scores and what testers saw", mime_type="text/markdown"),
             types.ResourceTemplate(uri_template=f"{SCHEME}report/{{id}}", name="report", title="Report",
                                    description="A bug, feature request, idea or feedback with its fields, reproductions and status history", mime_type="text/markdown"),
             types.ResourceTemplate(uri_template=f"{SCHEME}session/{{id}}", name="session", title="Test session",
@@ -562,13 +618,16 @@ def _prompt(name: str, a: dict[str, str], product: dict, view: View) -> str:
             f"Run a FormBench parity check of {label} on {on}{against}. Work only through FormBench's tools:\n\n"
             f"1. Read the comparison with {t('comparisons.get')} product={pid} (or the resource formbench://comparison/{pid}) so you know every "
             "capability row, its category and its official grade.\n"
-            f"2. Start a session with {t('sessions.start')} product={pid}{f', release={release}' if release else ''}, mode agent and agent set to your "
-            "client and model. Keep the session id it returns.\n"
+            f"2. Start a session with {t('sessions.start')} product={pid}{f', release={release}' if release else ''}, mode agent, agent set to your "
+            "client and model, and grades (any of full, partial, none), categories or rows when the person wants only part of it. Keep the session id "
+            f"it returns. {t('stage.apps')} says whether the app is installed and running, and {t('stage.open')} opens it where the person can watch.\n"
             f"3. For each row, exercise the capability in the real app, then call {t('sessions.record')} with the session id, the row id, observed "
-            "(works, partial, broken or missing) and a note with concrete evidence: what you did, what you saw, versions and file names. Use skip "
-            "for a row you could not test. Never record an outcome you did not observe.\n"
+            "(works, partial, broken or missing) and a note with concrete evidence: what you did, what you saw, versions and file names. Add a "
+            "suggestion (kind improve, setting, grade or check, and a text) when something should be better or the grade or the check looks wrong. Use "
+            "skip for a row you could not test. Never record an outcome you did not observe.\n"
             f"4. Finish with {t('sessions.finish')}, passing a transcript of your actions and observations and a short summary. The result lists the "
-            "rows that now count as verified and the mismatches against the official grades.\n"
+            "rows another tester saw the same way and the mismatches against the official grades. Agreement is information, not verification: only "
+            "nodemode-ai or gbarnai verifies a result, after the person sends the session to formai.tools from the FormBench window.\n"
             "5. Tell the person which rows disagree with the official grade. For anything broken, search similar reports first and confirm with the "
             "person before filing a bug (the file_bug_from_failure prompt walks through it)."
         )

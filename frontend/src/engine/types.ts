@@ -64,6 +64,11 @@ export interface ScoreDTO {
   partial: number;
   none: number;
   pct: number;
+  pct_read?: number | null;
+  starred?: number;
+  stars?: StarCounts;
+  total?: number;
+  coverage?: number | null;
 }
 
 export interface ReleaseRef {
@@ -144,6 +149,7 @@ export interface SectionDTO {
 export interface GradeCell {
   grade: string;
   evidence: string;
+  starred?: boolean;
 }
 
 export interface RowDTO {
@@ -164,6 +170,7 @@ export interface RowDTO {
 }
 
 export interface CategoryDTO {
+  id?: string;
   name: string;
   short: string;
 }
@@ -181,7 +188,25 @@ export interface ReleaseStatusDTO {
   loaded_at: string;
   counts: { comparisons: number; rows: number; products: number };
   newest: { version: string; checked_at: string } | null;
+  versions_read_at?: string | null;
+  versions_error?: string;
   error?: string;
+}
+
+export interface VersionStandingDTO {
+  graded: string | null;
+  current: string | null;
+  read: string | null;
+  behind: boolean | null;
+}
+
+export interface BaselineLaneDTO {
+  product: string;
+  label: string;
+  derived: boolean;
+  parity: ParityTallyDTO;
+  reference: ParityTallyDTO;
+  beyond: { rows: number; pts: number; untested: number; n?: number };
 }
 
 export interface BoardItemDTO {
@@ -190,7 +215,19 @@ export interface BoardItemDTO {
   wave: string;
   status: ParityStatus;
   rivals_only: boolean;
-  baseline: { id: string; name: string } | null;
+  baseline: { id: string; name: string; derived?: boolean; parity?: number | null } | null;
+  best_rival?: { product: string; name: string; parity: number; read?: number | null } | null;
+  unranked?: Unranked;
+  read?: number | null;
+  starred?: number;
+  stars?: StarCounts;
+  n?: number;
+  total?: number;
+  coverage?: number | null;
+  beyond_score?: BeyondBriefDTO;
+  grades?: Record<ParityGrade, number>;
+  missing?: number;
+  graded?: VersionStandingDTO;
   parity: number | null;
   reference: number | null;
   rank: number | null;
@@ -211,6 +248,9 @@ export interface ParityCellDTO {
   grade: ParityGrade;
   evidence: string;
   sources?: string[];
+  support?: 'run' | 'independent' | 'maker' | 'single' | string;
+  source_count?: number;
+  starred?: boolean;
   verified?: 'research' | 'owner-tested' | 'community-verified' | string | boolean;
 }
 
@@ -226,6 +266,7 @@ export interface ParityProbeDTO {
   targets: string[];
   steps: string;
   expect: string;
+  guide?: { steps?: unknown[] } | null;
 }
 
 export interface ParityHistoryDTO {
@@ -265,6 +306,14 @@ export interface ParitySourceDTO {
   note?: string;
 }
 
+export type Unranked = 'coverage' | 'no rows' | null;
+
+export interface PlaceDTO {
+  rank?: number | null;
+  of?: number | null;
+  unranked?: Unranked;
+}
+
 export interface ParityTallyDTO {
   full: number;
   partial: number;
@@ -273,14 +322,34 @@ export interface ParityTallyDTO {
   pct: number | null;
   pts: number;
   untested: number;
+  pct_read?: number | null;
+  starred?: number;
+  total?: number;
+  coverage?: number | null;
 }
 
-export interface ParityLaneScoreDTO {
+export type BeyondScoreDTO = ParityTallyDTO & PlaceDTO & { rows: number };
+
+export interface BeyondBriefDTO extends PlaceDTO {
+  pct: number | null;
+  pct_read: number | null;
+  rows: number;
+  full: number;
+  partial: number;
+  none: number;
+  n: number;
+  total: number;
+  coverage: number | null;
+  starred: number;
+  stars?: StarCounts;
+}
+
+export type StarCounts = { full: number; partial: number; none: number };
+
+export interface ParityLaneScoreDTO extends PlaceDTO {
   parity: ParityTallyDTO | number | null;
   reference: ParityTallyDTO | number | null;
-  beyond: { pts: number; rows: number; untested: number } | number | null;
-  rank: number | null;
-  of: number | null;
+  beyond: BeyondScoreDTO | number | null;
 }
 
 export interface ComparisonDTO {
@@ -302,6 +371,10 @@ export interface ComparisonDTO {
   scores: Record<string, ParityLaneScoreDTO>;
   release: { version: string };
   lane_names: Record<string, string>;
+  baseline_lane?: BaselineLaneDTO | null;
+  current?: Record<string, { version: string; date: string | null; read: string | null; from: string }>;
+  standing?: Record<string, VersionStandingDTO>;
+  support_counts?: { run: number; independent: number; maker?: number; single: number };
   freshness: Record<string, { days: number | null; stale: boolean }>;
   proposals: { id?: number | string; row?: string; lane?: string; status?: string }[];
 }
@@ -578,6 +651,23 @@ export interface FollowStateDTO {
   followers: number;
 }
 
+export type ScopeGrade = 'full' | 'partial' | 'none';
+
+export interface SessionScopeDTO {
+  kind: 'all' | 'grades' | 'categories' | 'chosen';
+  grades?: ScopeGrade[];
+  categories?: string[];
+  rows: number;
+  of: number;
+}
+
+export type SuggestionKind = 'improve' | 'setting' | 'grade' | 'check';
+
+export interface SuggestionDTO {
+  kind: SuggestionKind;
+  text: string;
+}
+
 export interface SessionDTO {
   id: number;
   account: AccountRef;
@@ -593,6 +683,7 @@ export interface SessionDTO {
   rows_total: number;
   rows_done: number;
   has_transcript: boolean;
+  scope?: SessionScopeDTO | null;
 }
 
 export interface ResultDTO {
@@ -604,7 +695,10 @@ export interface ResultDTO {
   account: AccountRef;
   observed: Observed;
   note: string;
+  suggestion?: SuggestionDTO | null;
   attachments: number[];
+  guided?: boolean;
+  command_seen?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -613,9 +707,12 @@ export interface RowVerificationDTO {
   row: string;
   release: string;
   observed: Observed;
-  via: 'consensus' | 'maintainer' | 'agent';
+  via: 'consensus' | 'maintainer' | 'agent' | 'review';
+  verified: boolean;
+  testers: number;
   supporting: number[];
-  verified_at: string;
+  agreed_at: string;
+  verified_at: string | null;
 }
 
 export interface SessionRowDTO {
@@ -624,10 +721,15 @@ export interface SessionRowDTO {
   feature: string;
   baseline_note: string;
   official: string;
+  starred?: boolean;
+  guided?: boolean;
+  checkable?: boolean;
+  draft?: { note?: string; suggestion?: SuggestionDTO } | null;
   result: ResultDTO | null;
 }
 
 export interface SessionDetailDTO {
+  resumed?: boolean;
   session: SessionDTO;
   rows: SessionRowDTO[];
   categories: CategoryDTO[];
@@ -636,6 +738,7 @@ export interface SessionDetailDTO {
 export interface CommunityScoreDTO {
   pct: number | null;
   pts: number;
+  agreed_rows: number;
   verified_rows: number;
   scored_rows: number;
   coverage_pct: number;
@@ -656,9 +759,10 @@ export interface RowResultsDTO {
 }
 
 export interface RankingDTO {
-  rank: number;
+  rank: number | null;
   product: ProductSummaryDTO;
   official: ScoreDTO | null;
+  beyond?: BeyondBriefDTO | null;
   community: CommunityScoreDTO;
   satisfaction: { avg: number | null; count: number; bayes: number | null };
   bugs: { open: number; verified: number };

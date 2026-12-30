@@ -14,6 +14,8 @@ DEFAULTS: dict[str, Any] = {
     "reports.edit_window_minutes": 60,
     "site.announcement": "",
     "parity_checkout": "",
+    "review_key": "",
+    "review_login": "",
 }
 
 PUBLIC = ("verify.min_independent", "verify.agent_counts", "roles.verified_threshold", "polls.min_role", "site.announcement")

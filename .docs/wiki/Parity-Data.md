@@ -1,14 +1,15 @@
 # Parity data
 
-FormBench's parity data now comes from the formai-parity release file: one JSON document with every product, comparison, row, grade, source, gap, probe and score, published at formai.wiki under the methodology it names. The HTML Parity Tracker path below is retired: its import and export stay in the code and on the command line under their old names, but nothing runs them at start any more, and they stay until the owner says to delete them.
+FormBench's parity data now comes from the formai-parity release file: one JSON document with every product, comparison, row, grade, source, gap, probe and score, published at formai.tools/benchmarks under the methodology it names. The HTML Parity Tracker path below is retired: its import and export stay in the code and on the command line under their old names, but nothing runs them at start any more, and they stay until the owner says to delete them.
 
 ## The release file
 
 | Where | What |
 | --- | --- |
-| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.20), loaded when nothing newer is cached |
-| `releases/` in the data folder | releases downloaded from formai.wiki, each with its `.sha256` |
-| `https://formai.wiki/data/latest.json` | names the newest release, its file and its SHA-256 (`FB_PARITY_URL` overrides it) |
+| `data/release/formai-parity-<version>.json` and `.json.sha256` | the release bundled with the app (2026.12.30), loaded when nothing newer is cached |
+| `releases/` in the data folder | downloaded releases, each with its `.sha256` |
+| `https://formai.tools/benchmarks/data/latest.json` | names the newest release, its file and its SHA-256. When it does not answer, `https://formai.wiki/data/latest.json` is asked instead; `FB_PARITY_URL` replaces both |
+| `https://formai.tools/catalog/v1/apps.json` | the current version of every Form app (`FB_CATALOGUE_URL` replaces it), kept with the loaded release |
 
 On every start (and before every `./formbench cli` command) the engine takes the newest release among the bundled and cached files, checks its SHA-256 against the `.sha256` beside it, and loads it when the database holds an older one. A file that fails the check is skipped and logged. Loading a release:
 
@@ -17,14 +18,27 @@ On every start (and before every `./formbench cli` command) the engine takes the
 - merges into rows edited in FormBench exactly as the tracker did (below), and keeps the release's scores so `parity.verify_import` can compare FormBench's own count against them (0 mismatches on an unedited database);
 - writes only the Form apps into the product table; every product record of the release, rivals included, is kept with the loaded release for `products.list` and lane names.
 
-Scores follow the methodology: full 1, partial 0.5, none 0, untested left out and counted beside the score; parity, reference and beyond each counted on their own rows; retired rows and rows not scored left out; rank among the Form app and its counted rivals. A lane is stale when its tested date is more than 30 days old or missing.
+Scores follow the methodology: full 1, partial 0.5, none 0, untested left out and counted beside the score; parity, reference and beyond each counted on their own rows and never added together; retired rows and rows not scored left out. The checks a session, the checklist and the Stage offer are the rows in force: parity rows that count and Beyond rows, none of them retired, and no reference rows (4,452 in 2026.12.30). A lane is stale when its tested date is more than 30 days old or missing.
+
+- **The asterisk.** A grade with fewer than three separate sources is `starred`. It is shown with an asterisk (`Full*`) and counts for half its points: Full* 0.5, Partial* 0.25, Missing* 0 (the data and the commands call that grade `none`; people read Missing). `pct` holds the halves, `pct_read` is the same score if every grade had three sources, and `starred` is how many of the `n` grades have an asterisk. A graded replaced product is the measure and has no asterisk.
+- **A rank needs 90 percent.** A lane is ranked when `coverage` (graded rows of `total`) is 90 percent or more. Below that it has no `rank`, `unranked` says why (`coverage`, or `no rows`), it stands after the ranked ones and nothing is measured against it. Parity and Beyond each have their own rank, among the Form app and its counted rivals.
+- **An older release** has no source counts, so no grade in it has an asterisk, and its scores come out as it ships them. The 90 percent rule applies to it on the screens; `parity.verify_import` compares only what the file itself says.
+
+Three things come with the numbers:
+
+- **The replaced product is a lane.** Where a comparison has a baseline that is not graded, its lane is worked out from the methodology's rule: full on every parity row, none on reference and beyond rows. It is `derived`, every screen says "by definition" beside it, and it is never ranked. Form.ext, FormMCP, FormTray, FormWav and FormWeb have a graded baseline, and its real numbers are shown.
+- **The version a grade belongs to.** `standing` compares the version each lane was graded at with the newest one known: from the release, and for Form apps from the formai.tools catalogue once `parity.release.refresh` has read it. A grade older than the current release says so in words ("Graded at 0.62.0, now 0.64.1") on every screen that shows it.
+- **How well a grade is supported.** `support` on a cell is `run` ("Run and read"), `independent` ("Independent sources"; "Two independent sources" in a release without source counts), `maker` ("Website, manual and code") or `single`. `source_count` is the number of separate sources: the maker's website, its manual, its source code, a run of our own, and each other publisher and `starred` says it is below three. Editing a grade in FormBench drops `support`, because the words no longer describe the new grade, and counts the sources again from what the edit names.
+
+`analytics.get` counts a first grade (from untested) apart from a grade change: `series.first_grades` and `series.grade_changes`.
 
 | Command | What it does |
 | --- | --- |
 | `parity.release.status` | the loaded release: version, date, methodology, source (bundled, cache, download), SHA-256, counts, and the newest version seen |
-| `parity.release.refresh` | fetches `latest.json`; when it names a newer release, downloads it, checks its SHA-256, keeps it in `releases/` and loads it. Offline or a bad file keeps what is loaded and answers with an `error` |
-| `overview.get` | `release` and `board`: every comparison's parity, reference, rank, Beyond rows, untested cells, rows and freshness, best first |
-| `comparisons.get product=ID` | the release comparison with its scores, the release version, lane names, freshness per lane and the open proposals on its rows |
+| `parity.release.refresh` | fetches `latest.json`; when it names a newer release, downloads it, checks its SHA-256, keeps it in `releases/` and loads it, then reads the apps' current versions. Offline or a bad file keeps what is loaded and answers with an `error` (or `versions_error`) |
+| `overview.get` | `release` and `board`: every comparison's parity, replaced product, closest rival, grades, version graded, reference, rank, how many grades have an asterisk and the score once each has three sources, the Beyond grade with its own rank, untested cells, rows and freshness, ranked ones first, then best first |
+| `analytics.get` | the figures behind the dashboards in one read |
+| `comparisons.get product=ID` | the release comparison with its scores, the release version, lane names, the replaced product's lane, versions, freshness per lane and the open proposals on its rows |
 | `products.list` | the release's product records, Form apps first, with `has_comparison` |
 | `parity.propose` | writes a formai-parity proposal to `proposals/<comparison>-<date>-<n>.json` in the checkout named by the `parity_checkout` setting, on the branch `data/<comparison>-<date>` made from the checkout's `main` (or `origin/main`), commits it with that checkout's own git identity, switches back to the branch that was checked out and answers with the line that checks the data branch out and runs `formpr` to open the pull request. It never pushes, refuses a checkout with uncommitted changes, rejects what formai-parity's `tools/apply_proposal.py --check` rejects (a non-untested grade with no sources, a source kind outside `validate.py`'s list, banned dashes and emoji), and only the owner on a local FormBench can call it; `parity_checkout` must be a folder with `.git`, `comparisons/`, `tools/apply_proposal.py` and `schema/comparison.schema.json` |
 

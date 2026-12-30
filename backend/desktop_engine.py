@@ -78,6 +78,12 @@ def leave() -> None:
         family.stop_all()
     except Exception:
         pass
+    try:
+        from app.dock import terminal
+
+        terminal.close_all()
+    except Exception:
+        pass
     os._exit(0)
 
 
@@ -97,12 +103,21 @@ def watch_stdin() -> None:
     leave()
 
 
+def mcp_options(args: list[str]) -> list[str] | None:
+    if args[:1] in (["mcp"], ["--mcp"]):
+        return args[1:]
+    if args[:2] == ["run", "mcp"]:
+        return args[2:]
+    return None
+
+
 def main() -> None:
     defaults()
-    if sys.argv[1:2] == ["mcp"]:
+    options = mcp_options(sys.argv[1:])
+    if options is not None:
         from app import mcp_stdio
 
-        mcp_stdio.main()
+        mcp_stdio.main(options)
         return
     shell = given("PARENT_PID")
     if shell.isdigit():

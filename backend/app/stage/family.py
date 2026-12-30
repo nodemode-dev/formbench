@@ -16,13 +16,14 @@ from urllib import request as urlreq
 from urllib.error import HTTPError, URLError
 
 from app.core import config
+from app.engine import stage_image
 from app.stage import apps as table_mod
 from app.stage import frame_proxy, portal
 
 ENGINES = Path(__file__).resolve().with_name("family_engines.json")
-CLAIM = re.compile(r"https?://(?:localhost|127\.0\.0\.1|\[::1\]):\d{2,5}/?(?:\?token=[A-Za-z0-9_-]{8,128})?#claim=[A-Za-z0-9_-]{16,128}")
-SECRET_URL = re.compile(r"[#?&](?:claim|dam-key|key|token)=")
-SECRET = re.compile(r"(#claim=|window-key: |token=)[A-Za-z0-9_.-]{8,}")
+CLAIM = re.compile(r"https?://(?:localhost|127\.0\.0\.1|\[::1\]):\d{2,5}/?(?:\?token=[A-Za-z0-9_-]{8,128})?#(?:claim|launch)=[A-Za-z0-9_-]{16,128}")
+SECRET_URL = re.compile(r"[#?&](?:claim|launch|dam-key|key|token)=")
+SECRET = re.compile(r"(#claim=|#launch=|window-key: |token=)[A-Za-z0-9_.-]{8,}")
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Za-z0-9]|[\x00-\x08\x0b-\x1f\x7f]")
 BOOT = re.compile(r"^\s*(?:[\w-]+\|)*(boot|dev)(?:\|[\w-]+)*\)", re.MULTILINE)
 ROOT_ENV = ("FB_FAMILY_ROOT", "FR_FAMILY_ROOT")
@@ -33,6 +34,7 @@ STOP_WAIT = 5.0
 IDENT_TTL = 10.0
 IDENT_WAIT = 1.0
 IDENT_BYTES = 65536
+SAID_VERSION = re.compile(r"[vV]?\d+\.\d+\.\d+[0-9A-Za-z.+-]{0,24}")
 
 
 class FamilyError(ValueError):
@@ -57,6 +59,7 @@ class Run:
         self.exit: int | None = None
         self.stopping = False
         self.birth = ""
+        self.image: stage_image.Image | None = None
 
     def alive(self) -> bool:
         return self.proc is not None and self.exit is None
@@ -82,6 +85,8 @@ _lock = threading.RLock()
 _runs: dict[str, Run] = {}
 _frames: dict[str, dict] = {}
 _ident: dict[tuple[int, str, str], tuple[float, bool]] = {}
+_said: dict[tuple[str, int], str] = {}
+_shut: dict[str, str] = {}
 
 
 def _own_ports() -> set[int]:
@@ -183,7 +188,7 @@ def installed(a: dict, records: list[dict]) -> tuple[dict | None, Path | None]:
         exe = portal.executable(record)
         if exe is not None:
             return record, exe
-    exe = _guess_installed(a["id"], a["name"])
+    exe = next((p for p in (_guess_installed(a["id"], n) for n in _packed_as(a)) if p is not None), None)
     if exe is not None:
         return record or {"product": a["id"], "channel": "", "version": "", "path": str(exe)}, exe
     return record, None
@@ -200,12 +205,16 @@ def _recipes() -> dict:
 
 def recipe(pid: str) -> dict:
     data = _recipes()
-    out = {"programs": ["{id}-engine"], "args": [], "port_env": "{prefix}_PORT", "env": {}, "cwd": "{home}", "prefix": "", "none": "",
-           "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False, "studio": True}
+    out = {"programs": ["{id}-engine"], "args": [], "port_env": "{prefix}_PORT", "env": {}, "cwd": "{home}", "prefix": "", "folder": "", "none": "",
+           "claim_env": "", "key_env": "", "key_line": "", "window_path": "", "frame": "", "page_once": False, "own_bridge": False, "studio": True}
     out.update(data.get("default") or {})
     out.update((data.get("apps") or {}).get(pid) or {})
     out["prefix"] = out["prefix"] or re.sub(r"[^A-Z0-9]", "_", pid.upper())
     return out
+
+
+def _packed_as(a: dict) -> list[str]:
+    return list(dict.fromkeys(n for n in (recipe(a["id"])["folder"], a["name"], a["id"]) if n))
 
 
 def frame_ports() -> range:
@@ -247,7 +256,7 @@ def _exe(name: str) -> str:
 
 def _resources(exe: Path, a: dict) -> Path:
     here = exe.parent
-    for folder in [here / "../Resources"] + [here / "../lib" / n for n in dict.fromkeys((a["name"], a["id"]))]:
+    for folder in [here / "../Resources"] + [here / "../lib" / n for n in _packed_as(a)]:
         if folder.is_dir():
             return folder.resolve()
     return here
@@ -259,7 +268,7 @@ def bundled_engine(exe: Path, a: dict) -> Path | None:
         return None
     here = exe.parent
     folders = [here, here / "../Resources/engine", here / "../Resources", here / "engine", here / "resources/engine", here / "resources"]
-    folders += [here / "../lib" / n / sub for n in dict.fromkeys((a["name"], a["id"])) for sub in ("engine", "")]
+    folders += [here / "../lib" / n / sub for n in _packed_as(a) for sub in ("engine", "")]
     for name in (p.replace("{id}", a["id"]) for p in r["programs"]):
         program = _exe(name)
         for folder in folders:
@@ -273,10 +282,27 @@ def headless_why(a: dict, exe: Path) -> str:
     r = recipe(a["id"])
     if r["none"]:
         return r["none"]
+    if stage_image.is_image(exe):
+        return _shut.get(str(exe), "")
     if bundled_engine(exe, a) is None:
         names = ", ".join(p.replace("{id}", a["id"]) for p in r["programs"])
         return "%s's install at %s has no %s beside its program or in its resources, so it opens only as its own app. Reinstalling it with FormPortal, or a checkout in FB_FAMILY_ROOT, can open here." % (a["name"], exe.parent, names)
     return ""
+
+
+def _opened(exe: Path, a: dict) -> tuple[Path, stage_image.Image | None]:
+    if recipe(a["id"])["none"] or not stage_image.is_image(exe) or str(exe) in _shut:
+        return exe, None
+    image = stage_image.open_image(exe, a["id"])
+    if image is None:
+        _shut[str(exe)] = "%s is one packed file (%s) and this computer would not let FormBench open it, so it opens only as its own app." % (a["name"], exe.name)
+        return exe, None
+    inside = portal.program_in(image.folder / "usr" / "bin", a["id"])
+    if inside is None or bundled_engine(inside, a) is None:
+        image.end()
+        _shut[str(exe)] = "%s's package %s holds no engine FormBench can start alone, so it opens only as its own app." % (a["name"], exe.name)
+        return exe, None
+    return inside, image
 
 
 def engine_launch(exe: Path, a: dict) -> tuple[list[str], str, dict] | None:
@@ -297,9 +323,8 @@ def engine_launch(exe: Path, a: dict) -> tuple[list[str], str, dict] | None:
     port_env = fill(r["port_env"] or "")
     if port_env and a["enginePort"]:
         env[port_env] = port
-    env[r["prefix"] + "_HOST"] = "127.0.0.1"
-    env[r["prefix"] + "_WINDOW_CLAIM_PRINT"] = "1"
-    env[r["prefix"] + "_NO_SHELL"] = "1"
+    for prefix in {r["prefix"], re.sub(r"[^A-Z0-9]", "_", a["id"].upper())}:
+        env.update({prefix + "_HOST": "127.0.0.1", prefix + "_WINDOW_CLAIM_PRINT": "1", prefix + "_NO_SHELL": "1"})
     cwd = fill(r["cwd"] or "{home}")
     if not Path(cwd).is_dir():
         Path(cwd).mkdir(parents=True, exist_ok=True)
@@ -332,9 +357,10 @@ def _is_app(port: int, a: dict, host: str) -> bool:
         run = _runs.get(a["id"])
     if hit and now - hit[0] < IDENT_TTL:
         return hit[1]
-    if run is not None and run.alive() and run.mode == "headless" and host == "127.0.0.1" and port == run.app["enginePort"]:
+    mine = run is not None and run.alive() and run.mode == "headless" and host == "127.0.0.1" and port == run.app["enginePort"]
+    if mine and (a["id"], port) in _said:
         return True
-    once = recipe(a["id"])["page_once"]
+    once = mine or recipe(a["id"])["page_once"]
     opener = urlreq.build_opener(urlreq.ProxyHandler({}))
     names, found = _names(a), False
     for path in ("/api/health",) if once else ("/api/health", "/"):
@@ -346,13 +372,46 @@ def _is_app(port: int, a: dict, host: str) -> bool:
             body = err.read(IDENT_BYTES) if err.fp else b""
         except (URLError, OSError, ValueError):
             continue
-        text = body.decode("utf-8", errors="replace").lower()
-        if any(n in text for n in names) or (once and re.match(r'\{\s*"ok"\s*:\s*true\b', text)):
-            found = True
+        raw = body.decode("utf-8", errors="replace")
+        text = raw.lower()
+        found = any(n in text for n in names) or bool(once and re.match(r'\{\s*"ok"\s*:\s*true\b', text))
+        if path == "/api/health" and (found or mine):
+            with _lock:
+                _said[(a["id"], port)] = _version_in(raw)
+        if found:
             break
+    if mine:
+        return True
     with _lock:
         _ident[key] = (now, found)
     return found
+
+
+def _version_in(text: str) -> str:
+    try:
+        said = json.loads(text)
+    except ValueError:
+        return ""
+    value = said.get("version") if isinstance(said, dict) else None
+    return value.lstrip("vV") if isinstance(value, str) and SAID_VERSION.fullmatch(value) else ""
+
+
+def _checkout_version(repo: Path | None) -> str:
+    if repo is None:
+        return ""
+    for name in ("src-tauri/tauri.conf.json", "frontend/package.json", "package.json"):
+        try:
+            found = _version_in((repo / name).read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if found:
+            return found
+    return ""
+
+
+def _version(live: dict) -> str:
+    with _lock:
+        return next((v for p in (live["enginePort"], live["windowPort"]) for v in [_said.get((live["id"], p), "")] if v), "")
 
 
 def _live(a: dict) -> dict:
@@ -366,6 +425,10 @@ def _probe(a: dict) -> tuple[bool, bool]:
     engine = _answers(a["enginePort"], ("127.0.0.1",)) and _is_app(a["enginePort"], a, "127.0.0.1")
     window = _answers(a["windowPort"], ("127.0.0.1", "::1")) and _is_app(a["windowPort"], a, "localhost")
     return engine, window
+
+
+def _has_window(a: dict) -> bool:
+    return bool(a["enginePort"] or a["windowPort"] or a["shared"])
 
 
 def strangers(a: dict) -> list[int]:
@@ -416,12 +479,15 @@ def _allows(allowed: list[str], ours: set[str]) -> bool:
     return False
 
 
+RELAYED = "%s refuses to be framed by other pages, so FormBench shows it through a loopback relay that lets only FormBench's own window frame it; the app itself is unchanged."
+
+
 def frame_check(url: str, a: dict | None = None) -> dict:
     r = recipe(a["id"]) if a is not None else None
     if r is not None and (r["frame"] == "proxy" or r["page_once"]):
         notes = []
         if r["frame"] == "proxy":
-            notes.append("%s refuses to be framed by other pages, so FormBench shows it through a loopback relay that lets only FormBench's own window frame it; the app itself is unchanged." % a["name"])
+            notes.append(RELAYED % a["name"])
         return {"state": "ok", "reason": "", "notes": notes}
     base = _bare(url)
     req = urlreq.Request(base, method="GET", headers={"Accept": "text/html", "Sec-Fetch-Dest": "iframe", "Sec-Fetch-Mode": "navigate"})
@@ -470,11 +536,14 @@ def _bare(url: str) -> str:
     return url.split("#", 1)[0]
 
 
-def _framed(a: dict, address: str, ready: bool) -> str:
-    port = a["enginePort"]
-    if not (ready and address and port and _port_of(address) == port and recipe(a["id"])["frame"] == "proxy"):
+def _framed(a: dict, address: str, ready: bool, frame: dict | None) -> str:
+    port = _port_of(address)
+    if not (ready and port and port in (a["enginePort"], a["windowPort"])):
         return address
-    relay = frame_proxy.ensure(port, frame_ports())
+    if recipe(a["id"])["frame"] != "proxy" and (frame or {}).get("state") != "ok":
+        return address
+    name = "127.0.0.1" if port == a["enginePort"] else "localhost"
+    relay = frame_proxy.ensure(port, frame_ports(), name, a["id"], recipe(a["id"])["own_bridge"])
     if not relay:
         return address
     return re.sub(r"^https?://[^/?#]+", "http://127.0.0.1:%d" % relay, address, count=1)
@@ -488,7 +557,6 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
     repo = checkout(a["id"])
     record, exe = installed(a, records)
     direct, ready = _address(live, engine, window, run, with_claim)
-    address = _framed(live, direct, ready)
     base = _bare(direct)
     frame = None
     if base:
@@ -496,14 +564,19 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
             frame = _frames.get(base)
         if frame is None and ready and check_frame:
             frame = frame_check(direct, live)
+            if frame["state"] == "refused" and run is not None and run.alive() and _port_of(direct) in (live["enginePort"], live["windowPort"]):
+                frame = {"state": "ok", "reason": "", "notes": frame["notes"] + [RELAYED % a["name"]]}
             with _lock:
                 _frames[base] = frame
+    address = _framed(live, direct, ready, frame)
     if not (engine or window):
         with _lock:
             for key in [k for k in _frames if _port_of(k) in (live["enginePort"], live["windowPort"])]:
                 _frames.pop(key, None)
-        if live["enginePort"]:
-            frame_proxy.close(live["enginePort"])
+        for port in (live["enginePort"], live["windowPort"]):
+            _said.pop((a["id"], port), None)
+            if port:
+                frame_proxy.close(port)
     running = engine or window or bool(run and run.alive())
     why = headless_why(a, exe) if exe is not None and repo is None else ""
     return {
@@ -513,11 +586,12 @@ def entry(a: dict, records: list[dict], with_claim: bool = False, check_frame: b
         "ports": {"engine": live["enginePort"], "window": live["windowPort"], "shared_with_formbench": a["shared"]},
         "installed": {"version": record["version"], "channel": record["channel"], "path": record["path"]} if record and exe else None,
         "checkout": str(repo) if repo else "",
-        "can_start": bool(repo or exe),
+        "can_start": bool(repo or exe) and _has_window(a),
         "opens_here": bool(repo) or (exe is not None and not why),
         "why": why,
         "strangers": strangers(a),
         "running": running,
+        "version": (_version(live) or _checkout_version(repo if run is not None and run.alive() and run.mode == "window" else None)) if engine or window else "",
         "engine": engine,
         "window": window,
         "started_by_formbench": bool(run and run.alive()),
@@ -623,6 +697,9 @@ def _line(run: Run, raw: bytes) -> None:
                 run.secret = run.window_path.replace("{key}", key)
             text = text.replace(key, "(withheld)")
     with _lock:
+        port = _port_of(fresh[-1]) if fresh and run.mode == "headless" else 0
+        if port and port not in (run.app["enginePort"], run.app["windowPort"]):
+            run.app = {**run.app, "enginePort": port}
         run.claims.extend(fresh)
         run.lines.append(SECRET.sub(lambda m: m.group(1) + "(withheld)", text))
 
@@ -654,12 +731,18 @@ def _read(run: Run, master: int | None) -> None:
         run.stopping = False
         run.lines.append("FormBench: the process ended with exit code %d." % code)
         _remember()
+    if run.image is not None:
+        run.image.end()
     if run.app["enginePort"]:
         frame_proxy.close(run.app["enginePort"])
 
 
 def started_file() -> Path:
-    return config.DATA_DIR / "stage-started.json"
+    return config.DATA_DIR / ("stage-started-%d.json" % os.getpid())
+
+
+def _started_files() -> list[Path]:
+    return sorted(config.DATA_DIR.glob("stage-started*.json"))
 
 
 def _birth(pid: int) -> str:
@@ -686,10 +769,33 @@ def _birth(pid: int) -> str:
     except (OSError, IndexError):
         pass
     try:
-        done = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False)
+        done = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False,
+                              env={**os.environ, "LC_ALL": "C", "TZ": "UTC"})
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def _zombie(pid: int) -> bool:
+    if os.name == "nt":
+        return False
+    try:
+        return Path("/proc/%d/stat" % pid).read_text(encoding="utf-8", errors="replace").rsplit(")", 1)[1].split()[0] in ("Z", "X")
+    except (OSError, IndexError):
+        pass
+    try:
+        done = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.stdout.strip().startswith("Z")
+
+
+def _owner_lives(owner: object) -> bool:
+    if not isinstance(owner, dict) or not isinstance(owner.get("pid"), int):
+        return False
+    pid, birth = owner["pid"], str(owner.get("birth") or "")
+    now = _birth(pid)
+    return bool(now) and (not birth or now == birth) and not _zombie(pid)
 
 
 def _group_alive(pgid: int) -> bool:
@@ -706,16 +812,20 @@ def _group_alive(pgid: int) -> bool:
 
 def _remember() -> None:
     with _lock:
-        keep = [{"product": r.id, "pid": r.proc.pid, "birth": r.birth} for r in _runs.values()
-                if r.proc is not None and (r.alive() or _group_alive(r.proc.pid))]
-    path = started_file()
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
-        part.write_text(json.dumps(keep), encoding="utf-8")
-        os.replace(part, path)
-    except OSError:
-        pass
+        live = [r for r in _runs.values() if r.proc is not None and (r.alive() or _group_alive(r.proc.pid))]
+        keep = [{"product": r.id, "pid": r.proc.pid, "birth": r.birth} for r in live]
+        keep += [{"product": r.id, "pid": r.image.proc.pid, "birth": _birth(r.image.proc.pid)} for r in live if r.image is not None and r.image.proc is not None]
+        path = started_file()
+        try:
+            if not keep:
+                path.unlink(missing_ok=True)
+                return
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_name("%s.tmp" % path.name)
+            part.write_text(json.dumps({"owner": {"pid": os.getpid(), "birth": _birth(os.getpid())}, "apps": keep}), encoding="utf-8")
+            os.replace(part, path)
+        except OSError:
+            pass
 
 
 def _end_group(pid: int, birth: str) -> None:
@@ -749,16 +859,18 @@ def _end_group(pid: int, birth: str) -> None:
 
 
 def reap() -> None:
-    path = started_file()
-    try:
-        left = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return
-    path.unlink(missing_ok=True)
-    items = [(int(i["pid"]), str(i.get("birth") or "")) for i in left if isinstance(i, dict) and isinstance(i.get("pid"), int)] if isinstance(left, list) else []
-    workers = [threading.Thread(target=_end_group, args=item, name="stage-reap", daemon=True) for item in items]
-    for w in workers:
-        w.start()
+    for path in _started_files():
+        try:
+            left = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(left, dict) and _owner_lives(left.get("owner")):
+            continue
+        path.unlink(missing_ok=True)
+        found = left.get("apps") if isinstance(left, dict) else left
+        items = [(i["pid"], str(i.get("birth") or "")) for i in found if isinstance(i, dict) and isinstance(i.get("pid"), int)] if isinstance(found, list) else []
+        for item in items:
+            threading.Thread(target=_end_group, args=item, name="stage-reap", daemon=True).start()
 
 
 def start(pid: str) -> dict:
@@ -770,23 +882,29 @@ def start(pid: str) -> dict:
     engine, window = _probe(a)
     if engine or window:
         return {"started": False, "where": "already running"}
+    if not _has_window(a):
+        raise FamilyError(recipe(pid)["none"] or "%s has no window to start." % a["name"])
     held = strangers(a)
     repo = checkout(pid)
     exe = None
     launch = None
+    image = None
     if repo is None:
         _record, exe = installed(a, portal.installs())
         if exe is None:
             raise FamilyError("%s is not installed on this computer and has no checkout beside FormBench, so there is nothing to start. Install it with FormPortal." % a["name"])
-        launch = engine_launch(exe, a) if not headless_why(a, exe) else None
+        program, image = _opened(exe, a)
+        launch = engine_launch(program, a) if not headless_why(a, program) else None
     if held and launch is None:
         raise FamilyError("Port %s, where %s listens, is held by another program, not %s, so it was not started. Close that program first." % (" and ".join(str(p) for p in held), a["name"], a["name"]))
     if held and a["enginePort"] in held:
         moved = _free_port(frame_ports())
         if not moved:
+            if image is not None:
+                image.end()
             raise FamilyError("Port %d, where %s's engine listens, is held by another program and no free port was left to move it to." % (a["enginePort"], a["name"]))
         a = {**a, "enginePort": moved}
-        launch = engine_launch(exe, a)
+        launch = engine_launch(program, a)
     env = _env(pid)
     mode = "window"
     secret, key_line, window_path = "", "", ""
@@ -802,16 +920,19 @@ def start(pid: str) -> dict:
         argv, cwd, extra = launch
         env.update(extra)
         secret, key_line, window_path = _window_secret(a, env)
-        mode, where = "headless", argv[0]
+        mode, where = "headless", str(exe) if image is not None else argv[0]
     else:
         argv = [str(exe)]
         cwd, where = str(Path.home()), str(exe)
     run = Run(a, mode, argv, where)
     run.secret, run.key_line, run.window_path = secret, key_line, window_path
     run.key = env.get(recipe(pid)["key_env"], "") if recipe(pid)["key_env"] and secret else ""
+    run.image = image
     try:
         run.proc, master = _spawn(argv, cwd, env)
     except OSError as exc:
+        if image is not None:
+            image.end()
         raise FamilyError("%s could not be started: %s" % (a["name"], exc))
     run.birth = _birth(run.proc.pid)
     with _lock:

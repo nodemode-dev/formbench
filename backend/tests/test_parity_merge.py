@@ -114,6 +114,25 @@ def test_a_local_edit_is_kept_and_other_shipped_fields_arrive(db, shipped):
     assert _open(db) == []
 
 
+def test_a_release_that_only_adds_its_count_of_sources_asks_nothing_and_marks_the_edited_grade(db, shipped):
+    from app.models.parity import Row
+
+    registry, comp = shipped
+    lane = _lane(comp)
+    first = comp["rows"][0]
+    mine = _other_grade(first["grades"][lane]["grade"])
+    _edit(db, first["id"], lane=lane, grade=mine, evidence="Seen in 2.0")
+
+    def change(rows):
+        for row in rows:
+            row["grades"] = {k: {**cell, "source_count": 1, "starred": True} for k, cell in row["grades"].items()}
+
+    _load(db, registry, _release(comp, change))
+    got = db.get(Row, first["id"]).grades[lane]
+    assert (got["grade"], got["evidence"], got["source_count"], got["starred"]) == (mine, "Seen in 2.0", 1, True)
+    assert _open(db) == []
+
+
 def test_the_same_change_on_both_sides_is_not_asked(db, shipped):
     registry, comp = shipped
     first = comp["rows"][0]
