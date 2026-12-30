@@ -2,8 +2,8 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.15.1
-Last updated: 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.16.0
+Last updated: 2026-12-30 · 0.16.0, the whole dock and Android (below); 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
 ## The whole dock, and the window on Android · v0.16.0 (index.html; public/prepaint.js; src/app/android.ts; src/modules/agent-dock/*; src/modules/menubar/*; src/modules/home/intro.css, view.ts; src/modules/stage/view.ts; src/modules/dashboards/rivals.ts, sources.ts; src/modules/submissions/submit.ts; src/modules/prefs/panes.ts; src/modules/accounts/settings.ts; src/ui/fields.ts) {#dock-and-android}
 

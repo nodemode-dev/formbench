@@ -2,6 +2,18 @@
 
 What changed in FormBench, for the people who use it. This file starts with 0.15.0.
 
+## v0.16.0 · 2026-12-30
+
+### New
+
+- **The agent dock works like the other Form apps'.** Three buttons in the top bar open Claude Code, a chat with Claude and a terminal. The chat answers in the dock, asks there before it runs or changes something, and can go on as Claude Code in a terminal. More agents holds Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama, and installs a missing one with its maker's own line. The View menu has the three as well.
+- **FormBench for Android** (Android 14 or newer, 64-bit Arm): the same window and grades on tablets, Samsung DeX, Chromebooks and phones. Start opens the Form app you test beside FormBench, and you record what you saw in FormBench. The agent dock and reviewing stay on the desktop.
+
+### Changed
+
+- FormBench remembers more between starts: the theme, the folded sidebar, and the agent dock with its place and size. Before, a new start could forget them.
+- The numbers on Home take two columns when the dock stands on the right.
+
 ## v0.15.1 · 2026-12-30
 
 ### Changed
