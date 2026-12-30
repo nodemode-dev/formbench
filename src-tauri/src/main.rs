@@ -12,6 +12,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 const START_LIMIT: Duration = Duration::from_secs(90);
@@ -161,6 +162,11 @@ fn desktop_os() -> &'static str {
     }
 }
 
+/// A link that asks for a window of its own opens in the person's browser, never inside FormBench.
+fn goes_outside(url: &Url) -> bool {
+    matches!(url.scheme(), "http" | "https" | "mailto")
+}
+
 /// The engine's page, with the window key set before any of its scripts run. Only that origin gets the key.
 fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
     let origin = format!("http://127.0.0.1:{port}");
@@ -172,6 +178,12 @@ fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
         .center()
         .initialization_script(&format!("if (window.location.origin === {origin:?}) {{ window.__FORMBENCH_WINDOW_KEY = {key:?}; }}"))
         .initialization_script(&format!("window.__FORMBENCH_OS = {os:?}; try {{ document.documentElement.setAttribute('data-desktop', {os:?}); }} catch (e) {{}}", os = desktop_os()))
+        .on_new_window(|url, _features| {
+            if goes_outside(&url) {
+                menu::open_outside(url.as_str());
+            }
+            NewWindowResponse::Deny
+        })
         .build()
         .map_err(|e| e.to_string())?;
     if let Some(splash) = app.get_webview_window(SPLASH) {
@@ -286,7 +298,15 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{mcp_options, window_key};
+    use super::{goes_outside, mcp_options, window_key, Url};
+
+    #[test]
+    fn only_web_and_mail_links_go_to_the_browser() {
+        for (link, out) in [("https://formai.tools/", true), ("http://127.0.0.1:8200/", true), ("mailto:a@example.com", true), ("file:///etc/passwd", false),
+                            ("javascript:alert(1)", false), ("about:blank", false), ("data:text/html,x", false)] {
+            assert_eq!(goes_outside(&Url::parse(link).unwrap()), out, "{link}");
+        }
+    }
 
     #[test]
     fn three_ways_start_the_mcp_server_and_nothing_else_does() {

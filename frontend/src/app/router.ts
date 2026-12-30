@@ -167,7 +167,14 @@ export function startRouter(stageEl: HTMLElement): void {
     if (!a || a.target === '_blank' || a.hasAttribute('download') || a.dataset.native !== undefined) return;
     const url = new URL(a.href, location.href);
     const inner = stripBase(url.pathname);
-    if (url.origin !== location.origin || inner.startsWith('/api/') || inner.startsWith('/embed/')) return;
+    if (url.origin !== location.origin) {
+      if (/^https?:$/.test(url.protocol)) {
+        e.preventDefault();
+        window.open(url.href, '_blank', 'noopener');
+      }
+      return;
+    }
+    if (inner.startsWith('/api/') || inner.startsWith('/embed/')) return;
     e.preventDefault();
     if (url.pathname === location.pathname && url.search === location.search) {
       if (url.hash) location.hash = url.hash;

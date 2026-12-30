@@ -1,11 +1,12 @@
 use std::process::Command;
 
-use tauri::menu::{AboutMetadata, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, Runtime};
 
 const MAIN: &str = "main";
 
 const WINDOW_COMMANDS: &[&str] = &[
+    "about",
     "prefs",
     "report-new",
     "test",
@@ -34,21 +35,12 @@ fn item<R: Runtime>(app: &AppHandle<R>, id: &str, label: &str, keys: Option<&str
 
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let sep = || PredefinedMenuItem::separator(app);
-    let about = AboutMetadata {
-        name: Some("FormBench".into()),
-        version: Some(app.package_info().version.to_string()),
-        copyright: Some("Copyright 2026 NodeAgentc, Inc.".into()),
-        license: Some("Apache-2.0".into()),
-        website: Some("https://formai.tools".into()),
-        website_label: Some("formai.tools".into()),
-        ..Default::default()
-    };
     let app_menu = Submenu::with_items(
         app,
         "FormBench",
         true,
         &[
-            &PredefinedMenuItem::about(app, Some("About FormBench"), Some(about))?,
+            &item(app, "about", "About FormBench", None)?,
             &sep()?,
             &item(app, "prefs", "Preferences...", Some("CmdOrCtrl+,"))?,
             &sep()?,
@@ -154,7 +146,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     Menu::with_items(app, &[&app_menu, &file, &edit, &view, &data, &window, &help])
 }
 
-fn open_outside(url: &str) {
+pub fn open_outside(url: &str) {
     let mut command = if cfg!(target_os = "macos") {
         Command::new("open")
     } else if cfg!(windows) {
