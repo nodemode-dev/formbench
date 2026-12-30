@@ -289,7 +289,7 @@ registerView({
       const said = rows.filter((r) => jots.get(r.data.id).suggestion.text.trim());
       const bare = rows.filter((r) => !r.data.result && (jots.get(r.data.id).suggestion.text.trim() || jots.get(r.data.id).note.trim())).length;
       const stage1 = h('div', { class: 'form' }, h('p', { class: 'dialog-text', text: untouched ? `${plural(untouched, 'capability', 'capabilities')} will be left unmarked. You can finish now and start another session later.` : 'Everything is marked. Nice work.' }), figs,
-        said.length ? h('div', { class: 'ts-said' }, h('h3', { class: 'ts-mism-title', text: `Your ${plural(said.length, 'suggestion')}` }), h('div', { class: 'ts-said-list', tabindex: '0', role: 'list', 'aria-label': 'Your suggestions' },
+        said.length ? h('div', { class: 'ts-said' }, h('h3', { class: 'ts-mism-title', text: said.length === 1 ? 'Your suggestion' : `Your ${said.length} suggestions` }), h('div', { class: 'ts-said-list', tabindex: '0', role: 'list', 'aria-label': 'Your suggestions' },
           said.map((r) => h('div', { role: 'listitem' }, h('strong', { text: r.data.feature }), suggestionBox(jots.get(r.data.id).suggestion))))) : null,
         bare ? h('p', { class: 'field-hint', text: `${plural(bare, 'check')} with a note or a suggestion but no mark ${bare === 1 ? 'is' : 'are'} kept as Skip.` }) : null, summary);
       const stage2 = h('div', { class: 'form', hidden: true }, mism);

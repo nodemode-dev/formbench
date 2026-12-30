@@ -103,6 +103,14 @@ html:not([data-local]) #fb-dock-btn,
   block-size: max(18rem, calc(100dvh - var(--fb-shell-top-h) - var(--sp-3) * 2 - var(--ft-dock-size, 300px)));
 }
 
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) .fb-stage-side[data-walk] :is(.fb-stage-version-set, .fb-meter-bar) {
+  display: none;
+}
+
+:root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) .fb-walk-about .fb-walk-title {
+  min-block-size: 0;
+}
+
 :root[data-ft-dock="open"][data-ft-dock-side="right"] .fb-stage-tools {
   flex-wrap: wrap;
 }

@@ -302,6 +302,7 @@ function submitBenchmark(sessionId: number): HTMLElement {
   send.addEventListener('click', () => void act(send, `Sending to ${preview?.site ?? 'formai.tools'}.`, async (w) => {
     const out = await cmd<SentDTO>('submissions.send', { ...params(), ...w, confirm: true });
     showSent(out, !out.already);
+    root.scrollIntoView({ block: 'nearest' });
   }));
   save.addEventListener('click', () => void act(save, 'Saving the file.', async (w) => {
     const out = await cmd<ExportDTO>('submissions.export', { ...params(), ...w });

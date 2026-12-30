@@ -160,6 +160,8 @@ def test_shipped_scores_equal_a_recount_of_the_data_file(client, comp):
     served = as_owner("comparisons.get", product=comp["product"])
     for lane in comp["lanes"]:
         assert served["scores"][lane]["parity"]["pct"] == independent(comp, lane) == comp["scores"][lane]["parity"]["pct"], lane
+    known = {p["id"]: p["name"] for p in RELEASE["products"]}
+    assert {k: served["lane_names"][k] for k in comp.get("also_replaces") or []} == {k: known[k] for k in comp.get("also_replaces") or []}
     rivals = [lane for lane in comp["rivals"] if ranked(comp, lane) and ranked(comp, comp["product"])]
     got = as_owner("products.get", product=comp["product"])["best_rival"]
     if not rivals:
@@ -252,6 +254,15 @@ def test_a_grade_is_behind_only_when_both_versions_are_numbers(graded, current, 
     from app.parity.versions import behind
 
     assert behind(graded, current) is expected
+
+
+def test_the_product_list_never_names_an_older_version_than_the_graded_one(client):
+    from app.parity.versions import behind
+
+    listed = {p["id"]: p for p in as_owner("products.list")}
+    for comp in RELEASE["comparisons"]:
+        graded = comp["tested"][comp["product"]]["version"]
+        assert behind(listed[comp["product"]]["release"]["version"], graded) is False, comp["product"]
 
 
 def test_a_first_grade_is_not_counted_as_a_change():

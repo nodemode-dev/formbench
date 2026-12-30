@@ -644,7 +644,7 @@ def comparison_doc(db: Session, comp: Comparison, rows: list[Row]) -> dict[str, 
 def lane_names(db: Session, comp: Comparison, head: dict[str, Any]) -> dict[str, str]:
     names = {str(lane.get("key")): str(lane.get("name") or lane.get("key")) for lane in comp.lanes or [] if isinstance(lane, dict)}
     by_id = {p["id"]: p.get("name") or p["id"] for p in products(db)}
-    return {lane: by_id.get(lane, names.get(lane, lane)) for lane in head.get("lanes") or []}
+    return {key: by_id.get(key, names.get(key, key)) for key in [*(head.get("lanes") or []), *(head.get("also_replaces") or [])]}
 
 
 def beyond_brief(s: dict[str, Any]) -> dict[str, Any]:

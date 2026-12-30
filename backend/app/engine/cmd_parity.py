@@ -128,13 +128,18 @@ def products_list(ctx: Ctx, group: str | None = None) -> list[dict]:
     records = release.products(ctx.db)
     forms = [p for p in records if p.get("kind") == "form"]
     rest = sorted((p for p in records if p.get("kind") != "form"), key=lambda p: str(p.get("name") or p["id"]).lower())
+    live = versions.current(ctx.db, forms)
     out = []
     for p in [*forms, *rest]:
         mine = snap.by_id.get(p["id"]) if p.get("kind") == "form" else None
         if group and (mine is None or mine.ranker_group != group):
             continue
         extra = {"hue": mine.hue, "group": mine.ranker_group, "status": mine.status, "sort": mine.sort} if mine is not None else {}
-        out.append({**p, **extra, "has_comparison": p["id"] in snap.comps and bool(snap.comps[p["id"]].release)})
+        head = (snap.comps[p["id"]].release or {}) if p["id"] in snap.comps else {}
+        if mine is not None:
+            newest = versions.standing((head.get("tested") or {}).get(p["id"]), live.get(p["id"]))["current"]
+            extra["release"] = {"version": newest, "date": mine.release_date, "url": mine.release_url} if newest else None
+        out.append({**p, **extra, "has_comparison": bool(head)})
     return out
 
 

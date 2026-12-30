@@ -12,6 +12,7 @@ import { appIcon, setAppIcon } from '../../ui/appicon';
 import { openPopover, type PopoverHandle } from '../../ui/overlay';
 import { gradeLegend } from '../../ui/charts/lanebars';
 import { createBeyond, type Beyond } from './beyond';
+import { columnsOf, columnSwitch } from './columns';
 import { countsSources, currentLine, gradeAt, inForce, lanesOf, replacedName, ROLE_WORD, shortVersion, starAt, supportLabel, type Lane } from './lanes';
 import { canMaintain, maintainTray, onDraft, type Tray } from './maintain';
 import { createMatrix, type Matrix, type MatrixGroup, type MatrixSort } from './matrix';
@@ -196,7 +197,8 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   const tailHost = h('div', { class: 'vs-host' });
   const tableTitle = h('h2', { class: 'vs-h', id: 'vs-rows', text: 'Every feature' });
   const tableSub = h('p', { class: 'vs-sub', text: 'Press a feature for the evidence and sources behind each grade. Press a name at the top to sort by it.' });
-  const tableBlock = h('section', { class: 'vs-block', 'aria-labelledby': 'vs-rows' }, h('header', { class: 'vs-head' }, tableTitle, tableSub), toolbar, gradeLegend(), matrixHost, starNote());
+  const columns = columnSwitch(() => flipColumns());
+  const tableBlock = h('section', { class: 'vs-block', 'aria-labelledby': 'vs-rows' }, h('header', { class: 'vs-head' }, tableTitle, tableSub), toolbar, gradeLegend(), columns.el, matrixHost, starNote());
   const beyondHost = h('div', { class: 'vs-host' });
   const wait = h('div', { class: 'fb-wait', role: 'status', hidden: true }, h('span', { class: 'fb-wait-bar', 'aria-hidden': 'true' }), h('span', { text: 'Loading the comparison' }));
   const failed = h('p', { class: 'fb-fail', hidden: true });
@@ -213,6 +215,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
   let current = '';
   let seq = 0;
   let maintaining = false;
+  let everyColumn = false;
   let wantRow = '';
   let pop: PopoverHandle | null = null;
 
@@ -436,8 +439,9 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
         setFilters({ section: 'parity' });
         showRows();
       },
+      columns: () => flipColumns(),
     });
-    const beyond = createBeyond(c, lanes, (id) => openRow(id));
+    const beyond = createBeyond(c, lanes, (id) => openRow(id), () => flipColumns());
     beyondHost.appendChild(beyond.el);
     const method = methodBlock(c);
     const testers = testerBlock((id) => openRow(id));
@@ -455,13 +459,20 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
     if (!b) {
       b = build(c, lanes);
       bodies.set(c.product, b);
-    } else {
-      b.verdict.update(c, lanes);
-      b.beyond.update(c, lanes);
     }
-    b.matrix.setData(c, lanes, mainRows(c));
+    b.verdict.update(c, lanes, everyColumn);
+    b.beyond.update(c, lanes, everyColumn);
+    b.matrix.setData(c, columnsOf(lanes, everyColumn), mainRows(c));
     b.method.update(c, lanes);
+    if (c.product === current) columns.set(lanes, everyColumn);
     return b;
+  };
+
+  const flipColumns = () => {
+    everyColumn = !everyColumn;
+    if (!everyColumn && data.get(current)?.references.includes(state.sort.key)) state.sort = { ...DEFAULT_SORT };
+    for (const c of data.values()) fillBody(c);
+    refresh();
   };
 
   const showBodies = () => {
@@ -532,6 +543,7 @@ function mountApp(root: HTMLElement): { enter: (ctx: RouteContext) => void } {
         showBodies();
         if (known) {
           header(known);
+          columns.set(lanesOf(known), everyColumn);
           tray.show(known, product);
           show(fTested.el, (bodies.get(product)?.marks.size ?? 0) > 0);
         } else {

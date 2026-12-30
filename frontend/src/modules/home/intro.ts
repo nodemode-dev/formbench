@@ -57,7 +57,7 @@ export function createIntro(): Intro {
       const starred = paired.some((b) => b.starred);
       setText(cover.value, paired.length ? pctText(mid) : 'None yet');
       setText(cover.text, paired.length
-        ? `parity: the share of the replaced product's features an app covers, the median of ${plural(paired.length, 'app')}.${starred ? ` It would be ${pctText(read3)} with three sources for every grade.` : ''}`
+        ? `parity: the share of the replaced product's features an app covers, the median of ${plural(paired.length, 'app')}.${starred && pctText(read3) !== pctText(mid) ? ` It would be ${pctText(read3)} with three sources for every grade.` : ''}`
         : 'No app is graded on 90 percent of its rows yet, which a rank needs.');
       const raced = o.board.filter((b) => b.rank !== null && (b.of ?? 0) > 1);
       setText(lead.value, raced.length ? `${num(raced.filter((b) => b.rank === 1).length)} of ${num(raced.length)}` : 'None yet');

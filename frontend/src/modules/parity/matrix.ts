@@ -87,6 +87,7 @@ export function createMatrix(opts: { onOpen: (id: string) => void; onSort: (key:
 
   const paintHead = () => {
     root.style.setProperty('--vm-lanes', String(lanes.length));
+    setAttr(root, 'data-many', lanes.length > 6 ? '' : null);
     keyedFull(headRow, [{ key: '' } as Lane, ...lanes], {
       key: (l) => l.key,
       create: (l) => {

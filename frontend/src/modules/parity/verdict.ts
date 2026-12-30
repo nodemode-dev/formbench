@@ -3,6 +3,7 @@ import { barGrid, type BarGridOpts, type GridCol } from '../../ui/charts/bargrid
 import { gradeLegend, laneBars, type LaneBar, type LaneBarsOpts } from '../../ui/charts/lanebars';
 import { h, setAttr, setText, show } from '../../ui/dom';
 import { joinAnd, num, plural } from '../../ui/format';
+import { columnsOf, columnSwitch } from './columns';
 import { BY_DEFINITION, counted, gradeAt, inForce, markOf, nameOf, ordinal, replacedName, starAt, versionLine, type Lane, type Mark } from './lanes';
 import { aloneWords, anyStars,placeText, scoreWords, starred, unrankedWords } from './stars';
 import { GRADE_LABEL, keyedFull, pctText, rowCategory } from './store';
@@ -178,10 +179,10 @@ function gradeCard(kind: string): GradeCard {
 
 export interface Verdict {
   el: HTMLElement;
-  update: (c: ComparisonDTO, lanes: Lane[]) => void;
+  update: (c: ComparisonDTO, lanes: Lane[], all: boolean) => void;
 }
 
-export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (id: string) => void; category: (id: string) => void; beyond: () => void; grade: () => void }): Verdict {
+export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (id: string) => void; category: (id: string) => void; beyond: () => void; grade: () => void; columns: () => void }): Verdict {
   const parity = gradeCard('parity');
   const beyond = gradeCard('beyond');
   const barsHost = h('div', { class: 'vd-bars' });
@@ -200,28 +201,28 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
 
   const cats = heading('vd-cats');
   const catsHost = h('div', { class: 'vd-cats' });
-  const catBlock = h('section', { class: 'vs-block', 'aria-labelledby': 'vd-cats' }, cats.el, catsHost);
+  const columns = columnSwitch(() => act.columns());
+  const catBlock = h('section', { class: 'vs-block', 'aria-labelledby': 'vd-cats' }, cats.el, columns.el, catsHost);
   const el = h('div', { class: 'vd' }, hero, pair, catBlock);
 
   parity.btn.addEventListener('click', () => act.grade());
   beyond.btn.addEventListener('click', () => act.beyond());
   const bars = laneBars(barsHost, laneBarOpts(c0, lanes0, 'Every app on the same rows'));
-  const grid = barGrid(catsHost, categoryGrid(c0, c0.rows, lanes0, act.category));
+  const grid = barGrid(catsHost, categoryGrid(c0, c0.rows, columnsOf(lanes0, false), act.category));
 
-  const update = (c: ComparisonDTO, lanes: Lane[]) => {
+  const update = (c: ComparisonDTO, lanes: Lane[], all: boolean) => {
     const me = lanes.find((l) => l.key === c.product);
     if (!me) return;
     const old = replacedName(c);
     const rivals = lanes.filter((l) => l.role === 'rival');
     const of = me.n < me.total ? `${num(me.n)} of the ${num(me.total)}` : `the ${num(me.total)}`;
-    const fallN = me.tally.none + me.tally.partial;
     parity.set({
       name: old ? `Parity with ${old}` : 'Parity on the shared features',
       value: pctText(me.pct),
       place: standingLine(me, rivals.map((l) => ({ name: l.name, mark: l }))),
       note: `Counted over ${of} features ${old ? `of ${old}` : 'open apps of this kind share'}. A part counts half.`,
       stars: me.starred ? `${scoreWords(me)}. ${STAR_SHORT}` : '',
-      press: fallN ? `${num(me.tally.none)} missing, ${num(me.tally.partial)} only in part` : '',
+      press: [me.tally.none ? `${num(me.tally.none)} missing` : '', me.tally.partial ? `${num(me.tally.partial)} only in part` : ''].filter(Boolean).join(', '),
     });
     const b = me.beyond;
     parity.el.dataset.alone = String(!b.total);
@@ -258,8 +259,9 @@ export function createVerdict(c0: ComparisonDTO, lanes0: Lane[], act: { open: (i
 
     setText(cats.title, 'Parity by category');
     setText(cats.sub, `Every app on the same rows.${me.fit ? ` "Ahead" marks an open rival that does better than ${me.name}.` : ''}${anyStars(c) ? ' The dotted part of a bar is what the grades with an asterisk would add with three sources.' : ''} Press a category to see its rows.`);
-    grid.update(categoryGrid(c, c.rows, lanes, act.category));
+    columns.set(lanes, all);
+    grid.update(categoryGrid(c, c.rows, columnsOf(lanes, all), act.category));
   };
-  update(c0, lanes0);
+  update(c0, lanes0, false);
   return { el, update };
 }

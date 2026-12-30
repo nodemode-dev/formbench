@@ -5,6 +5,17 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.9.0
 Last updated: 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## Thirteen apps in one comparison, and the dock beside the Stage · _unreleased (src/modules/parity/columns.ts, product.ts, verdict.ts, beyond.ts, matrix.ts, versus.css; src/ui/charts/vs.css; src/modules/agent-dock/agent-dock.css; src/modules/submissions/submit.ts, submissions.css; src/modules/testing/session.ts; src/modules/home/intro.ts) {#many-lanes}
+
+- FormCAD's comparison has 13 lanes, seven of them for reference. The columns ran far past the page and the names broke inside the word. With more than eight lanes the three tables leave the reference lanes out until "Show 7 more apps, for reference" is pressed; one press answers for all three. The bars at the top always show every app. FormWav has 16 lanes and gets the same.
+- `--fb-more-x` draws a shadow at the right edge while there is more to scroll to. It is a background with `local` and `scroll` layers, so nothing listens to the scroll. The sticky head covers it there.
+- The column minimums come from the longest name in the data, SOLIDWORKS, whose sort arrow now stands in the cell's own padding.
+- "0 missing, 13 only in part" says only the part that is not zero.
+- The guided walk beside a dock at the bottom had room for no step. The version field and the meter go while a check is walked there; both are back when the dock closes or stands at the right.
+- After Submit the card shrinks by the whole list of results, and the page stood somewhere in the checklist below. The card is brought back into view.
+- Home said what the median would be with three sources for every grade even where that is the same number.
+- No page shows a score against an earlier score. History, Momentum and the dashboards count single grades raised and lowered, with first grades apart, so a comparison that gained rows cannot look like a loss.
+
 ## Which checks, and a suggestion on every one · _unreleased (src/modules/testing/test.ts, scope.ts, jots.ts, suggest.ts, propose.ts, session.ts, pick.ts, shared.ts; src/modules/stage-bench/bench.ts, walk.ts; src/modules/stage/view.ts; src/modules/submissions/submit.ts, review.ts; src/modules/dashboards/testing.ts; src/modules/home/data.ts; src/engine/analytics.ts) {#which-checks}
 
 - `inForce` in `testing/scope.ts` is the engine's `release.in_force` once more. Everything that counts or lists checks uses it. `engine/analytics.ts` writes the rule out, because `engine/` imports nothing from `modules/`.
