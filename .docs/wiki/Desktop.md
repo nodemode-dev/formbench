@@ -1,6 +1,10 @@
 # The desktop app
 
-FormBench ships as a desktop app. The shell (`src-tauri/`, Tauri 2) starts the engine, frozen with PyInstaller into one program, on a free loopback port, and opens the window the engine serves from the files inside the app. There is no browser to open, no `/bench` base path, and nothing listens beyond 127.0.0.1.
+FormBench ships as a desktop app. The shell (`src-tauri/`, Tauri 2) starts the engine, frozen with PyInstaller into one program, on the first free loopback port from 47280 to 47299 (any other free one when all are taken), and opens the window the engine serves from the files inside the app. There is no browser to open, no `/bench` base path, and nothing listens beyond 127.0.0.1.
+
+The port matters to what the window remembers by itself (theme, folded sidebar, the dock's place): a webview keeps that per address, so a new port at each start would lose it.
+
+FormBench for Android is the same engine and window in an app of its own; see `Android.md`.
 
 ## Build
 

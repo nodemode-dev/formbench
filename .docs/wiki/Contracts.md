@@ -316,5 +316,6 @@ The account button mounts into `#fb-slot-account-in` and the notification bell i
 | tickets | `app/tickets/*`, `cmd_ticket.py`, `routers/github_hooks.py` | `modules/tickets/*` |
 | mcp | `app/mcp_server.py`, `app/mcp_stdio.py`, `routers/mcp_http.py`, `setup/agents.py`, `routers/agents.py` | `src/app/{agent-consent,window-key}.ts` |
 | agent dock | `app/dock/*` (`agent_lookup.py` unchanged from the family), `routers/dock.py` | `src/dock/*` (unchanged from the family), `modules/agent-dock/*` |
+| android | `formbench_android.py`, `app/engine/stage_phone.py`, `app/routers/android.py`, `app/auth/no_passkeys.py` | `src/app/android.ts`, `../android/*` |
 | public | `app/public/*`, `routers/public_api.py`, `routers/embed.py`, `deploy/*` | `src/embed/*`, `vite.embed.config.ts` |
 | skills | `.claude/skills/*`, `.agents/skills/*`, `agents/manifest.json`, `.mcp.json`, `AGENTS.md` | none |

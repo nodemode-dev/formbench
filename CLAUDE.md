@@ -5,6 +5,7 @@ Rules for agents working in this repository. The seams and laws are in `.docs/wi
 ## What FormBench is
 
 - A single-user desktop app (Tauri 2 shell in `src-tauri/`, the Python engine frozen by PyInstaller as its sidecar): parity, testing and feedback for the Form family, kept on this computer. There is no sign-in in the app: the engine signs its local owner in (`backend/app/auth/local.py`, `FB_LOCAL`). A production web deployment (`FB_ENV=production`) keeps sign-in.
+- FormBench for Android (`android/`, `backend/formbench_android.py`) runs the same engine and window through Chaquopy. `config.ANDROID` in the engine and `onAndroid()` in the window are the only two switches; a new engine dependency must have an Android build or stay out of `import app.main` there (`backend/requirements_android.txt`).
 - Nothing listens beyond 127.0.0.1. The desktop engine refuses any other host; keep it that way.
 - The parity data is the formai-parity release file (`data/release/`, newer ones from formai.tools), loaded by `backend/app/parity/release.py` (`.docs/wiki/Parity-Data.md`). `parity.verify_import` must report 0 mismatches after any change to the importer. The Parity Tracker import and export (`./formbench import`, `./formbench tracker`) are retired from start-up but kept until the owner says to delete them.
 - Environment variables are `FB_*`; the old `FR_*` names are read as a fallback for one release.
