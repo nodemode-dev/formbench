@@ -65,7 +65,7 @@
 
 ## Built for agents
 
-Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal with Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity, whichever are on your computer, already connected to FormBench. Ask for "test FormLit, the missing features only": the agent opens the app on the Stage, tries each check, records an outcome, a note and a suggestion, and finishes the session. You look at it and submit it. Nothing in the dock starts by itself, and an agent runs as you.
+Three buttons in the top bar open the agent dock: Claude Code, a chat with Claude, and a terminal. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama are under More agents, which also installs a missing one. They are already connected to FormBench. Ask for "test FormLit, the missing features only": the agent opens the app on the Stage, tries each check, records an outcome, a note and a suggestion, and finishes the session. You look at it and submit it. Nothing in the dock starts by itself, and an agent runs as you.
 
 95 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands. Sending or reviewing from the command line asks in the window too.
 
@@ -96,6 +96,10 @@ Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal 
 | Linux | [Download FormBench for Linux](https://formai.tools/get/formbench/linux) | [FormBench releases](https://github.com/nodemode-dev/formbench/releases) |
 
 All FormBench builds are compiled by [FormCompiler](https://github.com/nodemode-dev/formcompiler) from this repo's source.
+
+### Android
+
+FormBench for Android (Android 14 or newer, 64-bit Arm) is the same window, engine and grades on tablets, Samsung DeX, Chromebooks and phones. The app you test opens beside FormBench, in split screen where the device allows it, and the checks stay in FormBench. The agent dock, the MCP server and reviewing stay on the desktop. `setup/build_android` builds `release-dist/formbench-<version>-android-arm64.apk`; see [`Android`](.docs/wiki/Android.md) and [`android/README.md`](android/README.md).
 
 ## Run it from source
 
