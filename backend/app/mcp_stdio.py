@@ -29,6 +29,8 @@ async def _startup() -> None:
     config.ensure_dirs()
     db.create_all()
     for _order, hook in sorted(lifecycle.STARTUP, key=lambda item: item[0]):
+        if hook in lifecycle.ENGINE_ONLY:
+            continue
         result = hook()
         if inspect.isawaitable(result):
             await result

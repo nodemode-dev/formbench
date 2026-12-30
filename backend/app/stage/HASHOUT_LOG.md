@@ -2,6 +2,14 @@
 
 Why the test stage's engine code is the way it is. Newest first. Source files stay comment-free.
 
+## An app ends with the engine that opened it, and with no other · _unreleased (family.py started_file, _started_files, _owner_lives, _zombie, _birth, _remember, reap; ../engine/cmd_stage.py _reap_left; ../core/lifecycle.py ENGINE_ONLY; ../mcp_stdio.py _startup; ../../tests/test_stage_left.py) {#stage-owner}
+
+- An agent that only connected ended the app on the Stage. Its MCP server runs the start-up hooks, `reap` was one of them, and the one list said nothing about who had opened the apps on it. A second FormBench on the same data folder did the same, and the list itself was written over by whichever engine came last.
+- Each engine now has its own list, `stage-started-<pid>.json`, with its process number and start time. `reap` leaves a list alone while that process lives, and ends the apps of every other list. `agent/engine.json` would not do as the sign: a starting engine writes its own name there before `reap` runs.
+- An MCP server never reaps, not even what a crash left: that is for the next FormBench to clean up, and the person may still be looking at the app.
+- A process that has ended but was not collected by its parent (state Z) counts as gone, or a crashed engine under a living shell would protect its apps for good.
+- `ps` answers a start time in the caller's language and time zone. On macOS an engine started from the Finder and an MCP server started in a terminal would read two different times for one process, so both are fixed now. `stage-started.json` from an older version has no owner and is reaped once, as before.
+
 ## What a check finds when it begins · _unreleased (guide.js walkMenu behindHome, blocked, isOpen, dead, label, perform playing, check AGAIN_AFTER, place, REASONS; family.py RELAYED, entry; ../../../frontend/tests/window/test_guide.py) {#check-begins}
 
 - FormChem's Home lies over its menu bar. The guide found a More button there, took the step as possible and started it again four times a second, so the card stood at "One moment." for good. A menu that is there and covered now counts as blocked, and no step is started again within 1.5 seconds of its last answer.

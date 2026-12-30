@@ -117,7 +117,7 @@ def _ran(product: str, name: str, ok: bool) -> None:
     events.publish("stage.ran", product=product, command=name, ok=ok, via="relay", at=iso(now()))
 
 
-@lifecycle.on_startup(order=60)
+@lifecycle.on_startup(order=60, engine_only=True)
 def _reap_left() -> None:
     if config.LOCAL:
         family.reap()

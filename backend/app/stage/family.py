@@ -738,7 +738,11 @@ def _read(run: Run, master: int | None) -> None:
 
 
 def started_file() -> Path:
-    return config.DATA_DIR / "stage-started.json"
+    return config.DATA_DIR / ("stage-started-%d.json" % os.getpid())
+
+
+def _started_files() -> list[Path]:
+    return sorted(config.DATA_DIR.glob("stage-started*.json"))
 
 
 def _birth(pid: int) -> str:
@@ -765,10 +769,33 @@ def _birth(pid: int) -> str:
     except (OSError, IndexError):
         pass
     try:
-        done = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False)
+        done = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False,
+                              env={**os.environ, "LC_ALL": "C", "TZ": "UTC"})
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def _zombie(pid: int) -> bool:
+    if os.name == "nt":
+        return False
+    try:
+        return Path("/proc/%d/stat" % pid).read_text(encoding="utf-8", errors="replace").rsplit(")", 1)[1].split()[0] in ("Z", "X")
+    except (OSError, IndexError):
+        pass
+    try:
+        done = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.stdout.strip().startswith("Z")
+
+
+def _owner_lives(owner: object) -> bool:
+    if not isinstance(owner, dict) or not isinstance(owner.get("pid"), int):
+        return False
+    pid, birth = owner["pid"], str(owner.get("birth") or "")
+    now = _birth(pid)
+    return bool(now) and (not birth or now == birth) and not _zombie(pid)
 
 
 def _group_alive(pgid: int) -> bool:
@@ -788,14 +815,17 @@ def _remember() -> None:
         live = [r for r in _runs.values() if r.proc is not None and (r.alive() or _group_alive(r.proc.pid))]
         keep = [{"product": r.id, "pid": r.proc.pid, "birth": r.birth} for r in live]
         keep += [{"product": r.id, "pid": r.image.proc.pid, "birth": _birth(r.image.proc.pid)} for r in live if r.image is not None and r.image.proc is not None]
-    path = started_file()
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
-        part.write_text(json.dumps(keep), encoding="utf-8")
-        os.replace(part, path)
-    except OSError:
-        pass
+        path = started_file()
+        try:
+            if not keep:
+                path.unlink(missing_ok=True)
+                return
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_name("%s.tmp" % path.name)
+            part.write_text(json.dumps({"owner": {"pid": os.getpid(), "birth": _birth(os.getpid())}, "apps": keep}), encoding="utf-8")
+            os.replace(part, path)
+        except OSError:
+            pass
 
 
 def _end_group(pid: int, birth: str) -> None:
@@ -829,16 +859,18 @@ def _end_group(pid: int, birth: str) -> None:
 
 
 def reap() -> None:
-    path = started_file()
-    try:
-        left = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return
-    path.unlink(missing_ok=True)
-    items = [(int(i["pid"]), str(i.get("birth") or "")) for i in left if isinstance(i, dict) and isinstance(i.get("pid"), int)] if isinstance(left, list) else []
-    workers = [threading.Thread(target=_end_group, args=item, name="stage-reap", daemon=True) for item in items]
-    for w in workers:
-        w.start()
+    for path in _started_files():
+        try:
+            left = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(left, dict) and _owner_lives(left.get("owner")):
+            continue
+        path.unlink(missing_ok=True)
+        found = left.get("apps") if isinstance(left, dict) else left
+        items = [(i["pid"], str(i.get("birth") or "")) for i in found if isinstance(i, dict) and isinstance(i.get("pid"), int)] if isinstance(found, list) else []
+        for item in items:
+            threading.Thread(target=_end_group, args=item, name="stage-reap", daemon=True).start()
 
 
 def start(pid: str) -> dict:
