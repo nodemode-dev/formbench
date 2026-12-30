@@ -77,7 +77,7 @@ chaquopy {
             options("--find-links", wheels.absolutePath)
             install("-r", File(repoRoot, "backend/requirements_android.txt").absolutePath)
         }
-        extractPackages("app", "formbench_files")
+        extractPackages("app")
     }
     sourceSets {
         getByName("main") {

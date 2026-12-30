@@ -17,3 +17,5 @@ Last updated: 2026-12-30 · 0.16.0, the first Android app
 - A file that went to the save sheet is deleted from `exports` afterwards, whether it was saved or not.
 - The port is the first free one of 47280 to 47299, as on the desktop: the address is where the WebView keeps the theme and the folded sidebar.
 - The window key and the bridge reach only the engine's own origin: the start script is limited to it, and `Bridge.save` checks the page's address again.
+- `formbench_dist` and `formbench_data` are folders without an `__init__.py`. Chaquopy's importer writes such folders and the files beside them to the disk at start, which is why the engine can read them by path. `app` is a package, so `extractPackages` names it.
+- Checked on 2026-12-30 without an Android SDK: the Kotlin compiled against AOSP 15's classes and the real AndroidX and Chaquopy ones; Gradle read the project; Chaquopy installed the packages and packed the engine, with an empty stand-in for pydantic-core; the engine's Android start ran on Linux with a stand-in for the phone; and every page was looked at in Chrome at 390, 800 and 1280 px. Not done: the APK itself, and a device.
