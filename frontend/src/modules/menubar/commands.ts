@@ -88,6 +88,8 @@ function maintain(): void {
 }
 
 const go = (path: string) => () => navigate(path);
+const dock = (what: string) => () => void window.dispatchEvent(new CustomEvent('fb:dock', { detail: what }));
+const hasDock = () => document.documentElement.hasAttribute('data-local');
 
 export const COMMANDS: Command[] = [
   { id: 'prefs', run: () => prefs() },
@@ -107,7 +109,10 @@ export const COMMANDS: Command[] = [
   { id: 'go-compare', run: go('/compare') },
   { id: 'go-stage', run: go('/stage') },
   { id: 'sidebar', run: sidebar, keyElsewhere: true },
-  { id: 'agent-dock', run: () => void window.dispatchEvent(new CustomEvent('fb:dock-toggle')), enabled: () => document.documentElement.hasAttribute('data-local'), keyElsewhere: true },
+  { id: 'agent-dock', run: dock('toggle'), enabled: hasDock, keyElsewhere: true },
+  { id: 'agent-claude', run: dock('claude'), enabled: hasDock },
+  { id: 'agent-chat', run: dock('chat'), enabled: hasDock },
+  { id: 'agent-shell', run: dock('new'), enabled: hasDock },
   { id: 'theme-next', run: () => stepTheme(1) },
   { id: 'theme-prev', run: () => stepTheme(-1) },
   { id: 'theme-mode', run: toggleTheme },

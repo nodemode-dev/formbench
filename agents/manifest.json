@@ -161,13 +161,15 @@
       "right"
     ],
     "tabs": [
-      "terminal",
-      "claude-code",
+      "chat",
+      "shell",
+      "claude",
       "codex",
       "opencode",
       "grok",
       "cursor",
-      "antigravity"
+      "antigravity",
+      "ollama"
     ]
   },
   "extensions": null

@@ -1,13 +1,13 @@
 import { BASE } from '../../app/base';
 import { keyHeader, whenKey } from '../../app/window-key';
 import { EngineError } from '../../engine/client';
-import type { DockAdapter, DockAgentStatus, DockChannel, DockErrorKind, DockTerminal } from '../../dock/adapter';
+import type { DockAdapter, DockAgentStatus, DockChannel, DockChatEngine, DockChatEvent, DockChatStatus, DockErrorKind, DockTerminal } from '../../dock/adapter';
 
-export type BenchAgent = 'opencode' | 'grok' | 'antigravity';
+export type BenchAgent = 'opencode' | 'grok' | 'antigravity' | 'ollama';
 type Kind = 'claude' | 'codex' | 'cursor' | BenchAgent;
 
 export const DOCK_KEY = 'formbench-dock';
-const KINDS: readonly Kind[] = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity'];
+const KINDS: readonly Kind[] = ['claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity', 'ollama'];
 const NO_KEY = 'The agent dock works only in the FormBench app, or in a window opened from the link the engine printed in the terminal that started it.';
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -67,13 +67,51 @@ function channel(socket: WebSocket): DockChannel {
   };
 }
 
+function socketTo(path: string, ticket: string): WebSocket {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return new WebSocket(`${proto}//${location.host}${BASE}/api/dock/${path}/socket?ticket=${encodeURIComponent(ticket)}`);
+}
+
+const chat: DockChatEngine = {
+  status: () => call<DockChatStatus>('chat').catch((err: unknown) => {
+    if (err instanceof EngineError && err.status === 403) {
+      return { installed: false, version: null, signedIn: null, install: '', running: false, state: 'idle', session: null, refused: err.message };
+    }
+    return null;
+  }),
+  start: async (mode, fresh) => { await call('chat/start', { mode: mode ?? 'ask', fresh }); },
+  send: async (text) => { await call('chat/send', { text }); },
+  stop: async () => { await call('chat/stop', {}); },
+  answer: async (id, allow) => { await call('chat/answer', { id, allow }); },
+  modes: ['ask', 'auto-edits', 'plan'],
+  subscribe: (handlers) => {
+    let socket: WebSocket | null = null;
+    let over = false;
+    void call<{ ticket: string }>('chat/ticket', {}).then(({ ticket }) => {
+      if (over) return;
+      socket = socketTo('chat', ticket);
+      socket.addEventListener('open', () => handlers.open());
+      socket.addEventListener('message', (e) => {
+        try { handlers.event(JSON.parse(String(e.data)) as DockChatEvent); } catch { return; }
+      });
+      socket.addEventListener('close', () => { if (!over) handlers.close(); });
+    }).catch(() => { if (!over) handlers.close(); });
+    return () => { over = true; socket?.close(); };
+  },
+};
+
 export function dockChord(e: KeyboardEvent): boolean {
   return e.code === 'KeyJ' && !e.shiftKey && !e.altKey && (isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey);
 }
 
 export function benchDock(): DockAdapter<BenchAgent> {
   return {
-    words: { app: 'FormBench', noun: 'benchmarks', lead: '', example: 'test FormLit, the missing features only' },
+    words: {
+      app: 'FormBench',
+      noun: 'benchmarks',
+      lead: 'Ask Claude to test a Form app or to explain a grade, in the line below. It opens the app on the Stage and records what it saw; every change asks you first, and only you can submit a benchmark.',
+      example: 'test FormLit, the missing features only',
+    },
     strings: {
       terminal: 'Agents and terminal',
       resize: 'Resize the agent dock',
@@ -81,15 +119,12 @@ export function benchDock(): DockAdapter<BenchAgent> {
       hideTitle: 'Hide the agent dock ({chord}); programs keep running',
       toRight: 'Move the dock to the right',
       toBottom: 'Move the dock to the bottom',
-      empty: 'Nothing is running here. Start Claude Code with the robot button, another agent under More agents, or a shell with the plus button. An agent runs as you, on this computer.',
       askPlaceholder: 'Ask Claude Code, for example: test FormLit, the missing features only',
-      programMissing: '{program} is not on this computer yet. Run this line in a terminal, then open this menu again.',
-      notInstalled: 'Claude Code is not installed. Run this line in a terminal, then try again. It asks you to sign in the first time.',
-      tourPanelBody: 'Here you can let an agent, such as Claude Code, test a Form app for you. It stays out of the way until you open it.',
-      tourChatBody: 'Type what you want in this line, for example "{example}", and press Enter. Claude Code opens and starts on it.',
-      tourMissingBody: 'Claude Code is the program that does the work. To add it, copy the line below, open a shell here with the plus button, paste it and press Enter.',
-      tourInstalledBody: 'The robot button here opens it; the first time, it may ask you to sign in. Codex, OpenCode, Grok Build, Cursor and Antigravity each get a button of their own here when they are on this computer.',
-      tourReadyBody: 'Claude Code is installed and signed in. The robot button here opens it. Codex, OpenCode, Grok Build, Cursor and Antigravity each get a button of their own here when they are on this computer.',
+      chatPlaceholder: 'Ask Claude, for example: test FormLit, the missing features only (Enter to send)',
+      tourPanelBody: 'Here Claude, or another agent, can test a Form app for you. It stays out of the way until you open it.',
+      tourMissingBody: 'Claude Code is the free program that does the work. The robot button here offers to install it with one click, or copy the line below into a terminal.',
+      tourInstalledBody: 'The robot button here opens it; the first time, it may ask you to sign in. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own when they are on this computer, and More agents installs any that are missing.',
+      tourReadyBody: 'Claude Code is installed and signed in. The robot button here opens it. Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama each get a button of their own when they are on this computer, and More agents installs any that are missing.',
     },
     placement: {
       mode: 'own',
@@ -99,21 +134,20 @@ export function benchDock(): DockAdapter<BenchAgent> {
     isDockChord: () => false,
     passKey: dockChord,
     chordLabel: () => (isMac ? 'Cmd+J' : 'Ctrl+J'),
-    tabs: () => ({ builtin: ['shell', 'claude', 'codex', 'opencode', 'grok', 'cursor', 'antigravity'] }),
-    classes: { iconButton: 'icon-btn', button: 'btn btn-small', primaryButton: 'btn-primary', input: 'input', select: 'select', note: 'fine' },
+    tabs: () => ({ builtin: ['chat', 'shell', ...KINDS] }),
+    classes: { iconButton: 'icon-btn', button: 'btn btn-small', primaryButton: 'btn-primary', input: 'input', select: 'input select', note: 'fine' },
     t: (_key, english) => english,
     onTheme: () => undefined,
     errors: { message: (err) => (err instanceof EngineError ? err.message : null), kind: errorKind },
-    firstRun: () => false,
+    firstRun: () => !document.querySelector('.dialog-wrap'),
     terminal: {
       list: async () => (await call<{ terminals: EngineTerminal[] }>('terminals')).terminals.map(record),
-      open: async (kind, o) => record(await call<EngineTerminal>('terminals', { kind, cols: o.cols, rows: o.rows, ...(o.prompt ? { prompt: o.prompt } : {}) })),
+      open: async (kind, o) => record(await call<EngineTerminal>('terminals', { kind, cols: o.cols, rows: o.rows, ...(o.prompt ? { prompt: o.prompt } : {}), ...(o.resume ? { resume: o.resume } : {}) })),
       restart: async (id) => { await call(`terminals/${encodeURIComponent(id)}/restart`, {}); },
       close: async (id) => { await call(`terminals/${encodeURIComponent(id)}/close`, {}); },
       channel: async (id) => {
         const { ticket } = await call<{ ticket: string }>(`terminals/${encodeURIComponent(id)}/ticket`, {});
-        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        return channel(new WebSocket(`${proto}//${location.host}${BASE}/api/dock/terminals/${encodeURIComponent(id)}/socket?ticket=${encodeURIComponent(ticket)}`));
+        return channel(socketTo(`terminals/${encodeURIComponent(id)}`, ticket));
       },
       scrollback: 5000,
     },
@@ -126,5 +160,8 @@ export function benchDock(): DockAdapter<BenchAgent> {
       }
       return out;
     },
+    install: async (kind, o) => record(await call<EngineTerminal>('install', { kind, cols: o.cols, rows: o.rows })),
+    chat,
+    openSettings: () => { window.dispatchEvent(new CustomEvent('fb:prefs-open', { detail: { category: 'agents' } })); },
   };
 }

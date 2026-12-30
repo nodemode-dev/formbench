@@ -5,6 +5,16 @@ Living log of all comment content, explainers, rationale, TODOs and removed code
 Current build version: v0.15.1
 Last updated: 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
 
+## The whole dock, and the window on Android · v0.16.0 (index.html; public/prepaint.js; src/app/android.ts; src/modules/agent-dock/*; src/modules/menubar/*; src/modules/home/intro.css, view.ts; src/modules/stage/view.ts; src/modules/dashboards/rivals.ts, sources.ts; src/modules/submissions/submit.ts; src/modules/prefs/panes.ts; src/modules/accounts/settings.ts; src/ui/fields.ts) {#dock-and-android}
+
+- `src/dock/` is not touched. `adapter.ts` now gives it the chat engine, installs, Ollama and the handoff, and names FormBench's own classes for selects, which had fallen back to the browser's look.
+- The three top bar buttons carry `aria-pressed` from the dock's own `isShowing`. Below 900 px only the robot stays.
+- A dock left open is drawn in the first frame: `prepaint.js` sets its side and size with the same limits as `sizes` in `adapter.ts` (45 % of the width, 900 px left for the page, 340 px at least). When one of the two changes, change the other: a difference moves the page once the dock's code has loaded.
+- With the dock on the right the page is narrower than the window says, so Home's four numbers ask their container and not the viewport. The line under "Every app" starts with its usual text, because an empty one reserves one line where two are needed.
+- On the right the chat's bar wraps. In one line its last button was cut off.
+- `onAndroid()` reads `__FORM_PLATFORM__`, which the Android app sets before the page's first script. It hides the dock, Preferences' Agents, the reviewer's form, passkeys and tokens, and sends downloads through the save sheet: a WebView does nothing with a `download` link.
+- `detectOS` looks for Android before Linux, since Android's user agent has both words.
+
 ## A tester's window, the About window, and the sidebar to the top · v0.15.1 (index.html; public/prepaint.js; src/app/router.ts; src/engine/session.ts atLeastOrOwner; src/modules/system/about.ts, system.css; src/modules/submissions/reviewer.ts, review.ts; src/modules/prefs/panes.ts; src/modules/menubar/commands.ts; src/modules/parity/release.ts; src/modules/reports/detail.ts; src/modules/social/views.ts; src/styles/fb-shell.css; src/modules/agent-dock/agent-dock.css) {#tester-window}
 
 - The page's `fr-owner` meta now carries the owner's role, and `prepaint.js` believes it before anything it remembered. An older copy remembers "admin", and its first frame would have drawn Moderation and Admin and taken them away again.

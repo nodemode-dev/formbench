@@ -100,6 +100,11 @@ def _program() -> Any:
     return PtyProcess
 
 
+def in_loop(work: Any, *given: Any) -> None:
+    if _loop is not None and not _loop.is_closed():
+        _loop.call_soon_threadsafe(work, *given)
+
+
 def _deliver(session: Session, text: str | None) -> None:
     for queue in list(session.subscribers):
         if text is None or queue.qsize() < QUEUE_MAX:
@@ -147,10 +152,12 @@ def _spawn(session: Session) -> None:
     threading.Thread(target=_pump, args=(session, proc, session.gen), name=f"pty-{session.id}-{session.gen}", daemon=True).start()
 
 
-def open_session(title: str, argv: list[str], env: dict[str, str], cwd: str, kind: str, cols: int, rows: int) -> Session:
+def open_session(title: str, argv: list[str], env: dict[str, str], cwd: str, kind: str, cols: int, rows: int, first: str = "") -> Session:
     if len(SESSIONS) >= TABS_MAX:
         raise TerminalError(f"{TABS_MAX} terminals are open. Close one first.")
     session = Session(uuid.uuid4().hex, title, cwd, argv, env, kind, cols, rows)
+    if first:
+        session.keep(first)
     _spawn(session)
     SESSIONS[session.id] = session
     return session

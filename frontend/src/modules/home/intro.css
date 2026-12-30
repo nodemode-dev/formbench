@@ -1,4 +1,4 @@
-.in { display: grid; gap: var(--sp-6); }
+.in { display: grid; gap: var(--sp-6); container-type: inline-size; }
 .in-title { max-inline-size: 22ch; text-wrap: balance; }
 .in-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); }
 .in-fig { display: grid; align-content: start; gap: var(--sp-2); padding-block-start: var(--sp-4); border-block-start: 2px solid var(--ink); }
@@ -24,14 +24,17 @@
 .hm-pairs .hm-tile-bar { inset: auto 0 0; block-size: 3px; border-radius: 0; }
 .hm-pairs .hm-tile { overflow: hidden; }
 
-@media (max-width: 1240px) {
+@container (max-width: 920px) {
   .in-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .in-text { min-block-size: 5.8em; }
 }
-@media (max-width: 860px) {
+@container (max-width: 640px) {
+  .in-text { min-block-size: 7.25em; }
+  .in-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 480px) {
   .in-figs { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
   .in-text { min-block-size: 5.8em; max-inline-size: 46ch; }
-  .in-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .hm-strip.hm-pairs { grid-template-columns: minmax(0, 1fr); }
