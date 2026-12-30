@@ -1,3 +1,4 @@
+import { saveBlob } from '../../app/android';
 import type { Analytics } from '../../engine/analytics-types';
 import { loadAnalytics } from '../../engine/analytics';
 import type { ComparisonDTO } from '../../engine/types';
@@ -114,9 +115,7 @@ export function mount(root: HTMLElement): () => void {
     const q = (v: string): string => `"${v.replace(/"/g, '""')}"`;
     const lines = [['comparison', 'id', 'title', 'publisher', 'kind', 'date_read', 'age_days', 'url'].join(',')]
       .concat(filtered().map((r) => [r.product, r.id, r.title, r.publisher, r.kind, r.date ?? '', r.age ?? '', r.url].map((v) => q(String(v))).join(',')));
-    const a = h('a', { href: URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })), download: `formbench-sources-${analytics?.release.version || 'release'}.csv` });
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    void saveBlob(new Blob([lines.join('\n')], { type: 'text/csv' }), `formbench-sources-${analytics?.release.version || 'release'}.csv`);
   };
 
   const clear = (): void => {

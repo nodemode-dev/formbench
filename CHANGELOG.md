@@ -2,6 +2,37 @@
 
 What changed in FormBench, for the people who use it. This file starts with 0.15.0.
 
+## v0.16.0 · 2026-12-30
+
+### New
+
+- **The agent dock works like the other Form apps'.** Three buttons in the top bar open Claude Code, a chat with Claude and a terminal. The chat answers in the dock, asks there before it runs or changes something, and can go on as Claude Code in a terminal. More agents holds Codex, OpenCode, Grok Build, Cursor, Antigravity and Ollama, and installs a missing one with its maker's own line. The View menu has the three as well.
+- **FormBench for Android** (Android 14 or newer, 64-bit Arm): the same window and grades on tablets, Samsung DeX, Chromebooks and phones. Start opens the Form app you test beside FormBench, and you record what you saw in FormBench. The agent dock and reviewing stay on the desktop.
+
+### Changed
+
+- FormBench remembers more between starts: the theme, the folded sidebar, and the agent dock with its place and size. Before, a new start could forget them.
+- The numbers on Home take two columns when the dock stands on the right.
+
+## v0.15.1 · 2026-12-30
+
+### Changed
+
+- **Everyone starts as a tester.** FormBench showed Moderation and Admin to whoever opened it. They are now only for the two people who review benchmarks, and they appear once formai.tools has accepted the reviewer's key: Preferences, Account, "I review benchmarks for FormAI". A copy that had them loses them at its first start and keeps all its sessions, notes and settings. Sending a benchmark, saving it as a file, changing the state of your own reports, starting a poll and looking for new grades work for everyone, as before.
+- **The licences are in the About window.** Its sections open one at a time: what leaves this computer, FormBench's licence, the test stage's licence and the third-party notices. They are no longer in your settings. On a Mac, "About FormBench" in the menu opens the same window.
+- **The sidebar reaches the top of the window**, and the page's name no longer stands beside the search field.
+- **The links at the bottom of the sidebar are FormPortal's**: the site, GitHub, YouTube, both Reddit pages, Discord, Instagram, Threads, TikTok and X.
+
+### Fixed
+
+- **Links open in your own browser.** In the desktop app a link to a site opened nothing, or opened inside FormBench.
+- "About" and "Choose Theme" in the menus open their own page of the Preferences, not the first one.
+- In a narrow window the last links of the sidebar are no longer cut off.
+
+### Added
+
+- A code of conduct, a contributing guide and a security policy.
+
 ## v0.15.0 · 2026-12-30
 
 0.14.0 was never published. Its work is part of this release and has its own list below.

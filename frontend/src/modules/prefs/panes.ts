@@ -1,7 +1,8 @@
 import { contributed } from '../../app/registry';
 import { alwaysAllowed } from '../../app/agent-consent';
-import { cmd, CLIENT_HEADER, postJSON, publicConfig } from '../../engine/client';
-import { atLeast, me, onMe, setMe } from '../../engine/session';
+import { onAndroid } from '../../app/android';
+import { cmd, postJSON, publicConfig } from '../../engine/client';
+import { atLeast, atLeastOrOwner, me, onMe, setMe } from '../../engine/session';
 import type { Me, ReleaseStatusDTO } from '../../engine/types';
 import { avatar, roleLabel } from '../../ui/badges';
 import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
@@ -13,6 +14,8 @@ import { onRelease, releaseLoaded, releaseStatus } from '../parity/store';
 import { ACCENTS, APP_HUE, THEMES, applyAccent, applyTheme, currentAccent, currentTheme, followSystem, followsSystem, liveAccent, onAccent, onThemeChange, swatchOf, type ThemeDef } from './theme-api';
 import { MOTION_KEY, SCALES, SCALE_KEY, readMotion, readScale, setMotion, setScale } from './looks';
 import { framesFollowTheme, setFramesFollowTheme } from '../stage-bench/theme-follow';
+import { reviewerForm } from '../submissions/reviewer';
+import { aboutContent } from '../system/about';
 
 export interface Category {
   id: string;
@@ -216,7 +219,7 @@ function data(): HTMLElement {
         show(fault, true);
       });
   });
-  const roleGate = () => show(refreshWrap, atLeast('maintainer'));
+  const roleGate = () => show(refreshWrap, atLeastOrOwner('maintainer'));
   roleGate();
   onMe(roleGate);
 
@@ -224,17 +227,16 @@ function data(): HTMLElement {
   const save = h('button', { class: 'btn btn-small', type: 'button', text: 'Save' });
   const err = h('p', { class: 'pf-error', role: 'alert', hidden: true });
   const ok = h('p', { class: 'pf-note', hidden: true });
-  const locked = h('p', { class: 'pf-note', text: 'Only the owner can choose the checkout, in FormBench on their own computer.' });
   const editor = h('div', { class: 'pf-field' }, h('div', { class: 'pf-inline' }, input, save), err, ok);
   const checkout = group('formai-parity checkout',
     h('p', { class: 'pf-note', text: 'The folder of your own formai-parity clone. FormBench writes accepted grade proposals there as branches.' }),
-    editor, locked);
+    editor);
+  show(checkout, false);
   let canEdit = false;
   const gate = async () => {
     const cfg = await publicConfig().catch(() => null);
     canEdit = !!cfg?.local && atLeast('admin');
-    show(editor, canEdit);
-    show(locked, !canEdit);
+    show(checkout, canEdit);
     if (!canEdit) return;
     const values = await cmd<Record<string, unknown>>('settings.get').catch(() => null);
     const v = typeof values?.parity_checkout === 'string' ? values.parity_checkout : '';
@@ -349,7 +351,18 @@ function account(): HTMLElement {
       })
       .catch((e: Error) => toast(e.message, 'fault'));
   });
-  return h('div', { class: 'pf-pane-body' }, group('Signed in as', signedIn, out, inActions));
+  const reviewer = h('details', { class: 'pf-details', hidden: true }, h('summary', { text: 'I review benchmarks for FormAI' }));
+  let formBuilt = false;
+  reviewer.addEventListener('toggle', () => {
+    if (!reviewer.open || formBuilt) return;
+    formBuilt = true;
+    reviewer.append(reviewerForm().el);
+  });
+  void publicConfig().then((cfg) => {
+    show(signOut, !cfg.local);
+    show(reviewer, !onAndroid() && !!cfg.local);
+  }).catch(() => undefined);
+  return h('div', { class: 'pf-pane-body' }, group('Signed in as', signedIn, out, inActions), reviewer);
 }
 
 function agents(): HTMLElement {
@@ -407,39 +420,10 @@ function shortcuts(): HTMLElement {
 }
 
 function about(): HTMLElement {
-  const version = h('span', { class: 'pf-big', text: '\u00a0' });
-  const env = h('span', { class: 'pf-row-hint', text: '\u00a0' });
-  void publicConfig().then((c) => {
-    setText(version, `FormBench ${c.version}`);
-    setText(env, `${c.env === 'desktop' ? 'Desktop' : c.env} build${c.local ? ', on this computer' : ''}`);
-  }).catch(() => setText(version, 'FormBench'));
-  const text = h('pre', { class: 'pf-notices', tabindex: '0', text: 'Loading the notices...' });
-  const notices = h('details', { class: 'pf-details' }, h('summary', { text: 'Third-party notices' }), text);
-  let asked = false;
-  notices.addEventListener('toggle', () => {
-    if (!notices.open || asked) return;
-    asked = true;
-    void fetch('/api/notices', { credentials: 'same-origin', headers: { [CLIENT_HEADER]: 'window' } })
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((t) => setText(text, t))
-      .catch(() => {
-        asked = false;
-        setText(text, 'The notices could not be loaded. THIRD-PARTY-NOTICES.txt beside the app holds the same text.');
-      });
-  });
-  const link = (href: string, label: string, hint: string) => h('a', { class: 'pf-link', href, target: '_blank', rel: 'noopener' },
-    icon('external', 's'), h('span', { class: 'pf-link-text' }, h('span', { class: 'pf-row-label', text: label }), h('span', { class: 'pf-row-hint', text: hint })));
-  return h('div', { class: 'pf-pane-body' },
-    group('FormBench', h('div', { class: 'pf-card pf-about' }, h('span', { class: 'pf-mark', 'aria-hidden': 'true' }, icon('mark')), h('div', { class: 'pf-account-text' }, version, env,
-      h('span', { class: 'pf-row-hint', text: 'Licensed under the Apache License 2.0' })))),
-    group('Links',
-      link('https://formai.tools/formbench/', 'FormBench', 'formai.tools/formbench'),
-      link('https://formai.tools/benchmarks/', 'Benchmarks', 'Parity data and methodology'),
-      link('https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true', 'Releases', 'Downloads for macOS, Windows and Linux')),
-    group('Licences', h('p', { class: 'pf-note', text: 'The software FormBench ships with keeps its own licences, listed here in full.' }), notices));
+  return h('div', { class: 'pf-pane-body' }, aboutContent());
 }
 
-export const CATEGORIES: Category[] = [
+const EVERY: Category[] = [
   { id: 'appearance', label: 'Appearance', icon: 'sun', blurb: 'Theme, accent, size and motion', build: appearance },
   { id: 'data', label: 'Data', icon: 'layers', blurb: 'The parity release FormBench holds', build: data },
   { id: 'stage', label: 'Stage', icon: 'apps', blurb: 'Where the Form apps live', build: stage },
@@ -448,3 +432,5 @@ export const CATEGORIES: Category[] = [
   { id: 'shortcuts', label: 'Shortcuts', icon: 'code', blurb: 'Keys that work everywhere', build: shortcuts },
   { id: 'about', label: 'About', icon: 'info', blurb: 'Version, licences and links', build: about },
 ];
+
+export const CATEGORIES: Category[] = onAndroid() ? EVERY.filter((c) => c.id !== 'agents') : EVERY;

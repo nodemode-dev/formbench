@@ -78,6 +78,7 @@ export function detectOS(): string {
   const ua = navigator.userAgent;
   if (/Mac OS X|Macintosh/.test(ua)) return 'macOS';
   if (/Windows/.test(ua)) return 'Windows';
+  if (/Android/.test(ua)) return 'Android';
   if (/Linux/.test(ua)) return 'Linux';
   return '';
 }

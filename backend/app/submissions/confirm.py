@@ -4,7 +4,7 @@ from app.engine.commands import CommandError, Identity, dispatch
 from app.engine.settings import get
 from app.models.submission import ReviewSeen
 
-WORDS = {"submissions.send": "send", "reviews.queue": "load", "reviews.decide": "sign"}
+WORDS = {"submissions.send": "send", "reviews.queue": "load", "reviews.decide": "sign", "reviews.setup": "change"}
 OUTCOMES = {"works": "Works", "partial": "Partial", "broken": "Broken", "missing": "Missing", "skip": "Skip"}
 
 
@@ -46,7 +46,7 @@ def _reviewer() -> str:
 
 def _queue(args: dict) -> dict:
     return {"title": "Load the review queue?", "yes": "Load it", "what": "read the benchmarks waiting for review",
-            "lines": [f"Signed as: {_reviewer()}, with the SSH key chosen in Moderation", "It reads the notes, names and pictures that wait for a review."]}
+            "lines": [f"Signed as: {_reviewer()}, with the SSH key chosen in Preferences, Account", "It reads the notes, names and pictures that wait for a review."]}
 
 
 def _decide(args: dict) -> dict:
@@ -63,7 +63,13 @@ def _decide(args: dict) -> dict:
                       *([f"Reason: {reason}"] if reason else []), f"Signed as: {_reviewer()}"]}
 
 
-ASK = {"submissions.send": _send, "reviews.queue": _queue, "reviews.decide": _decide}
+def _setup(args: dict) -> dict:
+    login = str(args.get("login") or "").strip()
+    lines = [f"Reviewer: {login}", f"Key: {args.get('key')}", "formai.tools checks a signature made with it."] if login else ["Nobody reviews on this computer any more."]
+    return {"title": "Change who reviews on this computer?", "yes": "Change it", "what": "choose who reviews", "lines": lines}
+
+
+ASK = {"submissions.send": _send, "reviews.queue": _queue, "reviews.decide": _decide, "reviews.setup": _setup}
 
 
 def question(cid: str, args: dict) -> dict:

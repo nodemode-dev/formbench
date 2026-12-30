@@ -17,7 +17,7 @@ MANIFEST = ROOT / "agents" / "manifest.json"
 DOCK_MODULE = ROOT / "frontend" / "src" / "dock"
 LOOKUP = ROOT / "backend" / "app" / "dock" / "agent_lookup.py"
 LOOKUP_HASHES = {"1.2.2": "013a457521ebbaae572ee2716ff5270b0eb183e42c8b12711d1b1ad39d4a0e5f"}
-DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["terminal", "claude-code", "codex", "opencode", "grok", "cursor", "antigravity"]}
+DOCK = {"present": True, "positions": ["bottom", "right"], "tabs": ["chat", "shell", "claude", "codex", "opencode", "grok", "cursor", "antigravity", "ollama"]}
 
 
 def sha(path: Path) -> str:

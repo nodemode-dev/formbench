@@ -1,6 +1,8 @@
 (function () {
   var d = document.documentElement;
   d.setAttribute("data-parsing", "");
+  var android = Boolean(window.__FORM_PLATFORM__ && window.__FORM_PLATFORM__.os === "android");
+  if (android) d.setAttribute("data-platform", "android");
   document.addEventListener("readystatechange", function () {
     if (document.readyState !== "loading") d.removeAttribute("data-parsing");
   });
@@ -31,23 +33,29 @@
     var tint = localStorage.getItem("formbench-accent");
     if (tint && /^#[0-9a-fA-F]{6}$/.test(tint)) accent = tint.toLowerCase();
     paint();
-    if (document.querySelector('meta[name="fr-owner"]')) d.setAttribute("data-local", "");
+    var owner = document.querySelector('meta[name="fr-owner"]');
     var who = localStorage.getItem("formbench-who");
-    if (who) {
+    if (owner) {
+      d.setAttribute("data-local", "");
+      d.setAttribute("data-signed-in", "");
+      d.setAttribute("data-role", owner.getAttribute("content") || "tester");
+    } else if (who) {
       var parts = who.split(":");
       d.setAttribute("data-signed-in", "");
       d.setAttribute("data-role", parts[1] || "tester");
     } else {
-      var owner = document.querySelector('meta[name="fr-owner"]');
-      if (owner) {
-        d.setAttribute("data-signed-in", "");
-        d.setAttribute("data-role", owner.getAttribute("content") || "admin");
-      } else {
-        d.setAttribute("data-role", "visitor");
-      }
+      d.setAttribute("data-role", "visitor");
     }
-    if (localStorage.getItem("formbench-nav") === "folded") d.setAttribute("data-nav", "folded");
+    var dock = JSON.parse(localStorage.getItem("formbench-dock") || "{}") || {};
+    d.setAttribute("data-ft-dock", owner && !android && dock.open === true ? "open" : "closed");
+    d.setAttribute("data-ft-dock-side", dock.side === "right" && window.innerWidth >= 1240 ? "right" : "bottom");
     var scale = localStorage.getItem("formbench-ui-scale");
+    var zoom = scale === "90" || scale === "110" || scale === "125" ? Number(scale) / 100 : 1;
+    var wide = window.innerWidth / zoom;
+    var tall = window.innerHeight / zoom;
+    if (typeof dock.h === "number") d.style.setProperty("--ft-dock-size", Math.round(Math.max(160, Math.min(tall * 0.7, dock.h))) + "px");
+    if (typeof dock.w === "number") d.style.setProperty("--ft-dock-wsize", Math.round(Math.max(340, Math.min(wide * 0.45, wide - 900, dock.w))) + "px");
+    if (localStorage.getItem("formbench-nav") === "folded") d.setAttribute("data-nav", "folded");
     if (scale === "90" || scale === "110" || scale === "125") d.setAttribute("data-ui-scale", scale);
     if (localStorage.getItem("formbench-motion") === "reduce") d.setAttribute("data-motion", "reduce");
   } catch (e) {

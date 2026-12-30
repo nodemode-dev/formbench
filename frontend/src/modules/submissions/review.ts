@@ -4,11 +4,12 @@ import type { ProposalChangeDTO, ProposeResultDTO } from '../../engine/types';
 import { gradePill, observedLabel, observedPill } from '../../ui/badges';
 import { busy, h, keyed, setAttr, setText, show } from '../../ui/dom';
 import { checkbox, field, select, textArea, textInput } from '../../ui/fields';
-import { dateTime, joinAnd, num, plural } from '../../ui/format';
+import { dateTime, num, plural } from '../../ui/format';
 import { icon } from '../../ui/icons';
-import { confirmDialog, openDialog, toast } from '../../ui/overlay';
+import { confirmDialog, openDialog } from '../../ui/overlay';
 import { scopeText } from '../testing/scope';
 import { suggestionBox } from '../testing/suggest';
+import { reviewerForm } from './reviewer';
 import { said, seenTags, setThumb, systemText, thumb, webLink } from './parts';
 import type { GradedResult, QueueDTO, QueueItem, VerifiedItem } from './types';
 
@@ -154,15 +155,8 @@ function resultTable(results: GradedResult[], full: boolean): HTMLElement {
 }
 
 function reviewPanel(): HTMLElement {
-  const who = select([{ value: '', label: 'Choose' }, { value: 'nodemode-ai', label: 'nodemode-ai' }, { value: 'gbarnai', label: 'gbarnai' }]);
-  const key = textInput({ placeholder: '~/.ssh/id_ed25519', maxLength: 400 });
-  const keep = h('button', { class: 'btn btn-primary btn-small', type: 'button', text: 'Save' }) as HTMLButtonElement;
-  const setupStatus = h('p', { class: 'sb-status', role: 'status' });
-  const setup = h('div', { class: 'sb-setup card', hidden: true },
-    h('h3', { class: 'sb-sub', text: 'Who reviews on this computer' }),
-    h('p', { class: 'sb-hint', text: 'Every decision is signed with your own SSH key. FormBench hands the key\u2019s path to ssh-keygen and never reads or copies the key. A key with a passphrase has to be in your SSH agent first (ssh-add).' }),
-    h('div', { class: 'sb-who' }, field('Reviewer', who), field('SSH key file', key)),
-    h('div', { class: 'actions' }, keep), setupStatus);
+  const form = reviewerForm((s) => configured(s.login, s.key));
+  const setup = h('div', { class: 'card', hidden: true }, h('h3', { class: 'sb-sub', text: 'Who reviews on this computer' }), form.el);
   const asWho = h('span', { class: 'sb-as' });
   const change = h('button', { class: 'link-btn', type: 'button', text: 'Change' });
   const openQueue = h('button', { class: 'btn btn-primary btn-small', type: 'button' }, icon('refresh', 's'), h('span', { text: 'Load the queue' })) as HTMLButtonElement;
@@ -200,8 +194,6 @@ function reviewPanel(): HTMLElement {
     show(bar, ready);
     show(lists, ready);
     setText(asWho, `Reviewing as ${login}, signing with ${path}`);
-    who.value = login;
-    key.value = path;
   };
 
   const decide = async (b: { id: string }, decision: Decision, reason: string, button: HTMLButtonElement, line: HTMLElement): Promise<boolean> => {
@@ -366,24 +358,8 @@ function reviewPanel(): HTMLElement {
   change.addEventListener('click', () => {
     show(setup, true);
     show(bar, false);
-    who.focus();
+    form.focus();
   });
-  keep.addEventListener('click', () => {
-    void busy(keep, async () => {
-      try {
-        const login = await cmd<{ value: string }>('settings.set', { key: 'review_login', value: who.value });
-        const path = await cmd<{ value: string }>('settings.set', { key: 'review_key', value: key.value.trim() });
-        const missing = [login.value ? '' : 'who reviews', path.value ? '' : 'the key file'].filter(Boolean);
-        tell(setupStatus, missing.length ? `Choose ${joinAnd(missing)} too.` : '', missing.length ? 'fault' : '');
-        configured(login.value, path.value);
-        if (!missing.length) toast('Saved', 'ok');
-      } catch (err) {
-        tell(setupStatus, said(err), 'fault');
-      }
-    });
-  });
-
-  void cmd<Record<string, unknown>>('settings.get').then((s) => configured(String(s.review_login ?? ''), String(s.review_key ?? ''))).catch((err) => tell(status, said(err), 'fault'));
 
   return h('div', { class: 'section sb-review reserve', style: '--reserve: 24rem' },
     h('p', { class: 'sb-lede', text: 'Benchmarks people sent to formai.tools. Until you verify one, the page shows it from "A tester". Verified, it gets the badge and shows the tester\'s name, notes, suggestions and pictures, so read them first. It never changes a grade.' }),

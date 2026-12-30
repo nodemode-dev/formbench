@@ -3,6 +3,7 @@ import { loadAnalytics } from '../../engine/analytics';
 import type { ParityTallyDTO, ProductDTO } from '../../engine/types';
 import { products } from '../../engine/catalog';
 import { navigate, setQuery } from '../../app/router';
+import { saveBlob } from '../../app/android';
 import { withBase } from '../../app/base';
 import { h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { icon } from '../../ui/icons';
@@ -119,10 +120,7 @@ export function mount(root: HTMLElement): () => void {
   let searchInput: HTMLInputElement;
   const downloadCsv = () => {
     if (!data) return;
-    const blob = new Blob([csv(visibleRows(), appName)], { type: 'text/csv' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: `formbench-rivals-${data.release.version || 'release'}.csv`, 'data-native': '' });
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    void saveBlob(new Blob([csv(visibleRows(), appName)], { type: 'text/csv' }), `formbench-rivals-${data.release.version || 'release'}.csv`);
   };
   const { page } = dashScaffold(root, 'rivals', {
     title: 'Rivals',

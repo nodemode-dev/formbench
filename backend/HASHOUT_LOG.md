@@ -2,8 +2,36 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.15.0
-Last updated: 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.16.0
+Last updated: 2026-12-30 · 0.16.0, the dock's chat and Android (below); 2026-12-30 · 0.15.1, the owner of a copy is a tester (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## The dock's chat, installs and a session taken on · v0.16.0 (app/dock/chat.py; app/dock/programs.py; app/dock/terminal.py open_session, in_loop; app/routers/dock.py; tests/test_agent_dock.py) {#dock-chat}
+
+- The shared dock module has had a chat, install buttons and an Ollama tab all along. FormBench had connected only its terminals, so the window showed a smaller dock than the other Form apps.
+- The chat is Claude Code itself with `--input-format stream-json` and `--permission-prompt-tool stdio`: its questions arrive as events, and the answer of the person goes back on its standard input. An unanswered question is a no after ten minutes. `ask` is Claude Code's `manual`, `auto-edits` its `acceptEdits`.
+- It reads FormBench's MCP server from the settings file in its own folder with `--strict-mcp-config`, so the person's other servers are not started for a chat about grades. FormBench's tools are allowed there; the engine still asks in the window for every change.
+- `publish` may be called from the thread that reads the program. `terminal.in_loop` hands the event to the event loop, which alone touches the log and the listeners.
+- Continue in Claude Code sends the conversation's id. It is checked against `SESSION_ID` because it becomes a word on a command line, and only Claude takes one.
+- An install runs its maker's line from `agent_lookup.install_argv` in an ordinary tab, printed first. `_forget_after` drops the kept list of programs when the tab ends, so the button appears.
+
+## FormBench on Android · v0.16.0 (formbench_android.py; app/core/config.py ANDROID; app/engine/stage_phone.py, cmd_stage.py place; app/auth/no_passkeys.py; app/routers/auth.py, android.py, dock.py _window; app/submissions/draft.py _here; requirements_android.txt; tests/test_android.py) {#android-engine}
+
+- `FB_PLATFORM=android` is the one switch. The engine starts in a thread, so `uvicorn` runs without signal handlers and with `h11` and `wsproto`: `httptools`, `uvloop`, `watchfiles` and `websockets` have no build there.
+- `webauthn` needs `cryptography` and a browser that offers passkeys; a WebView does not. `no_passkeys.py` has the names `routers/auth.py` imports and refuses.
+- `stage_phone.py` answers with the shape `family.py` has, so the window needs no second list. An app opened there counts as running until Stop: Android tells no app what another one is doing.
+- `stage.open` on Android opens the app again when it is already open, which is how the person gets back to it.
+- `/api/android/outbox` holds what the page made (a CSV) until the save sheet has read it. It wants the window key, and the name may hold no slash.
+- `platform.android_ver` is there from Python 3.13.
+- The test runs the real start with a plain object in the place of the phone, on Linux. It was not run on a device.
+
+## The owner of a copy is a tester, and a reviewer proves it · v0.15.1 (app/auth/local.py; app/auth/dtos.py; app/core/spa.py; app/core/agent_keys.py; app/engine/commands.py Spec.own, Ctx.owner, Ctx.require; app/engine/settings.py KEPT; app/engine/cmd_submissions.py reviews_who, reviews_setup; app/engine/cmd_system.py; app/engine/cmd_release.py; app/engine/cmd_report.py; app/social/polls.py; app/submissions/confirm.py; app/mcp_server.py; tests/test_submissions.py, test_modes.py, test_agent_confirm.py) {#owner-role}
+
+- Every copy made its owner an admin, so everybody who installed FormBench saw Moderation and Admin. It gave nobody power over formai.tools, which checks the reviewer's signature on every request, but it said something untrue and offered pages that could only fail.
+- `reviews.setup` signs the ordinary queue request and sends it. Only a 200 from the site makes the account an admin. `review_proof` keeps the login and the key's fingerprint, never the key. `settle` compares the two at every start, so another key at the same path, or none, makes the account a tester again. An admin from an older version has no proof and goes the same way.
+- This is a label for the window, not a lock. Whoever changes their own database can make themselves an admin of their own copy, as before; the site still refuses them.
+- `review_proof` is readable through `settings.get(db, ...)` but is not in `DEFAULTS`, so it is in no snapshot and `settings.set` does not know it. `settings.set` refuses `review_login` and `review_key`, since a new name with an old proof would be wrong.
+- `own=True` lowers the role a command asks for to tester when `Ctx.owner` is true: `FB_LOCAL`, no token, no outside agent, the owner's own account, not banned. It is on what stays on this computer or is the owner's to send. It is not on `reviews.queue` and `reviews.decide`, on anything that edits grades, or on roles and settings.
+- The owner may set the state of a report, since all reports in a copy are theirs, but not to Verified, which a maintainer gives.
 
 ## The MCP launch contract, and the same versions on a Mac · _unreleased (desktop_engine.py mcp_options; app/mcp_stdio.py summary, main; requirements_macos.txt; ../setup/agents.py manifest; tests/test_launch.py) {#mcp-launch}
 

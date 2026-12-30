@@ -3,6 +3,7 @@ from typing import Any
 from sqlalchemy import Select, and_, func, select
 from sqlalchemy.orm import Session
 
+from app.core import config
 from app.core.db import iso
 from app.engine.dto import account_ref
 from app.models.account import Account, ApiToken, Passkey
@@ -22,7 +23,8 @@ def me(db: Session, account: Account) -> dict[str, Any]:
     unread = _count(db, select(func.count(Notification.id)).where(Notification.account_id == account.id, Notification.read_at.is_(None)))
     has_passkey = db.scalar(select(Passkey.id).where(Passkey.account_id == account.id).limit(1)) is not None
     return {**(account_ref(account) or {}), "email": account.email, "github_login": account.github_login,
-            "created_at": iso(account.created_at), "has_passkey": has_passkey, "unread": unread}
+            "created_at": iso(account.created_at), "has_passkey": has_passkey, "unread": unread,
+            "owner": config.LOCAL and account.handle == config.OWNER_HANDLE}
 
 
 def links(value: Any) -> list[dict[str, str]]:

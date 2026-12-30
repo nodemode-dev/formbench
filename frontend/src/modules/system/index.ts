@@ -8,8 +8,6 @@ import './about';
 const LABELS: Record<string, { label: string; hint: string }> = {
   'verify.min_independent': { label: 'Different accounts that must agree', hint: 'A bug counts as verified when this many accounts reproduce it, or a maintainer confirms it. For test results it only decides when FormBench says that testers saw the same: a result is Verified only by a review on formai.tools.' },
   'verify.agent_counts': { label: 'Agent runs by verified testers count as a different account', hint: 'The run must attach its transcript.' },
-  review_login: { label: 'Who reviews benchmarks on this computer', hint: 'nodemode-ai or gbarnai; empty for nobody. Moderation, Benchmarks sets it with the key.' },
-  review_key: { label: 'SSH key file that signs reviews', hint: 'Only its path is kept. FormBench never reads or copies the key.' },
   parity_checkout: { label: 'Folder of your formai-parity checkout', hint: 'Proposals are written there. Leave empty for none.' },
   'roles.verified_threshold': { label: 'Reputation that promotes a tester to verified tester', hint: '' },
   'tickets.auto_open': { label: 'Open a GitHub issue automatically when a bug is verified', hint: '' },
@@ -24,6 +22,7 @@ function siteRules(): HTMLElement {
   const wrap = h('div', { class: 'section reserve', style: '--reserve: 24rem' }, form);
   void cmd<Record<string, unknown>>('settings.get').then((values) => {
     for (const [key, value] of Object.entries(values)) {
+      if (key === 'review_login' || key === 'review_key') continue;
       const meta = LABELS[key] ?? { label: key, hint: '' };
       const save = async (next: unknown) => {
         try {

@@ -34,6 +34,7 @@ class Spec:
     tool: str = ""
     when: str = ""
     rate: str | None = None
+    own: bool = False
 
 
 @dataclass
@@ -74,17 +75,22 @@ class Ctx:
     def account_id(self) -> int | None:
         return self.account.id if self.account is not None else None
 
+    @property
+    def owner(self) -> bool:
+        return (config.LOCAL and self.scopes is None and self.role_cap is None and self.account is not None
+                and self.account.handle == config.OWNER_HANDLE and self.account.role != "banned")
+
     def at_least(self, role: str) -> bool:
         if self.operator:
             return True
         return RANK.get(self.role, -1) >= RANK[role]
 
-    def require(self, role: str = "tester") -> Account:
+    def require(self, role: str = "tester", own: bool = False) -> Account:
         if self.account is None:
             if self.operator:
                 raise CommandError("this command acts as an account: pass --as <handle> on the command line", 400)
             raise CommandError("sign in to do this", 401)
-        if not self.at_least(role):
+        if not self.at_least("tester" if own and self.owner else role):
             raise CommandError(f"this needs the {role} role", 403)
         return self.account
 
@@ -98,14 +104,15 @@ _KINDS = {"string": str, "integer": int, "number": (int, float), "boolean": bool
 
 
 def command(cid: str, label: str, params: dict[str, dict] | None = None, *, mutates: bool = True, description: str = "",
-            role: str | None = None, scope: str | None = None, tool: str | None = None, when: str = "", rate: str | None = None) -> Callable:
+            role: str | None = None, scope: str | None = None, tool: str | None = None, when: str = "", rate: str | None = None,
+            own: bool = False) -> Callable:
     def wrap(fn: Callable) -> Callable:
         if cid in REGISTRY:
             raise RuntimeError(f"command registered twice: {cid}")
         REGISTRY[cid] = Spec(
             id=cid, label=label, fn=fn, params=params or {}, group=cid.split(".")[0], mutates=mutates,
             description=description or label, role=role or ("tester" if mutates else "visitor"),
-            scope=scope or ("report" if mutates else "read"), tool=tool or cid.replace(".", "_"), when=when, rate=rate,
+            scope=scope or ("report" if mutates else "read"), tool=tool or cid.replace(".", "_"), when=when, rate=rate, own=own,
         )
         return fn
     return wrap
@@ -143,7 +150,7 @@ def _authorize(spec: Spec, ctx: Ctx) -> None:
     if ctx.account is not None and ctx.account.role == "banned" and spec.mutates:
         raise CommandError("this account is suspended", 403)
     if spec.role != "visitor":
-        ctx.require(spec.role)
+        ctx.require(spec.role, spec.own)
     elif ctx.account is None and not config.OPEN_READ and spec.id not in SIGNED_OUT:
         raise CommandError("sign in to see FormBench", 401)
     if ctx.scopes is not None and spec.scope not in ctx.scopes:

@@ -2,6 +2,7 @@ import hashlib
 import os
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -167,6 +168,9 @@ def clashing_engine():
     newer.write_bytes(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8") + b"\n")
     (releases / (newer.name + ".sha256")).write_text(f"{hashlib.sha256(newer.read_bytes()).hexdigest()}  {newer.name}\n", encoding="utf-8")
     proc, _env = boot(sandbox, port)
+    with sqlite3.connect(next((sandbox / "data").glob("*.db"))) as db:
+        db.execute("update accounts set role = 'admin'")
+    db.close()
     yield f"http://127.0.0.1:{port}"
     halt(proc)
     shutil.rmtree(sandbox, ignore_errors=True)
@@ -199,6 +203,22 @@ def test_data_updates_ask_about_a_field_changed_on_both_sides(clashing_engine):
     assert empty
     assert not errors, f"console errors: {errors}"
     assert cls <= CLS_LIMIT, f"layout shift {cls}: {shifts}"
+
+
+def test_a_new_copy_shows_no_moderation_and_its_links_leave_the_window(engine):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1180, "height": 820})
+        page.goto(engine + "/", wait_until="load", timeout=120_000)
+        page.locator(".fb-side-nav a", has_text="Rankings").wait_for(timeout=60_000)
+        page.wait_for_timeout(SETTLE_MS)
+        shown = page.eval_on_selector_all(".fb-side-nav a", "all => all.filter((a) => a.offsetParent).map((a) => a.textContent.trim())")
+        links = page.eval_on_selector_all("a.fb-soc", "all => all.map((a) => [a.protocol, a.target, a.rel, Boolean(a.getAttribute('aria-label'))])")
+        browser.close()
+    assert "Stage" in shown and "Moderation" not in shown and "Admin" not in shown
+    assert len(links) == 10 and all(link == ["https:", "_blank", "noopener", True] for link in links)
 
 
 def test_a_session_of_missing_checks_keeps_a_suggestion_typed_before_an_outcome(engine):

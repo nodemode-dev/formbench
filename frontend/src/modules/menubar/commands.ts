@@ -1,11 +1,12 @@
 import { stripBase } from '../../app/base';
 import { navigate } from '../../app/router';
 import { cmd } from '../../engine/client';
-import { atLeast } from '../../engine/session';
+import { atLeast, atLeastOrOwner } from '../../engine/session';
 import type { ReleaseStatusDTO } from '../../engine/types';
 import { toast } from '../../ui/overlay';
 import { THEMES, applyTheme, currentTheme, toggleTheme } from '../../ui/themes';
 import { noteRelease } from '../parity/release';
+import { openAbout } from '../system/about';
 
 export type Os = 'macos' | 'windows' | 'linux' | 'web';
 
@@ -21,7 +22,7 @@ const BENCHMARKS = 'https://formai.tools/benchmarks/';
 const GITHUB = 'https://github.com/nodemode-dev';
 
 function prefs(panel?: string): void {
-  window.dispatchEvent(new CustomEvent('fb:prefs-open', { detail: panel ? { panel } : {} }));
+  window.dispatchEvent(new CustomEvent('fb:prefs-open', { detail: panel ? { category: panel } : {} }));
 }
 
 function outside(url: string): void {
@@ -65,7 +66,7 @@ function stepTheme(by: number): void {
 }
 
 function refreshRelease(): void {
-  if (!atLeast('maintainer')) return;
+  if (!atLeastOrOwner('maintainer')) return;
   toast('Checking formai.tools for a newer parity release');
   void cmd<ReleaseStatusDTO>('parity.release.refresh')
     .then((s) => {
@@ -87,10 +88,12 @@ function maintain(): void {
 }
 
 const go = (path: string) => () => navigate(path);
+const dock = (what: string) => () => void window.dispatchEvent(new CustomEvent('fb:dock', { detail: what }));
+const hasDock = () => document.documentElement.hasAttribute('data-local');
 
 export const COMMANDS: Command[] = [
   { id: 'prefs', run: () => prefs() },
-  { id: 'about', run: () => prefs('about') },
+  { id: 'about', run: openAbout },
   { id: 'report-new', run: go('/reports/new') },
   { id: 'test', run: go('/test') },
   { id: 'undo', run: () => edit('undo'), editing: true },
@@ -106,13 +109,16 @@ export const COMMANDS: Command[] = [
   { id: 'go-compare', run: go('/compare') },
   { id: 'go-stage', run: go('/stage') },
   { id: 'sidebar', run: sidebar, keyElsewhere: true },
-  { id: 'agent-dock', run: () => void window.dispatchEvent(new CustomEvent('fb:dock-toggle')), enabled: () => document.documentElement.hasAttribute('data-local'), keyElsewhere: true },
+  { id: 'agent-dock', run: dock('toggle'), enabled: hasDock, keyElsewhere: true },
+  { id: 'agent-claude', run: dock('claude'), enabled: hasDock },
+  { id: 'agent-chat', run: dock('chat'), enabled: hasDock },
+  { id: 'agent-shell', run: dock('new'), enabled: hasDock },
   { id: 'theme-next', run: () => stepTheme(1) },
   { id: 'theme-prev', run: () => stepTheme(-1) },
   { id: 'theme-mode', run: toggleTheme },
   { id: 'theme-choose', run: () => prefs('appearance') },
   { id: 'fullscreen', run: () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined) },
-  { id: 'release-refresh', run: refreshRelease, enabled: () => atLeast('maintainer') },
+  { id: 'release-refresh', run: refreshRelease, enabled: () => atLeastOrOwner('maintainer') },
   { id: 'benchmarks', run: () => outside(BENCHMARKS) },
   { id: 'maintain', run: maintain, enabled: () => atLeast('admin') },
   { id: 'scoring', run: go('/about') },

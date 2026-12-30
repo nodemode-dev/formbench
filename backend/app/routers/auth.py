@@ -8,12 +8,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DB
 
-from app.auth import dtos, github, handles, passkeys, passwords, roles
+from app.auth import dtos, github, handles, passwords, roles
 from app.core import config, ratelimit, security
 from app.core.db import new_session
 from app.engine import identity
 from app.engine.identity import CLIENT_HEADER
 from app.models.account import Account, Passkey, Session
+
+if config.ANDROID:
+    from app.auth import no_passkeys as passkeys
+else:
+    from app.auth import passkeys
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 log = logging.getLogger("formbench.auth")

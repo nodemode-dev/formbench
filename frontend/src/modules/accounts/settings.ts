@@ -1,3 +1,4 @@
+import { onAndroid } from '../../app/android';
 import { contribute } from '../../app/registry';
 import { cmd, postJSON } from '../../engine/client';
 import { atLeast, me, onMe } from '../../engine/session';
@@ -147,7 +148,7 @@ function signInPanel(): HTMLElement {
   void load().catch(fault);
   return h('div', { class: 'ac-panel' },
     h('div', { class: 'section' }, h('h3', { class: 'section-title', text: 'GitHub' }), gh),
-    h('div', { class: 'section' }, h('div', { class: 'section-head' }, h('h3', { class: 'section-title', text: 'Passkeys' }), add),
+    h('div', { class: 'section', hidden: onAndroid() }, h('div', { class: 'section-head' }, h('h3', { class: 'section-title', text: 'Passkeys' }), add),
       h('p', { class: 'ac-note', text: 'A passkey signs you in with your device fingerprint, face or PIN. Add one on each device you use.' }),
       h('div', { class: 'reserve', style: '--reserve: 4.5rem' }, list, empty)));
 }
@@ -321,5 +322,5 @@ function accountsPanel(): HTMLElement {
 
 contribute('settings.panels', { id: 'profile', label: 'Profile', order: 10, icon: 'user', render: profilePanel });
 contribute('settings.panels', { id: 'signin', label: 'Sign-in', order: 20, icon: 'passkey', render: signInPanel });
-contribute('settings.panels', { id: 'tokens', label: 'Access tokens', order: 30, icon: 'key', render: tokensPanel });
+if (!onAndroid()) contribute('settings.panels', { id: 'tokens', label: 'Access tokens', order: 30, icon: 'key', render: tokensPanel });
 contribute('admin.panels', { id: 'accounts', label: 'Accounts and roles', order: 20, icon: 'user', render: accountsPanel });

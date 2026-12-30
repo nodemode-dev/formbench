@@ -18,6 +18,8 @@ DEFAULTS: dict[str, Any] = {
     "review_login": "",
 }
 
+KEPT: dict[str, Any] = {"review_proof": ""}
+
 PUBLIC = ("verify.min_independent", "verify.agent_counts", "roles.verified_threshold", "polls.min_role", "site.announcement")
 
 
@@ -25,13 +27,15 @@ def get(db: Session, key: str) -> Any:
     row = db.get(Setting, key)
     if row is not None:
         return row.value
+    if key in KEPT:
+        return KEPT[key]
     if key not in DEFAULTS:
         raise KeyError(key)
     return DEFAULTS[key]
 
 
 def put(db: Session, key: str, value: Any, account_id: int | None) -> Any:
-    if key not in DEFAULTS:
+    if key not in DEFAULTS and key not in KEPT:
         raise KeyError(key)
     row = db.get(Setting, key)
     if row is None:

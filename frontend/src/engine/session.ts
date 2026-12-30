@@ -51,6 +51,10 @@ export function atLeast(role: Role): boolean {
   return RANK[current?.role ?? 'visitor'] >= RANK[role];
 }
 
+export function atLeastOrOwner(role: Role): boolean {
+  return atLeast(role) || (current?.owner === true && current.role !== 'banned');
+}
+
 export function rankOf(role: Role): number {
   return RANK[role];
 }

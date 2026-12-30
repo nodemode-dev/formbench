@@ -52,7 +52,14 @@
   --dock-term-contrast: 4.5;
 }
 
-html:not([data-local]) #fb-dock-btn,
+.fb-agents {
+  display: flex;
+  gap: var(--sp-1);
+  margin-inline-end: var(--sp-1);
+}
+
+html:not([data-local]) .fb-agents,
+html[data-platform="android"] .fb-agents,
 :root:not([data-ft-dock="open"]) .shell > .ft-dock {
   display: none;
 }
@@ -71,7 +78,7 @@ html:not([data-local]) #fb-dock-btn,
 }
 
 :root[data-ft-dock="open"]:not([data-ft-dock-side="right"]) .fb-side {
-  grid-row: 3 / 5;
+  grid-row: 2 / 5;
 }
 
 :root[data-ft-dock-side="right"] .shell > .ft-dock {
@@ -86,6 +93,37 @@ html:not([data-local]) #fb-dock-btn,
 .ft-dock-ask .input {
   min-block-size: 0;
   padding-block: 0;
+}
+
+.ft-chat .ft-chat-mode {
+  inline-size: auto;
+  min-block-size: 0;
+  block-size: 28px;
+  padding-block: 0;
+  font-size: var(--fs-xs);
+}
+
+:root[data-ft-dock-side="right"] .ft-chat:not(.is-own) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+:root[data-ft-dock-side="right"] .ft-chat-bar {
+  flex-wrap: wrap;
+  padding-block: var(--sp-2);
+}
+
+:root[data-ft-dock-side="right"] .ft-chat-status {
+  flex-basis: 100%;
+  min-block-size: 1.25rem;
+  line-height: 1.25rem;
+}
+
+:root[data-ft-dock-side="right"] .ft-chat-bar .ft-dock-spacer {
+  display: none;
+}
+
+:root[data-ft-dock-side="right"] .ft-chat-bar .ft-chat-mode {
+  inline-size: 6rem;
 }
 
 .ft-dock .ft-dock-empty {
@@ -127,6 +165,11 @@ html:not([data-local]) #fb-dock-btn,
 }
 
 @media (max-width: 900px) {
+  #fb-dock-chat,
+  #fb-dock-shell {
+    display: none;
+  }
+
   .shell > .ft-dock {
     grid-column: 1;
   }

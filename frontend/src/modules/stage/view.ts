@@ -1,3 +1,4 @@
+import { onAndroid } from '../../app/android';
 import { registerView } from '../../app/registry';
 import { lendSidebar } from '../../app/shell';
 import { cmd, events } from '../../engine/client';
@@ -461,7 +462,9 @@ registerView({
         return;
       }
       if (!a) {
-        setCard('Test stage', 'Pick an app to test', 'Choose a Form app above. FormBench shows its own window here and walks you through the checks its comparison lists.', [], '');
+        setCard('Test stage', 'Pick an app to test', onAndroid()
+          ? 'Choose a Form app above. It opens beside FormBench, and the guided checks here walk you through what its comparison lists.'
+          : 'Choose a Form app above. FormBench shows its own window here and walks you through the checks its comparison lists.', [], '');
         return;
       }
       const lines = (a.run?.lines ?? []).slice(-6);
@@ -474,7 +477,7 @@ registerView({
         return;
       }
       if (!hasWindow(a)) {
-        setCard('No window', `${a.name} has no window to show`, `${a.why || 'It serves no window FormBench could show.'}${a.installed ? ` It is installed in ${a.installed.path}.` : ''} The guided benchmark shows each check's steps on the right; do them there and record what you see here.`, [], '');
+        setCard('No window', `${a.name} has no window to show`, `${a.why || 'It serves no window FormBench could show.'}${a.installed ? ` It is installed in ${a.installed.path}.` : ''} Guided checks shows each check's steps; do them there and record what you see here.`, [], '');
         return;
       }
       if (!a.running) {
@@ -490,7 +493,7 @@ registerView({
         return;
       }
       if (!a.ready && !a.opens_here && a.why) {
-        setCard('Open outside', `${a.name} is open as its own app`, `${a.why} The guided benchmark shows each check's steps on the right; do them in ${a.name}'s own window and record what you see here.`, [], '');
+        setCard('Open outside', `${a.name} is open as its own app`, `${a.why} Guided checks shows each check's steps; do them in ${a.name}'s own window and record what you see here.`, [], onAndroid() ? 'outside' : '');
         return;
       }
       if (!a.ready) {
@@ -742,7 +745,7 @@ registerView({
       paintCard(a, held);
       btnRun.disabled = !a || a.running || !a.can_start;
       btnReload.disabled = !held;
-      btnOutside.disabled = !a?.address;
+      btnOutside.disabled = onAndroid() ? !a?.running : !a?.address;
       btnStop.disabled = !a?.started_by_formbench || Boolean(a.run?.stopping);
       paintBridge(held);
       paintRows();
@@ -1061,8 +1064,8 @@ registerView({
       }
       if (url) window.open(url, '_blank', 'noopener');
     };
-    btnOutside.addEventListener('click', outside);
-    btnCardOutside.addEventListener('click', outside);
+    btnOutside.addEventListener('click', () => (onAndroid() ? start(btnOutside) : outside()));
+    btnCardOutside.addEventListener('click', () => (onAndroid() ? start(btnCardOutside) : outside()));
     btnReload.addEventListener('click', () => {
       const held = frames.get(selected);
       if (held) reload(held);

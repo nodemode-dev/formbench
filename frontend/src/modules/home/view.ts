@@ -124,10 +124,13 @@ function list<T>(container: HTMLElement, empty: HTMLElement, items: T[] | null, 
   show(empty, items !== null && items.length === 0);
 }
 
+const BAR_NOTE = 'The bar is how much of it the app covers.';
+const STAR_NOTE = ' Its dotted part would be added with three sources for every grade.';
+
 function mountHome(root: HTMLElement): { enter: () => void } {
   const intro = createIntro();
   const strip = h('div', { class: 'hm-strip hm-pairs' });
-  const stripNote = h('small', { class: 'hm-section-note', text: '\u00a0' });
+  const stripNote = h('small', { class: 'hm-section-note', text: BAR_NOTE + STAR_NOTE });
   const family = h('section', { class: 'hm-section', 'aria-labelledby': 'hm-family-title' },
     h('div', { class: 'section-head' },
       h('h2', { class: 'section-title', id: 'hm-family-title' }, 'Every app and what it is used instead of', stripNote)),
@@ -210,7 +213,7 @@ function mountHome(root: HTMLElement): { enter: () => void } {
     overview = o;
     for (const b of o.board) names.set(b.product, b.name);
     intro.overview(o);
-    setText(stripNote, `The bar is how much of it the app covers.${o.board.some((b) => b.starred) ? ' Its dotted part would be added with three sources for every grade.' : ''}`);
+    setText(stripNote, BAR_NOTE + (o.board.some((b) => b.starred) ? STAR_NOTE : ''));
     paintStrip(o.board);
     const changed = changedMost(o.board, RECENT);
     const far = o.board.filter((b) => b.parity !== null && !b.unranked && b.baseline && !b.rivals_only).sort((a, b) => (a.parity ?? 0) - (b.parity ?? 0)).slice(0, RECENT);

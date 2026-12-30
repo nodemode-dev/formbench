@@ -29,6 +29,7 @@ export interface Me extends AccountRef {
   created_at: string;
   has_passkey: boolean;
   unread: number;
+  owner?: boolean;
 }
 
 export interface Profile extends AccountRef {

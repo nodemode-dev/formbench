@@ -42,6 +42,7 @@ def _list(name: str, default: str = "") -> list[str]:
 
 ENV = _env("FB_ENV", "development")
 PRODUCTION = ENV == "production"
+ANDROID = _env("FB_PLATFORM").lower() == "android"
 HOST = _env("FB_HOST", "127.0.0.1")
 PORT = int(_env("FB_PORT", "8280"))
 FRONTEND_PORT = int(_env("FB_FRONTEND_PORT", "5280"))
@@ -119,6 +120,8 @@ NOTICES_NAME = "THIRD-PARTY-NOTICES.txt"
 
 
 def notices_path() -> Path:
+    if _env("FB_NOTICES"):
+        return Path(_env("FB_NOTICES"))
     if getattr(sys, "frozen", False):
         return Path(getattr(sys, "_MEIPASS", "")) / NOTICES_NAME
     return REPO_DIR / NOTICES_NAME
@@ -145,7 +148,7 @@ def describe() -> dict:
         "sign_in": {
             "github": bool(GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET),
             "password": True,
-            "passkeys": True,
+            "passkeys": not ANDROID,
             "dev": DEV_LOGIN,
         },
         "tickets": {"github_app": bool(GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY_FILE), "token": bool(GITHUB_TOKEN)},

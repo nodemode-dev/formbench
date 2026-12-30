@@ -60,7 +60,8 @@ def seen(session, text, limit=15):
 
 
 @pytest.mark.parametrize(("method", "path"), [
-    ("GET", "agents"), ("GET", "terminals"), ("POST", "terminals"), ("POST", "terminals/x/restart"), ("POST", "terminals/x/close"), ("POST", "terminals/x/ticket")])
+    ("GET", "agents"), ("GET", "terminals"), ("POST", "terminals"), ("POST", "terminals/x/restart"), ("POST", "terminals/x/close"), ("POST", "terminals/x/ticket"),
+    ("POST", "install"), ("GET", "chat"), ("POST", "chat/start"), ("POST", "chat/send"), ("POST", "chat/answer"), ("POST", "chat/ticket")])
 def test_only_the_window_reaches_the_dock(client, method, path):
     from app.core import agent_keys
 
@@ -174,3 +175,104 @@ def test_the_shared_dock_module_is_the_one_its_manifest_describes():
     held = json.loads((folder / "MANIFEST.json").read_text(encoding="utf-8"))
     assert held["version"] == "2.4.2"
     assert {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir() if p.name != "MANIFEST.json"} == held["files"]
+
+
+CHAT = """#!%s -u
+import json, sys
+words = sys.argv[1:]
+if words[:1] == ["--version"]:
+    print("9.9.9 (stand-in)")
+    sys.exit()
+if words[:1] == ["auth"]:
+    print('{"loggedIn": true}')
+    sys.exit()
+say = lambda **event: print(json.dumps(event), flush=True)
+say(type="system", subtype="init", session_id=words[words.index("--resume") + 1] if "--resume" in words else "s-1")
+for line in sys.stdin:
+    got = json.loads(line)
+    if got["type"] == "user":
+        text = got["message"]["content"][0]["text"]
+        say(type="assistant", message={"id": "m", "content": [{"type": "text", "text": " ".join(words)}, {"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": text}}]})
+        say(type="control_request", request_id="ask", request={"subtype": "can_use_tool", "tool_name": "Bash", "input": {"command": text}})
+    elif got["type"] == "control_response":
+        say(type="user", message={"content": [{"type": "tool_result", "tool_use_id": "t", "content": got["response"]["response"]["behavior"]}]})
+        say(type="result", subtype="success", session_id="s-1", result="")
+"""
+
+
+@pytest.fixture
+def talker(tmp_path, monkeypatch):
+    from app.dock import chat, programs, terminal
+
+    path = tmp_path / "claude"
+    path.write_text(CHAT % sys.executable)
+    path.chmod(0o755)
+    monkeypatch.setenv("FB_CLAUDE_BIN", str(path))
+    monkeypatch.setenv("SHELL", "/bin/sh")
+    programs.forget()
+    yield path
+    chat.stop(quiet=True)
+    terminal.close_all()
+    programs.forget()
+
+
+def until(ws, kind, **like):
+    seen_events = []
+    while True:
+        event = ws.receive_json()
+        seen_events.append(event)
+        if event["type"] == kind and all(event.get(k) == v for k, v in like.items()):
+            return seen_events
+
+
+@unix
+def test_a_chat_asks_the_person_and_goes_on_in_a_tab(client, window, talker):
+    from app.dock import terminal
+
+    here = {"origin": own_origin(), "host": own_origin().split("//")[1]}
+
+    def socket():
+        ticket = client.post("/api/dock/chat/ticket", headers=window, json={}).json()["ticket"]
+        return client.websocket_connect(f"/api/dock/chat/socket?ticket={ticket}", headers=here)
+
+    before = client.get("/api/dock/chat", headers=window).json()
+    assert before["installed"] and before["signedIn"] is True and before["running"] is False
+    assert client.post("/api/dock/chat/send", headers=window, json={"text": "too early"}).status_code == 409
+    with socket() as ws:
+        until(ws, "state")
+        assert client.post("/api/dock/chat/start", headers=window, json={"mode": "ask", "fresh": True}).json()["running"] is True
+        assert client.post("/api/dock/chat/send", headers=window, json={"text": "ls"}).status_code == 200
+        asked = until(ws, "permission")
+        words = next(e["text"] for e in asked if e["type"] == "delta")
+        assert "--strict-mcp-config" in words and "--allowedTools mcp__formbench" in words and "--permission-mode manual" in words
+        assert asked[-1]["tool"] == "Bash" and asked[-1]["summary"] == "ls"
+        assert client.post("/api/dock/chat/send", headers=window, json={"text": "again"}).status_code == 409
+        assert client.post("/api/dock/chat/answer", headers=window, json={"id": "ask", "allow": False}).status_code == 200
+        after = until(ws, "result")
+        assert next(e for e in after if e["type"] == "tool_result")["text"] == "deny" and next(e for e in after if e["type"] == "permission_done")["allowed"] is False
+    assert client.post("/api/dock/chat/answer", headers=window, json={"id": "ask", "allow": True}).status_code == 404
+    with socket() as ws:
+        replay = until(ws, "state")
+        assert [e["type"] for e in replay][:1] == ["user"] and replay[-1]["session"] == "s-1" and not replay[-1]["state"] == "busy"
+    held = client.post("/api/dock/terminals", headers=window, json={"kind": "claude", "resume": "s-1"}).json()
+    assert held["title"] == "Claude Code (from Chat)" and "--resume s-1" in " ".join(terminal.SESSIONS[held["id"]].argv)
+    for body in ({"kind": "claude", "resume": "--dangerously"}, {"kind": "codex", "resume": "s-1"}):
+        assert client.post("/api/dock/terminals", headers=window, json=body).status_code == 422
+    assert client.post("/api/dock/chat/stop", headers=window, json={}).json()["running"] is False
+
+
+@unix
+def test_installing_shows_the_makers_line_in_a_tab_and_looks_again(client, window, talker, monkeypatch):
+    from app.dock import agent_lookup, programs, terminal
+
+    monkeypatch.setattr(agent_lookup, "install_argv", lambda kind, env=None: ["/bin/sh", "-c", "echo getting it"])
+    programs.report()
+    made = client.post("/api/dock/install", headers=window, json={"kind": "codex"}).json()
+    tab = terminal.SESSIONS[made["id"]]
+    assert made["title"] == "Install Codex" and made["kind"] == "shell"
+    assert "$ npm install -g @openai/codex" in tab.scrollback() and "getting it" in seen(tab, "getting it")
+    end = time.monotonic() + 10
+    while programs._kept["value"] is not None and time.monotonic() < end:
+        time.sleep(0.1)
+    assert programs._kept["value"] is None
+    assert client.post("/api/dock/install", headers=window, json={"kind": "rm"}).status_code == 422

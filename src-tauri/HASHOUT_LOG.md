@@ -2,10 +2,23 @@
 
 Living log of all comment content, explainers and rationale for the desktop shell. Source files stay comment-free; everything they would have said lives here.
 
-Current build version: v0.15.0
-Last updated: 2026-12-30 · 0.15.0; 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
+Current build version: v0.16.0
+Last updated: 2026-12-30 · 0.16.0, the fixed port; 2026-12-30 · 0.15.1, outside links; 2026-12-30 · 0.15.0; 2026-12-18 · FB_ names for the engine; 2026-10-25 · the desktop shell
 
 ---
+
+## The same address at every start · v0.16.0 (src/main.rs PORTS, free_port) {#fixed-port}
+
+- A webview keeps `localStorage` per address, and the port is part of it. With a random port each start was a new address, so the theme, the folded sidebar and the dock's place were forgotten, and `prepaint.js` had nothing to read.
+- 47280 to 47299 is FormBench's own small range. When another program holds the first, the next one is used and the window looks new once.
+- The single instance plugin keeps a second FormBench from taking the next port.
+- `menu.rs`: View has Claude Code, Chat with Claude and New Terminal beside Toggle Agent Dock. They are window commands, like the rest.
+
+## Outside links go to the system's browser · v0.15.1 (src/main.rs goes_outside, open_window; src/menu.rs open_outside, build) {#outside-links}
+
+- A link with `target="_blank"` asks the webview for a new window. With no handler the answer depends on the system: nothing, or a bare window without an address bar. `on_new_window` now always answers Deny and hands `http`, `https` and `mailto` addresses to `open`, `xdg-open` or the Windows protocol handler. Any other scheme is dropped.
+- "About FormBench" in the Mac's menu is a window command like the others. The native panel could not hold the licences.
+- Run on Linux with a stand-in `xdg-open`: three icons pressed, three addresses received, one window. The Mac's code was type-checked for `aarch64-apple-darwin`, not run.
 
 ## Three ways to start the MCP server · _unreleased (src/main.rs mcp_options, serve_mcp, main; ../formbench.bat desktopbuild, mcp) {#mcp-launch}
 

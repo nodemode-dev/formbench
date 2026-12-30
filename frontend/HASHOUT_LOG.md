@@ -2,8 +2,31 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.15.0
-Last updated: 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.16.0
+Last updated: 2026-12-30 · 0.16.0, the whole dock and Android (below); 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## The whole dock, and the window on Android · v0.16.0 (index.html; public/prepaint.js; src/app/android.ts; src/modules/agent-dock/*; src/modules/menubar/*; src/modules/home/intro.css, view.ts; src/modules/stage/view.ts; src/modules/dashboards/rivals.ts, sources.ts; src/modules/submissions/submit.ts; src/modules/prefs/panes.ts; src/modules/accounts/settings.ts; src/ui/fields.ts) {#dock-and-android}
+
+- `src/dock/` is not touched. `adapter.ts` now gives it the chat engine, installs, Ollama and the handoff, and names FormBench's own classes for selects, which had fallen back to the browser's look.
+- The three top bar buttons carry `aria-pressed` from the dock's own `isShowing`. Below 900 px only the robot stays.
+- A dock left open is drawn in the first frame: `prepaint.js` sets its side and size with the same limits as `sizes` in `adapter.ts` (45 % of the width, 900 px left for the page, 340 px at least). When one of the two changes, change the other: a difference moves the page once the dock's code has loaded.
+- With the dock on the right the page is narrower than the window says, so Home's four numbers ask their container and not the viewport. The line under "Every app" starts with its usual text, because an empty one reserves one line where two are needed.
+- On the right the chat's bar wraps. In one line its last button was cut off.
+- `onAndroid()` reads `__FORM_PLATFORM__`, which the Android app sets before the page's first script. It hides the dock, Preferences' Agents, the reviewer's form, passkeys and tokens, and sends downloads through the save sheet: a WebView does nothing with a `download` link.
+- `detectOS` looks for Android before Linux, since Android's user agent has both words.
+
+## A tester's window, the About window, and the sidebar to the top · v0.15.1 (index.html; public/prepaint.js; src/app/router.ts; src/engine/session.ts atLeastOrOwner; src/modules/system/about.ts, system.css; src/modules/submissions/reviewer.ts, review.ts; src/modules/prefs/panes.ts; src/modules/menubar/commands.ts; src/modules/parity/release.ts; src/modules/reports/detail.ts; src/modules/social/views.ts; src/styles/fb-shell.css; src/modules/agent-dock/agent-dock.css) {#tester-window}
+
+- The page's `fr-owner` meta now carries the owner's role, and `prepaint.js` believes it before anything it remembered. An older copy remembers "admin", and its first frame would have drawn Moderation and Admin and taken them away again.
+- `atLeastOrOwner` is the window's half of the engine's `own=True`: a button that concerns only this computer shows for the owner whatever the role is.
+- `reviewerForm` is used twice, in Preferences, Account and in Moderation, Benchmarks. In the Account pane it stands in a closed fold, because it is for two people.
+- `aboutContent` is used twice too, in the About window and in Preferences, About. Opening one section closes the others. The window has a fixed height and a stable scrollbar gutter: it is centred, so with a height of its own content it jumped upwards each time a section opened.
+- The page's title is still in the document as a visually hidden `h1`, for screen readers and `document.title`.
+- The ten links and their icons were compared with FormPortal's, address for address and path for path. GitHub's carries `utm_source=formbench`.
+- The folded rail shows three links at a time and scrolls, one icon per step, so the apps above keep their room.
+- `.fb-sideapps` keeps at least two apps in view. With 7rem the last links of a 760 px high drawer were below its edge.
+- The menus sent the Preferences a bare string where it reads `{category}`, so every entry opened the first pane.
+- The router sends an outside link without a target through `window.open`, which the desktop shell hands to the system's browser.
 
 ## Typed words outlive the page, and one word for a missing feature · _unreleased (src/modules/testing/jots.ts leave, session.ts; src/modules/stage-bench/bench.ts openEarly, walk.ts; src/engine/client.ts lastCmd; src/ui/dom.ts setCoded, badges.ts, charts/lanebars.ts; src/modules/parity/store.ts, peek.ts, about.ts, dashboard.ts; src/modules/dashboards/; src/modules/submissions/review.ts; src/modules/social/widgets.ts; src/modules/stage/view.ts; tests/window/test_window.py) {#leave-and-words}
 

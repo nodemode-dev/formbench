@@ -25,7 +25,7 @@ SCHEME = "formbench://"
 KEEP = ("type", "description", "enum", "items", "properties", "maxLength", "minLength", "minimum", "maximum", "maxItems", "minItems", "default")
 REVERSIBLE = frozenset({"follows.set", "votes.cast", "notifications.read"})
 IDEMPOTENT = ("set", "update", "edit", "rename", "cast", "read", "mark", "sync", "refresh", "verify", "import", "export")
-OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh", "submissions.list", "submissions.send", "reviews.queue", "reviews.decide"})
+OPEN_WORLD = frozenset({"tickets.open", "tickets.sync", "releases.refresh", "submissions.list", "submissions.send", "reviews.queue", "reviews.decide", "reviews.setup"})
 NAMES = {
     "products.list": "list_products", "products.get": "get_product", "comparisons.get": "get_comparison",
     "sessions.start": "start_test_session", "sessions.record": "record_result", "sessions.finish": "finish_test_session",

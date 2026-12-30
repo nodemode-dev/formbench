@@ -31,7 +31,7 @@ def test_local_mode_signs_the_owner_in_on_the_window_page(engine):
         me = c.post("/api/commands/account.me", json={}, headers=CLIENT)
         assert me.status_code == 200
         assert me.json()["result"]["handle"] == "owner"
-        assert me.json()["result"]["role"] == "admin"
+        assert me.json()["result"]["role"] == "tester" and me.json()["result"]["owner"] is True
 
 
 def test_local_mode_without_the_cookie_is_anonymous(engine):
@@ -103,6 +103,6 @@ def test_production_answers_its_real_host_not_only_loopback(production_engine):
 
 def test_local_pages_name_the_owner_for_the_first_paint_and_production_pages_do_not(engine, production_engine):
     with desktop_client(engine) as c:
-        assert '<meta name="fr-owner" content="admin">' in c.get("/").text
+        assert '<meta name="fr-owner" content="tester">' in c.get("/").text
     with httpx.Client(base_url=production_engine["base"], timeout=20) as c:
         assert "fr-owner" not in c.get("/").text

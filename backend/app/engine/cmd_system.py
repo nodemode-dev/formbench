@@ -1,5 +1,5 @@
 from app.core import config
-from app.engine import cmd_release, cmd_submissions, settings
+from app.engine import cmd_release, settings
 from app.engine.commands import CommandError, Ctx, command
 
 
@@ -33,10 +33,7 @@ def settings_set(ctx: Ctx, key: str, value) -> dict:
         cmd_release.require_owner(ctx, "choose the formai-parity checkout")
         value = str(cmd_release.valid_checkout(value.strip())) if value.strip() else ""
     if key in ("review_key", "review_login"):
-        if not isinstance(value, str):
-            raise CommandError(f"{key} takes text", 422)
-        cmd_release.require_owner(ctx, "choose the key that signs reviews")
-        value = cmd_submissions.valid_key(value) if key == "review_key" else cmd_submissions.valid_login(value)
+        raise CommandError("Choose the reviewer and the key together, in Preferences, Account", 422)
     settings.put(ctx.db, key, value, ctx.account_id)
     ctx.emit("settings.changed", key=key)
     return {"key": key, "value": value}

@@ -764,61 +764,16 @@
   gap: var(--sp-1);
 }
 
-.pf-about {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-4);
-}
-
-.pf-mark {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 48px;
-  block-size: 48px;
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--accent) 16%, var(--control));
-  color: var(--accent);
-}
-
-.pf-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-s);
-  color: var(--ink-soft);
-  text-decoration: none;
-}
-
-.pf-link:hover {
-  background: var(--control);
-  color: var(--ink);
-}
-
-.pf-link-text {
-  display: grid;
-  gap: 2px;
-}
-
 .pf-details > summary {
-  color: var(--ink);
+  color: var(--ink-soft);
   font-size: var(--fs-s);
   cursor: pointer;
 }
 
-.pf-notices {
-  block-size: 16rem;
-  margin: var(--sp-2) 0 0;
-  padding: var(--sp-3);
-  overflow: auto;
-  border-radius: var(--radius-s);
-  background: var(--inset);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  color: var(--ink-soft);
-  font: var(--fs-xs) / 1.5 var(--font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.pf-details .sb-setup {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block-start: var(--sp-3);
 }
 
 .pf-route {

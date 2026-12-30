@@ -105,12 +105,12 @@ def test_a_page_session_without_the_window_key_cannot_send_or_review(engine):
     with httpx.Client(base_url=engine["base"], timeout=30) as c:
         c.get("/")
         client = {"x-formbench-client": "window"}
-        for cid, args in (("submissions.send", {"session": 1, "name": "x", "confirm": True}), ("reviews.queue", {}),
-                          ("reviews.decide", {"submission": "x", "decision": "verified"})):
+        for cid, args in (("submissions.send", {"session": 1, "name": "x", "confirm": True}), ("reviews.setup", {"login": "", "key": ""})):
             r = c.post(f"/api/commands/{cid}", json=args, headers=client)
             assert r.status_code == 403 and "was not opened from the link" in r.json()["error"]
-        r = c.post("/api/commands/reviews.queue", json={}, headers={**client, **window_key(engine)})
-        assert r.status_code == 409 and QUEUE in r.json()["error"]
+        for cid, args in (("reviews.queue", {}), ("reviews.decide", {"submission": "x", "decision": "verified"})):
+            r = c.post(f"/api/commands/{cid}", json=args, headers={**client, **window_key(engine)})
+            assert r.status_code == 403 and "admin role" in r.json()["error"]
 
 
 def test_an_agent_sees_the_apps_and_a_no_opens_nothing(engine):
