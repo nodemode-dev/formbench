@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img alt="version 0.15.0" src="https://img.shields.io/badge/version-0.15.0-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
+  <img alt="version 0.15.1" src="https://img.shields.io/badge/version-0.15.1-eef0f4?style=flat-square"> <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-engine-009688?style=flat-square"> <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-native-2f7bf5?style=flat-square"> <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-3a3a3a?style=flat-square"> <img alt="Status: pre-1.0" src="https://img.shields.io/badge/status-pre--1.0-d69e2e?style=flat-square">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
   <tr>
     <td width="25%" valign="top"><h3>Graded parity</h3>Every app has a comparison of capability rows graded Full, Partial or Missing, for the Form app, the product it is used instead of and each open rival. What that product lacks has a grade of its own, Beyond.</td>
     <td width="25%" valign="top"><h3>Official stays official</h3>Tester results show beside the grades and never change them. A grade moves only through an accepted proposal.</td>
-    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer until you send it yourself. The desktop app signs its owner in by itself, so there is no account to make.</td>
+    <td width="25%" valign="top"><h3>Local and single-user</h3>Everything stays on this computer until you send it yourself. The desktop app signs its owner in by itself, as a tester, so there is no account to make.</td>
     <td width="25%" valign="top"><h3>Agent-ready</h3>The window, the command line and an MCP server call the same engine commands, so an agent can test and report too.</td>
   </tr>
 </table>
@@ -67,7 +67,7 @@
 
 Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal with Claude Code, Codex, OpenCode, Grok Build, Cursor or Antigravity, whichever are on your computer, already connected to FormBench. Ask for "test FormLit, the missing features only": the agent opens the app on the Stage, tries each check, records an outcome, a note and a suggestion, and finishes the session. You look at it and submit it. Nothing in the dock starts by itself, and an agent runs as you.
 
-93 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands. Sending or reviewing from the command line asks in the window too.
+95 commands in one registry; the window, the command line and the MCP server call the same ones. An outside agent on the MCP server works as a tester, not as the owner: each change it asks for is approved or declined in the FormBench window, and it cannot send or review a benchmark, mint or revoke tokens, change passkeys or roles, delete, or run admin and maintainer commands. Sending or reviewing from the command line asks in the window too.
 
 ```sh
 ./formbench cli list                                 # every engine command
@@ -91,11 +91,11 @@ Press the robot button in the top bar (`Ctrl+J`) for the agent dock: a terminal 
 
 | Platform | Download | Release |
 |---|---|---|
-| macOS | [Download FormBench for macOS](https://formai.tools/get/formbench/macos) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
-| Windows | [Download FormBench for Windows](https://formai.tools/get/formbench/windows) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
-| Linux | [Download FormBench for Linux](https://formai.tools/get/formbench/linux) | [FormBench releases on FormCompiler](https://github.com/nodemode-dev/formcompiler/releases?q=formbench-v&expanded=true) |
+| macOS | [Download FormBench for macOS](https://formai.tools/get/formbench/macos) | [FormBench releases](https://github.com/nodemode-dev/formbench/releases) |
+| Windows | [Download FormBench for Windows](https://formai.tools/get/formbench/windows) | [FormBench releases](https://github.com/nodemode-dev/formbench/releases) |
+| Linux | [Download FormBench for Linux](https://formai.tools/get/formbench/linux) | [FormBench releases](https://github.com/nodemode-dev/formbench/releases) |
 
-All FormBench builds are compiled and released from [FormCompiler](https://github.com/nodemode-dev/formcompiler); this repo holds the source.
+All FormBench builds are compiled by [FormCompiler](https://github.com/nodemode-dev/formcompiler) from this repo's source.
 
 ## Run it from source
 
@@ -140,7 +140,7 @@ Moving a web deployment from `/ranker` to `/bench`: update the GitHub OAuth app'
 > [!IMPORTANT]
 > **Status:** pre-1.0. The GitHub issue link needs a GitHub App to be configured.
 
-**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`CLAUDE.md`](CLAUDE.md).
+**Contributing:** branch from `main`, keep changes to source here, and leave packaging and releases to FormCompiler. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md); security problems go through [`SECURITY.md`](SECURITY.md).
 
 ## Repository
 
