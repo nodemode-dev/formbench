@@ -45,10 +45,10 @@
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/formbench-rankings.png" alt="The Rankings table: each Form app with the product it is used instead of, its parity, its Beyond grade, its gaps, its rank among open rivals and the version graded" width="100%"><br><sub>Each app against the product it is used instead of, with the version that was graded.</sub><h3>Rankings</h3>Switch the table between official parity, what testers saw, satisfaction, momentum and open bugs.</td>
-    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. Submit a finished one to <a href="https://formai.tools/benchmarks/">formai.tools/benchmarks</a>, or save it as a file and drop it there: it shows as awaiting review, and it is Verified once nodemode-ai or gbarnai has reviewed it.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-testing.png" alt="The Test an app page: a table of every Form app with its parity, its release, its number of checks, your last test, and buttons for the stage and the checklist" width="100%"><br><sub>Pick an app, on the stage or as a checklist.</sub><h3>Community testing</h3>Testers run a session against a release and record what they see. Submit a finished one to <a href="https://formai.tools/benchmarks/">formai.tools/benchmarks</a>, or save it as a file and drop it there: it shows as awaiting review, and it is Verified once nodemode-ai or gbarnai has reviewed it.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session at 33 of 102 capabilities checked, each row marked Works, Partial, Broken, Missing or Skip with a note" width="100%"><br><sub>A session in progress: 33 of 102 capabilities checked.</sub><h3>Walk the list</h3>Choose everything, some grades or some categories. Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed, a note for the evidence and a suggestion for what should be better.</td>
+    <td width="50%" valign="top"><img src="docs/images/formbench-session.png" alt="A test session of FormLit 0.64.2 at 33 of 101 capabilities checked, each row with Works, Partial, Broken, Missing and Skip; one row has a note and a suggestion" width="100%"><br><sub>A session in progress: 33 of 101 capabilities checked.</sub><h3>Walk the list</h3>Choose everything, some grades or some categories. Mark each capability Works, Partial, Broken, Missing or Skip, with keys for speed, a note for the evidence and a suggestion for what should be better.</td>
     <td width="50%" valign="top"><h3>Reports, proposals and polls</h3>File bugs, features and ideas, vote, comment and confirm what you can reproduce. Propose a grade change with evidence; maintainers accept or reject it, and every change keeps its reason in the row history.</td>
   </tr>
 </table>
@@ -57,7 +57,7 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>276 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
+    <td width="33%" valign="top"><h4>284 products, 47 comparisons</h4>Form apps · the paid products they replace, such as Illustrator and Lightroom Classic · their open-source and freeware rivals</td>
     <td width="33%" valign="top"><h4>Community</h4>Test sessions · reports · grade proposals · votes · comments · polls · follows · notifications · leaderboards</td>
     <td width="33%" valign="top"><h4>Formats</h4>Opens: formai-parity release JSON, Parity Tracker HTML (v3.1, v5.x, retired) · Saves: formai-parity proposals, Parity Tracker HTML</td>
   </tr>
