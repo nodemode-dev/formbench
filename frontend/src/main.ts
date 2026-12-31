@@ -17,6 +17,7 @@ import '@fontsource-variable/jetbrains-mono';
 }
 import { installBase, stripBase, withBase } from './app/base';
 import { mountShell } from './app/shell';
+import { revealWindow } from './app/reveal';
 import { startRouter } from './app/router';
 import { startAgentConsent } from './app/agent-consent';
 import './app/core-views';
@@ -38,6 +39,7 @@ function boot(): void {
       history.replaceState(history.state, '', withBase('/signin') + (next === '/' ? '' : `?next=${encodeURIComponent(next)}`));
     }
     startRouter(stage);
+    revealWindow();
     events.start();
     void startAgentConsent();
   });
