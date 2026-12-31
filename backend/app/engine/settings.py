@@ -18,7 +18,7 @@ DEFAULTS: dict[str, Any] = {
     "review_login": "",
 }
 
-KEPT: dict[str, Any] = {"review_proof": ""}
+KEPT: dict[str, Any] = {"review_proof": "", "github_proof": ""}
 
 PUBLIC = ("verify.min_independent", "verify.agent_counts", "roles.verified_threshold", "polls.min_role", "site.announcement")
 

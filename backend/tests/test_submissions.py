@@ -89,7 +89,7 @@ def site(monkeypatch):
 
     calls, answers = [], {}
 
-    def call(method, path, content=None, params=None):
+    def call(method, path, content=None, params=None, more=None):
         calls.append((method, path, content))
         return answers.get(path, (404, None, None))
 
@@ -320,7 +320,7 @@ def test_every_part_of_the_public_list_and_of_the_queue_is_read(owner, monkeypat
     ids = [f"00000000-0000-4000-8000-00000000000{n}" for n in range(3)]
     signed, asked = [], []
 
-    def call(method, path, content=None, params=None):
+    def call(method, path, content=None, params=None, more=None):
         if path == "/review/queue":
             after = json.loads(json.loads(content)["payload"]).get("after")
         else:

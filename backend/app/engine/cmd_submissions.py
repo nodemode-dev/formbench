@@ -15,7 +15,7 @@ from app.models.account import Account
 from app.models.parity import Product, Row
 from app.models.submission import ReviewSeen, SentSubmission
 from app.models.testing import RowVerification
-from app.submissions import draft, signing, site, submission_file
+from app.submissions import draft, github_link, signing, site, submission_file
 from app.testing import scores, verify
 
 REVIEWERS = ("nodemode-ai", "gbarnai")
@@ -26,6 +26,7 @@ SETTLED = timedelta(minutes=5)
 MAX_PAGES = 50
 NOT_YET = "{site} does not take benchmarks yet, so nothing was sent. " + site.FILE_WAY
 NO_QUEUE = "{site} has no review queue yet."
+NO_LINK = "{site} cannot link GitHub yet."
 UNKNOWN_WINDOW = ("This window cannot {what}, because it was not opened from the link FormBench printed in the terminal that started it. "
                   "Open that link, or use the FormBench app.")
 NOT_ASKED = "Nobody was asked whether to {what}. Run it with ./formbench cli, which asks in the FormBench window."
@@ -155,8 +156,9 @@ def submissions_send(ctx: Ctx, session: int, name: str, confirm: bool, github: s
         return {**(sent_dto(before) or {}), "already": True}
     doc = draft.finished_document(found, name, github)
     product, sid = doc["product"], doc["id"]
+    proof = github_link.proof_for(ctx.db, owner(ctx), doc["tester"]["github"])
     ctx.db.commit()
-    status, body, retry = site.call("POST", "/submissions", submission_file.dump(doc))
+    status, body, retry = site.call("POST", "/submissions", submission_file.dump(doc), more={github_link.HEADER: proof} if proof else None)
     if status == 409:
         answer: dict[str, Any] = {}
     else:
@@ -168,6 +170,48 @@ def submissions_send(ctx: Ctx, session: int, name: str, confirm: bool, github: s
     ctx.db.flush()
     ctx.emit("session", id=session, product=product, action="submitted", rows_done=found.session.rows_done)
     return {**(sent_dto(item) or {}), "already": status in (200, 409)}
+
+
+def linking(ctx: Ctx) -> None:
+    require_owner(ctx, "link GitHub")
+    if ctx.via != "window":
+        raise CommandError("GitHub is linked in the FormBench window, in Your settings", 403)
+    owner_said_yes(ctx, "link GitHub")
+
+
+@command("github.start", "Ask for a code to link GitHub", role="admin", scope="admin", own=True, rate="20/hour",
+         when="Only the person does this, in the FormBench window.")
+def github_start(ctx: Ctx) -> dict:
+    linking(ctx)
+    ctx.db.commit()
+    status, body, retry = site.call("POST", "/github/start", b"{}")
+    return github_link.code_of(site.body_of(status, body, retry, NO_LINK.format(site=site.host())), site.host())
+
+
+@command("github.finish", "See whether the code was entered on GitHub, and keep the link",
+         {"device_code": {"type": "string", "required": True, "maxLength": 128, "description": "The device code github.start answered with"}},
+         role="admin", scope="admin", own=True, rate="400/hour", when="Only the person does this, in the FormBench window.")
+def github_finish(ctx: Ctx, device_code: str) -> dict:
+    linking(ctx)
+    if not github_link.DEVICE_CODE.fullmatch(device_code):
+        raise CommandError("That is not a device code", 422)
+    ctx.db.commit()
+    status, body, retry = site.call("POST", "/github/finish", submission_file.dump({"device_code": device_code}))
+    found = github_link.answer_of(site.body_of(status, body, retry, NO_LINK.format(site=site.host())), site.host())
+    if found["status"] != "linked":
+        return found
+    github_link.keep(ctx.db, owner(ctx), found)
+    ctx.db.flush()
+    return {"status": "linked", "login": found["login"]}
+
+
+@command("github.unlink", "Forget the linked GitHub account", role="admin", scope="admin", own=True, rate="60/hour",
+         when="Only the person does this, in the FormBench window.")
+def github_unlink(ctx: Ctx) -> dict:
+    linking(ctx)
+    github_link.forget(ctx.db, owner(ctx))
+    ctx.db.flush()
+    return {"status": "none"}
 
 
 def public_items(product: str | None) -> tuple[list[dict[str, Any]], bool]:
@@ -328,6 +372,7 @@ def queue_dto(ctx: Ctx, item: dict[str, Any]) -> dict[str, Any] | None:
     found = ctx.db.get(Product, product)
     pictures = {shot["name"]: f"data:{shot['type']};base64,{shot['data']}" for shot in doc["shots"]}
     results = [{**r, "picture": pictures.get(r["shot"] or "")} for r in graded(ctx, product, doc["results"])]
+    head["github_checked"] = github_link.said_by_site(item.get("github"), doc["tester"]["github"])
     return {**head, "name": found.name if found is not None else product, "graded_version": tested_version(ctx, product), "page": site.page(product),
             "submission": {key: value for key, value in doc.items() if key not in ("shots", "results")}, "results": results}
 

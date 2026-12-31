@@ -48,12 +48,13 @@ def _minutes(value: str | None) -> str:
     return "in a while"
 
 
-def call(method: str, path: str, content: bytes | None = None, params: dict[str, str] | None = None) -> tuple[int, Any, str | None]:
+def call(method: str, path: str, content: bytes | None = None, params: dict[str, str] | None = None,
+         more: dict[str, str] | None = None) -> tuple[int, Any, str | None]:
     where = host()
     try:
         with httpx.Client(timeout=WAIT, follow_redirects=False) as client:
             with client.stream(method, base() + API + path, content=content, params=params,
-                               headers={"content-type": "application/json", "accept": "application/json", "user-agent": "FormBench"}) as answer:
+                               headers={"content-type": "application/json", "accept": "application/json", "user-agent": "FormBench", **(more or {})}) as answer:
                 raw = bytearray()
                 for part in answer.iter_bytes():
                     raw.extend(part)
