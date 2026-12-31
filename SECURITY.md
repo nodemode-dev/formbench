@@ -7,7 +7,7 @@ check whether the problem is still there.
 
 | Version | Supported |
 | --- | --- |
-| 0.15.x (latest release) | Yes |
+| 0.17.x (latest release) | Yes |
 | Anything older | No |
 
 ## Reporting a vulnerability
@@ -23,9 +23,9 @@ is fixed and credit you in the release notes, unless you would rather not be nam
 ## What counts
 
 FormBench runs on your own machine, and its engine listens on 127.0.0.1 only. It reaches
-formai.tools for new grades and app versions, and to send a benchmark when you submit
-one. The things that matter most are the ways something outside it could get in, or
-something could leave without you:
+formai.tools for new grades and app versions, to send a benchmark when you submit one, and
+to link your GitHub account when you ask for it. The things that matter most are the ways
+something outside it could get in, or something could leave without you:
 
 - **The engine**: another computer, or a web page you visit, making it run a command or
   read your sessions.
@@ -35,6 +35,8 @@ something could leave without you:
   that the submit page did not show you first.
 - **Reviews**: marking a benchmark as Verified without a key formai.tools has on record,
   or changing a benchmark after it was reviewed.
+- **A linked GitHub account**: a benchmark marked as coming from an account its sender did
+  not sign in to, or more than the GitHub name and account number being read or kept.
 - **The Stage**: getting FormBench to start a program that is not the Form app you
   picked.
 - **Grades**: making FormBench accept a data release that does not match its published

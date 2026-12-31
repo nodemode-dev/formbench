@@ -2,10 +2,17 @@
 
 Living log of all comment content, explainers and rationale for the Android app. Source files stay comment-free; everything they would have said lives here.
 
-Current build version: v0.16.0
-Last updated: 2026-12-30 · 0.16.0, the first Android app
+Current build version: v0.17.0
+Last updated: 2026-12-31 · 0.17.0, the start screen; 2026-12-30 · 0.16.0, the first Android app
 
 ---
+
+## The start screen · v0.17.0 (MainActivity.kt startScreen, start, onPageFinished; values/strings.xml) {#start-screen}
+
+- Android's own splash ends when the activity draws, and the engine takes longer than that, so the screen was black until the page came. The view with the icon and the bar covers that time and is taken away when the page has finished loading.
+- It is an ordinary view and not a page, because the WebView is only made once the engine has an address.
+- The bar runs to 92 percent in 6 seconds and stops there. It does not know how far the engine is.
+- The Kotlin was compiled against AOSP 15's classes and the real AndroidX ones. It was not run on a device.
 
 ## The Android app · v0.16.0 (app/, ../setup/build_android, ../setup/android_wheels.py, ../setup/notices_android.py, ../backend/formbench_android.py) {#android-app}
 

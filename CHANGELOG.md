@@ -2,6 +2,22 @@
 
 What changed in FormBench, for the people who use it. This file starts with 0.15.0.
 
+## v0.17.0 · 2026-12-31
+
+### New
+
+- **Link your GitHub account**, if you want to: Your settings, GitHub. A benchmark you submit while it is linked is marked as coming from an account GitHub confirmed, for the reviewers and, once it is verified, on formai.tools. FormBench asks GitHub for no permissions, and only your GitHub name and account number are kept. Testing and submitting work without it, as before, and a reviewer still has to verify every benchmark.
+- **A start screen**, as in the other Form apps: a small card with FormBench's icon while it starts, and then the window with its first page in it. FormBench for Android has one too.
+
+### Changed
+
+- The search field stands on the left of the top bar.
+- Your settings no longer have the Sign-in page, which belonged to the website and did nothing in the app.
+
+### Fixed
+
+- When FormBench cannot start, the message stands in a window you can move and close.
+
 ## v0.16.0 · 2026-12-30
 
 ### New

@@ -228,7 +228,7 @@ A row result is **verified** for a release only when nodemode-ai or gbarnai has 
 
 ### Submissions and reviews · `cmd_submissions.py`, `app/submissions/*` (owner: submissions)
 
-`submissions.preview`, `submissions.export`, `submissions.send`, `submissions.list`, `reviews.who`, `reviews.setup`, `reviews.queue` and `reviews.decide`, with their parameters and rules in `.docs/wiki/Benchmarks.md`. `submissions.export`, `submissions.send` and `reviews.*` are the local owner's, from the window or the command line, and are in `agent_keys.OWNER_ONLY`. `app/submissions/submission_file.py` imports nothing from FormBench: formai.tools runs a copy, so the two change together.
+`submissions.preview`, `submissions.export`, `submissions.send`, `submissions.list`, `github.start`, `github.finish`, `github.unlink`, `reviews.who`, `reviews.setup`, `reviews.queue` and `reviews.decide`, with their parameters and rules in `.docs/wiki/Benchmarks.md`. The `github.*` commands run in the window only. `submissions.export`, `submissions.send` and `reviews.*` are the local owner's, from the window or the command line, and are in `agent_keys.OWNER_ONLY`. `app/submissions/submission_file.py` imports nothing from FormBench: formai.tools runs a copy, so the two change together.
 
 ### Tickets and releases · `cmd_ticket.py`, `routers/github_hooks.py` (owner: tickets)
 

@@ -2,8 +2,17 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the engine. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.16.0
-Last updated: 2026-12-30 · 0.16.0, the dock's chat and Android (below); 2026-12-30 · 0.15.1, the owner of a copy is a tester (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+Current build version: v0.17.0
+Last updated: 2026-12-31 · 0.17.0, a linked GitHub account (below); 2026-12-30 · 0.16.0, the dock's chat and Android (below); 2026-12-30 · 0.15.1, the owner of a copy is a tester (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · parity data from the formai-parity release; FB_ environment names and the /bench base path (below); 2026-11-03 · family repositories under nodemode-dev (below); the rebrand to FormBench (below); 2026-10-31 · .js, .mjs and .css keep their types on Windows (below); 2026-10-25 · LocalGuard refuses cross-site requests with no Origin (below); LocalGuard (below); the tracker as an output (below); tracker v5.x import; local first and MCP over stdio; the desktop engine; 2026-10-24 · formMCP and formskills by their registry names; scaffold: command registry, identity, events, models for every domain
+
+## A linked GitHub account · v0.17.0 (app/submissions/github_link.py; app/submissions/site.py call more; app/engine/cmd_submissions.py linking, github.*, submissions.send, queue_dto; app/engine/settings.py KEPT; tests/test_github_link.py) {#github-link}
+
+- The website's sign-in (`routers/auth.py`, GitHub and passkeys) needs a client secret and a public address. A desktop app has neither, so its page in Your settings could not work. That code stays for the web build.
+- FormBench never talks to GitHub. formai.tools runs the device flow and answers with the account's number, its name and a note signed with a key only the site has. FormBench cannot make or read a note, and does not try: it checks its shape and hands it back. A changed copy of FormBench can therefore not claim someone else's name.
+- The note is a setting in `KEPT`, beside the reviewer's: kept in the database, and never listed with the settings a person can change. It is not in the submission file, whose format is unchanged: a file can be passed on, and a note in it would be passed on as well.
+- `proof_for` sends the note only when the name on the Submit card is the linked one. Sending it with another name would hand the site a name the person took out.
+- `github.*` run from the window only and ask for the window key like `submissions.send`. The rate of `github.finish` covers a question every 5 seconds for a whole code.
+- `github_checked` in the review queue is the site's answer, compared with the name in the file, never something the file says about itself.
 
 ## The dock's chat, installs and a session taken on · v0.16.0 (app/dock/chat.py; app/dock/programs.py; app/dock/terminal.py open_session, in_loop; app/routers/dock.py; tests/test_agent_dock.py) {#dock-chat}
 

@@ -28,7 +28,7 @@ The Submit card is on the page of a finished session, and wherever else a module
 | --- | --- |
 | Straight away | the app, its version, the system, the dates, which checks were chosen and each outcome, from "A tester", marked as awaiting review |
 | Until it is verified | no name, no notes, no suggestions, no pictures, no GitHub login |
-| Once verified | the Verified badge, the name, the notes, the suggestions, the pictures and the GitHub login as typed, marked as not checked |
+| Once verified | the Verified badge, the name, the notes, the suggestions, the pictures and the GitHub name: as a checked one when the benchmark was sent with GitHub linked, otherwise as typed and marked as not checked |
 | When the badge is taken back | the same as before the review: the name, the notes, the suggestions and the pictures are hidden again |
 | When rejected | nothing: it leaves the page |
 
@@ -41,6 +41,17 @@ Pictures: the window makes a smaller copy of a picture that is over 1.5 MB, that
 A session has one id for good. Sending it again after a broken connection is safe, because the site counts the same file once.
 
 When the site cannot be reached, is not ready, refuses the file or has had too many from one network, the card says which, and the file is still there to save. It goes to the Downloads folder, or to `exports/` in the data folder when there is none.
+
+## A linked GitHub account
+
+**Your settings, GitHub, Link GitHub** shows a code to enter on `github.com/login/device`. It is optional; submitting works without it.
+
+- formai.tools asks GitHub, with GitHub's device flow and no scope, so the person grants no permission. It reads the account's number and name once, throws the token away, and answers with a note it has signed: number, name, time. FormBench keeps the number, the name and that note, and nothing else.
+- When a benchmark goes to formai.tools with that GitHub name in it, the note goes beside the file, in a header, and never in the file. The site checks its own signature and that the name in the file is the same one. A reviewer then sees "checked" beside the name, and the page shows it once the benchmark is verified. The number is never shown.
+- A saved file has no note, so a file dropped on the page has a name that is not checked. The same holds when the name on the Submit card is changed.
+- The note is good for 180 days. After that formai.tools treats the name as not checked, and linking again makes a new one.
+- **Unlink** forgets the number, the name and the note here. Benchmarks that were sent keep theirs. To remove FormBench on GitHub as well, use `github.com/settings/applications`.
+- A linked account says who sent a benchmark. It does not verify one.
 
 ## Verified
 
@@ -66,6 +77,9 @@ Reviewers are `nodemode-ai` and `gbarnai`. Every FormBench starts as a tester's,
 | `submissions.export` | the local owner | `session`, `name`, `github?`, `leave_out?`, `copies?` | `{file, path, folder, bytes, id, sha256, drop_page}` |
 | `submissions.send` | the local owner | the same and `confirm: true` | `{id, status, url, sent_at, checked_at, already}` |
 | `submissions.list` | tester, read | `product?` | `{items, site, page}`, the site's public list, a verified one with `review: {by, at}`; updates what is known about sent sessions and verified rows |
+| `github.start` | the local owner, in the window | none | `{user_code, device_code, page, expires_in, interval}`, the code to enter on GitHub |
+| `github.finish` | the local owner, in the window | `device_code` | `{status}`: `waiting` with `interval`, `refused`, `expired`, or `linked` with `login` |
+| `github.unlink` | the local owner, in the window | none | `{status: "none"}` |
 | `reviews.who` | the local owner | none | `{login, key, reviewers, proved, site}`, who reviews on this computer; `key` is the file's path |
 | `reviews.setup` | the local owner | `login`, `key` (both empty for nobody) | the same and `role`, after formai.tools has accepted a request signed with the key |
 | `reviews.queue` | the local owner, as a reviewer | `after?` (the `next` of the part before) | `{reviewer, site, items, waiting, next, verified, note}` |
