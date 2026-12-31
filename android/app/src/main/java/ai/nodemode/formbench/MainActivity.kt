@@ -5,13 +5,16 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.hardware.input.InputManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.view.Gravity
 import android.view.InputDevice
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -20,6 +23,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -37,12 +42,14 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
     private companion object {
         const val STAGED = "staged"
+        const val START_BAR = 6000L
     }
 
     private lateinit var root: FrameLayout
     private var web: WebView? = null
     private var origin: String? = null
     private var shown = false
+    private var starting: View? = null
     private val io = Executors.newSingleThreadExecutor()
     private var choosing: ValueCallback<Array<Uri>>? = null
     private var saving: Pair<String, File>? = null
@@ -119,11 +126,43 @@ class MainActivity : AppCompatActivity() {
         start()
     }
 
+    private fun startScreen(): View {
+        val dp = resources.displayMetrics.density
+        fun px(value: Int) = (value * dp).toInt()
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.BLACK)
+            isClickable = true
+        }
+        column.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) }, LinearLayout.LayoutParams(px(72), px(72)))
+        column.addView(TextView(this).apply {
+            setText(R.string.starting)
+            setTextColor(Color.rgb(168, 168, 184))
+            textSize = 13f
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(18) })
+        val track = FrameLayout(this).apply { setBackgroundColor(Color.rgb(31, 31, 38)) }
+        val fill = View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(0xFF3A7BFF.toInt(), 0xFF9A5CFF.toInt(), 0xFFFF4F7A.toInt(), 0xFFFFAE2B.toInt()))
+            pivotX = 0f
+            scaleX = 0.04f
+        }
+        track.addView(fill, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        column.addView(track, LinearLayout.LayoutParams(px(180), px(3)).apply { topMargin = px(18) })
+        fill.animate().scaleX(0.92f).setDuration(START_BAR).setInterpolator(DecelerateInterpolator()).start()
+        return column
+    }
+
     private fun start() {
+        root.removeAllViews()
+        val waiting = startScreen()
+        starting = waiting
+        root.addView(waiting, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         (application as FormbenchApp).engine.whenReady { result ->
             if (isDestroyed) return@whenReady
             result.onSuccess {
-                root.removeAllViews()
                 open(it)
             }.onFailure {
                 failed = true
@@ -246,6 +285,8 @@ class MainActivity : AppCompatActivity() {
                 if (shown || !ours(Uri.parse(url ?: ""))) return
                 shown = true
                 view.visibility = View.VISIBLE
+                starting?.let { root.removeView(it) }
+                starting = null
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
