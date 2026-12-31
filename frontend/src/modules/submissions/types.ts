@@ -104,6 +104,7 @@ export interface QueueItem {
   name?: string;
   graded_version?: string;
   page?: string;
+  github_checked?: boolean;
   submission: {
     product: string;
     version: string;

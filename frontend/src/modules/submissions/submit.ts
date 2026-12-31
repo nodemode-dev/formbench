@@ -1,6 +1,7 @@
 import { onAndroid, saveSheet } from '../../app/android';
 import { provide } from '../../app/registry';
 import { cmd, EngineError } from '../../engine/client';
+import { me, onMe } from '../../engine/session';
 import { observedPill } from '../../ui/badges';
 import { busy, h, keyed, setAttr, setText, show, toggle } from '../../ui/dom';
 import { checkbox, field, textInput } from '../../ui/fields';
@@ -46,6 +47,8 @@ function remember(key: string, value: string): void {
   }
 }
 
+const same = (typed: string, login: string): boolean => typed.trim().replace(/^@/, '').toLowerCase() === login.toLowerCase();
+
 function fact(label: string): { el: HTMLElement; value: HTMLElement } {
   const value = h('dd', { text: '\u00a0' });
   return { el: h('div', { class: 'sb-fact' }, h('dt', { text: label }), value), value };
@@ -85,7 +88,9 @@ function submitBenchmark(sessionId: number): HTMLElement {
   const noPictures = h('button', { class: 'link-btn', type: 'button', text: 'Leave out all pictures' });
   const list = h('div', { class: 'sb-rows', role: 'list', 'aria-label': 'What will be sent', tabindex: '0' });
   const name = textInput({ value: remembered(NAME_KEY), maxLength: 40, required: true, placeholder: 'The name to show with the badge' });
-  const github = textInput({ value: remembered(GITHUB_KEY), maxLength: 39, placeholder: 'Optional' });
+  const github = textInput({ value: me()?.github_login ?? remembered(GITHUB_KEY), maxLength: 39, placeholder: 'Optional' });
+  const githubHint = h('span', { text: '\u00a0' });
+  const githubLink = h('a', { class: 'link-btn', href: '/settings?tab=github', text: 'Link GitHub to have it checked' });
   const send = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, icon('upload', 's'), h('span', { text: 'Submit to formai.tools' })) as HTMLButtonElement;
   const save = h('button', { class: 'btn', type: 'button', disabled: true }, icon('file', 's'), h('span', { text: 'Save the file' })) as HTMLButtonElement;
   const status = h('p', { class: 'sb-status', role: 'status' });
@@ -96,7 +101,7 @@ function submitBenchmark(sessionId: number): HTMLElement {
     h('div', { class: 'sb-list-head' }, count, h('span', { class: 'sb-all' }, noNotes, noIdeas, noPictures)),
     list,
     h('div', { class: 'sb-who' }, field('Your name', name, 'Shown only once it is verified.'),
-      field('GitHub login', github, 'Shown beside your name, marked as not checked.')),
+      h('div', { class: 'sb-github' }, field('GitHub name', github), h('p', { class: 'field-hint' }, githubHint, ' ', githubLink))),
     h('div', { class: 'actions' }, send, save),
     status, statusLink);
 
@@ -267,6 +272,19 @@ function submitBenchmark(sessionId: number): HTMLElement {
     working = false;
     await load();
   };
+
+  let linkedAs = me()?.github_login ?? '';
+  const paintGithub = (): void => {
+    const now = me()?.github_login ?? '';
+    if (now !== linkedAs && (!github.value.trim() || same(github.value, linkedAs) || now)) github.value = now;
+    linkedAs = now;
+    const checked = Boolean(now) && same(github.value, now);
+    setText(githubHint, checked ? 'Linked. Marked as checked when you press Submit. Leave it empty to send without it.' : 'Shown beside your name once it is verified, marked as not checked.');
+    show(githubLink, !now);
+  };
+  github.addEventListener('input', paintGithub);
+  onMe(paintGithub);
+  paintGithub();
 
   const who = (): { name: string; github?: string } | null => {
     const typed = name.value.trim();

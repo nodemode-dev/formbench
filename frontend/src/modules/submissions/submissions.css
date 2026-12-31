@@ -42,6 +42,8 @@
 .sb-full { display: block; max-inline-size: 100%; margin-inline: auto; }
 
 .sb-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.sb-github { display: grid; align-content: start; gap: var(--sp-1); }
+.sb-github .field-hint { margin: 0; min-block-size: 3em; }
 .sb-status { margin: 0; min-block-size: 1.5em; color: var(--ink-soft); font-size: var(--fs-s); overflow-wrap: anywhere; }
 .sb-status[data-tone="fault"] { color: var(--fault); }
 .sb-status[data-tone="ok"] { color: var(--fb-full); }

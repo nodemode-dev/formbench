@@ -82,7 +82,8 @@ export function aboutContent(): HTMLElement {
   const folds = [
     fold('What leaves this computer', 'Only what you submit',
       h('p', { class: 'sys-note', text: 'Your test sessions, notes, pictures, reports and votes stay on this computer. FormBench sends a benchmark only when you press Submit on the screen that shows every row, note and picture that goes, or when you drop a saved file on formai.tools/benchmarks/ yourself. No agent can send one for you.' }),
-      h('p', { class: 'sys-note', text: 'A submitted benchmark shows on the page straight away as awaiting review, from "A tester". Your name, notes, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has verified it, and only that review gives the Verified badge.' })),
+      h('p', { class: 'sys-note', text: 'A submitted benchmark shows on the page straight away as awaiting review, from "A tester". Your name, notes, pictures and GitHub name stay hidden until nodemode-ai or gbarnai has verified it, and only that review gives the Verified badge.' }),
+      h('p', { class: 'sys-note', text: 'Linking GitHub is optional. It asks for no permissions, and only your GitHub name and account number are kept: here, and by formai.tools with the benchmarks you submit.' })),
     fold('Licence', 'Apache License 2.0',
       h('p', { class: 'sys-note' }, 'FormBench is free and open source under the Apache License 2.0, but for the test stage below. ',
         h('a', { class: 'link-btn', href: 'https://github.com/nodemode-dev/formbench/blob/main/LICENSE', target: '_blank', rel: 'noopener', text: 'Read the licence' }))),
