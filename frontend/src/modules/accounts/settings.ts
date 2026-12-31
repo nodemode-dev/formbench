@@ -9,6 +9,7 @@ import { relTime, shortDate } from '../../ui/format';
 import { icon } from '../../ui/icons';
 import { confirmDialog, openDialog, toast } from '../../ui/overlay';
 import { roleLabel } from '../../ui/badges';
+import { githubPanel } from './github';
 import { avatarBox, refreshMe, roleTag } from './parts';
 import { createPasskey, describeFailure, passkeysSupported, type CreationOptionsJSON } from './webauthn';
 
@@ -65,7 +66,7 @@ function profilePanel(): HTMLElement {
       field('Display name', nameInput, 'Shown beside your handle. Leave empty to show the handle.'),
       field('Bio', bioInput, 'Markdown works. Up to 2000 characters.'),
       h('div', { class: 'field' }, h('span', { class: 'field-label', text: 'Links' }), rows, h('div', null, addBtn)),
-      h('div', { class: 'field' }, h('span', { class: 'field-label', text: 'Email' }), h('p', { class: 'ac-static', text: me()?.email ?? 'No email on file' }), h('p', { class: 'field-hint', text: 'Private. It comes from your GitHub account and is never shown on your profile.' })),
+      h('div', { class: 'field', hidden: !!m.owner }, h('span', { class: 'field-label', text: 'Email' }), h('p', { class: 'ac-static', text: me()?.email ?? 'No email on file' }), h('p', { class: 'field-hint', text: 'Private. It comes from your GitHub account and is never shown on your profile.' })),
       h('div', { class: 'actions' }, save, h('a', { class: 'btn btn-ghost', href: `/u/${encodeURIComponent(p.handle)}`, text: 'View your profile' }))));
   }).catch(fault);
   return wrap;
@@ -148,7 +149,7 @@ function signInPanel(): HTMLElement {
   void load().catch(fault);
   return h('div', { class: 'ac-panel' },
     h('div', { class: 'section' }, h('h3', { class: 'section-title', text: 'GitHub' }), gh),
-    h('div', { class: 'section', hidden: onAndroid() }, h('div', { class: 'section-head' }, h('h3', { class: 'section-title', text: 'Passkeys' }), add),
+    h('div', { class: 'section' }, h('div', { class: 'section-head' }, h('h3', { class: 'section-title', text: 'Passkeys' }), add),
       h('p', { class: 'ac-note', text: 'A passkey signs you in with your device fingerprint, face or PIN. Add one on each device you use.' }),
       h('div', { class: 'reserve', style: '--reserve: 4.5rem' }, list, empty)));
 }
@@ -321,6 +322,7 @@ function accountsPanel(): HTMLElement {
 }
 
 contribute('settings.panels', { id: 'profile', label: 'Profile', order: 10, icon: 'user', render: profilePanel });
-contribute('settings.panels', { id: 'signin', label: 'Sign-in', order: 20, icon: 'passkey', render: signInPanel });
+if (document.documentElement.hasAttribute('data-local')) contribute('settings.panels', { id: 'github', label: 'GitHub', order: 20, icon: 'branch', render: githubPanel });
+else contribute('settings.panels', { id: 'signin', label: 'Sign-in', order: 20, icon: 'passkey', render: signInPanel });
 if (!onAndroid()) contribute('settings.panels', { id: 'tokens', label: 'Access tokens', order: 30, icon: 'key', render: tokensPanel });
 contribute('admin.panels', { id: 'accounts', label: 'Accounts and roles', order: 20, icon: 'user', render: accountsPanel });

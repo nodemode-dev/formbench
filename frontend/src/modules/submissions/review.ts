@@ -283,7 +283,7 @@ function reviewPanel(): HTMLElement {
       if (b && s) {
         box.append(
           h('dl', { class: 'sb-facts' }, ...([
-            ['Tester', `${s.tester.name}${s.tester.github ? `, says GitHub is ${s.tester.github} (not checked)` : ''}`],
+            ['Tester', `${s.tester.name}${s.tester.github ? (item.github_checked ? `, GitHub ${s.tester.github} (linked, GitHub confirmed it)` : `, says GitHub is ${s.tester.github} (not checked)`) : ''}`],
             ['Ran', `${dateTime(s.started_at)} to ${dateTime(s.finished_at)}${s.agent ? `, by ${[s.agent.client, s.agent.model].filter(Boolean).join(' ')}` : ''}`],
             ['Made with', `FormBench ${s.formbench_version}, parity data ${s.parity_release}`], ['SHA-256', item.sha256],
           ] as [string, string][]).map(([k, v]) => h('div', { class: 'sb-fact' }, h('dt', { text: k }), h('dd', { text: v })))),

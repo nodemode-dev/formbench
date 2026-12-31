@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod menu;
+mod reveal;
 
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
@@ -135,6 +136,9 @@ fn wait_for(port: u16, child: &mut Child) -> Result<(), String> {
 
 fn say(app: &AppHandle, text: &str, failed: bool) {
     if let Some(window) = app.get_webview_window(SPLASH) {
+        if failed {
+            reveal::failed(&window);
+        }
         let text = serde_json_escape(text);
         let state = if failed { "failed" } else { "starting" };
         let _ = window.eval(&format!("document.body.dataset.state='{state}';document.getElementById('status').textContent={text};"));
@@ -175,8 +179,10 @@ fn goes_outside(url: &Url) -> bool {
 fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
     let origin = format!("http://127.0.0.1:{port}");
     let url = Url::parse(&format!("{origin}/")).map_err(|e| e.to_string())?;
-    WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
+    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::External(url))
         .title("FormBench")
+        .visible(false)
+        .background_color(reveal::ground(app))
         .inner_size(1280.0, 820.0)
         .min_inner_size(900.0, 600.0)
         .center()
@@ -190,9 +196,7 @@ fn open_window(app: &AppHandle, port: u16, key: &str) -> Result<(), String> {
         })
         .build()
         .map_err(|e| e.to_string())?;
-    if let Some(splash) = app.get_webview_window(SPLASH) {
-        let _ = splash.close();
-    }
+    reveal::conceal(&window);
     Ok(())
 }
 
@@ -236,7 +240,8 @@ fn stop(app: &AppHandle) {
 }
 
 fn focus(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window(MAIN).or_else(|| app.get_webview_window(SPLASH)) {
+    let first = if reveal::revealed() { MAIN } else { SPLASH };
+    if let Some(window) = app.get_webview_window(first).or_else(|| app.get_webview_window(MAIN)) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -273,6 +278,7 @@ fn main() {
     if let Some(options) = mcp_options(&args) {
         serve_mcp(options);
     }
+    reveal::mark_launch();
     let mut builder = tauri::Builder::default();
     if cfg!(target_os = "macos") {
         builder = builder.menu(menu::build).on_menu_event(menu::handle);
@@ -280,13 +286,9 @@ fn main() {
     let app = builder
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| focus(app)))
         .manage(Engine(Mutex::new(None)))
+        .invoke_handler(tauri::generate_handler![reveal::app_ready])
         .setup(|app| {
-            WebviewWindowBuilder::new(app, SPLASH, WebviewUrl::App("index.html".into()))
-                .title("FormBench")
-                .inner_size(1280.0, 820.0)
-                .min_inner_size(900.0, 600.0)
-                .center()
-                .build()?;
+            reveal::open_splash(app.handle())?;
             let handle = app.handle().clone();
             thread::spawn(move || boot(handle));
             Ok(())

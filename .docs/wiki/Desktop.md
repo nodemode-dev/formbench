@@ -4,6 +4,8 @@ FormBench ships as a desktop app. The shell (`src-tauri/`, Tauri 2) starts the e
 
 The port matters to what the window remembers by itself (theme, folded sidebar, the dock's place): a webview keeps that per address, so a new port at each start would lose it.
 
+While it starts, a small card with the icon and a bar stands in the middle of the screen, as in the other Form apps. The window opens unseen behind it and is shown when its first page is drawn, after 2.6 seconds at the earliest, so nobody looks at an empty window. If the page never says it is ready, the window is shown after 20 seconds anyway.
+
 FormBench for Android is the same engine and window in an app of its own; see `Android.md`.
 
 ## Build

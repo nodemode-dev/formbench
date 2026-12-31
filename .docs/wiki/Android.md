@@ -6,6 +6,7 @@ FormBench runs on Android 14 or newer (64-bit Arm): tablets, Samsung DeX, Chrome
 
 - Every page: the board, the dashboards, the rankings, the comparisons, reports and polls.
 - Testing an app: pick what to test, record an outcome, a note, a suggestion and a picture per check, finish, look at what would be sent, and submit it to formai.tools or save the file.
+- Linking a GitHub account, in Your settings.
 - New grades from formai.tools.
 - Tables as CSV and benchmark files, through Android's save sheet.
 

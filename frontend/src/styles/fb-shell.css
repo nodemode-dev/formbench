@@ -54,7 +54,7 @@ html:not([data-fonts]) #app {
   position: relative;
   z-index: var(--z-chrome);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--fb-shell-search-w)) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, var(--fb-shell-search-w)) minmax(max-content, 1fr);
   align-items: center;
   column-gap: var(--sp-4);
   min-inline-size: 0;

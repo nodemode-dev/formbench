@@ -2,8 +2,18 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.16.0
-Last updated: 2026-12-30 · 0.16.0, the whole dock and Android (below); 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.17.0
+Last updated: 2026-12-31 · 0.17.0, the GitHub page and the search on the left (below); 2026-12-30 · 0.16.0, the whole dock and Android (below); 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## GitHub in Your settings, the search on the left, and the page that says it is drawn · v0.17.0 (src/modules/accounts/github.ts, settings.ts, accounts.css; src/modules/submissions/submit.ts, review.ts, types.ts, submissions.css; src/modules/prefs/panes.ts; src/modules/system/about.ts; src/app/core-views.ts, reveal.ts; src/main.ts; src/styles/fb-shell.css) {#github-page}
+
+- The desktop app has a GitHub tab where the web build has Sign-in. GitHub and passkeys on that page belong to the hosted sign-in and did nothing in the app.
+- "What is read and kept" stands above the button, so it is read before the choice and the code appears below it without moving anything.
+- The panel is built once and its lines change in place. The headline holds its height, and the code's row keeps its size while the page waits for GitHub.
+- The page asks again at the interval the engine names, and stops when the tab is left, the code runs out or GitHub refuses.
+- The email field is hidden for the owner of a copy: nothing in the app sends mail.
+- `.fb-topbar` has the search in the second column, after the menus, with the free space behind it. It stood in the middle column of three before.
+- `revealWindow` tells the shell that the first page is there. In a browser and on Android there is no shell, and it does nothing.
 
 ## The whole dock, and the window on Android · v0.16.0 (index.html; public/prepaint.js; src/app/android.ts; src/modules/agent-dock/*; src/modules/menubar/*; src/modules/home/intro.css, view.ts; src/modules/stage/view.ts; src/modules/dashboards/rivals.ts, sources.ts; src/modules/submissions/submit.ts; src/modules/prefs/panes.ts; src/modules/accounts/settings.ts; src/ui/fields.ts) {#dock-and-android}
 

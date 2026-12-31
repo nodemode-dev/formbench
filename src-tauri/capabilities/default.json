@@ -1,7 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The start-up screen needs no commands; the engine's window is a loopback page with no access to the shell",
+  "description": "The engine's window is a loopback page. It may tell the shell that its first page is drawn, and nothing else: no core command, no plugin",
   "windows": ["main"],
-  "permissions": []
+  "remote": { "urls": ["http://127.0.0.1:*"] },
+  "permissions": ["allow-app-ready"]
 }

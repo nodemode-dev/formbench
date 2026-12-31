@@ -324,7 +324,8 @@ function account(): HTMLElement {
   const signOut = h('button', { class: 'btn btn-small btn-danger', type: 'button' }, icon('signout', 's'), h('span', { text: 'Sign out' }));
   const signedIn = h('div', { class: 'pf-card pf-account' }, face,
     h('div', { class: 'pf-account-text' }, h('div', { class: 'pf-account-name' }, name, role), handle, email, since));
-  const inActions = h('div', { class: 'pf-actions' }, profile, signOut);
+  const github = h('a', { class: 'btn btn-small btn-ghost', href: '/settings?tab=github', hidden: !document.documentElement.hasAttribute('data-local') }, icon('branch', 's'), h('span', { text: 'GitHub' }));
+  const inActions = h('div', { class: 'pf-actions' }, profile, github, signOut);
   const signIn = h('a', { class: 'btn btn-small btn-primary', href: '/signin' }, h('span', { text: 'Sign in' }));
   const out = h('div', { class: 'pf-card pf-empty' }, h('p', { class: 'pf-note', text: 'You are not signed in. Sign in to test apps, file reports and create tokens for agents.' }), h('div', { class: 'pf-actions' }, signIn));
   const paint = (m: Me | null) => {

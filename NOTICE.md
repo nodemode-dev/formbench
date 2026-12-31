@@ -45,14 +45,14 @@ The full licence texts of everything the app ships (the Python runtime, the PyIn
 
 ## Shared with the Form family (Apache-2.0)
 
-The agent dock is the Form family's own, NodeAgentc, Inc.'s code under Apache-2.0, the licence of this repository.
+The agent dock, the start screen and the Android app are the Form family's own, NodeAgentc, Inc.'s code under Apache-2.0, the licence of this repository.
 
 | Files | Taken from |
 | --- | --- |
 | `frontend/src/dock/` (dock module 2.4.2, every file unchanged and held to its `MANIFEST.json`) | FormPDF 0.75.0 (nodemode-dev/formpdf at 127af64); the module comes from FormVis |
 | `backend/app/dock/agent_lookup.py` (the finder for agent programs, 1.2.2, unchanged and held to its hash in `setup/agents.py`) | FormShot, the same file in FormPDF |
 | `backend/app/dock/terminal.py`, `backend/app/dock/programs.py`, `backend/app/dock/chat.py`, `backend/app/routers/dock.py`, `frontend/src/modules/agent-dock/` | written for FormBench after FormLit 0.64.2 (nodemode-dev/formlit at b8c82b5): `engine/terminal.py`, `engine/claude_code.py`, `engine/agent_programs.py`, `routers/terminal_socket.py`, `src/dock-adapter.ts` |
-
+| `src-tauri/src/reveal.rs`, `src-tauri/splash/`, `frontend/src/app/reveal.ts` (the start screen, and the window shown once its first page is drawn) | written for FormBench after FormVis 2.18.2 (nodemode-dev/formvis): `src-tauri/src/reveal.rs`, `frontend/public/splash.html` |
 | `android/`, `setup/build_android`, `setup/android_wheels.py`, `setup/notices_android.py`, `backend/formbench_android.py`, `backend/app/routers/android.py`, `frontend/src/app/android.ts`, `setup/licence_texts/android/` | written for FormBench after FormCel 0.52.1's Android app (nodemode-dev/formcel); the licence texts are copied unchanged |
 
 `python3 setup/agents.py --check` fails when one of the unchanged files differs.
