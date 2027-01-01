@@ -2,8 +2,8 @@
 
 Living log of all comment content, explainers and rationale for the Android app. Source files stay comment-free; everything they would have said lives here.
 
-Current build version: v0.17.0
-Last updated: 2026-12-31 · 0.17.0, the start screen; 2026-12-30 · 0.16.0, the first Android app
+Current build version: v0.17.1
+Last updated: 2026-12-31 · 0.17.1, the version only; 2026-12-31 · 0.17.0, the start screen; 2026-12-30 · 0.16.0, the first Android app
 
 ---
 

@@ -2,6 +2,12 @@
 
 What changed in FormBench, for the people who use it. This file starts with 0.15.0.
 
+## v0.17.1 · 2026-12-31
+
+### Changed
+
+- While you link GitHub, FormBench says what GitHub will show: a place in Iowa, which is the formai.tools server and not you, and the name nodemode-dev on the button. Only authorize it if you pressed Link GitHub yourself.
+
 ## v0.17.0 · 2026-12-31
 
 ### New
