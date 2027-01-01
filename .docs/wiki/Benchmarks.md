@@ -47,6 +47,7 @@ When the site cannot be reached, is not ready, refuses the file or has had too m
 **Your settings, GitHub, Link GitHub** shows a code to enter on `github.com/login/device`. It is optional; submitting works without it.
 
 - formai.tools asks GitHub, with GitHub's device flow and no scope, so the person grants no permission. It reads the account's number and name once, throws the token away, and answers with a note it has signed: number, name, time. FormBench keeps the number, the name and that note, and nothing else.
+- GitHub's page says where the request came from. It names a place in Iowa, such as Council Bluffs, because the request comes from the formai.tools server and not from the person's computer. Its button says nodemode-dev, the organisation that owns FormBench on GitHub. FormBench says both beside the code. Nobody should authorize a code they did not ask for themselves.
 - When a benchmark goes to formai.tools with that GitHub name in it, the note goes beside the file, in a header, and never in the file. The site checks its own signature and that the name in the file is the same one. A reviewer then sees "checked" beside the name, and the page shows it once the benchmark is verified. The number is never shown.
 - A saved file has no note, so a file dropped on the page has a name that is not checked. The same holds when the name on the Submit card is changed.
 - The note is good for 180 days. After that formai.tools treats the name as not checked, and linking again makes a new one.

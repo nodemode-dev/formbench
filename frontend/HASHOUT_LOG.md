@@ -2,8 +2,15 @@
 
 Living log of all comment content, explainers, rationale, TODOs and removed code for the window. Source files stay comment-free; everything they would have said lives here, indexed. Read this first, then edit code surgically.
 
-Current build version: v0.17.0
-Last updated: 2026-12-31 · 0.17.0, the GitHub page and the search on the left (below); 2026-12-30 · 0.16.0, the whole dock and Android (below); 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+Current build version: v0.17.1
+Last updated: 2026-12-31 · 0.17.1, what GitHub's page will show (below); 2026-12-31 · 0.17.0, the GitHub page and the search on the left (below); 2026-12-30 · 0.16.0, the whole dock and Android (below); 2026-12-30 · 0.15.1, tester by default, the About window and the sidebar (below); 2026-12-30 · 0.15.0, the first published release with the work of 0.14.0; 2026-12-18 · review fixes to Browse, Maintain, the product list and the stage; the FormRanker names become FormBench names; Browse mode on the formai-parity release, Maintain mode; 2026-10-25 · Family tools; no sign out on a local owner, the desktop build of the window (below); 2026-10-24 · the brand's credit reads "by nodemode.ai"; 2026-10-12 · scaffold: shell, router, registry, UI kit, tokens
+
+## What GitHub's page will show · v0.17.1 (src/modules/accounts/github.ts waiting; accounts.css .ac-gh-steps) {#github-place}
+
+- GitHub warns with the place and address of whoever asked for the code. That is formai.tools, on Google Cloud in `us-central1`, so everyone reads Council Bluffs, Iowa. The owner asked what it was on his first try, so a tester would too.
+- The line says to authorize only a code you asked for. The place cannot tell a real request from someone else's, because both come from the same server.
+- If the site moves to another region, this line and `.docs/wiki/Benchmarks.md` have to change with it.
+- `.ac-gh-steps` reserves the height of the step with the code, 13.25rem, and 17.75rem at 30rem and narrower, so the status line below stays where it is when a step changes.
 
 ## GitHub in Your settings, the search on the left, and the page that says it is drawn · v0.17.0 (src/modules/accounts/github.ts, settings.ts, accounts.css; src/modules/submissions/submit.ts, review.ts, types.ts, submissions.css; src/modules/prefs/panes.ts; src/modules/system/about.ts; src/app/core-views.ts, reveal.ts; src/main.ts; src/styles/fb-shell.css) {#github-page}
 
