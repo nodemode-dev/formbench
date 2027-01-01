@@ -27,7 +27,8 @@ export function githubPanel(): HTMLElement {
 
   const idle = h('div', { class: 'ac-gh-step' }, h('div', { class: 'actions' }, link));
   const waiting = h('div', { class: 'ac-gh-step', hidden: true },
-    h('p', { class: 'ac-gh-say', text: 'Enter this code on GitHub, then press Authorize there:' }), code, h('div', { class: 'actions' }, open, cancel));
+    h('p', { class: 'ac-gh-say', text: 'Enter this code on GitHub, then press Authorize there:' }), code, h('div', { class: 'actions' }, open, cancel),
+    h('p', { class: 'ac-gh-say', text: 'GitHub will name a place in Iowa, such as Council Bluffs. That is the formai.tools server asking for you, not your own location. The button there says nodemode-dev, who make FormBench. Only authorize it if you pressed Link GitHub here yourself.' }));
   const linked = h('div', { class: 'ac-gh-step', hidden: true }, h('div', { class: 'actions' }, unlink));
 
   const tell = (text: string, tone: '' | 'fault' = '') => {

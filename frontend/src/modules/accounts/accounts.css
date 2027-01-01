@@ -358,7 +358,13 @@
 .ac-gh-steps {
   display: grid;
   align-content: start;
-  min-block-size: 9.5rem;
+  min-block-size: 13.25rem;
+}
+
+@media (max-width: 30rem) {
+  .ac-gh-steps {
+    min-block-size: 17.75rem;
+  }
 }
 
 .ac-gh-step {
